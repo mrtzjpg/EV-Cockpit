@@ -2,6 +2,8 @@
 
 A local, brand-agnostic **Home Assistant custom integration** paired with a customizable **EV Hero Card** — featuring trip logging, route maps, live & historical charging curves, cost & subscription tracking, climate/seat controls, and Camping Mode. No manual YAML, no custom helpers, and no cloud subscriptions required.
 
+![EV Cockpit Overview](docs/images/EV_Cockpit.png)
+
 ## Highlights
 
 * **2-Step UI Setup:** Select your vehicle device and EV Cockpit automatically discovers available sensors. Missing sensors (e.g., external GPS or OBD2 trackers) can be added manually.
@@ -31,4 +33,3 @@ action: ev_cockpit.import_json
 data:
   trips_path: www/ev_trips.json
   charges_path: www/ev_charges.json
-```
