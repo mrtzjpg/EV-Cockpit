@@ -1,0 +1,209 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EV Cockpit · Fahrzeug wählen",
+        "description": "Wähle dein Fahrzeug-Gerät aus Home Assistant. Im nächsten Schritt werden alle passenden Sensoren automatisch erkannt – inklusive dynamischer Ladekurven-Abfrage (DC schnell / AC sparsam).",
+        "data": {
+          "vehicle_device_id": "Fahrzeug-Gerät",
+          "name": "Anzeigename (optional)",
+          "battery_capacity_kwh": "Nutzbare Akkukapazität",
+          "avg_price_per_kwh": "Standard-Strompreis",
+          "monthly_abo_cost": "Lade-Abo Fixkosten (monatlich)",
+          "dynamic_charge_polling": "Dynamisches Ladekurven-Polling (AC/DC)",
+          "dc_poll_interval": "DC-Abfrageintervall (Schnellladen)",
+          "ac_poll_interval": "AC-Abfrageintervall (Normalladen)",
+          "driving_polling": "Fahrt-Polling aktivieren (GPS-Wegpunkte während der Fahrt)",
+          "driving_poll_interval": "Fahrt-Abfrageintervall (Zündung aktiv, Standard 300 s = 5 Min)"
+        }
+      },
+      "sensors": {
+        "title": "EV Cockpit · Sensor-Zuordnung ({vehicle_name})",
+        "description": "**{detected_count} von {total_count} Fahrzeug-Sensoren automatisch erkannt.**\n\n**✅ Automatisch zugeordnet:**\n{detected_summary}\n\n**✨ Automatisch von EV Cockpit bereitgestellt:**\n{auto_summary}\n\n**⚠️ Nicht gefunden (manuell zuordnen oder leer lassen):**\n{missing_summary}\n\n*Funktionen ohne zugeordneten Sensor werden automatisch deaktiviert, im Karten-Editor ausgegraut und nicht auf der EV Hero Card angezeigt.*",
+        "data": {
+          "soc_entity": "Akkustand (SoC)",
+          "range_entity": "Reichweite",
+          "odometer_entity": "Kilometerstand",
+          "ignition_entity": "Zündungsstatus (für exakte Fahrten)",
+          "location_entity": "Standort / GPS-Tracker (auch extern)",
+          "charging_entity": "Ladestatus",
+          "plug_entity": "Steckerstatus",
+          "power_entity": "Ladeleistung (separater kW/W-Sensor, optional)",
+          "charge_log_entity": "Letzter Ladevorgang / Energie-Log (z. B. energytransferlogentry)",
+          "charge_limit_entity": "Fahrzeug-Ladelimit (optional – sonst HA-Ladelimit)",
+          "charge_switch_entity": "Laden Start / Schalter",
+          "charge_pause_entity": "Laden Pause / Stopp (Button)",
+          "climate_entity": "Klima-Steuerung",
+          "climate_temp_entity": "Zieltemperatur",
+          "defrost_front_entity": "Frontscheibenheizung",
+          "defrost_rear_entity": "Heckscheibenheizung",
+          "seat_left_entity": "Sitzheizung vorne links",
+          "seat_right_entity": "Sitzheizung vorne rechts",
+          "refresh_entity": "Fahrzeug aktualisieren (Button)",
+          "image_entity": "Fahrzeugbild"
+        }
+      },
+      "extras": {
+        "title": "EV Cockpit · ABRP & Abend-Wettercheck ({vehicle_name})",
+        "description": "Alle Einstellungen auf dieser Seite sind **optional**.\n\n* **ABRP:** Sendet Akkustand, Ladestatus, Leistung und GPS automatisch an A Better Routeplanner.\n* **Abend-Wettercheck:** Fragt dich abends per Push-Nachricht, ob das Auto am nächsten Morgen für deine individuell eingestellte **Klima Abfahrtszeit** vorgeheizt werden soll (inkl. automatischem Frost-/Niederschlagscheck für die Scheibenheizung).",
+        "data": {
+          "abrp_enabled": "ABRP Telemetrie-Synchronisation aktivieren",
+          "abrp_token": "ABRP User-Token (aus ABRP → Live-Daten → Generisch)",
+          "abrp_api_key": "ABRP API-Key (Standard belassen)",
+          "abrp_interval": "ABRP Sende-Intervall",
+          "evening_prompt_enabled": "Abend-Wettercheck & Klima-Nachfrage aktivieren",
+          "weather_entity": "Wetter-Entität (für stündliche Vorhersage)",
+          "notify_service": "Benachrichtigungsdienst (z. B. notify.mobile_app_...)",
+          "evening_prompt_time": "Uhrzeit der Abend-Nachfrage",
+          "frost_temp_threshold": "Scheibenheizung automatisch ab Temperatur ≤",
+          "climate_lead_minutes": "Vorheiz-Vorlaufzeit vor Abfahrt",
+          "notification_url": "Dashboard-Link beim Tippen auf Push (optional, z. B. /dashboard-auto/0)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Dieses Fahrzeug ist bereits in EV Cockpit eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "EV Cockpit · Fahrzeug-Einstellungen",
+        "description": "Passe Kapazität, Strompreis, AC/DC-Ladekurven-Intervalle oder Sensor-Zuordnungen an.",
+        "data": {
+          "name": "Anzeigename",
+          "battery_capacity_kwh": "Nutzbare Akkukapazität",
+          "avg_price_per_kwh": "Standard-Strompreis",
+          "monthly_abo_cost": "Lade-Abo Fixkosten (monatlich)",
+          "dynamic_charge_polling": "Dynamisches Ladekurven-Polling (AC/DC)",
+          "dc_poll_interval": "DC-Abfrageintervall (Schnellladen)",
+          "ac_poll_interval": "AC-Abfrageintervall (Normalladen)",
+          "rescan_sensors": "Sensoren am Fahrzeug neu automatisch erkennen",
+          "driving_polling": "Fahrt-Polling aktivieren (GPS-Wegpunkte während der Fahrt)",
+          "driving_poll_interval": "Fahrt-Abfrageintervall (Zündung aktiv, Standard 300 s = 5 Min)"
+        }
+      },
+      "sensors": {
+        "title": "EV Cockpit · Sensoren anpassen ({vehicle_name})",
+        "description": "**Aktuell zugeordnet ({detected_count} von {total_count}):**\n{detected_summary}\n\n**✨ Automatisch von EV Cockpit bereitgestellt:**\n{auto_summary}\n\n**Nicht zugeordnet (ausgeblendet):**\n{missing_summary}\n\n*Leere Felder deaktivieren die jeweilige Funktion und blenden sie auf der EV Hero Card aus.*",
+        "data": {
+          "soc_entity": "Akkustand (SoC)",
+          "range_entity": "Reichweite",
+          "odometer_entity": "Kilometerstand",
+          "ignition_entity": "Zündungsstatus (für exakte Fahrten)",
+          "location_entity": "Standort / GPS-Tracker (auch extern)",
+          "charging_entity": "Ladestatus",
+          "plug_entity": "Steckerstatus",
+          "power_entity": "Ladeleistung (separater kW/W-Sensor, optional)",
+          "charge_log_entity": "Letzter Ladevorgang / Energie-Log (z. B. energytransferlogentry)",
+          "charge_limit_entity": "Fahrzeug-Ladelimit (optional – sonst HA-Ladelimit)",
+          "charge_switch_entity": "Laden Start / Schalter",
+          "charge_pause_entity": "Laden Pause / Stopp (Button)",
+          "climate_entity": "Klima-Steuerung",
+          "climate_temp_entity": "Zieltemperatur",
+          "defrost_front_entity": "Frontscheibenheizung",
+          "defrost_rear_entity": "Heckscheibenheizung",
+          "seat_left_entity": "Sitzheizung vorne links",
+          "seat_right_entity": "Sitzheizung vorne rechts",
+          "refresh_entity": "Fahrzeug aktualisieren (Button)",
+          "image_entity": "Fahrzeugbild"
+        }
+      },
+      "extras": {
+        "title": "EV Cockpit · ABRP & Abend-Wettercheck ({vehicle_name})",
+        "description": "Alle Einstellungen auf dieser Seite sind **optional**.\n\n* **ABRP:** Sendet Akkustand, Ladestatus, Leistung und GPS automatisch an A Better Routeplanner.\n* **Abend-Wettercheck:** Fragt dich abends per Push-Nachricht, ob das Auto am nächsten Morgen für deine individuell eingestellte **Klima Abfahrtszeit** vorgeheizt werden soll (inkl. automatischem Frost-/Niederschlagscheck für die Scheibenheizung).",
+        "data": {
+          "abrp_enabled": "ABRP Telemetrie-Synchronisation aktivieren",
+          "abrp_token": "ABRP User-Token (aus ABRP → Live-Daten → Generisch)",
+          "abrp_api_key": "ABRP API-Key (Standard belassen)",
+          "abrp_interval": "ABRP Sende-Intervall",
+          "evening_prompt_enabled": "Abend-Wettercheck & Klima-Nachfrage aktivieren",
+          "weather_entity": "Wetter-Entität (für stündliche Vorhersage)",
+          "notify_service": "Benachrichtigungsdienst (z. B. notify.mobile_app_...)",
+          "evening_prompt_time": "Uhrzeit der Abend-Nachfrage",
+          "frost_temp_threshold": "Scheibenheizung automatisch ab Temperatur ≤",
+          "climate_lead_minutes": "Vorheiz-Vorlaufzeit vor Abfahrt",
+          "notification_url": "Dashboard-Link beim Tippen auf Push (optional, z. B. /dashboard-auto/0)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "avg_consumption": {
+        "name": "Durchschnittsverbrauch"
+      },
+      "cost_per_100km": {
+        "name": "Kosten pro 100 km"
+      },
+      "cost_per_100mi": {
+        "name": "Kosten pro 100 mi"
+      },
+      "monthly_cost": {
+        "name": "Monatskosten"
+      },
+      "time_to_80": {
+        "name": "Ladedauer bis 80 %"
+      },
+      "time_to_100": {
+        "name": "Ladedauer bis 100 %"
+      },
+      "charge_power": {
+        "name": "Ladeleistung"
+      }
+    },
+    "switch": {
+      "camping_mode": {
+        "name": "Camping-Modus"
+      },
+      "climate_timer": {
+        "name": "Klima Abfahrts-Timer"
+      },
+      "climate_timer_defrost": {
+        "name": "Klima Timer Scheibenheizung"
+      },
+      "evening_prompt_enabled": {
+        "name": "Abend-Wettercheck (Klima-Abfrage)"
+      },
+      "charge_timer": {
+        "name": "Laden Abfahrts-Timer"
+      },
+      "ha_charge_limit_active": {
+        "name": "HA-Ladelimit aktiv"
+      },
+      "abrp_enabled": {
+        "name": "ABRP Telemetrie"
+      }
+    },
+    "number": {
+      "camping_interval": {
+        "name": "Camping Neustart-Intervall"
+      },
+      "camping_min_soc": {
+        "name": "Camping Akku-Schutz"
+      },
+      "climate_timer_temp": {
+        "name": "Klima Timer Zieltemperatur"
+      },
+      "ha_charge_limit": {
+        "name": "HA-Ladelimit"
+      }
+    },
+    "time": {
+      "climate_departure_time": {
+        "name": "Klima Abfahrtszeit"
+      },
+      "evening_prompt_time": {
+        "name": "Abend-Abfrage Uhrzeit"
+      },
+      "charge_departure_time": {
+        "name": "Laden Abfahrtszeit"
+      }
+    },
+    "select": {
+      "climate_timer_seat": {
+        "name": "Klima Timer Sitzheizung"
+      }
+    }
+  }
+}

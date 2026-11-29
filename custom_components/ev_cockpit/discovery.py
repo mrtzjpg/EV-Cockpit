@@ -1,0 +1,481 @@
+"""Auto-discovery of vehicle sensors and capability calculation for EV Cockpit."""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+
+from .const import (
+    SENSOR_CHARGE_LIMIT,
+    SENSOR_CHARGE_LOG,
+    SENSOR_CHARGE_PAUSE,
+    SENSOR_CHARGE_SWITCH,
+    SENSOR_CHARGING,
+    SENSOR_CLIMATE,
+    SENSOR_CLIMATE_TEMP,
+    SENSOR_DEFROST_FRONT,
+    SENSOR_DEFROST_REAR,
+    SENSOR_IGNITION,
+    SENSOR_IMAGE,
+    SENSOR_KEYS,
+    SENSOR_LOCATION,
+    SENSOR_META,
+    SENSOR_ODOMETER,
+    SENSOR_PLUG,
+    SENSOR_POWER,
+    SENSOR_RANGE,
+    SENSOR_REFRESH,
+    SENSOR_SEAT_LEFT,
+    SENSOR_SEAT_RIGHT,
+    SENSOR_SOC,
+)
+
+
+def _pick_best(candidates: list[dict[str, Any]], scorer) -> str:
+    best_id = ""
+    best_score = 0
+    for item in candidates:
+        score = scorer(item)
+        if score > best_score:
+            best_score = score
+            best_id = item["id"]
+    return best_id
+
+
+def charging_entity_has_power_attr(hass: HomeAssistant | None, entity_id: str) -> bool:
+    """Return True if the charging status sensor exposes power directly as an attribute."""
+    if not hass or not entity_id:
+        return False
+    st = hass.states.get(entity_id)
+    if not st:
+        return False
+    attrs = st.attributes or {}
+    return any(
+        k in attrs
+        for k in ("chargePowerKw", "charging_power", "charge_power", "chargePower", "chargingPowerKw")
+    )
+
+
+def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, str]:
+    """Scan all enabled entities of a Home Assistant device and match EV sensor roles."""
+    if not device_id:
+        return {}
+
+    ent_reg = er.async_get(hass)
+    entries = er.async_entries_for_device(ent_reg, device_id, include_disabled_entities=False)
+
+    items: list[dict[str, Any]] = []
+    for entry in entries:
+        if entry.hidden_by is not None:
+            continue
+        eid = entry.entity_id
+        domain = eid.split(".", 1)[0]
+        state_obj = hass.states.get(eid)
+        attrs = dict(state_obj.attributes) if state_obj else {}
+        friendly = attrs.get("friendly_name") or entry.name or entry.original_name or ""
+        text = f"{eid} {friendly}".lower()
+        items.append(
+            {
+                "id": eid,
+                "domain": domain,
+                "text": text,
+                "dc": str(attrs.get("device_class") or entry.device_class or entry.original_device_class or "").lower(),
+                "unit": str(attrs.get("unit_of_measurement") or entry.unit_of_measurement or "").lower(),
+                "attrs": attrs,
+            }
+        )
+
+    sensors = [i for i in items if i["domain"] == "sensor"]
+    sensors_and_bin = [i for i in items if i["domain"] in ("sensor", "binary_sensor")]
+
+    found: dict[str, str] = {}
+
+    def _score_soc(i: dict[str, Any]) -> int:
+        if re.search(r"(12v|aux|key|fob|limit|target|soh|health|temp|volt|pressure|tire|reifen)", i["text"]):
+            return 0
+        s = 0
+        if i["dc"] == "battery":
+            s += 5
+        if i["unit"] == "%":
+            s += 3
+        if re.search(r"(^|[_\s])(soc|elvsoc|hv_battery|battery_level|state_of_charge|akkustand|ladezustand)", i["text"]):
+            s += 8
+        elif re.search(r"(soc|battery|akku)", i["text"]):
+            s += 4
+        return s
+
+    def _score_range(i: dict[str, Any]) -> int:
+        if re.search(r"(odometer|mileage|total|trip|fuel|gas|petrol|diesel|oil|service|adblue|charging|plug|energytransfer)", i["text"]):
+            return 0
+        s = 0
+        if i["dc"] == "distance":
+            s += 3
+        if i["unit"] in ("km", "mi"):
+            s += 3
+        if re.search(r"(elverange|electric_range|ev_range|battery_range|reichweite|_elveh$)", i["id"].lower() + " " + i["text"]):
+            s += 8
+        elif re.search(r"(range|autonomy)", i["text"]):
+            s += 5
+        return s
+
+    def _score_odometer(i: dict[str, Any]) -> int:
+        if re.search(r"(range|trip|service|next|oil|remaining|rest)", i["text"]):
+            return 0
+        s = 0
+        if i["dc"] == "distance":
+            s += 3
+        if i["unit"] in ("km", "mi"):
+            s += 3
+        if re.search(r"(odometer|kilometerstand|km_stand|mileage)", i["text"]):
+            s += 9
+        return s
+
+    def _score_ignition(i: dict[str, Any]) -> int:
+        if re.search(r"(remote|button|switch|key_fob|battery|12v)", i["text"]) and not re.search(
+            r"(ignition|zuendung|zündung)", i["text"]
+        ):
+            return 0
+        s = 0
+        if re.search(r"(ignition_?status|ignition_?state|ignition|zuendung|zündung)", i["text"]):
+            s += 10
+        if i["domain"] == "binary_sensor" and re.search(r"(driving|moving|engine|motor)", i["text"]):
+            s += 6
+        return s
+
+    def _score_charging(i: dict[str, Any]) -> int:
+        if re.search(
+            r"(power|rate|limit|time|duration|dauer|plug|cable|port|flap|door|cost|energy|kwh|volt|amp|current|temp|schedule|timer|logentry)",
+            i["text"],
+        ):
+            return 0
+        s = 0
+        if "chargingStatus" in i["attrs"]:
+            s += 10
+        if i["dc"] == "battery_charging":
+            s += 8
+        if re.search(r"(elvehcharging|charging_status|charging_state|charge_state|ladestatus)", i["text"]):
+            s += 8
+        elif re.search(r"(charging|laden)", i["text"]):
+            s += 3
+        return s
+
+    def _score_plug(i: dict[str, Any]) -> int:
+        if re.search(r"(power|limit|lock|door|flap|time|temp|logentry)", i["text"]):
+            return 0
+        s = 0
+        if i["dc"] == "plug":
+            s += 8
+        if re.search(r"(elvehplug|plug_status|plug_state|charger_connected|cable_connected|stecker|ladekabel)", i["text"]):
+            s += 9
+        elif re.search(r"(plug|cable)", i["text"]):
+            s += 4
+        return s
+
+    def _score_power(i: dict[str, Any]) -> int:
+        if re.search(r"(max|limit|energy|kwh|total|consumption|verbrauch|12v|logentry)", i["text"]):
+            return 0
+        s = 0
+        if i["dc"] == "power":
+            s += 5
+        if i["unit"] in ("kw", "w"):
+            s += 4
+        if re.search(r"(charge_power|charging_power|charger_power|ladeleistung)", i["text"]):
+            s += 9
+        elif re.search(r"(power|leistung)", i["text"]) and i["unit"] in ("kw", "w"):
+            s += 4
+        return s
+
+    def _score_charge_log(i: dict[str, Any]) -> int:
+        attrs = i["attrs"]
+        s = 0
+        if any(k in attrs for k in ("energyConsumed", "energyTransferDuration", "chargerType")):
+            s += 12
+        if re.search(r"(energytransferlog|energy_transfer_log|charge_?log|last_?charg|letzter_?ladevorgang)", i["text"]):
+            s += 10
+        return s
+
+    def _score_climate(i: dict[str, Any]) -> int:
+        if re.search(r"(timer|schedule|temp|seat|sitz|wheel|lenkrad|defrost|window|fenster)", i["text"]):
+            return 0
+        if i["domain"] == "climate":
+            return 12
+        if i["domain"] in ("switch", "button"):
+            eid_low = i["id"].lower()
+            if eid_low.endswith("_ignition") or re.search(r"(remote[_\s]?start|fernstart)", i["text"]):
+                return 9
+            if re.search(r"(climate|hvac|precondition|klima|standklima|ac_)", i["text"]):
+                return 7
+        return 0
+
+    def _score_climate_temp(i: dict[str, Any]) -> int:
+        if i["domain"] != "number":
+            return 0
+        if re.search(r"(outside|ambient|battery|akku|aussen|außen)", i["text"]):
+            return 0
+        if re.search(r"(rcctemperature|target_?temp|climate_?temp|climatisation_?temp|zieltemp)", i["text"]):
+            return 10
+        if i["dc"] == "temperature" or i["unit"] in ("°c", "°f"):
+            return 5
+        return 0
+
+    def _score_defrost_front(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("switch", "button"):
+            return 0
+        if re.search(r"(rear|heck|back|timer)", i["text"]):
+            return 0
+        if re.search(r"(rccdefrostfront|defrost_?front|front_?defrost|frontscheibe|windshield)", i["text"]):
+            return 10
+        return 0
+
+    def _score_defrost_rear(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("switch", "button"):
+            return 0
+        if re.search(r"(front|windshield|timer)", i["text"]):
+            return 0
+        if re.search(r"(rccdefrostrear|defrost_?rear|rear_?defrost|heckscheibe|rear_?window)", i["text"]):
+            return 10
+        return 0
+
+    def _score_seat_left(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("select", "switch", "number", "button"):
+            return 0
+        if re.search(r"(rear|hinten|back|timer|right|rechts|passenger|beifahrer)", i["text"]):
+            return 0
+        s = 0
+        if re.search(
+            r"(rccseatfrontleft|seat_?front_?left|front_?left_?seat|seat_?left|left_?seat|driver_?seat|fahrersitz|sitz.*links)",
+            i["text"],
+        ):
+            s += 10
+        if i["domain"] in ("select", "switch"):
+            s += 2
+        return s
+
+    def _score_seat_right(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("select", "switch", "number", "button"):
+            return 0
+        if re.search(r"(rear|hinten|back|timer|left|links|driver|fahrer)", i["text"]):
+            return 0
+        s = 0
+        if re.search(
+            r"(rccseatfrontright|seat_?front_?right|front_?right_?seat|seat_?right|right_?seat|passenger_?seat|beifahrersitz|sitz.*rechts)",
+            i["text"],
+        ):
+            s += 10
+        if i["domain"] in ("select", "switch"):
+            s += 2
+        return s
+
+    def _score_charge_limit(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("number", "sensor"):
+            return 0
+        if re.search(r"(current|amp|volt|power|kw|temp|seat|sitz|defrost|logentry)", i["text"]):
+            return 0
+        if not re.search(r"(charge_?limit|charging_?limit|target_?soc|ladelimit|max_?soc|soc_?limit)", i["text"]):
+            return 0
+        return 13 if i["domain"] == "number" else 9
+
+    def _score_charge_switch(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("switch", "button"):
+            return 0
+        if re.search(r"(limit|door|flap|port|lock|schedule|timer|cable|plug|cancel|pause|stop)", i["text"]):
+            return 0
+        if re.search(r"(evstart|start_?charg|charging|charge|laden)", i["text"]):
+            return 8 if i["domain"] == "switch" else 6
+        return 0
+
+    def _score_charge_pause(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("button", "switch"):
+            return 0
+        if re.search(r"(evpause|charge_?pause|pause_?charg|stop_?charg|lade.*pause|lade.*stop)", i["text"]):
+            return 10
+        return 0
+
+    candidates_map = {
+        SENSOR_SOC: (sensors, _score_soc),
+        SENSOR_RANGE: (sensors, _score_range),
+        SENSOR_ODOMETER: (sensors, _score_odometer),
+        SENSOR_IGNITION: (sensors_and_bin, _score_ignition),
+        SENSOR_LOCATION: (items, lambda i: 10 if i["domain"] == "device_tracker" else 0),
+        SENSOR_CHARGING: (sensors_and_bin, _score_charging),
+        SENSOR_PLUG: (sensors_and_bin, _score_plug),
+        SENSOR_POWER: (sensors, _score_power),
+        SENSOR_CHARGE_LOG: (sensors, _score_charge_log),
+        SENSOR_CHARGE_LIMIT: (items, _score_charge_limit),
+        SENSOR_CHARGE_SWITCH: (items, _score_charge_switch),
+        SENSOR_CHARGE_PAUSE: (items, _score_charge_pause),
+        SENSOR_CLIMATE: (items, _score_climate),
+        SENSOR_CLIMATE_TEMP: (items, _score_climate_temp),
+        SENSOR_DEFROST_FRONT: (items, _score_defrost_front),
+        SENSOR_DEFROST_REAR: (items, _score_defrost_rear),
+        SENSOR_SEAT_LEFT: (items, _score_seat_left),
+        SENSOR_SEAT_RIGHT: (items, _score_seat_right),
+        SENSOR_REFRESH: (
+            items,
+            lambda i: 10 if i["domain"] == "button" and re.search(r"(refresh|update|poll|sync|aktualisier)", i["text"]) else 0,
+        ),
+        SENSOR_IMAGE: (
+            items,
+            lambda i: 10 if i["domain"] == "image" else (6 if i["domain"] == "camera" else 0),
+        ),
+    }
+
+    for key, (pool, scorer) in candidates_map.items():
+        matched = _pick_best(pool, scorer)
+        if matched:
+            found[key] = matched
+
+    return found
+
+
+def compute_capabilities(sensors: dict[str, str], hass: HomeAssistant | None = None) -> dict[str, bool]:
+    """Derive active UI & backend capabilities strictly from configured sensors."""
+    has = lambda k: bool(sensors.get(k))
+    clim_id = sensors.get(SENSOR_CLIMATE, "")
+    chg_id = sensors.get(SENSOR_CHARGING, "")
+    chg_sw = sensors.get(SENSOR_CHARGE_SWITCH, "")
+
+    has_power_attr = charging_entity_has_power_attr(hass, chg_id)
+    has_charge_pause = has(SENSOR_CHARGE_PAUSE) or (has(SENSOR_CHARGE_SWITCH) and not chg_sw.startswith("button."))
+    has_climate_any = any(
+        has(k)
+        for k in (
+            SENSOR_CLIMATE,
+            SENSOR_CLIMATE_TEMP,
+            SENSOR_DEFROST_FRONT,
+            SENSOR_DEFROST_REAR,
+            SENSOR_SEAT_LEFT,
+            SENSOR_SEAT_RIGHT,
+        )
+    )
+    has_charge_any = any(
+        has(k)
+        for k in (
+            SENSOR_CHARGING,
+            SENSOR_POWER,
+            SENSOR_CHARGE_LOG,
+            SENSOR_PLUG,
+            SENSOR_CHARGE_LIMIT,
+            SENSOR_CHARGE_SWITCH,
+            SENSOR_CHARGE_PAUSE,
+            SENSOR_SOC,
+        )
+    )
+
+    return {
+        "hero": True,
+        "battery": has(SENSOR_SOC),
+        "range": has(SENSOR_RANGE),
+        "trips": has(SENSOR_ODOMETER),
+        "consumption": has(SENSOR_ODOMETER) and has(SENSOR_SOC),
+        "climate": has_climate_any,
+        "climate_control": has(SENSOR_CLIMATE),
+        "climate_temp": has(SENSOR_CLIMATE_TEMP) or clim_id.startswith("climate."),
+        "defrost_front": has(SENSOR_DEFROST_FRONT),
+        "defrost_rear": has(SENSOR_DEFROST_REAR),
+        "seat_left": has(SENSOR_SEAT_LEFT),
+        "seat_right": has(SENSOR_SEAT_RIGHT),
+        "camping_mode": has(SENSOR_CLIMATE),
+        "charge": has_charge_any,
+        "charge_power": has(SENSOR_POWER) or has_power_attr,
+        "charge_log": has(SENSOR_CHARGE_LOG),
+        "charge_control": has(SENSOR_CHARGE_SWITCH) or has(SENSOR_CHARGE_PAUSE),
+        "charge_pause": has_charge_pause,
+        "charge_limit": has(SENSOR_CHARGE_LIMIT),
+        "ha_charge_limit": has_charge_pause and has(SENSOR_SOC),
+        "location": has(SENSOR_LOCATION),
+        "refresh": has(SENSOR_REFRESH) or has(SENSOR_SOC) or has(SENSOR_ODOMETER),
+    }
+
+
+def build_discovery_summary(
+    detected: dict[str, str],
+    lang: str = "en",
+    hass: HomeAssistant | None = None,
+) -> tuple[str, str, str]:
+    """Create markdown bullet lists for detected, auto-provided (virtual), and missing sensors."""
+    code = (lang or "en").lower().split("-")[0]
+    if code not in ("de", "en", "fr", "es"):
+        code = "en"
+    lbl_key = "label_de" if code == "de" else "label_en"
+    eff_key = "effect_de" if code == "de" else "effect_en"
+
+    strings = {
+        "de": {
+            "power": "• Ladeleistung: automatisch aus Attribut `chargePowerKw` von `{cid}` (kW-Sensor wird erstellt)",
+            "limit": "• HA-Ladelimit: automatisch von EV Cockpit bereitgestellt (pausiert über `{src}`)",
+            "camp": "• Camping-Modus & Klima-Timer: nativ von EV Cockpit verwaltet (inkl. 11-%-Akku-Schutz)",
+            "poll": "• AC/DC-Ladekurven-Intervall: automatisch dynamisch (DC 30 s / AC 5 Min)",
+            "no_det": "Keine Sensoren automatisch erkannt.",
+            "no_auto": "Keine zusätzlichen virtuellen Funktionen.",
+            "no_miss": "Keine fehlenden Sensoren!",
+        },
+        "en": {
+            "power": "• Charging Power: extracted from `chargePowerKw` attribute of `{cid}`",
+            "limit": "• HA Charge Limit: auto-provided by EV Cockpit (pauses via `{src}`)",
+            "camp": "• Camping Mode & Climate Timer: managed natively by EV Cockpit (incl. 11% battery cutoff)",
+            "poll": "• AC/DC Polling Interval: dynamic (DC 30s / AC 5m)",
+            "no_det": "No sensors auto-detected.",
+            "no_auto": "None.",
+            "no_miss": "No missing sensors!",
+        },
+        "fr": {
+            "power": "• Puissance de charge : extraite automatiquement de `chargePowerKw` sur `{cid}`",
+            "limit": "• Limite de charge HA : fournie par EV Cockpit (pause via `{src}`)",
+            "camp": "• Mode Camping & Minuterie climatisation : gérés nativement par EV Cockpit",
+            "poll": "• Intervalle AC/DC : dynamique (DC 30 s / AC 5 min)",
+            "no_det": "Aucun capteur détecté automatiquement.",
+            "no_auto": "Aucune fonction virtuelle supplémentaire.",
+            "no_miss": "Aucun capteur manquant !",
+        },
+        "es": {
+            "power": "• Potencia de carga: extraída automáticamente de `chargePowerKw` en `{cid}`",
+            "limit": "• Límite de carga HA: proporcionado por EV Cockpit (pausa mediante `{src}`)",
+            "camp": "• Modo Camping y Temporizador de clima: gestionados nativamente por EV Cockpit",
+            "poll": "• Intervalo AC/DC: dinámico (DC 30 s / AC 5 min)",
+            "no_det": "No se detectaron sensores automáticamente.",
+            "no_auto": "Ninguna.",
+            "no_miss": "¡No faltan sensores!",
+        },
+    }[code]
+
+    caps = compute_capabilities(detected, hass=hass)
+    chg_id = detected.get(SENSOR_CHARGING, "")
+    has_power_attr = charging_entity_has_power_attr(hass, chg_id)
+
+    found_lines: list[str] = []
+    auto_lines: list[str] = []
+    missing_lines: list[str] = []
+
+    for key in SENSOR_KEYS:
+        meta = SENSOR_META[key]
+        label = meta[lbl_key]
+        effect = meta[eff_key]
+        eid = detected.get(key)
+
+        if eid:
+            found_lines.append(f"• {label}: `{eid}`")
+            continue
+
+        if key == SENSOR_POWER and has_power_attr:
+            auto_lines.append(strings["power"].format(cid=chg_id))
+            continue
+
+        if key == SENSOR_CHARGE_LIMIT and caps.get("ha_charge_limit"):
+            pause_src = detected.get(SENSOR_CHARGE_PAUSE) or detected.get(SENSOR_CHARGE_SWITCH)
+            auto_lines.append(strings["limit"].format(src=pause_src))
+            continue
+
+        missing_lines.append(f"• {label} ({effect})")
+
+    if caps.get("camping_mode"):
+        auto_lines.append(strings["camp"])
+    if detected.get(SENSOR_CHARGING):
+        auto_lines.append(strings["poll"])
+
+    detected_str = "\n".join(found_lines) if found_lines else strings["no_det"]
+    auto_str = "\n".join(auto_lines) if auto_lines else strings["no_auto"]
+    missing_str = "\n".join(missing_lines) if missing_lines else strings["no_miss"]
+    return detected_str, auto_str, missing_str

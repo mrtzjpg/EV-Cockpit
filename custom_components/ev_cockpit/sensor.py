@@ -1,0 +1,143 @@
+"""Calculated EV Cockpit sensors (created dynamically based on vehicle capabilities)."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfPower, UnitOfTime
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+from .const import DOMAIN
+from .coordinator import EvCockpitManager
+
+
+@dataclass(frozen=True)
+class EvSensorDesc:
+    key: str
+    role_key: str
+    icon: str
+    unit: str
+    cap_key: str
+    device_class: SensorDeviceClass | None = None
+    state_class: SensorStateClass | None = None
+
+
+SENSOR_DESCRIPTIONS: tuple[EvSensorDesc, ...] = (
+    EvSensorDesc(
+        key="avg_consumption",
+        role_key="consumption_entity",
+        icon="mdi:chart-areaspline",
+        unit="kWh/100km",
+        cap_key="consumption",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    EvSensorDesc(
+        key="cost_per_100km",
+        role_key="cost_per_100km_entity",
+        icon="mdi:cash",
+        unit="€/100km",
+        cap_key="charge",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    EvSensorDesc(
+        key="monthly_cost",
+        role_key="monthly_cost_entity",
+        icon="mdi:cash-multiple",
+        unit="€",
+        cap_key="charge",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    EvSensorDesc(
+        key="time_to_80",
+        role_key="time_to_80_entity",
+        icon="mdi:battery-charging-80",
+        unit=UnitOfTime.MINUTES,
+        cap_key="battery",
+        device_class=SensorDeviceClass.DURATION,
+    ),
+    EvSensorDesc(
+        key="time_to_100",
+        role_key="time_to_100_entity",
+        icon="mdi:battery-charging-100",
+        unit=UnitOfTime.MINUTES,
+        cap_key="battery",
+        device_class=SensorDeviceClass.DURATION,
+    ),
+    EvSensorDesc(
+        key="charge_power",
+        role_key="cockpit_power_entity",
+        icon="mdi:ev-station",
+        unit=UnitOfPower.KILO_WATT,
+        cap_key="charge",
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    mgr: EvCockpitManager = hass.data[DOMAIN]["managers"][entry.entry_id]
+    entities = [
+        EvCockpitSensor(mgr, desc)
+        for desc in SENSOR_DESCRIPTIONS
+        if mgr.capabilities.get(desc.cap_key)
+    ]
+    async_add_entities(entities)
+
+
+class EvCockpitSensor(SensorEntity):
+    """Calculated EV Cockpit metric sensor."""
+
+    _attr_has_entity_name = True
+
+    def __init__(self, manager: EvCockpitManager, desc: EvSensorDesc) -> None:
+        self._mgr = manager
+        self._desc = desc
+        self._attr_unique_id = f"{manager.entry.entry_id}_{desc.key}"
+        self._attr_icon = desc.icon
+        self._attr_device_class = desc.device_class
+        self._attr_state_class = desc.state_class
+        self._attr_device_info = manager.device_info
+
+        is_imp = manager.is_imperial_distance
+        sym = manager.currency_symbol
+
+        if desc.key == "cost_per_100km":
+            self._attr_translation_key = "cost_per_100mi" if is_imp else "cost_per_100km"
+            self._attr_native_unit_of_measurement = f"{sym}/100mi" if is_imp else f"{sym}/100km"
+            if manager.currency_code == "EUR":
+                self._attr_icon = "mdi:currency-eur"
+            elif manager.currency_code == "USD":
+                self._attr_icon = "mdi:currency-usd"
+            elif manager.currency_code == "GBP":
+                self._attr_icon = "mdi:currency-gbp"
+        elif desc.key == "avg_consumption":
+            self._attr_translation_key = desc.key
+            self._attr_native_unit_of_measurement = "mi/kWh" if is_imp else "kWh/100km"
+        elif desc.key == "monthly_cost":
+            self._attr_translation_key = desc.key
+            self._attr_native_unit_of_measurement = sym
+        else:
+            self._attr_translation_key = desc.key
+            self._attr_native_unit_of_measurement = desc.unit
+
+    async def async_added_to_hass(self) -> None:
+        self._mgr.register_helper_entity(self._desc.role_key, self.entity_id)
+        self.async_on_remove(self._mgr.add_listener(self._handle_update))
+        self._handle_update()
+
+    @callback
+    def _handle_update(self) -> None:
+        stats = self._mgr.compute_stats()
+        self._attr_native_value = stats.get(self._desc.key)
+        self.async_write_ha_state()

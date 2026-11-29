@@ -1,0 +1,209 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EV Cockpit · Sélectionner un véhicule",
+        "description": "Sélectionnez votre véhicule dans Home Assistant. Les capteurs compatibles seront détectés automatiquement à l'étape suivante, y compris l'interrogation dynamique AC/DC.",
+        "data": {
+          "vehicle_device_id": "Appareil du véhicule",
+          "name": "Nom d'affichage (optionnel)",
+          "battery_capacity_kwh": "Capacité utile de la batterie",
+          "avg_price_per_kwh": "Tarif d'électricité par défaut",
+          "monthly_abo_cost": "Abonnement de recharge mensuel",
+          "dynamic_charge_polling": "Interrogation dynamique AC/DC des courbes de charge",
+          "dc_poll_interval": "Intervalle DC (charge rapide)",
+          "ac_poll_interval": "Intervalle AC (charge normale)",
+          "driving_polling": "Activer le suivi GPS pendant la conduite",
+          "driving_poll_interval": "Intervalle en conduite (contact mis, 300 s par défaut)"
+        }
+      },
+      "sensors": {
+        "title": "EV Cockpit · Attribution des capteurs ({vehicle_name})",
+        "description": "**{detected_count} capteurs sur {total_count} détectés automatiquement.**\n\n**✅ Détectés automatiquement :**\n{detected_summary}\n\n**✨ Fournis automatiquement par EV Cockpit :**\n{auto_summary}\n\n**⚠️ Non trouvés (assigner manuellement ou laisser vide) :**\n{missing_summary}\n\n*Les fonctions sans capteur assigné sont automatiquement désactivées et masquées sur la carte.*",
+        "data": {
+          "soc_entity": "Niveau de batterie (SoC)",
+          "range_entity": "Autonomie",
+          "odometer_entity": "Compteur kilométrique",
+          "ignition_entity": "État du contact / conduite",
+          "location_entity": "Position / Tracker GPS",
+          "charging_entity": "Statut de charge",
+          "plug_entity": "Statut de la prise",
+          "power_entity": "Puissance de charge (capteur kW/W, optionnel)",
+          "charge_log_entity": "Dernière session de charge / Journal d'énergie",
+          "charge_limit_entity": "Limite de charge native du véhicule (optionnel)",
+          "charge_switch_entity": "Démarrer la charge / Interrupteur",
+          "charge_pause_entity": "Pause / Arrêt de charge (Bouton)",
+          "climate_entity": "Climatisation",
+          "climate_temp_entity": "Température cible",
+          "defrost_front_entity": "Dégivrage pare-brise",
+          "defrost_rear_entity": "Dégivrage lunette arrière",
+          "seat_left_entity": "Siège chauffant avant gauche",
+          "seat_right_entity": "Siège chauffant avant droit",
+          "refresh_entity": "Bouton d'actualisation du véhicule",
+          "image_entity": "Image du véhicule"
+        }
+      },
+      "extras": {
+        "title": "EV Cockpit · ABRP & Météo du soir ({vehicle_name})",
+        "description": "Tous les paramètres de cette page sont **optionnels**.\n\n* **ABRP :** Envoie automatiquement SoC, statut de charge, puissance et GPS vers A Better Routeplanner.\n* **Météo du soir :** Envoie une notification le soir pour proposer le préconditionnement avant votre **heure de départ climatisation** (avec détection auto du gel et des précipitations).",
+        "data": {
+          "abrp_enabled": "Activer la télémétrie ABRP",
+          "abrp_token": "Jeton utilisateur ABRP (ABRP → Live Data → Generic)",
+          "abrp_api_key": "Clé API ABRP (laisser par défaut)",
+          "abrp_interval": "Intervalle d'envoi ABRP",
+          "evening_prompt_enabled": "Activer la vérification météo du soir",
+          "weather_entity": "Entité météo (prévisions horaires)",
+          "notify_service": "Service de notification (ex. notify.mobile_app_...)",
+          "evening_prompt_time": "Heure de la notification du soir",
+          "frost_temp_threshold": "Activer le dégivrage si température ≤",
+          "climate_lead_minutes": "Temps de préchauffage avant le départ",
+          "notification_url": "URL du tableau de bord au clic (optionnel)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ce véhicule est déjà configuré dans EV Cockpit."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "EV Cockpit · Paramètres du véhicule",
+        "description": "Modifiez la capacité, le tarif, les intervalles AC/DC ou relancez la détection des capteurs.",
+        "data": {
+          "name": "Nom d'affichage",
+          "battery_capacity_kwh": "Capacité utile de la batterie",
+          "avg_price_per_kwh": "Tarif d'électricité par défaut",
+          "monthly_abo_cost": "Abonnement de recharge mensuel",
+          "dynamic_charge_polling": "Interrogation dynamique AC/DC des courbes de charge",
+          "dc_poll_interval": "Intervalle DC (charge rapide)",
+          "ac_poll_interval": "Intervalle AC (charge normale)",
+          "rescan_sensors": "Relancer la détection automatique des capteurs",
+          "driving_polling": "Activer le suivi GPS pendant la conduite",
+          "driving_poll_interval": "Intervalle en conduite (contact mis, 300 s par défaut)"
+        }
+      },
+      "sensors": {
+        "title": "EV Cockpit · Modifier les capteurs ({vehicle_name})",
+        "description": "**Actuellement assignés ({detected_count} sur {total_count}) :**\n{detected_summary}\n\n**✨ Fournis automatiquement par EV Cockpit :**\n{auto_summary}\n\n**Non assignés (masqués) :**\n{missing_summary}\n\n*Laisser un champ vide désactive la fonction et la masque sur la carte.*",
+        "data": {
+          "soc_entity": "Niveau de batterie (SoC)",
+          "range_entity": "Autonomie",
+          "odometer_entity": "Compteur kilométrique",
+          "ignition_entity": "État du contact / conduite",
+          "location_entity": "Position / Tracker GPS",
+          "charging_entity": "Statut de charge",
+          "plug_entity": "Statut de la prise",
+          "power_entity": "Puissance de charge (capteur kW/W, optionnel)",
+          "charge_log_entity": "Dernière session de charge / Journal d'énergie",
+          "charge_limit_entity": "Limite de charge native du véhicule (optionnel)",
+          "charge_switch_entity": "Démarrer la charge / Interrupteur",
+          "charge_pause_entity": "Pause / Arrêt de charge (Bouton)",
+          "climate_entity": "Climatisation",
+          "climate_temp_entity": "Température cible",
+          "defrost_front_entity": "Dégivrage pare-brise",
+          "defrost_rear_entity": "Dégivrage lunette arrière",
+          "seat_left_entity": "Siège chauffant avant gauche",
+          "seat_right_entity": "Siège chauffant avant droit",
+          "refresh_entity": "Bouton d'actualisation du véhicule",
+          "image_entity": "Image du véhicule"
+        }
+      },
+      "extras": {
+        "title": "EV Cockpit · ABRP & Météo du soir ({vehicle_name})",
+        "description": "Tous les paramètres de cette page sont **optionnels**.\n\n* **ABRP :** Envoie automatiquement SoC, statut de charge, puissance et GPS vers A Better Routeplanner.\n* **Météo du soir :** Envoie une notification le soir pour proposer le préconditionnement avant votre **heure de départ climatisation**.",
+        "data": {
+          "abrp_enabled": "Activer la télémétrie ABRP",
+          "abrp_token": "Jeton utilisateur ABRP (ABRP → Live Data → Generic)",
+          "abrp_api_key": "Clé API ABRP (laisser par défaut)",
+          "abrp_interval": "Intervalle d'envoi ABRP",
+          "evening_prompt_enabled": "Activer la vérification météo du soir",
+          "weather_entity": "Entité météo (prévisions horaires)",
+          "notify_service": "Service de notification (ex. notify.mobile_app_...)",
+          "evening_prompt_time": "Heure de la notification du soir",
+          "frost_temp_threshold": "Activer le dégivrage si température ≤",
+          "climate_lead_minutes": "Temps de préchauffage avant le départ",
+          "notification_url": "URL du tableau de bord au clic (optionnel)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "avg_consumption": {
+        "name": "Consommation moyenne"
+      },
+      "cost_per_100km": {
+        "name": "Coût aux 100 km"
+      },
+      "cost_per_100mi": {
+        "name": "Coût aux 100 mi"
+      },
+      "monthly_cost": {
+        "name": "Coût mensuel"
+      },
+      "time_to_80": {
+        "name": "Temps jusqu'à 80 %"
+      },
+      "time_to_100": {
+        "name": "Temps jusqu'à 100 %"
+      },
+      "charge_power": {
+        "name": "Puissance de charge"
+      }
+    },
+    "switch": {
+      "camping_mode": {
+        "name": "Mode Camping"
+      },
+      "climate_timer": {
+        "name": "Minuterie climatisation"
+      },
+      "climate_timer_defrost": {
+        "name": "Dégivrage programmé"
+      },
+      "evening_prompt_enabled": {
+        "name": "Vérification météo du soir"
+      },
+      "charge_timer": {
+        "name": "Minuterie de charge"
+      },
+      "ha_charge_limit_active": {
+        "name": "Limite de charge HA active"
+      },
+      "abrp_enabled": {
+        "name": "Télémétrie ABRP"
+      }
+    },
+    "number": {
+      "camping_interval": {
+        "name": "Intervalle redémarrage Camping"
+      },
+      "camping_min_soc": {
+        "name": "Protection batterie Camping"
+      },
+      "climate_timer_temp": {
+        "name": "Température cible programmée"
+      },
+      "ha_charge_limit": {
+        "name": "Limite de charge HA"
+      }
+    },
+    "time": {
+      "climate_departure_time": {
+        "name": "Heure de départ climatisation"
+      },
+      "evening_prompt_time": {
+        "name": "Heure de vérification météo"
+      },
+      "charge_departure_time": {
+        "name": "Heure de départ charge"
+      }
+    },
+    "select": {
+      "climate_timer_seat": {
+        "name": "Siège chauffant programmé"
+      }
+    }
+  }
+}

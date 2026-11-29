@@ -1,0 +1,19 @@
+import_json:
+  name: Import JSON data
+  description: One-time import of existing trip or charging JSON files (e.g. www/ev_trips.json) into EV Cockpit's local storage.
+  fields:
+    entry_id:
+      name: Entry ID (optional)
+      description: Optional – only needed if multiple vehicles are configured.
+      selector:
+        text:
+    trips_path:
+      name: Path to trips JSON
+      example: "www/ev_trips.json"
+      selector:
+        text:
+    charges_path:
+      name: Path to charges JSON
+      example: "www/ev_charges.json"
+      selector:
+        text:

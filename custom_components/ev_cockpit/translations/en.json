@@ -1,0 +1,209 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "EV Cockpit · Select Vehicle",
+        "description": "Select your vehicle device from Home Assistant. Compatible sensors will be auto-detected in the next step, including dynamic AC/DC charging curve polling.",
+        "data": {
+          "vehicle_device_id": "Vehicle Device",
+          "name": "Display Name (optional)",
+          "battery_capacity_kwh": "Usable Battery Capacity",
+          "avg_price_per_kwh": "Default Electricity Price",
+          "monthly_abo_cost": "Monthly Charging Subscription",
+          "dynamic_charge_polling": "Dynamic AC/DC charging curve polling",
+          "dc_poll_interval": "DC polling interval (fast charging)",
+          "ac_poll_interval": "AC polling interval (standard charging)",
+          "driving_polling": "Enable driving polling (GPS waypoints during trips)",
+          "driving_poll_interval": "Driving polling interval (ignition on, default 300 s = 5 min)"
+        }
+      },
+      "sensors": {
+        "title": "EV Cockpit · Sensor Mapping ({vehicle_name})",
+        "description": "**{detected_count} of {total_count} vehicle sensors auto-detected.**\n\n**✅ Auto-matched:**\n{detected_summary}\n\n**✨ Auto-provided by EV Cockpit:**\n{auto_summary}\n\n**⚠️ Not found (assign manually or leave blank):**\n{missing_summary}\n\n*Features without an assigned sensor are automatically disabled, greyed out in the card editor, and hidden from the EV Hero Card.*",
+        "data": {
+          "soc_entity": "Battery State of Charge (SoC)",
+          "range_entity": "Range",
+          "odometer_entity": "Odometer",
+          "ignition_entity": "Ignition / Driving State",
+          "location_entity": "Location / GPS Tracker",
+          "charging_entity": "Charging Status",
+          "plug_entity": "Plug Status",
+          "power_entity": "Charging Power (separate kW/W sensor, optional)",
+          "charge_log_entity": "Last Charging Session / Energy Transfer Log",
+          "charge_limit_entity": "Native Vehicle Charge Limit (optional)",
+          "charge_switch_entity": "Charge Start / Switch",
+          "charge_pause_entity": "Charge Pause / Stop (Button)",
+          "climate_entity": "Climate Control",
+          "climate_temp_entity": "Target Temperature",
+          "defrost_front_entity": "Front Defrost",
+          "defrost_rear_entity": "Rear Defrost",
+          "seat_left_entity": "Front Left Seat Heater",
+          "seat_right_entity": "Front Right Seat Heater",
+          "refresh_entity": "Vehicle Refresh Button",
+          "image_entity": "Vehicle Image"
+        }
+      },
+      "extras": {
+        "title": "EV Cockpit · ABRP & Evening Weather Check ({vehicle_name})",
+        "description": "All settings on this page are **optional**.\n\n* **ABRP:** Automatically sends SoC, charging status, power, and GPS to A Better Routeplanner.\n* **Evening Weather Check:** Sends an actionable push notification in the evening asking whether to precondition your car for your individually configured **Climate Departure Time** (automatically checking tomorrow's forecast for frost or precipitation).",
+        "data": {
+          "abrp_enabled": "Enable ABRP Telemetry Sync",
+          "abrp_token": "ABRP User Token (from ABRP → Live Data → Generic)",
+          "abrp_api_key": "ABRP API Key (keep default)",
+          "abrp_interval": "ABRP Sync Interval",
+          "evening_prompt_enabled": "Enable Evening Weather Check & Preconditioning Prompt",
+          "weather_entity": "Weather Entity (hourly forecast)",
+          "notify_service": "Notification Service (e.g. notify.mobile_app_...)",
+          "evening_prompt_time": "Evening Prompt Time",
+          "frost_temp_threshold": "Auto-enable Defrost at Temperature ≤",
+          "climate_lead_minutes": "Preconditioning Lead Time before Departure",
+          "notification_url": "Dashboard URL on Notification Tap (optional)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This vehicle is already configured in EV Cockpit."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "EV Cockpit · Vehicle Settings",
+        "description": "Update capacity, electricity price, AC/DC polling intervals, or re-scan vehicle sensors.",
+        "data": {
+          "name": "Display Name",
+          "battery_capacity_kwh": "Usable Battery Capacity",
+          "avg_price_per_kwh": "Default Electricity Price",
+          "monthly_abo_cost": "Monthly Charging Subscription",
+          "dynamic_charge_polling": "Dynamic AC/DC charging curve polling",
+          "dc_poll_interval": "DC polling interval (fast charging)",
+          "ac_poll_interval": "AC polling interval (standard charging)",
+          "rescan_sensors": "Re-run automatic sensor discovery",
+          "driving_polling": "Enable driving polling (GPS waypoints during trips)",
+          "driving_poll_interval": "Driving polling interval (ignition on, default 300 s = 5 min)"
+        }
+      },
+      "sensors": {
+        "title": "EV Cockpit · Edit Sensors ({vehicle_name})",
+        "description": "**Currently assigned ({detected_count} of {total_count}):**\n{detected_summary}\n\n**✨ Auto-provided by EV Cockpit:**\n{auto_summary}\n\n**Unassigned (hidden):**\n{missing_summary}\n\n*Leaving a field blank disables the feature and hides it from the EV Hero Card.*",
+        "data": {
+          "soc_entity": "Battery State of Charge (SoC)",
+          "range_entity": "Range",
+          "odometer_entity": "Odometer",
+          "ignition_entity": "Ignition / Driving State",
+          "location_entity": "Location / GPS Tracker",
+          "charging_entity": "Charging Status",
+          "plug_entity": "Plug Status",
+          "power_entity": "Charging Power (separate kW/W sensor, optional)",
+          "charge_log_entity": "Last Charging Session / Energy Transfer Log",
+          "charge_limit_entity": "Native Vehicle Charge Limit (optional)",
+          "charge_switch_entity": "Charge Start / Switch",
+          "charge_pause_entity": "Charge Pause / Stop (Button)",
+          "climate_entity": "Climate Control",
+          "climate_temp_entity": "Target Temperature",
+          "defrost_front_entity": "Front Defrost",
+          "defrost_rear_entity": "Rear Defrost",
+          "seat_left_entity": "Front Left Seat Heater",
+          "seat_right_entity": "Front Right Seat Heater",
+          "refresh_entity": "Vehicle Refresh Button",
+          "image_entity": "Vehicle Image"
+        }
+      },
+      "extras": {
+        "title": "EV Cockpit · ABRP & Evening Weather Check ({vehicle_name})",
+        "description": "All settings on this page are **optional**.\n\n* **ABRP:** Automatically sends SoC, charging status, power, and GPS to A Better Routeplanner.\n* **Evening Weather Check:** Sends an actionable push notification in the evening asking whether to precondition your car for your individually configured **Climate Departure Time** (automatically checking tomorrow's forecast for frost or precipitation).",
+        "data": {
+          "abrp_enabled": "Enable ABRP Telemetry Sync",
+          "abrp_token": "ABRP User Token (from ABRP → Live Data → Generic)",
+          "abrp_api_key": "ABRP API Key (keep default)",
+          "abrp_interval": "ABRP Sync Interval",
+          "evening_prompt_enabled": "Enable Evening Weather Check & Preconditioning Prompt",
+          "weather_entity": "Weather Entity (hourly forecast)",
+          "notify_service": "Notification Service (e.g. notify.mobile_app_...)",
+          "evening_prompt_time": "Evening Prompt Time",
+          "frost_temp_threshold": "Auto-enable Defrost at Temperature ≤",
+          "climate_lead_minutes": "Preconditioning Lead Time before Departure",
+          "notification_url": "Dashboard URL on Notification Tap (optional)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "avg_consumption": {
+        "name": "Average Consumption"
+      },
+      "cost_per_100km": {
+        "name": "Cost per 100 km"
+      },
+      "cost_per_100mi": {
+        "name": "Cost per 100 mi"
+      },
+      "monthly_cost": {
+        "name": "Monthly Cost"
+      },
+      "time_to_80": {
+        "name": "Time to 80%"
+      },
+      "time_to_100": {
+        "name": "Time to 100%"
+      },
+      "charge_power": {
+        "name": "Charging Power"
+      }
+    },
+    "switch": {
+      "camping_mode": {
+        "name": "Camping Mode"
+      },
+      "climate_timer": {
+        "name": "Climate Departure Timer"
+      },
+      "climate_timer_defrost": {
+        "name": "Climate Timer Defrost"
+      },
+      "evening_prompt_enabled": {
+        "name": "Evening Weather Check"
+      },
+      "charge_timer": {
+        "name": "Charge Departure Timer"
+      },
+      "ha_charge_limit_active": {
+        "name": "HA Charge Limit Active"
+      },
+      "abrp_enabled": {
+        "name": "ABRP Telemetry"
+      }
+    },
+    "number": {
+      "camping_interval": {
+        "name": "Camping Restart Interval"
+      },
+      "camping_min_soc": {
+        "name": "Camping Battery Protection"
+      },
+      "climate_timer_temp": {
+        "name": "Climate Timer Target Temperature"
+      },
+      "ha_charge_limit": {
+        "name": "HA Charge Limit"
+      }
+    },
+    "time": {
+      "climate_departure_time": {
+        "name": "Climate Departure Time"
+      },
+      "evening_prompt_time": {
+        "name": "Evening Check Time"
+      },
+      "charge_departure_time": {
+        "name": "Charge Departure Time"
+      }
+    },
+    "select": {
+      "climate_timer_seat": {
+        "name": "Climate Timer Seat Heater"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "domain": "ev_cockpit",
+  "name": "EV Cockpit",
+  "codeowners": [
+    "@moritz-krautwasser"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "frontend"
+  ],
+  "documentation": "https://github.com/YOUR_USERNAME/ha-ev-cockpit",
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/YOUR_USERNAME/ha-ev-cockpit/issues",
+  "requirements": [],
+  "version": "0.4.0"
+}
