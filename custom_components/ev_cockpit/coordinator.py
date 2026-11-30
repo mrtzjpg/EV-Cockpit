@@ -313,20 +313,27 @@ class EvCockpitManager:
         if self._init_sub_soc():
             await self.storage.async_save()
 
-        # Sync config/options values for ABRP & Evening Prompt into persistent settings
+        # Sync config/options values for ABRP & Evening Prompt ONLY when they changed in OptionsFlow
+        # (never overwrite runtime Switch/Time entity changes on HA restart or integration update)
         dirty = False
-        if self.has_abrp_config and self.storage.settings.get("abrp_enabled") != self._cfg_abrp_enabled:
+        if self.has_abrp_config and self.storage.settings.get("cfg_synced_abrp_enabled") != self._cfg_abrp_enabled:
             self.storage.settings["abrp_enabled"] = self._cfg_abrp_enabled
+            self.storage.settings["cfg_synced_abrp_enabled"] = self._cfg_abrp_enabled
             dirty = True
         if self.has_evening_prompt_config:
-            if self.storage.settings.get("evening_prompt_enabled") != self._cfg_evening_enabled:
+            if self.storage.settings.get("cfg_synced_evening_enabled") != self._cfg_evening_enabled:
                 self.storage.settings["evening_prompt_enabled"] = self._cfg_evening_enabled
+                self.storage.settings["cfg_synced_evening_enabled"] = self._cfg_evening_enabled
                 dirty = True
-            if self._cfg_evening_time and self.storage.settings.get("evening_prompt_time") != self._cfg_evening_time:
+            if self._cfg_evening_time and self.storage.settings.get("cfg_synced_evening_time") != self._cfg_evening_time:
                 self.storage.settings["evening_prompt_time"] = self._cfg_evening_time
+                self.storage.settings["cfg_synced_evening_time"] = self._cfg_evening_time
                 dirty = True
         if dirty:
             await self.storage.async_save()
+
+        # Recompute active monthly subscription cost from persisted abos so sensors survive restarts
+        self.monthly_abo_cost = self.compute_active_monthly_abo_cost()
 
         # Import initial charge log entry if storage is still empty
         init_log = self.extract_charge_log_entry()
@@ -381,10 +388,13 @@ class EvCockpitManager:
                 )
             )
 
+        # Restore in-progress charging session or trip saved before HA restart/update
+        await self._async_restore_active_sessions()
+
         if self.is_charging():
             self._on_charge_or_soc_change()
 
-        if self.is_ignition_on():
+        if self.is_ignition_on() and self._active_trip is None:
             self._start_trip()
 
         if self.capabilities.get("camping_mode") and self.storage.settings.get("camping_mode"):
@@ -396,8 +406,78 @@ class EvCockpitManager:
         elif self._has_unnamed_trips():
             self.schedule_trip_name_refresh(force=False)
 
+    async def _async_restore_active_sessions(self) -> None:
+        """Restore an active charging session or trip persisted prior to a restart/update."""
+        now_ts = dt_util.now().timestamp()
+        dirty = False
+
+        saved_charge = self.storage.settings.get("active_charge")
+        if isinstance(saved_charge, dict) and _safe_float(saved_charge.get("start_ts")) is not None:
+            age_s = now_ts - float(saved_charge["start_ts"])
+            if 0.0 <= age_s <= 24 * 3600:
+                if self.is_charging():
+                    self._active_charge = dict(saved_charge)
+                    self._accumulate_active_charge_cost(now_ts)
+                    if self.dynamic_charge_polling:
+                        self._start_charge_polling_loop()
+                    _LOGGER.info("EV Cockpit (%s): restored ongoing charging session after restart", self.vehicle_name)
+                else:
+                    # Charging finished while HA was restarting -> finalize & persist so data is not lost
+                    self.storage.settings["active_charge"] = None
+                    dirty = True
+                    await self._finish_charge(dict(saved_charge))
+                    _LOGGER.info("EV Cockpit (%s): finalized charging session that ended during restart", self.vehicle_name)
+            else:
+                self.storage.settings["active_charge"] = None
+                dirty = True
+
+        saved_trip = self.storage.settings.get("active_trip")
+        if isinstance(saved_trip, dict) and _safe_float(saved_trip.get("start_ts")) is not None:
+            age_s = now_ts - float(saved_trip["start_ts"])
+            if 0.0 <= age_s <= 12 * 3600:
+                self._active_trip = dict(saved_trip)
+                if self.is_ignition_on():
+                    if self.driving_polling:
+                        self._start_drive_polling_loop()
+                    _LOGGER.info("EV Cockpit (%s): restored ongoing trip after restart", self.vehicle_name)
+                else:
+                    # Ignition turned off while HA was restarting -> finalize saved trip
+                    self.storage.settings["active_trip"] = None
+                    dirty = True
+                    await self._finish_trip()
+                    _LOGGER.info("EV Cockpit (%s): finalized trip that ended during restart", self.vehicle_name)
+            else:
+                self.storage.settings["active_trip"] = None
+                dirty = True
+
+        if dirty:
+            await self.storage.async_save()
+
+    def _sync_active_sessions_to_storage(self) -> bool:
+        """Mirror current in-memory active_trip / active_charge into storage.settings."""
+        cur_trip = dict(self._active_trip) if isinstance(self._active_trip, dict) else None
+        cur_charge = dict(self._active_charge) if isinstance(self._active_charge, dict) else None
+        changed = (
+            self.storage.settings.get("active_trip") != cur_trip
+            or self.storage.settings.get("active_charge") != cur_charge
+        )
+        if changed:
+            self.storage.settings["active_trip"] = cur_trip
+            self.storage.settings["active_charge"] = cur_charge
+        return changed
+
     async def async_stop(self) -> None:
-        """Clean up all listeners and background tasks."""
+        """Clean up all listeners and background tasks, persisting active sessions."""
+        if self._active_charge is not None:
+            try:
+                self._accumulate_active_charge_cost()
+            except Exception:
+                pass
+        if self._sync_active_sessions_to_storage():
+            try:
+                await self.storage.async_save()
+            except Exception:
+                _LOGGER.debug("EV Cockpit (%s): failed saving active sessions on stop", self.vehicle_name)
         for unsub in self._unsubs:
             try:
                 unsub()
@@ -2900,7 +2980,7 @@ class EvCockpitManager:
 
         now_ym = dt_util.now().strftime("%Y-%m")
         month_cost = sum(float(c.get("cost", 0)) for c in charges if str(c.get("date", "")).startswith(now_ym))
-        month_cost += self.monthly_abo_cost
+        month_cost += self.compute_active_monthly_abo_cost(now_ym)
 
         sub_soc_val = self.get_sub_soc()
         soc = sub_soc_val if sub_soc_val is not None else (self.get_sensor_float(SENSOR_SOC) or 0.0)
@@ -2930,7 +3010,17 @@ class EvCockpitManager:
         avail_kwh = max(0.0, ((soc - v2x_min_soc) / 100.0) * self.battery_capacity_kwh)
         v2x_rem_min = int(round((avail_kwh / v2x_kw) * 60.0)) if (self.is_v2x_discharging() and v2x_kw > 0.05) else 0
         v2x_total_kwh = sum(float(s.get("kwh") or 0.0) for s in self.storage.v2x_sessions)
-        v2x_savings = round(v2x_total_kwh * max(0.0, 0.32 - avg_price), 2)
+        grid_p = self.get_home_tariff_price() if self.has_home_tariff_config else None
+        ref_grid_p = grid_p if (grid_p is not None and grid_p > 0) else 0.32
+        stored_v2x_sav = sum(
+            float(s.get("savings"))
+            for s in self.storage.v2x_sessions
+            if _safe_float(s.get("savings")) is not None
+        )
+        v2x_savings = round(
+            stored_v2x_sav if stored_v2x_sav > 0 else v2x_total_kwh * max(0.0, ref_grid_p - avg_price),
+            2,
+        )
 
         return {
             "avg_consumption": disp_cons,
@@ -3133,6 +3223,9 @@ class EvCockpitManager:
         self._drive_poll_task = None
         trip = self._active_trip
         self._active_trip = None
+        if self.storage.settings.get("active_trip") is not None:
+            self.storage.settings["active_trip"] = None
+            await self.storage.async_save()
         if not trip:
             return
 
@@ -3487,6 +3580,8 @@ class EvCockpitManager:
 
     def _should_auto_merge_pair(self, prev_trip: dict[str, Any], next_trip: dict[str, Any]) -> bool:
         """Option A: Automatically link two sequential legs when a charging session took place during the stop."""
+        if prev_trip.get("noAutoMerge") or next_trip.get("noAutoMerge"):
+            return False
         prev_km = float(prev_trip.get("km") or 0.0)
         next_km = float(next_trip.get("km") or 0.0)
         if prev_km < 15.0 or next_km < 10.0:
@@ -3576,6 +3671,7 @@ class EvCockpitManager:
         restored: list[dict[str, Any]] = []
         for leg in target["legs"]:
             leg_copy = dict(leg)
+            leg_copy["noAutoMerge"] = True
             leg_copy["roadClassBreakdown"] = self._estimate_road_class_breakdown(leg_copy)
             restored.append(leg_copy)
         ok = await self.storage.async_unmerge_trip(tid, restored)
@@ -3600,6 +3696,53 @@ class EvCockpitManager:
             return f"{ny:04d}-{nm:02d}-{min(d, max_d):02d}"
         except Exception:
             return iso_date
+
+    def compute_active_monthly_abo_cost(self, target_ym: str | None = None) -> float:
+        """Compute recurring / month-specific subscription cost from persisted abos (survives restarts)."""
+        abos = self.storage.settings.get("abos")
+        if not isinstance(abos, list) or not abos:
+            return max(0.0, round(float(self.monthly_abo_cost or 0.0), 2))
+        today_iso = dt_util.now().strftime("%Y-%m-%d")
+        total = 0.0
+        for abo in abos:
+            if not isinstance(abo, dict):
+                continue
+            try:
+                amount = float(abo.get("amount") if abo.get("amount") is not None else abo.get("monthly") or 0.0)
+            except (TypeError, ValueError):
+                amount = 0.0
+            if amount <= 0.0:
+                continue
+            btype = str(abo.get("billingType") or "recurring").lower()
+            start_d = str(abo.get("startDate") or "")[:10]
+            if len(start_d) != 10:
+                continue
+            end_d = str(abo.get("endDate") or "")[:10]
+            if target_ym:
+                if btype == "once":
+                    if start_d <= today_iso and start_d.startswith(target_ym):
+                        total += amount
+                else:
+                    if start_d > today_iso:
+                        continue
+                    eff_end = end_d if (len(end_d) == 10 and end_d < today_iso) else today_iso
+                    cur = start_d
+                    guard = 0
+                    while cur <= eff_end and guard < 600:
+                        guard += 1
+                        if cur.startswith(target_ym):
+                            total += amount
+                        cur = self._add_months_iso_str(cur, 1)
+            else:
+                # Active monthly run-rate (ongoing recurring subscriptions)
+                if btype != "recurring":
+                    continue
+                if start_d > today_iso:
+                    continue
+                if len(end_d) == 10 and end_d < today_iso:
+                    continue
+                total += amount
+        return round(total, 2)
 
     def _compute_charge_abo_allocations(self) -> dict[str, float]:
         """Allocate one-time and recurring charging subscriptions to matching charges in their active window."""
@@ -4201,6 +4344,9 @@ class EvCockpitManager:
         kwh = round(max(0.0, d_soc / 100.0 * self.battery_capacity_kwh), 1)
         if kwh <= 0 and avg_kw > 0 and dur_min >= 2:
             kwh = round(avg_kw * (dur_min / 60.0), 1)
+        if self.storage.settings.get("active_charge") is not None:
+            self.storage.settings["active_charge"] = None
+            await self.storage.async_save()
         if kwh < 1.0 and d_soc < 2:
             return
 
@@ -4417,10 +4563,13 @@ class EvCockpitManager:
         today_str = local_now.strftime("%Y-%m-%d")
         soc = self.get_sensor_float(SENSOR_SOC)
 
-        # 0. Minute-precision time-weighted cost integration during active charging
+        # 0. Minute-precision time-weighted cost integration & periodic checkpointing of active sessions
         if self._active_charge is not None and self.is_charging():
             self._accumulate_active_charge_cost(now.timestamp())
             self.notify_listeners()
+        if (self._active_charge is not None or self._active_trip is not None) and (local_now.minute % 2 == 0):
+            if self._sync_active_sessions_to_storage():
+                await self.storage.async_save()
 
         # 1. Evening weather check prompt (at user's configured evening_prompt_time)
         if (
@@ -4518,7 +4667,7 @@ class EvCockpitManager:
             "settings": {
                 "battery_capacity_kwh": self.battery_capacity_kwh,
                 "avg_price_per_kwh": self.avg_price_per_kwh,
-                "monthly_abo_cost": self.monthly_abo_cost,
+                "monthly_abo_cost": self.compute_active_monthly_abo_cost(),
                 "abos": list(self.storage.settings.get("abos") or []),
                 "dynamic_charge_polling": self.dynamic_charge_polling,
                 "dc_poll_interval": self.dc_poll_interval,

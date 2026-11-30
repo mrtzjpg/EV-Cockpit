@@ -1971,7 +1971,14 @@
       this._activeBarIdx = null;
       this._activeChargeBarIdx = null;
       this._activeConsTrendIdx = null;
-      this._localChargeLimit = 80;
+      this._localChargeLimit = (() => {
+        try {
+          const saved = parseInt(localStorage.getItem("ev_hero_local_limit_v1") || "", 10);
+          return Number.isFinite(saved) && saved >= 20 && saved <= 100 ? saved : 80;
+        } catch {
+          return 80;
+        }
+      })();
       this._chargeCostOverrides = this._loadLocalCache("ev_hero_charge_costs_v1");
       this._abos = null;
       this._aboFormType = "recurring"; // recurring | once
@@ -2673,11 +2680,7 @@
         });
 
         this._integrationEntry = data || matched;
-        try {
-          if (localStorage.getItem("ev_hero_abos_v1") === null) this._abos = null;
-        } catch {
-          this._abos = null;
-        }
+        this._syncAbosWithBackend(this._integrationEntry);
         this._integrationEntities = {
           ...(data?.sensors || {}),
           ...(data?.helper_entities || {}),
@@ -3885,23 +3888,75 @@
       };
     }
 
+    _abosStorageKey() {
+      const eid = this._integrationEntry?.entry_id || this._config.entry_id || "";
+      return eid ? `ev_hero_abos_v1_${eid}` : "ev_hero_abos_v1";
+    }
+
+    _readLocalAbos(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return null;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return null;
+        return parsed
+          .filter((a) => a && Number.isFinite(Number(a.amount ?? a.monthly)) && Number(a.amount ?? a.monthly) >= 0)
+          .map((a, idx) => this._normalizeAbo(a, idx));
+      } catch {
+        return null;
+      }
+    }
+
+    _syncAbosWithBackend(entry) {
+      const intAbos = entry?.settings?.abos;
+      if (!Array.isArray(intAbos)) {
+        this._abos = null;
+        return;
+      }
+      const key = this._abosStorageKey();
+      if (intAbos.length > 0) {
+        // Backend .storage is authoritative when present
+        this._abos = intAbos.map((a, idx) => this._normalizeAbo(a, idx));
+        try {
+          localStorage.setItem(key, JSON.stringify(this._abos));
+        } catch {}
+        return;
+      }
+      // Backend has no abos yet: migrate legacy browser-only abos once so updates never drop them
+      const localEntry = this._readLocalAbos(key);
+      const localLegacy = key !== "ev_hero_abos_v1" ? this._readLocalAbos("ev_hero_abos_v1") : null;
+      const toMigrate = (localEntry && localEntry.length) ? localEntry : (localLegacy && localLegacy.length ? localLegacy : null);
+      if (toMigrate && toMigrate.length && !this._abosMigratedToBackend) {
+        this._abosMigratedToBackend = true;
+        this._abos = toMigrate;
+        this._persistAbos();
+        return;
+      }
+      this._abos = [];
+      try {
+        localStorage.setItem(key, "[]");
+      } catch {}
+    }
+
     _ensureAbosLoaded() {
       if (Array.isArray(this._abos)) return this._abos;
-      try {
-        const raw = localStorage.getItem("ev_hero_abos_v1");
-        if (raw !== null) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            this._abos = parsed
-              .filter((a) => a && Number.isFinite(Number(a.amount ?? a.monthly)) && Number(a.amount ?? a.monthly) >= 0)
-              .map((a, idx) => this._normalizeAbo(a, idx));
-            return this._abos;
-          }
-        }
-      } catch {}
       const intAbos = this._integrationEntry?.settings?.abos;
-      if (Array.isArray(intAbos) && intAbos.length) {
-        this._abos = intAbos.map((a, idx) => this._normalizeAbo(a, idx));
+      if (Array.isArray(intAbos)) {
+        if (intAbos.length) {
+          this._abos = intAbos.map((a, idx) => this._normalizeAbo(a, idx));
+          return this._abos;
+        }
+        const localScoped = this._readLocalAbos(this._abosStorageKey()) || this._readLocalAbos("ev_hero_abos_v1");
+        if (localScoped && localScoped.length) {
+          this._abos = localScoped;
+          return this._abos;
+        }
+        this._abos = [];
+        return this._abos;
+      }
+      const localFallback = this._readLocalAbos(this._abosStorageKey()) || this._readLocalAbos("ev_hero_abos_v1");
+      if (localFallback !== null) {
+        this._abos = localFallback;
         return this._abos;
       }
       const cfgVal = Number(this._config.monthly_abo_cost) || 0;
@@ -3915,19 +3970,33 @@
     }
 
     _persistAbos() {
+      const cleanList = Array.isArray(this._abos) ? this._abos : [];
       try {
-        localStorage.setItem("ev_hero_abos_v1", JSON.stringify(this._abos || []));
+        localStorage.setItem(this._abosStorageKey(), JSON.stringify(cleanList));
       } catch {}
+      if (this._integrationEntry?.settings) {
+        this._integrationEntry.settings.abos = cleanList.map((a) => ({ ...a }));
+      }
       if (this._hass && typeof this._hass.callWS === "function") {
         this._hass
           .callWS({
             type: "ev_cockpit/save_abos",
             entry_id: this._integrationEntry?.entry_id || this._config.entry_id || "",
-            abos: this._abos || [],
+            abos: cleanList,
             monthly_abo_cost: this._getActiveMonthlyAbo(),
             total_abo_cost: this._getTotalAccruedAboCost(),
           })
-          .catch(() => {});
+          .then((res) => {
+            if (res && Array.isArray(res.trips) && this._integrationEntry) {
+              this._integrationTrips = res.trips.map((r) => this._normalizeTrip(r)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+              this._rebuildMergedData();
+              this._updateValues();
+              this._renderOpenSheets();
+            }
+          })
+          .catch((err) => {
+            console.warn("[ev-hero-card] save_abos failed:", err);
+          });
       }
     }
 
@@ -4169,13 +4238,22 @@
           .callWS({
             type: "ev_cockpit/update_charge_cost",
             entry_id: this._integrationEntry?.entry_id || this._config.entry_id || "",
+            charge_id: String(charge.id || charge.ts || ""),
             charge_key: key,
             date: charge.date,
             time: charge.time,
             kwh: charge.kwh,
             cost: rounded,
           })
-          .catch(() => {});
+          .then((res) => {
+            if (res?.updated) {
+              delete this._chargeCostOverrides[key];
+              this._saveLocalCache("ev_hero_charge_costs_v1", this._chargeCostOverrides, 500);
+            }
+          })
+          .catch((err) => {
+            console.warn("[ev-hero-card] update_charge_cost failed:", err);
+          });
       }
       this._updateValues();
       this._renderOpenSheets();
@@ -4343,7 +4421,9 @@
 
       const location = row.location || row.ort || row.cpo || row.anbieter || row.station || row.tarif || "Ladestation";
       const avgTariffRaw = parseFloat(row.avgTariff ?? row.avg_tariff);
+      const rawId = row.id ?? (ts > 0 ? String(ts) : "");
       return {
+        id: String(rawId || ""),
         date: date || toIsoDate(new Date()),
         time: time || "",
         ts,
@@ -4614,9 +4694,11 @@
       this._charges.forEach((c, idx) => {
         c._idx = idx;
         const ck = this._chargeCostKey(c);
-        if (Object.prototype.hasOwnProperty.call(this._chargeCostOverrides, ck)) {
-          c.cost = this._chargeCostOverrides[ck];
-          c.costManual = true;
+        if (this._chargesSource !== "integration" || !c.costManual) {
+          if (Object.prototype.hasOwnProperty.call(this._chargeCostOverrides, ck)) {
+            c.cost = this._chargeCostOverrides[ck];
+            c.costManual = true;
+          }
         }
       });
 
@@ -8530,7 +8612,7 @@
     _renderOpenSheets() {
       const verBadgeEl = this.shadowRoot?.getElementById("ev-card-ver-badge");
       if (verBadgeEl) {
-        const repVer = this._integrationEntry?.version || this._integrationEntry?.sw_version || "v0.5.1-17";
+        const repVer = this._integrationEntry?.version || this._integrationEntry?.sw_version || "v0.5.2";
         verBadgeEl.textContent = String(repVer).startsWith("v") ? String(repVer) : `v${repVer}`;
       }
 
@@ -11659,7 +11741,7 @@
                   </div>
                 </button>
               </div>
-                        <span class="ev-card-ver-badge" id="ev-card-ver-badge">v0.5.1-17</span>
+                        <span class="ev-card-ver-badge" id="ev-card-ver-badge">v0.5.2</span>
           </div>
           </div>
 
@@ -12651,6 +12733,7 @@
       limitSlider.addEventListener("change", () => {
         const snapped = this._snapLimit(limitSlider.value);
         this._localChargeLimit = snapped;
+        try { localStorage.setItem("ev_hero_local_limit_v1", String(snapped)); } catch {}
         const limitId = this._eff("charge_limit_entity");
         if (limitId && (limitId.startsWith("number.") || limitId.startsWith("input_number."))) {
           this._setNumberEntity(limitId, snapped);
@@ -12662,6 +12745,7 @@
         btn.addEventListener("click", () => {
           const val = this._snapLimit(btn.dataset.limit);
           this._localChargeLimit = val;
+          try { localStorage.setItem("ev_hero_local_limit_v1", String(val)); } catch {}
           limitSlider.value = String(val);
           root.getElementById("sh-limit-val").textContent = `${val} %`;
           this._paintLimitSlider(limitSlider, val);

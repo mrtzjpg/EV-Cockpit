@@ -4,10 +4,10 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 DATA_SCHEMA_VERSION = 3
 CALC_ENGINE_VERSION = 7
-FRONTEND_CACHE_BUST = "0.5.1"
+FRONTEND_CACHE_BUST = "0.5.2"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"

@@ -111,6 +111,7 @@ async def ws_update_charge(
     {
         vol.Required("type"): "ev_cockpit/update_charge_cost",
         vol.Optional("entry_id", default=""): str,
+        vol.Optional("charge_id", default=""): str,
         vol.Optional("charge_key", default=""): str,
         vol.Required("date"): str,
         vol.Optional("time", default=""): str,
@@ -128,12 +129,20 @@ async def ws_update_charge_cost(
     if not mgr:
         connection.send_error(msg["id"], "not_found", "Entry not found")
         return
-    ok = await mgr.storage.async_update_charge_by_match(
-        date=msg["date"],
-        time=msg.get("time", ""),
-        kwh=float(msg["kwh"]),
-        cost=float(msg["cost"]),
-    )
+    ok = False
+    charge_id = str(msg.get("charge_id") or "").strip()
+    if charge_id:
+        ok = await mgr.storage.async_update_charge(
+            charge_id=charge_id,
+            cost=float(msg["cost"]),
+        )
+    if not ok:
+        ok = await mgr.storage.async_update_charge_by_match(
+            date=msg["date"],
+            time=msg.get("time", ""),
+            kwh=float(msg["kwh"]),
+            cost=float(msg["cost"]),
+        )
     if ok:
         await mgr.async_recompute_cost_ledger()
     connection.send_result(msg["id"], {"updated": ok})
@@ -159,8 +168,7 @@ async def ws_save_abos(
         connection.send_error(msg["id"], "not_found", "Entry not found")
         return
     await mgr.storage.async_set_setting("abos", list(msg["abos"]))
-    if msg.get("monthly_abo_cost") is not None:
-        mgr.monthly_abo_cost = max(0.0, round(float(msg["monthly_abo_cost"]), 2))
+    mgr.monthly_abo_cost = mgr.compute_active_monthly_abo_cost()
     await mgr.async_recompute_cost_ledger()
     connection.send_result(msg["id"], {"saved": True, "abos": mgr.storage.settings.get("abos", []), "trips": mgr.storage.trips})
 

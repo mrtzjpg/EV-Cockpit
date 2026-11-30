@@ -50,6 +50,11 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "calc_engine_version": 0,
     "last_battery_capacity_kwh": 0.0,
     "geo_cache": {},
+    "active_trip": None,
+    "active_charge": None,
+    "cfg_synced_abrp_enabled": None,
+    "cfg_synced_evening_enabled": None,
+    "cfg_synced_evening_time": None,
 }
 
 
@@ -136,6 +141,7 @@ class EvCockpitStorage:
             if str(item.get("id") or item.get("ts") or "") == str(charge_id):
                 if cost is not None:
                     item["cost"] = round(float(cost), 2)
+                    item["costManual"] = True
                 if location is not None:
                     item["location"] = str(location).strip() or item.get("location", "Ladestation")
                 await self.async_save()
