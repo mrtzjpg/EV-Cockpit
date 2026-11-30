@@ -40,12 +40,17 @@
           "seat_left_entity": "Front Left Seat Heater",
           "seat_right_entity": "Front Right Seat Heater",
           "refresh_entity": "Vehicle Refresh Button",
-          "image_entity": "Vehicle Image"
+          "image_entity": "Vehicle Image",
+          "v2x_status_entity": "V2L / V2X Discharge Status",
+          "v2x_power_entity": "V2L / V2X Discharge Power",
+          "v2x_energy_entity": "V2L / V2X Discharge Energy Counter",
+          "v2x_limit_entity": "V2L / V2X Minimum SoC Limit",
+          "battery_cycles_entity": "Battery Cycles (Vehicle Sensor)"
         }
       },
       "extras": {
-        "title": "EV Cockpit · ABRP & Evening Weather Check ({vehicle_name})",
-        "description": "All settings on this page are **optional**.\n\n* **ABRP:** Automatically sends SoC, charging status, power, and GPS to A Better Routeplanner.\n* **Evening Weather Check:** Sends an actionable push notification in the evening asking whether to precondition your car for your individually configured **Climate Departure Time** (automatically checking tomorrow's forecast for frost or precipitation).",
+        "title": "EV Cockpit · ABRP, Weather Check & Home Tariff ({vehicle_name})",
+        "description": "All settings on this page are **optional**.\n\n* **ABRP:** Automatically sends SoC, charging state, power and GPS to A Better Routeplanner.\n* **Evening Weather Check:** Sends an evening push notification asking whether to precondition before your **Climate Departure Time**.\n* **Dynamic Home Tariff:** Automatically calculates time-weighted charging costs at home from any HA electricity price sensor (e.g. Tibber, EPEX Spot, Octopus, Nordpool, Amber or template) — optionally with wallbox meter & cheapest-window departure charging.",
         "data": {
           "abrp_enabled": "Enable ABRP Telemetry Sync",
           "abrp_token": "ABRP User Token (from ABRP → Live Data → Generic)",
@@ -57,7 +62,13 @@
           "evening_prompt_time": "Evening Prompt Time",
           "frost_temp_threshold": "Auto-enable Defrost at Temperature ≤",
           "climate_lead_minutes": "Preconditioning Lead Time before Departure",
-          "notification_url": "Dashboard URL on Notification Tap (optional)"
+          "notification_url": "Dashboard URL on Notification Tap (optional)",
+          "home_tariff_entity": "Dynamic home electricity tariff (any HA price sensor)",
+          "home_tariff_surcharge": "Tariff surcharge / grid fees (optional, 0 if sensor is gross price)",
+          "home_wallbox_power_entity": "Wallbox power sensor (optional, for accurate live cost & no-GPS garages)",
+          "home_wallbox_energy_entity": "Wallbox energy meter (optional, for exact billed gross kWh)",
+          "home_zone_entity": "Home zone (default: zone.home)",
+          "home_smart_charge_enabled": "Use cheapest price window for charge departure timer (if forecast available)"
         }
       }
     },
@@ -106,12 +117,17 @@
           "seat_left_entity": "Front Left Seat Heater",
           "seat_right_entity": "Front Right Seat Heater",
           "refresh_entity": "Vehicle Refresh Button",
-          "image_entity": "Vehicle Image"
+          "image_entity": "Vehicle Image",
+          "v2x_status_entity": "V2L / V2X Discharge Status",
+          "v2x_power_entity": "V2L / V2X Discharge Power",
+          "v2x_energy_entity": "V2L / V2X Discharge Energy Counter",
+          "v2x_limit_entity": "V2L / V2X Minimum SoC Limit",
+          "battery_cycles_entity": "Battery Cycles (Vehicle Sensor)"
         }
       },
       "extras": {
-        "title": "EV Cockpit · ABRP & Evening Weather Check ({vehicle_name})",
-        "description": "All settings on this page are **optional**.\n\n* **ABRP:** Automatically sends SoC, charging status, power, and GPS to A Better Routeplanner.\n* **Evening Weather Check:** Sends an actionable push notification in the evening asking whether to precondition your car for your individually configured **Climate Departure Time** (automatically checking tomorrow's forecast for frost or precipitation).",
+        "title": "EV Cockpit · ABRP, Weather Check & Home Tariff ({vehicle_name})",
+        "description": "All settings on this page are **optional**.\n\n* **ABRP:** Automatically sends SoC, charging state, power and GPS to A Better Routeplanner.\n* **Evening Weather Check:** Sends an evening push notification asking whether to precondition before your **Climate Departure Time**.\n* **Dynamic Home Tariff:** Automatically calculates time-weighted charging costs at home from any HA electricity price sensor (e.g. Tibber, EPEX Spot, Octopus, Nordpool, Amber or template) — optionally with wallbox meter & cheapest-window departure charging.",
         "data": {
           "abrp_enabled": "Enable ABRP Telemetry Sync",
           "abrp_token": "ABRP User Token (from ABRP → Live Data → Generic)",
@@ -123,7 +139,13 @@
           "evening_prompt_time": "Evening Prompt Time",
           "frost_temp_threshold": "Auto-enable Defrost at Temperature ≤",
           "climate_lead_minutes": "Preconditioning Lead Time before Departure",
-          "notification_url": "Dashboard URL on Notification Tap (optional)"
+          "notification_url": "Dashboard URL on Notification Tap (optional)",
+          "home_tariff_entity": "Dynamic home electricity tariff (any HA price sensor)",
+          "home_tariff_surcharge": "Tariff surcharge / grid fees (optional, 0 if sensor is gross price)",
+          "home_wallbox_power_entity": "Wallbox power sensor (optional, for accurate live cost & no-GPS garages)",
+          "home_wallbox_energy_entity": "Wallbox energy meter (optional, for exact billed gross kWh)",
+          "home_zone_entity": "Home zone (default: zone.home)",
+          "home_smart_charge_enabled": "Use cheapest price window for charge departure timer (if forecast available)"
         }
       }
     }
@@ -150,6 +172,27 @@
       },
       "charge_power": {
         "name": "Charging Power"
+      },
+      "sub_soc": {
+        "name": "Battery State of Charge (Estimated)"
+      },
+      "battery_cycles": {
+        "name": "Battery Cycles"
+      },
+      "v2x_power_kw": {
+        "name": "V2X Discharge Power"
+      },
+      "v2x_energy_kwh": {
+        "name": "V2X Discharged Energy"
+      },
+      "v2x_remaining_minutes": {
+        "name": "V2X Remaining Runtime"
+      },
+      "v2x_savings": {
+        "name": "V2X Savings"
+      },
+      "home_tariff_price": {
+        "name": "Home Electricity Price (Effective)"
       }
     },
     "switch": {

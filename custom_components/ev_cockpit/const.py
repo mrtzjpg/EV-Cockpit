@@ -4,7 +4,10 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.4.0"
+VERSION = "0.5.1"
+DATA_SCHEMA_VERSION = 3
+CALC_ENGINE_VERSION = 7
+FRONTEND_CACHE_BUST = "0.5.1"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
@@ -48,6 +51,14 @@ CONF_FROST_THRESHOLD = "frost_temp_threshold"
 CONF_CLIMATE_LEAD_MINUTES = "climate_lead_minutes"
 CONF_NOTIFICATION_URL = "notification_url"
 
+# Optional Dynamic Home Tariff & Wallbox Meter keys (car-, wallbox- & provider-agnostic)
+CONF_HOME_TARIFF_ENTITY = "home_tariff_entity"
+CONF_HOME_TARIFF_SURCHARGE = "home_tariff_surcharge"
+CONF_HOME_WALLBOX_POWER_ENTITY = "home_wallbox_power_entity"
+CONF_HOME_WALLBOX_ENERGY_ENTITY = "home_wallbox_energy_entity"
+CONF_HOME_ZONE_ENTITY = "home_zone_entity"
+CONF_HOME_SMART_CHARGE = "home_smart_charge_enabled"
+
 DEFAULT_BATTERY_CAPACITY = 77.0
 DEFAULT_AVG_PRICE = 0.49
 DEFAULT_MONTHLY_ABO = 0.0
@@ -66,6 +77,13 @@ DEFAULT_EVENING_PROMPT_TIME = "20:30:00"
 DEFAULT_FROST_THRESHOLD = 3.0
 DEFAULT_CLIMATE_LEAD_MINUTES = 30
 DEFAULT_NOTIFICATION_URL = ""
+
+DEFAULT_HOME_TARIFF_ENTITY = ""
+DEFAULT_HOME_TARIFF_SURCHARGE = 0.0
+DEFAULT_HOME_WALLBOX_POWER_ENTITY = ""
+DEFAULT_HOME_WALLBOX_ENERGY_ENTITY = ""
+DEFAULT_HOME_ZONE_ENTITY = "zone.home"
+DEFAULT_HOME_SMART_CHARGE = False
 
 ABRP_TELEMETRY_URL = "https://api.iternio.com/1/tlm/send"
 
@@ -95,6 +113,20 @@ SENSOR_SEAT_RIGHT = "seat_right_entity"
 SENSOR_REFRESH = "refresh_entity"
 SENSOR_IMAGE = "image_entity"
 
+# V2L / V2X (Vehicle-to-Load / Home / Grid) & Battery Cycles keys
+SENSOR_V2X_STATUS = "v2x_status_entity"
+SENSOR_V2X_POWER = "v2x_power_entity"
+SENSOR_V2X_ENERGY = "v2x_energy_entity"
+SENSOR_V2X_LIMIT = "v2x_limit_entity"
+SENSOR_BATTERY_CYCLES = "battery_cycles_entity"
+CONF_V2X_INVERT_POWER = "v2x_invert_power"
+CONF_V2X_EFFICIENCY = "v2x_efficiency_pct"
+CONF_V2X_GRID_PRICE = "v2x_grid_price_per_kwh"
+
+DEFAULT_V2X_INVERT_POWER = False
+DEFAULT_V2X_EFFICIENCY = 88.0
+DEFAULT_V2X_GRID_PRICE = 0.32
+
 SENSOR_KEYS: tuple[str, ...] = (
     SENSOR_SOC,
     SENSOR_RANGE,
@@ -116,6 +148,11 @@ SENSOR_KEYS: tuple[str, ...] = (
     SENSOR_SEAT_RIGHT,
     SENSOR_REFRESH,
     SENSOR_IMAGE,
+    SENSOR_V2X_STATUS,
+    SENSOR_V2X_POWER,
+    SENSOR_V2X_ENERGY,
+    SENSOR_V2X_LIMIT,
+    SENSOR_BATTERY_CYCLES,
 )
 
 # Metadata for Config Flow selectors & discovery summaries
@@ -259,6 +296,41 @@ SENSOR_META: dict[str, dict] = {
         "domains": ["image", "camera"],
         "effect_de": "Dynamisches Autobild",
         "effect_en": "Dynamic vehicle image",
+    },
+    SENSOR_V2X_STATUS: {
+        "label_de": "V2L / V2X Entladestatus",
+        "label_en": "V2L / V2X Discharge Status",
+        "domains": ["sensor", "binary_sensor"],
+        "effect_de": "V2L/V2X-Reiter im Akku-Pop-up & Entlade-Sessions",
+        "effect_en": "V2L/V2X tab in battery modal & discharge sessions",
+    },
+    SENSOR_V2X_POWER: {
+        "label_de": "V2L / V2X Entladeleistung",
+        "label_en": "V2L / V2X Discharge Power",
+        "domains": ["sensor"],
+        "effect_de": "Live-Entladeleistung & Restlaufzeit bis V2L-Limit",
+        "effect_en": "Live discharge power & runtime to V2L cutoff",
+    },
+    SENSOR_V2X_ENERGY: {
+        "label_de": "V2L / V2X Entladeenergie (Zähler)",
+        "label_en": "V2L / V2X Discharge Energy Counter",
+        "domains": ["sensor"],
+        "effect_de": "Exakte kWh-Erfassung für V2L/V2X-Sessions",
+        "effect_en": "Exact kWh tracking for V2L/V2X sessions",
+    },
+    SENSOR_V2X_LIMIT: {
+        "label_de": "V2L / V2X Mindest-SoC-Limit",
+        "label_en": "V2L / V2X Minimum SoC Limit",
+        "domains": ["number", "input_number", "sensor"],
+        "effect_de": "Berechnet verbleibende Energie & Laufzeit bis Limit",
+        "effect_en": "Calculates remaining energy & runtime to cutoff",
+    },
+    SENSOR_BATTERY_CYCLES: {
+        "label_de": "Akkuzyklen (Fahrzeug-Sensor)",
+        "label_en": "Battery Cycles (Vehicle Sensor)",
+        "domains": ["sensor"],
+        "effect_de": "Direkter Zyklenwert (sonst fortlaufend aus geladenen kWh berechnet)",
+        "effect_en": "Direct cycle count (otherwise calculated from charged kWh)",
     },
 }
 

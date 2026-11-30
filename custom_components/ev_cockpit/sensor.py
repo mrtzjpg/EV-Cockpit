@@ -9,7 +9,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfPower, UnitOfTime
+from homeassistant.const import UnitOfEnergy, UnitOfPower, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -78,6 +78,65 @@ SENSOR_DESCRIPTIONS: tuple[EvSensorDesc, ...] = (
         device_class=SensorDeviceClass.POWER,
         state_class=SensorStateClass.MEASUREMENT,
     ),
+    EvSensorDesc(
+        key="sub_soc",
+        role_key="sub_soc_entity",
+        icon="mdi:battery-high",
+        unit="%",
+        cap_key="battery",
+        device_class=SensorDeviceClass.BATTERY,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    EvSensorDesc(
+        key="home_tariff_price",
+        role_key="home_tariff_price_entity",
+        icon="mdi:flash-outline",
+        unit="€/kWh",
+        cap_key="home_tariff",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    EvSensorDesc(
+        key="battery_cycles",
+        role_key="battery_cycles_entity",
+        icon="mdi:battery-sync",
+        unit="cycles",
+        cap_key="battery_cycles",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    EvSensorDesc(
+        key="v2x_power_kw",
+        role_key="v2x_power_entity",
+        icon="mdi:transmission-tower-export",
+        unit=UnitOfPower.KILO_WATT,
+        cap_key="v2x",
+        device_class=SensorDeviceClass.POWER,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    EvSensorDesc(
+        key="v2x_energy_kwh",
+        role_key="v2x_energy_entity",
+        icon="mdi:lightning-bolt-outline",
+        unit=UnitOfEnergy.KILO_WATT_HOUR,
+        cap_key="v2x",
+        device_class=SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    EvSensorDesc(
+        key="v2x_remaining_minutes",
+        role_key="v2x_remaining_minutes_entity",
+        icon="mdi:timer-sand",
+        unit=UnitOfTime.MINUTES,
+        cap_key="v2x",
+        device_class=SensorDeviceClass.DURATION,
+    ),
+    EvSensorDesc(
+        key="v2x_savings",
+        role_key="v2x_savings_entity",
+        icon="mdi:piggy-bank-outline",
+        unit="€",
+        cap_key="v2x",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
 )
 
 
@@ -124,7 +183,10 @@ class EvCockpitSensor(SensorEntity):
         elif desc.key == "avg_consumption":
             self._attr_translation_key = desc.key
             self._attr_native_unit_of_measurement = "mi/kWh" if is_imp else "kWh/100km"
-        elif desc.key == "monthly_cost":
+        elif desc.key == "home_tariff_price":
+            self._attr_translation_key = desc.key
+            self._attr_native_unit_of_measurement = f"{sym}/kWh"
+        elif desc.key in ("monthly_cost", "v2x_savings"):
             self._attr_translation_key = desc.key
             self._attr_native_unit_of_measurement = sym
         else:

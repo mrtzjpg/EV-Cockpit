@@ -32,6 +32,12 @@ from .const import (
     CONF_SENSORS,
     CONF_VEHICLE_DEVICE_ID,
     CONF_VEHICLE_NAME,
+    CONF_HOME_SMART_CHARGE,
+    CONF_HOME_TARIFF_ENTITY,
+    CONF_HOME_TARIFF_SURCHARGE,
+    CONF_HOME_WALLBOX_ENERGY_ENTITY,
+    CONF_HOME_WALLBOX_POWER_ENTITY,
+    CONF_HOME_ZONE_ENTITY,
     CONF_WEATHER_ENTITY,
     DEFAULT_ABRP_API_KEY,
     DEFAULT_ABRP_ENABLED,
@@ -48,6 +54,12 @@ from .const import (
     DEFAULT_EVENING_PROMPT_TIME,
     DEFAULT_FROST_THRESHOLD,
     DEFAULT_MONTHLY_ABO,
+    DEFAULT_HOME_SMART_CHARGE,
+    DEFAULT_HOME_TARIFF_ENTITY,
+    DEFAULT_HOME_TARIFF_SURCHARGE,
+    DEFAULT_HOME_WALLBOX_ENERGY_ENTITY,
+    DEFAULT_HOME_WALLBOX_POWER_ENTITY,
+    DEFAULT_HOME_ZONE_ENTITY,
     DEFAULT_NOTIFICATION_URL,
     DOMAIN,
     get_currency_symbol,
@@ -98,6 +110,25 @@ def _build_extras_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Sc
     notify_opt: dict[str, Any] = {}
     if cur_notify:
         notify_opt["description"] = {"suggested_value": cur_notify}
+
+    tariff_opt: dict[str, Any] = {}
+    if current.get(CONF_HOME_TARIFF_ENTITY):
+        tariff_opt["description"] = {"suggested_value": current[CONF_HOME_TARIFF_ENTITY]}
+
+    wb_power_opt: dict[str, Any] = {}
+    if current.get(CONF_HOME_WALLBOX_POWER_ENTITY):
+        wb_power_opt["description"] = {"suggested_value": current[CONF_HOME_WALLBOX_POWER_ENTITY]}
+
+    wb_energy_opt: dict[str, Any] = {}
+    if current.get(CONF_HOME_WALLBOX_ENERGY_ENTITY):
+        wb_energy_opt["description"] = {"suggested_value": current[CONF_HOME_WALLBOX_ENERGY_ENTITY]}
+
+    zone_opt: dict[str, Any] = {}
+    cur_zone = str(current.get(CONF_HOME_ZONE_ENTITY) or DEFAULT_HOME_ZONE_ENTITY).strip()
+    if cur_zone:
+        zone_opt["description"] = {"suggested_value": cur_zone}
+
+    cur_sym = get_currency_symbol(hass.config.currency)
 
     notify_selector = (
         selector.SelectSelector(
@@ -172,6 +203,35 @@ def _build_extras_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Sc
                 CONF_NOTIFICATION_URL,
                 default=str(current.get(CONF_NOTIFICATION_URL) or DEFAULT_NOTIFICATION_URL),
             ): selector.TextSelector(),
+            # Optional Dynamic Home Tariff & Wallbox Meter (universal)
+            vol.Optional(CONF_HOME_TARIFF_ENTITY, **tariff_opt): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["sensor", "input_number", "number"])
+            ),
+            vol.Optional(
+                CONF_HOME_TARIFF_SURCHARGE,
+                default=float(current.get(CONF_HOME_TARIFF_SURCHARGE, DEFAULT_HOME_TARIFF_SURCHARGE)),
+            ): selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=-1.0,
+                    max=2.0,
+                    step=0.001,
+                    unit_of_measurement=f"{cur_sym}/kWh",
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            ),
+            vol.Optional(CONF_HOME_WALLBOX_POWER_ENTITY, **wb_power_opt): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["sensor"])
+            ),
+            vol.Optional(CONF_HOME_WALLBOX_ENERGY_ENTITY, **wb_energy_opt): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["sensor"])
+            ),
+            vol.Optional(CONF_HOME_ZONE_ENTITY, **zone_opt): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["zone"])
+            ),
+            vol.Optional(
+                CONF_HOME_SMART_CHARGE,
+                default=bool(current.get(CONF_HOME_SMART_CHARGE, DEFAULT_HOME_SMART_CHARGE)),
+            ): selector.BooleanSelector(),
         }
     )
 
@@ -189,6 +249,12 @@ def _extract_extras(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_FROST_THRESHOLD: float(user_input.get(CONF_FROST_THRESHOLD, DEFAULT_FROST_THRESHOLD)),
         CONF_CLIMATE_LEAD_MINUTES: int(user_input.get(CONF_CLIMATE_LEAD_MINUTES, DEFAULT_CLIMATE_LEAD_MINUTES)),
         CONF_NOTIFICATION_URL: str(user_input.get(CONF_NOTIFICATION_URL) or DEFAULT_NOTIFICATION_URL).strip(),
+        CONF_HOME_TARIFF_ENTITY: str(user_input.get(CONF_HOME_TARIFF_ENTITY) or DEFAULT_HOME_TARIFF_ENTITY).strip(),
+        CONF_HOME_TARIFF_SURCHARGE: float(user_input.get(CONF_HOME_TARIFF_SURCHARGE, DEFAULT_HOME_TARIFF_SURCHARGE) or 0.0),
+        CONF_HOME_WALLBOX_POWER_ENTITY: str(user_input.get(CONF_HOME_WALLBOX_POWER_ENTITY) or DEFAULT_HOME_WALLBOX_POWER_ENTITY).strip(),
+        CONF_HOME_WALLBOX_ENERGY_ENTITY: str(user_input.get(CONF_HOME_WALLBOX_ENERGY_ENTITY) or DEFAULT_HOME_WALLBOX_ENERGY_ENTITY).strip(),
+        CONF_HOME_ZONE_ENTITY: str(user_input.get(CONF_HOME_ZONE_ENTITY) or DEFAULT_HOME_ZONE_ENTITY).strip() or DEFAULT_HOME_ZONE_ENTITY,
+        CONF_HOME_SMART_CHARGE: bool(user_input.get(CONF_HOME_SMART_CHARGE, DEFAULT_HOME_SMART_CHARGE)),
     }
 
 

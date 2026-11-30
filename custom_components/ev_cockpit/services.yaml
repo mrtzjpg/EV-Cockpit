@@ -17,3 +17,43 @@ import_json:
       example: "www/ev_charges.json"
       selector:
         text:
+
+recalculate_history:
+  name: Recalculate & migrate history
+  description: Retroactively upgrades stored trips & charges (Sub-SoC, consumption, trip profiles) and backfills missing trips from Home Assistant Recorder history.
+  fields:
+    entry_id:
+      name: Entry ID (optional)
+      description: Optional – leave empty to recalculate all configured EV Cockpit vehicles.
+      selector:
+        text:
+    days:
+      name: Recorder lookback (days)
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 365
+          unit_of_measurement: days
+    force:
+      name: Force full recalculation
+      description: Re-apply Sub-SoC & profile calculation even for trips already marked as migrated.
+      default: true
+      selector:
+        boolean:
+
+refresh_trip_names:
+  name: Refresh trip names
+  description: Re-determine trip names from start/end GPS coordinates (Start City -> End City, or Start Address -> End Address within the same city).
+  fields:
+    entry_id:
+      name: Entry ID (optional)
+      description: Optional – leave empty to rename trips for all configured EV Cockpit vehicles.
+      selector:
+        text:
+    force:
+      name: Rename all trips
+      description: Re-apply the naming pattern to all stored trips (including already named trips).
+      default: true
+      selector:
+        boolean:

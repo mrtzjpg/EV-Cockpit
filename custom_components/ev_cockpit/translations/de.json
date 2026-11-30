@@ -40,12 +40,17 @@
           "seat_left_entity": "Sitzheizung vorne links",
           "seat_right_entity": "Sitzheizung vorne rechts",
           "refresh_entity": "Fahrzeug aktualisieren (Button)",
-          "image_entity": "Fahrzeugbild"
+          "image_entity": "Fahrzeugbild",
+          "v2x_status_entity": "V2L / V2X Entladestatus",
+          "v2x_power_entity": "V2L / V2X Entladeleistung",
+          "v2x_energy_entity": "V2L / V2X Entladeenergie (Zähler)",
+          "v2x_limit_entity": "V2L / V2X Mindest-SoC-Limit",
+          "battery_cycles_entity": "Akkuzyklen (Fahrzeug-Sensor)"
         }
       },
       "extras": {
-        "title": "EV Cockpit · ABRP & Abend-Wettercheck ({vehicle_name})",
-        "description": "Alle Einstellungen auf dieser Seite sind **optional**.\n\n* **ABRP:** Sendet Akkustand, Ladestatus, Leistung und GPS automatisch an A Better Routeplanner.\n* **Abend-Wettercheck:** Fragt dich abends per Push-Nachricht, ob das Auto am nächsten Morgen für deine individuell eingestellte **Klima Abfahrtszeit** vorgeheizt werden soll (inkl. automatischem Frost-/Niederschlagscheck für die Scheibenheizung).",
+        "title": "EV Cockpit · ABRP, Wettercheck & Heim-Tarif ({vehicle_name})",
+        "description": "Alle Einstellungen auf dieser Seite sind **optional**.\n\n* **ABRP:** Sendet Akkustand, Ladestatus, Leistung und GPS automatisch an A Better Routeplanner.\n* **Abend-Wettercheck:** Fragt dich abends per Push-Nachricht, ob das Auto am nächsten Morgen für deine **Klima Abfahrtszeit** vorgeheizt werden soll.\n* **Dynamischer Heim-Stromtarif:** Berechnet für Wallbox-Ladungen zuhause automatisch zeitgewichtete Kosten anhand eines beliebigen HA-Strompreissensors (z. B. Tibber, EPEX Spot, Octopus, Nordpool oder Template) – optional mit Wallbox-Zähler und günstigstem Ladefenster.",
         "data": {
           "abrp_enabled": "ABRP Telemetrie-Synchronisation aktivieren",
           "abrp_token": "ABRP User-Token (aus ABRP → Live-Daten → Generisch)",
@@ -57,7 +62,13 @@
           "evening_prompt_time": "Uhrzeit der Abend-Nachfrage",
           "frost_temp_threshold": "Scheibenheizung automatisch ab Temperatur ≤",
           "climate_lead_minutes": "Vorheiz-Vorlaufzeit vor Abfahrt",
-          "notification_url": "Dashboard-Link beim Tippen auf Push (optional, z. B. /dashboard-auto/0)"
+          "notification_url": "Dashboard-Link beim Tippen auf Push (optional, z. B. /dashboard-auto/0)",
+          "home_tariff_entity": "Dynamischer Stromtarif zuhause (beliebiger HA-Preissensor)",
+          "home_tariff_surcharge": "Tarif-Aufschlag / Netzentgelte (optional, 0 bei Endpreis-Sensor)",
+          "home_wallbox_power_entity": "Wallbox-Ladeleistung (optional, für genaue Live-Kosten & Garage ohne GPS)",
+          "home_wallbox_energy_entity": "Wallbox-Energiezähler (optional, für exakte Brutto-kWh inkl. Ladeverlust)",
+          "home_zone_entity": "Zuhause-Zone (Standard: zone.home)",
+          "home_smart_charge_enabled": "Günstigstes Preisfenster beim Lade-Abfahrtstimer nutzen (falls Tarif-Vorhersage vorhanden)"
         }
       }
     },
@@ -106,12 +117,17 @@
           "seat_left_entity": "Sitzheizung vorne links",
           "seat_right_entity": "Sitzheizung vorne rechts",
           "refresh_entity": "Fahrzeug aktualisieren (Button)",
-          "image_entity": "Fahrzeugbild"
+          "image_entity": "Fahrzeugbild",
+          "v2x_status_entity": "V2L / V2X Entladestatus",
+          "v2x_power_entity": "V2L / V2X Entladeleistung",
+          "v2x_energy_entity": "V2L / V2X Entladeenergie (Zähler)",
+          "v2x_limit_entity": "V2L / V2X Mindest-SoC-Limit",
+          "battery_cycles_entity": "Akkuzyklen (Fahrzeug-Sensor)"
         }
       },
       "extras": {
-        "title": "EV Cockpit · ABRP & Abend-Wettercheck ({vehicle_name})",
-        "description": "Alle Einstellungen auf dieser Seite sind **optional**.\n\n* **ABRP:** Sendet Akkustand, Ladestatus, Leistung und GPS automatisch an A Better Routeplanner.\n* **Abend-Wettercheck:** Fragt dich abends per Push-Nachricht, ob das Auto am nächsten Morgen für deine individuell eingestellte **Klima Abfahrtszeit** vorgeheizt werden soll (inkl. automatischem Frost-/Niederschlagscheck für die Scheibenheizung).",
+        "title": "EV Cockpit · ABRP, Wettercheck & Heim-Tarif ({vehicle_name})",
+        "description": "Alle Einstellungen auf dieser Seite sind **optional**.\n\n* **ABRP:** Sendet Akkustand, Ladestatus, Leistung und GPS automatisch an A Better Routeplanner.\n* **Abend-Wettercheck:** Fragt dich abends per Push-Nachricht, ob das Auto am nächsten Morgen für deine **Klima Abfahrtszeit** vorgeheizt werden soll.\n* **Dynamischer Heim-Stromtarif:** Berechnet für Wallbox-Ladungen zuhause automatisch zeitgewichtete Kosten anhand eines beliebigen HA-Strompreissensors (z. B. Tibber, EPEX Spot, Octopus, Nordpool oder Template) – optional mit Wallbox-Zähler und günstigstem Ladefenster.",
         "data": {
           "abrp_enabled": "ABRP Telemetrie-Synchronisation aktivieren",
           "abrp_token": "ABRP User-Token (aus ABRP → Live-Daten → Generisch)",
@@ -123,7 +139,13 @@
           "evening_prompt_time": "Uhrzeit der Abend-Nachfrage",
           "frost_temp_threshold": "Scheibenheizung automatisch ab Temperatur ≤",
           "climate_lead_minutes": "Vorheiz-Vorlaufzeit vor Abfahrt",
-          "notification_url": "Dashboard-Link beim Tippen auf Push (optional, z. B. /dashboard-auto/0)"
+          "notification_url": "Dashboard-Link beim Tippen auf Push (optional, z. B. /dashboard-auto/0)",
+          "home_tariff_entity": "Dynamischer Stromtarif zuhause (beliebiger HA-Preissensor)",
+          "home_tariff_surcharge": "Tarif-Aufschlag / Netzentgelte (optional, 0 bei Endpreis-Sensor)",
+          "home_wallbox_power_entity": "Wallbox-Ladeleistung (optional, für genaue Live-Kosten & Garage ohne GPS)",
+          "home_wallbox_energy_entity": "Wallbox-Energiezähler (optional, für exakte Brutto-kWh inkl. Ladeverlust)",
+          "home_zone_entity": "Zuhause-Zone (Standard: zone.home)",
+          "home_smart_charge_enabled": "Günstigstes Preisfenster beim Lade-Abfahrtstimer nutzen (falls Tarif-Vorhersage vorhanden)"
         }
       }
     }
@@ -150,6 +172,27 @@
       },
       "charge_power": {
         "name": "Ladeleistung"
+      },
+      "sub_soc": {
+        "name": "Akkustand (geschätzt)"
+      },
+      "battery_cycles": {
+        "name": "Akkuzyklen"
+      },
+      "v2x_power_kw": {
+        "name": "V2X-Entladeleistung"
+      },
+      "v2x_energy_kwh": {
+        "name": "V2X-Entladeenergie"
+      },
+      "v2x_remaining_minutes": {
+        "name": "V2X-Restlaufzeit"
+      },
+      "v2x_savings": {
+        "name": "V2X-Ersparnis"
+      },
+      "home_tariff_price": {
+        "name": "Heim-Strompreis (effektiv)"
       }
     },
     "switch": {

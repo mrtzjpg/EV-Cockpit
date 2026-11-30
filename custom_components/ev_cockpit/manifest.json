@@ -1,7 +1,7 @@
 {
   "domain": "ev_cockpit",
   "name": "EV Cockpit",
-"codeowners": [
+  "codeowners": [
     "@mrtzjpg"
   ],
   "config_flow": true,
@@ -12,7 +12,7 @@
   "documentation": "https://github.com/mrtzjpg/EV-Cockpit",
   "integration_type": "device",
   "iot_class": "calculated",
-"issue_tracker": "https://github.com/mrtzjpg/EV-Cockpit/issues",
+  "issue_tracker": "https://github.com/mrtzjpg/EV-Cockpit/issues",
   "requirements": [],
-  "version": "0.4.0"
+  "version": "0.5.1"
 }

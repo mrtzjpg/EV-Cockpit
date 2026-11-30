@@ -29,6 +29,11 @@ from .const import (
     SENSOR_REFRESH,
     SENSOR_SEAT_LEFT,
     SENSOR_SEAT_RIGHT,
+    SENSOR_V2X_STATUS,
+    SENSOR_V2X_POWER,
+    SENSOR_V2X_ENERGY,
+    SENSOR_V2X_LIMIT,
+    SENSOR_BATTERY_CYCLES,
     SENSOR_SOC,
 )
 
@@ -293,6 +298,42 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
             return 10
         return 0
 
+
+    def _score_v2x_status(i: dict[str, Any]) -> int:
+        if re.search(r"(power|kw|energy|kwh|limit|time)", i["text"]):
+            return 0
+        if re.search(r"(v2l|v2h|v2g|v2x|discharge|discharging|entlad)", i["text"]):
+            return 10 if i["domain"] in ("binary_sensor", "sensor") else 6
+        return 0
+
+    def _score_v2x_power(i: dict[str, Any]) -> int:
+        if re.search(r"(energy|kwh|limit|status|time)", i["text"]):
+            return 0
+        if re.search(r"(v2l|v2h|v2g|v2x|discharge).*?(power|kw|watt)|entladeleistung", i["text"]):
+            return 11
+        return 0
+
+    def _score_v2x_energy(i: dict[str, Any]) -> int:
+        if re.search(r"(power|kw|limit|status)", i["text"]):
+            return 0
+        if re.search(r"(v2l|v2h|v2g|v2x|discharge).*?(energy|kwh)|entladeenergie", i["text"]):
+            return 11
+        return 0
+
+    def _score_v2x_limit(i: dict[str, Any]) -> int:
+        if re.search(r"(power|kw|energy|kwh)", i["text"]):
+            return 0
+        if re.search(r"(v2l|v2h|v2g|v2x|discharge).*?(limit|min|soc|cutoff)", i["text"]):
+            return 11
+        return 0
+
+    def _score_battery_cycles(i: dict[str, Any]) -> int:
+        if i["domain"] != "sensor":
+            return 0
+        if re.search(r"(cycle|zyklen|charge_count|ladezyklen)", i["text"]):
+            return 10
+        return 0
+
     candidates_map = {
         SENSOR_SOC: (sensors, _score_soc),
         SENSOR_RANGE: (sensors, _score_range),
@@ -320,6 +361,11 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
             items,
             lambda i: 10 if i["domain"] == "image" else (6 if i["domain"] == "camera" else 0),
         ),
+        SENSOR_V2X_STATUS: (sensors_and_bin, _score_v2x_status),
+        SENSOR_V2X_POWER: (sensors, _score_v2x_power),
+        SENSOR_V2X_ENERGY: (sensors, _score_v2x_energy),
+        SENSOR_V2X_LIMIT: (items, _score_v2x_limit),
+        SENSOR_BATTERY_CYCLES: (sensors, _score_battery_cycles),
     }
 
     for key, (pool, scorer) in candidates_map.items():
@@ -387,6 +433,8 @@ def compute_capabilities(sensors: dict[str, str], hass: HomeAssistant | None = N
         "ha_charge_limit": has_charge_pause and has(SENSOR_SOC),
         "location": has(SENSOR_LOCATION),
         "refresh": has(SENSOR_REFRESH) or has(SENSOR_SOC) or has(SENSOR_ODOMETER),
+        "v2x": any(has(k) for k in (SENSOR_V2X_STATUS, SENSOR_V2X_POWER, SENSOR_V2X_ENERGY, SENSOR_V2X_LIMIT)),
+        "battery_cycles": has(SENSOR_SOC) or has(SENSOR_BATTERY_CYCLES),
     }
 
 

@@ -162,6 +162,37 @@
       limit_sub_local: "Ziel-Ladestand (lokal · keine HA-Entität verknüpft)",
       limit_hint_html: "Hinterlege unter <b>Laden, Limit & Timer</b> eine <b>Ladelimit-Entität</b>, um das generelle Limit hier per Slider anzupassen.",
       open_ha_history: "Home-Assistant-Verlauf öffnen",
+      tab_battery: "Akku",
+      tab_v2x: "V2L / V2X",
+      cycles_title: "Akkuzyklen (Fortlaufend)",
+      cycles_formula: "Basis {b} + geladene kWh / {cap} kWh",
+      cycles_direct: "Direkt vom Fahrzeug-Sensor",
+      cycles_unit: "Zyklen",
+      cycles_save: "Basis setzen",
+      cycles_saved: "Gespeichert ✓",
+      v2x_power: "V2L / V2X Leistung",
+      v2x_discharged: "Entladen (Gesamt)",
+      v2x_savings: "Ersparnis",
+      v2x_active: "Entlädt aktiv",
+      v2x_idle: "Bereit / Inaktiv",
+      v2x_sessions_cnt: "{n} Sessions",
+      v2x_rem_time: "Restzeit {t}",
+      v2x_rem_none: "Restzeit –",
+      v2x_history: "V2L / V2X Historie",
+      v2x_empty: "Noch keine V2L/V2X-Entladevorgänge gespeichert.",
+      v2x_tile_active: "V2L aktiv",
+      dynamic_tag: " (dynamisch)",
+      live_home_tariff: "Zuhause · {rate}/kWh · bisher {cost}",
+      smart_tariff_window: "Günstigstes Preisfenster aktiv ({rate}/kWh aktuell)",
+      smart_window_plan: "Optimales Fenster: {s}–{e} · Ø {rate}/kWh{sav}",
+      smart_window_sav: " (spart ~{amt})",
+      cons_cal_title: "Bordcomputer-Kalibrierung",
+      cons_cal_hint: "Optional: Langzeit-Strecke & Ø Verbrauch aus dem Auto für höhere Genauigkeit übernehmen",
+      cons_cal_active: "Basis: {dist} @ {cons} {u}{delta}",
+      cons_cal_delta: " · +{d} seitdem",
+      cons_cal_save: "Kalibrieren",
+      cons_cal_saved: "Kalibriert ✓",
+      cons_cal_reset: "Zurücksetzen",
       open_ha_details: "Home-Assistant-Details öffnen",
       no_change: "keine Änderung",
       time_oclock: "{t} Uhr",
@@ -283,6 +314,32 @@
       trip_fallback: "Fahrt ({dist})",
       trip_route_lbl: "Strecke",
       trip_dist_sub: "Distanz",
+      trip_avg_speed_lbl: "Ø Tempo",
+      trip_avg_speed_sub: "Durchschnitt",
+      road_breakdown_title: "Straßenarten der Strecke",
+      road_stats_title: "Verbrauch & Anteil nach Straßenart",
+      road_urban: "Innerorts",
+      road_rural: "Überland",
+      road_motorway: "Autobahn",
+      road_short_urban_note: "Kurzfahrt (< 5 km) im selben Ort → 100 % Innerorts",
+      road_no_track_note: "Kein GPS-Track aufgezeichnet",
+      road_share_sub: "{pct} % der Strecke · {km}",
+      merge_mode_btn: "Fahrten verbinden",
+      refresh_names_btn: "Namen neu bestimmen",
+      refresh_names_busy: "Bestimme Namen…",
+      merge_cancel_btn: "Abbrechen",
+      merge_hint: "Wähle 2 oder mehr Fahrten aus, um sie zu einer Langstreckenfahrt inkl. Pausen & Ladestopps zu verbinden.",
+      merge_confirm_btn: "{n} Fahrten verbinden",
+      unmerge_btn: "In Einzelfahrten aufteilen",
+      long_trip_badge: "Langstrecke · {n} Etappen",
+      lt_total_time: "Reisezeit",
+      lt_drive_time: "Fahrzeit",
+      lt_charge_time: "Ladezeit",
+      lt_pause_time: "Pausenzeit",
+      lt_stops_title: "Etappen, Ladestopps & Pausen",
+      lt_leg_lbl: "Etappe {n}",
+      lt_charge_stop: "Ladestopp",
+      lt_pause_stop: "Pause",
       trip_cost_lbl: "Kosten",
       estimated: "Geschätzt",
       trip_profile_title: "Verbrauchsverlauf ({u})",
@@ -473,6 +530,37 @@
       limit_sub_local: "Target charge level (local · no HA entity linked)",
       limit_hint_html: "Assign a <b>Charge Limit entity</b> under <b>Charging, Limit & Timer</b> to adjust the limit here.",
       open_ha_history: "Open Home Assistant history",
+      tab_battery: "Battery",
+      tab_v2x: "V2L / V2X",
+      cycles_title: "Battery Cycles (Continuous)",
+      cycles_formula: "Baseline {b} + charged kWh / {cap} kWh",
+      cycles_direct: "Direct from vehicle sensor",
+      cycles_unit: "cycles",
+      cycles_save: "Set baseline",
+      cycles_saved: "Saved ✓",
+      v2x_power: "V2L / V2X Power",
+      v2x_discharged: "Discharged (Total)",
+      v2x_savings: "Savings",
+      v2x_active: "Discharging",
+      v2x_idle: "Idle / Ready",
+      v2x_sessions_cnt: "{n} sessions",
+      v2x_rem_time: "Remaining {t}",
+      v2x_rem_none: "Remaining –",
+      v2x_history: "V2L / V2X History",
+      v2x_empty: "No V2L/V2X discharge sessions recorded yet.",
+      v2x_tile_active: "V2L active",
+      dynamic_tag: " (dynamic)",
+      live_home_tariff: "Home · {rate}/kWh · {cost} so far",
+      smart_tariff_window: "Cheapest price window active ({rate}/kWh now)",
+      smart_window_plan: "Optimal window: {s}–{e} · avg {rate}/kWh{sav}",
+      smart_window_sav: " (saves ~{amt})",
+      cons_cal_title: "Onboard Computer Calibration",
+      cons_cal_hint: "Optional: enter your car's long-term distance & avg consumption for higher accuracy",
+      cons_cal_active: "Baseline: {dist} @ {cons} {u}{delta}",
+      cons_cal_delta: " · +{d} since",
+      cons_cal_save: "Calibrate",
+      cons_cal_saved: "Calibrated ✓",
+      cons_cal_reset: "Reset",
       open_ha_details: "Open Home Assistant details",
       no_change: "no change",
       time_oclock: "{t}",
@@ -594,6 +682,32 @@
       trip_fallback: "Trip ({dist})",
       trip_route_lbl: "Distance",
       trip_dist_sub: "Trip",
+      trip_avg_speed_lbl: "Avg Speed",
+      trip_avg_speed_sub: "Average",
+      road_breakdown_title: "Road Types on Trip",
+      road_stats_title: "Consumption & Share by Road Type",
+      road_urban: "Urban",
+      road_rural: "Rural",
+      road_motorway: "Motorway",
+      road_short_urban_note: "Short trip (< 5 km) within same town → 100% urban",
+      road_no_track_note: "No GPS track recorded",
+      road_share_sub: "{pct}% of trip · {km}",
+      merge_mode_btn: "Merge trips",
+      refresh_names_btn: "Refresh names",
+      refresh_names_busy: "Updating names…",
+      merge_cancel_btn: "Cancel",
+      merge_hint: "Select 2 or more trips to combine them into one long-distance trip including stops & charging.",
+      merge_confirm_btn: "Merge {n} trips",
+      unmerge_btn: "Split into individual legs",
+      long_trip_badge: "Long-distance · {n} legs",
+      lt_total_time: "Total time",
+      lt_drive_time: "Driving",
+      lt_charge_time: "Charging",
+      lt_pause_time: "Breaks",
+      lt_stops_title: "Legs, Charging Stops & Breaks",
+      lt_leg_lbl: "Leg {n}",
+      lt_charge_stop: "Charging stop",
+      lt_pause_stop: "Break",
       trip_cost_lbl: "Cost",
       estimated: "Estimated",
       trip_profile_title: "Trip Consumption ({u})",
@@ -784,6 +898,37 @@
       limit_sub_local: "Niveau cible (local · aucune entité HA)",
       limit_hint_html: "Associez une <b>entité de limite de charge</b> dans <b>Recharge, Limite & Minuterie</b>.",
       open_ha_history: "Ouvrir l'historique Home Assistant",
+      tab_battery: "Batterie",
+      tab_v2x: "V2L / V2X",
+      cycles_title: "Cycles de batterie (Continu)",
+      cycles_formula: "Base {b} + kWh chargés / {cap} kWh",
+      cycles_direct: "Directement du capteur véhicule",
+      cycles_unit: "cycles",
+      cycles_save: "Définir base",
+      cycles_saved: "Enregistré ✓",
+      v2x_power: "Puissance V2L / V2X",
+      v2x_discharged: "Déchargé (Total)",
+      v2x_savings: "Économies",
+      v2x_active: "Décharge active",
+      v2x_idle: "Prêt / Inactif",
+      v2x_sessions_cnt: "{n} sessions",
+      v2x_rem_time: "Restant {t}",
+      v2x_rem_none: "Restant –",
+      v2x_history: "Historique V2L / V2X",
+      v2x_empty: "Aucune session V2L/V2X enregistrée.",
+      v2x_tile_active: "V2L actif",
+      dynamic_tag: " (dynamique)",
+      live_home_tariff: "Domicile · {rate}/kWh · {cost} jusqu'ici",
+      smart_tariff_window: "Fenêtre tarifaire optimale active ({rate}/kWh)",
+      smart_window_plan: "Fenêtre optimale : {s}–{e} · moy. {rate}/kWh{sav}",
+      smart_window_sav: " (économise ~{amt})",
+      cons_cal_title: "Calibration ordinateur de bord",
+      cons_cal_hint: "Optionnel : saisissez la distance et conso moyenne du véhicule pour plus de précision",
+      cons_cal_active: "Base : {dist} @ {cons} {u}{delta}",
+      cons_cal_delta: " · +{d} depuis",
+      cons_cal_save: "Calibrer",
+      cons_cal_saved: "Calibré ✓",
+      cons_cal_reset: "Réinitialiser",
       open_ha_details: "Ouvrir les détails Home Assistant",
       no_change: "inchangé",
       time_oclock: "{t}",
@@ -905,6 +1050,32 @@
       trip_fallback: "Trajet ({dist})",
       trip_route_lbl: "Distance",
       trip_dist_sub: "Trajet",
+      trip_avg_speed_lbl: "Vitesse moy.",
+      trip_avg_speed_sub: "Moyenne",
+      road_breakdown_title: "Types de routes du trajet",
+      road_stats_title: "Conso & part par type de route",
+      road_urban: "Urbain",
+      road_rural: "Route",
+      road_motorway: "Autoroute",
+      road_short_urban_note: "Trajet court (< 5 km) dans la même ville → 100 % urbain",
+      road_no_track_note: "Aucun tracé GPS enregistré",
+      road_share_sub: "{pct} % du trajet · {km}",
+      merge_mode_btn: "Fusionner trajets",
+      refresh_names_btn: "Actualiser noms",
+      refresh_names_busy: "Mise à jour…",
+      merge_cancel_btn: "Annuler",
+      merge_hint: "Sélectionnez 2 trajets ou plus pour les regrouper en un voyage longue distance.",
+      merge_confirm_btn: "Fusionner {n} trajets",
+      unmerge_btn: "Séparer en étapes",
+      long_trip_badge: "Longue distance · {n} étapes",
+      lt_total_time: "Durée totale",
+      lt_drive_time: "Conduite",
+      lt_charge_time: "Recharge",
+      lt_pause_time: "Pauses",
+      lt_stops_title: "Étapes, recharges & pauses",
+      lt_leg_lbl: "Étape {n}",
+      lt_charge_stop: "Arrêt recharge",
+      lt_pause_stop: "Pause",
       trip_cost_lbl: "Coût",
       estimated: "Estimé",
       trip_profile_title: "Consommation du trajet ({u})",
@@ -1095,6 +1266,37 @@
       limit_sub_local: "Nivel objetivo (local · sin entidad HA)",
       limit_hint_html: "Asigna una <b>entidad de límite de carga</b> en <b>Carga, Límite y Temporizador</b>.",
       open_ha_history: "Abrir historial de Home Assistant",
+      tab_battery: "Batería",
+      tab_v2x: "V2L / V2X",
+      cycles_title: "Ciclos de batería (Continuo)",
+      cycles_formula: "Base {b} + kWh cargados / {cap} kWh",
+      cycles_direct: "Directo del sensor del vehículo",
+      cycles_unit: "ciclos",
+      cycles_save: "Fijar base",
+      cycles_saved: "Guardado ✓",
+      v2x_power: "Potencia V2L / V2X",
+      v2x_discharged: "Descargado (Total)",
+      v2x_savings: "Ahorro",
+      v2x_active: "Descargando",
+      v2x_idle: "Listo / Inactivo",
+      v2x_sessions_cnt: "{n} sesiones",
+      v2x_rem_time: "Restante {t}",
+      v2x_rem_none: "Restante –",
+      v2x_history: "Historial V2L / V2X",
+      v2x_empty: "Aún no hay sesiones V2L/V2X guardadas.",
+      v2x_tile_active: "V2L activo",
+      dynamic_tag: " (dinámica)",
+      live_home_tariff: "Casa · {rate}/kWh · {cost} hasta ahora",
+      smart_tariff_window: "Franja más barata activa ({rate}/kWh ahora)",
+      smart_window_plan: "Franja óptima: {s}–{e} · media {rate}/kWh{sav}",
+      smart_window_sav: " (ahorra ~{amt})",
+      cons_cal_title: "Calibración ordenador de a bordo",
+      cons_cal_hint: "Opcional: introduce la distancia y consumo medio del coche para mayor precisión",
+      cons_cal_active: "Base: {dist} @ {cons} {u}{delta}",
+      cons_cal_delta: " · +{d} desde entonces",
+      cons_cal_save: "Calibrar",
+      cons_cal_saved: "Calibrado ✓",
+      cons_cal_reset: "Restablecer",
       open_ha_details: "Abrir detalles de Home Assistant",
       no_change: "sin cambios",
       time_oclock: "{t}",
@@ -1216,6 +1418,32 @@
       trip_fallback: "Viaje ({dist})",
       trip_route_lbl: "Distancia",
       trip_dist_sub: "Viaje",
+      trip_avg_speed_lbl: "Velocidad media",
+      trip_avg_speed_sub: "Promedio",
+      road_breakdown_title: "Tipos de vía del viaje",
+      road_stats_title: "Consumo y porcentaje por tipo de vía",
+      road_urban: "Urbano",
+      road_rural: "Carretera",
+      road_motorway: "Autopista",
+      road_short_urban_note: "Viaje corto (< 5 km) en la misma localidad → 100 % urbano",
+      road_no_track_note: "Sin registro GPS",
+      road_share_sub: "{pct}% del viaje · {km}",
+      merge_mode_btn: "Unir viajes",
+      refresh_names_btn: "Actualizar nombres",
+      refresh_names_busy: "Actualizando…",
+      merge_cancel_btn: "Cancelar",
+      merge_hint: "Selecciona 2 o más viajes para combinarlos en un viaje de larga distancia.",
+      merge_confirm_btn: "Unir {n} viajes",
+      unmerge_btn: "Dividir en tramos",
+      long_trip_badge: "Larga distancia · {n} tramos",
+      lt_total_time: "Tiempo total",
+      lt_drive_time: "Conducción",
+      lt_charge_time: "Carga",
+      lt_pause_time: "Pausas",
+      lt_stops_title: "Tramos, cargas y pausas",
+      lt_leg_lbl: "Tramo {n}",
+      lt_charge_stop: "Parada de carga",
+      lt_pause_stop: "Pausa",
       trip_cost_lbl: "Coste",
       estimated: "Estimado",
       trip_profile_title: "Consumo del viaje ({u})",
@@ -1696,12 +1924,15 @@
 
       // Geocoding & Routing Caches
       this._geoCache = this._loadLocalCache("ev_hero_geo_cache_v1");
-      this._routeCache = this._loadLocalCache("ev_hero_route_cache_v1");
+      this._routeCache = this._loadLocalCache("ev_hero_route_cache_v2");
       this._geocodingActive = false;
       this._pendingCurrentGeo = "";
 
       // UI-Zustände
       this._socRange = "24h"; // 24h | 10d
+      this._batteryTab = "battery"; // battery | v2x
+      this._localCycleState = this._loadLocalCache("ev_hero_cycles_v1");
+      this._localConsBaseline = this._loadLocalCache("ev_hero_cons_base_v1");
       this._chargeTab = "plan";
       this._chargeView = "calendar";
       this._tripView = "calendar";
@@ -1718,6 +1949,15 @@
       this._selectedTripCalDate = "";
       this._selectedCharge = null;
       this._selectedTrip = null;
+      this._tripMergeMode = false;
+      this._tripMergeSelectedIds = new Set();
+      this._nameRefreshPollTimer = null;
+      this._nameRefreshActive = false;
+      this._selectedTripTag = "";
+      this._instId = `evh_${Math.random().toString(36).slice(2, 10)}`;
+      this._sheetStack = [];
+      this._ignoreNextPopstate = 0;
+      this._onPopState = (e) => this._handlePopState(e);
       this._tripMap = null;
       this._tripTileLayer = null;
       this._activeCurveIdx = null;
@@ -1749,6 +1989,7 @@
       } else if (this._mediaQuery?.addListener) {
         this._mediaQuery.addListener(this._onMediaChange);
       }
+      window.addEventListener("popstate", this._onPopState, true);
       this._syncThemeClass();
     }
 
@@ -1758,7 +1999,53 @@
       } else if (this._mediaQuery?.removeListener) {
         this._mediaQuery.removeListener(this._onMediaChange);
       }
+      window.removeEventListener("popstate", this._onPopState, true);
+      this._sheetStack = [];
+      if (this._nameRefreshPollTimer) {
+        clearInterval(this._nameRefreshPollTimer);
+        this._nameRefreshPollTimer = null;
+      }
       this._destroyTripMap();
+    }
+
+    _showSheetModal(dlg) {
+      if (!dlg || dlg.open) return;
+      dlg._closedByPopstate = false;
+      dlg._skipHistoryBack = false;
+      dlg.showModal();
+      if (!this._sheetStack.includes(dlg)) {
+        this._sheetStack.push(dlg);
+        try {
+          const baseState =
+            window.history.state && typeof window.history.state === "object"
+              ? { ...window.history.state }
+              : {};
+          window.history.pushState(
+            { ...baseState, _evHeroSheet: dlg.id, _evHeroInst: this._instId },
+            "",
+            window.location.href
+          );
+        } catch {}
+      }
+    }
+
+    _handlePopState(e) {
+      if (this._ignoreNextPopstate > 0) {
+        this._ignoreNextPopstate -= 1;
+        if (e && typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+        return;
+      }
+      // Remove any already-closed dialogs from stack top
+      while (this._sheetStack.length && !this._sheetStack[this._sheetStack.length - 1].open) {
+        this._sheetStack.pop();
+      }
+      if (!this._sheetStack.length) return;
+      const topDlg = this._sheetStack.pop();
+      if (e && typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+      if (topDlg && topDlg.open) {
+        topDlg._closedByPopstate = true;
+        topDlg.close();
+      }
     }
 
     static getStubConfig() {
@@ -2295,6 +2582,9 @@
         this._integrationEntry = null;
         this._integrationEntities = {};
         this._integrationCaps = null;
+        if (this._hass && typeof this._hass.callWS === "function" && !this._integrationLoading) {
+          queueMicrotask(() => this._loadIntegrationData(true));
+        }
       }
       if (histChanged || entryChanged || !this._discoveredKey) {
         this._discoveredKey = "";
@@ -2349,7 +2639,10 @@
         const entries = Array.isArray(res?.entries) ? res.entries : [];
         let matched = null;
         if (this._config.entry_id) {
-          matched = entries.find((e) => e.entry_id === this._config.entry_id) || null;
+          matched = entries.find((e) => String(e.entry_id) === String(this._config.entry_id)) || {
+            entry_id: String(this._config.entry_id),
+            vehicle_device_id: String(this._config.device_id || ""),
+          };
         } else if (this._config.device_id) {
           matched =
             entries.find(
@@ -2368,7 +2661,8 @@
           this._integrationCharges = [];
           this._integrationTrips = [];
           this._integrationActiveCharge = null;
-          this._integrationLoadedAt = Date.now();
+          this._integrationError = "";
+        this._integrationLoadedAt = Date.now();
           this._integrationKey = key;
           return;
         }
@@ -2390,21 +2684,47 @@
         };
         this._integrationCaps = data?.capabilities || matched.capabilities || null;
         this._integrationCharges = (Array.isArray(data?.charges) ? data.charges : [])
-          .map((r) => this._normalizeCharge(r))
+          .reduce((acc, r) => {
+            try {
+              acc.push(this._normalizeCharge(r));
+            } catch (e) {
+              console.warn("[ev-hero-card] skipped malformed charge row:", e, r);
+            }
+            return acc;
+          }, [])
           .sort((a, b) => (b.ts || 0) - (a.ts || 0));
         this._integrationTrips = (Array.isArray(data?.trips) ? data.trips : [])
-          .map((r) => this._normalizeTrip(r))
+          .reduce((acc, r) => {
+            try {
+              acc.push(this._normalizeTrip(r));
+            } catch (e) {
+              console.warn("[ev-hero-card] skipped malformed trip row:", e, r);
+            }
+            return acc;
+          }, [])
           .sort((a, b) => (b.ts || 0) - (a.ts || 0));
         this._integrationActiveCharge = data?.active_charge || null;
+        this._integrationError = "";
 
         this._integrationLoadedAt = Date.now();
         this._integrationKey = key;
         this._rebuildMergedData();
+        if (this._selectedTrip) {
+          const selId = String(this._selectedTrip.id || this._selectedTrip.ts || "");
+          const refreshed = this._trips.find((x) => String(x.id || x.ts || "") === selId);
+          if (refreshed) this._selectedTrip = refreshed;
+        }
+        this._nameRefreshActive = Boolean(data?.geo_refresh_running);
+        if (!this._nameRefreshActive && this._nameRefreshPollTimer) {
+          clearInterval(this._nameRefreshPollTimer);
+          this._nameRefreshPollTimer = null;
+        }
         this._updateValues();
         this._renderOpenSheets();
         this._resolveTripAddressesAsync();
-      } catch {
-        // Integration nicht installiert -> reiner Standalone-Modus
+      } catch (err) {
+        this._integrationError = String(err?.message || err || "ws_error");
+        console.warn("[ev-hero-card] _loadIntegrationData failed:", err);
         this._integrationLoadedAt = Date.now();
         this._integrationKey = key;
       } finally {
@@ -2473,18 +2793,33 @@
       const data = await resp.json();
       const a = data?.address || {};
 
-      const city = a.city || a.town || a.village || a.municipality || a.city_district || a.suburb || "";
-      const street = a.road || a.pedestrian || a.residential || a.footway || a.path || "";
+      const city = a.city || a.town || a.village || a.municipality || a.hamlet || a.city_district || a.suburb || a.county || "";
+      const street = a.road || a.pedestrian || a.residential || a.living_street || a.footway || a.path || a.square || a.amenity || a.shop || a.neighbourhood || a.suburb || data?.name || "";
       const house = a.house_number || "";
       const streetFull = street ? (house ? `${street} ${house}` : street) : city || this._t("away");
 
       const result = { city, streetFull };
       this._geoCache[key] = result;
-      this._saveLocalCache("ev_hero_geo_cache_v1", this._geoCache, 300);
+      this._saveLocalCache("ev_hero_geo_cache_v1", this._geoCache, 400);
       return result;
     }
 
+    _isPlaceholderPlaceName(val) {
+      const s = String(val || "").trim();
+      if (!s) return true;
+      const low = s.toLowerCase();
+      if (["unterwegs", "away", "unknown", "unavailable", "not_home", "en route", "en camino"].includes(low)) return true;
+      return (
+        low.startsWith("fahrt (") ||
+        low.startsWith("langstrecke (") ||
+        low.startsWith("trip (") ||
+        low.startsWith("trajet (") ||
+        low.startsWith("viaje (")
+      );
+    }
+
     _applyTripLocationNames(trip) {
+      if (!trip) return;
       const sLoc =
         trip._startLoc ||
         (Array.isArray(trip.track) && trip.track.length >= 2
@@ -2495,44 +2830,58 @@
         (Array.isArray(trip.track) && trip.track.length >= 2
           ? { lat: trip.track[trip.track.length - 1][0], lon: trip.track[trip.track.length - 1][1], state: "" }
           : null);
-      if (!sLoc && !eLoc) return;
 
-      const sZone = sLoc ? this._formatZoneName(sLoc.state) : null;
-      const eZone = eLoc ? this._formatZoneName(eLoc.state) : null;
+      if (sLoc || eLoc) {
+        const sGeo = sLoc?.lat != null && sLoc?.lon != null ? this._geoCache[this._geoKey(sLoc.lat, sLoc.lon)] : null;
+        const eGeo = eLoc?.lat != null && eLoc?.lon != null ? this._geoCache[this._geoKey(eLoc.lat, eLoc.lon)] : null;
 
-      const sGeo = sLoc?.lat != null && sLoc?.lon != null ? this._geoCache[this._geoKey(sLoc.lat, sLoc.lon)] : null;
-      const eGeo = eLoc?.lat != null && eLoc?.lon != null ? this._geoCache[this._geoKey(eLoc.lat, eLoc.lon)] : null;
+        const sCity = (sGeo?.city || "").trim();
+        const eCity = (eGeo?.city || "").trim();
+        const sameCity = Boolean(sCity && eCity && sCity.toLowerCase() === eCity.toLowerCase());
 
-      const sCity = (sGeo?.city || "").trim().toLowerCase();
-      const eCity = (eGeo?.city || "").trim().toLowerCase();
-      const sameCity = Boolean(sCity && eCity && sCity === eCity);
+        const pickLabel = (geo, fallback) => {
+          if (!geo) return fallback || "";
+          return sameCity
+            ? geo.streetFull || geo.city || fallback || ""
+            : geo.city || geo.streetFull || fallback || "";
+        };
 
-      const pickLabel = (zone, geo, fallback) => {
-        if (zone) return zone;
-        if (!geo) return fallback || this._t("away");
-        return sameCity ? geo.streetFull || geo.city || this._t("away") : geo.city || geo.streetFull || this._t("away");
-      };
+        const hasExplicitFrom = Boolean(trip._hasExplicitFrom) && !this._isPlaceholderPlaceName(trip.from);
+        const hasExplicitTo = Boolean(trip._hasExplicitTo) && !this._isPlaceholderPlaceName(trip.to);
 
-      const hasExplicitFrom = Boolean(trip._hasExplicitFrom);
-      const hasExplicitTo = Boolean(trip._hasExplicitTo);
-
-      if (sLoc && (!hasExplicitFrom || sGeo || sZone)) {
-        trip.from = pickLabel(sZone, sGeo, trip.from);
-      } else if (!sLoc && !hasExplicitFrom) {
-        trip.from = "";
+        if (sLoc && (sGeo || !hasExplicitFrom)) {
+          const nextFrom = pickLabel(sGeo, hasExplicitFrom ? trip.from : "");
+          if (nextFrom) trip.from = nextFrom;
+          else if (!hasExplicitFrom) trip.from = "";
+        }
+        if (eLoc && (eGeo || !hasExplicitTo)) {
+          const nextTo = pickLabel(eGeo, trip.to);
+          if (nextTo) trip.to = nextTo;
+        }
       }
-      if (eLoc && (!hasExplicitTo || eGeo || eZone)) {
-        trip.to = pickLabel(eZone, eGeo, trip.to);
+
+      if (Array.isArray(trip.legs)) {
+        for (const lg of trip.legs) this._applyTripLocationNames(lg);
       }
     }
 
     async _resolveTripAddressesAsync() {
       if (this._geocodingActive) return;
+      if (this._integrationEntry?.geo_refresh_running) return;
+
       const pending = [];
       const seen = new Set();
 
-      const allTrips = [...this._haTrips, ...this._jsonTrips];
+      const allTrips = [];
+      for (const tr of [...this._integrationTrips, ...this._haTrips, ...this._jsonTrips]) {
+        allTrips.push(tr);
+        if (Array.isArray(tr.legs)) {
+          for (const lg of tr.legs) allTrips.push(lg);
+        }
+      }
       for (const trip of allTrips) {
+        const needsResolve = this._isPlaceholderPlaceName(trip.from) || this._isPlaceholderPlaceName(trip.to);
+        if (!needsResolve) continue;
         const sLoc =
           trip._startLoc ||
           (Array.isArray(trip.track) && trip.track.length >= 2
@@ -2560,6 +2909,12 @@
         for (let i = 0; i < pending.length; i++) {
           await this._fetchGeoAddress(pending[i].lat, pending[i].lon);
           for (const trip of allTrips) this._applyTripLocationNames(trip);
+          this._rebuildMergedData();
+          if (this._selectedTrip) {
+            const selId = String(this._selectedTrip.id || this._selectedTrip.ts || "");
+            const refreshed = this._trips.find((x) => String(x.id || x.ts || "") === selId);
+            if (refreshed) this._selectedTrip = refreshed;
+          }
           this._renderOpenSheets();
           if (i < pending.length - 1) {
             await new Promise((r) => setTimeout(r, 1100));
@@ -2608,24 +2963,138 @@
       return sampled;
     }
 
+    _getOsrmCacheKey(waypoints) {
+      if (!Array.isArray(waypoints) || waypoints.length < 2) return "";
+      const pts = this._downsampleWaypoints(waypoints, 22, 120);
+      return pts.map(([la, lo]) => `${la.toFixed(4)},${lo.toFixed(4)}`).join(";");
+    }
+
+    _classifyOsrmStep(step) {
+      const distM = Number(step?.distance) || 0;
+      const durS = Number(step?.duration) || 0;
+      const spdKmh = durS > 0 ? (distM / 1000) / (durS / 3600) : 0;
+      const ref = String(step?.ref || "").trim();
+      const intersections = Array.isArray(step?.intersections) ? step.intersections : [];
+      let hasMotorwayClass = false;
+      for (const inter of intersections) {
+        if (Array.isArray(inter?.classes) && inter.classes.includes("motorway")) {
+          hasMotorwayClass = true;
+          break;
+        }
+      }
+      const isMotorwayRef = /(?:^|[\s;,/])A\s*\d+/i.test(ref);
+      const isHighwayRef = /(?:^|[\s;,/])[BLK]\s*\d+/i.test(ref);
+
+      // Hybrid EV-physics + OSM road-class classification:
+      // 1. Autobahn: motorway class / A-highway (except tiny low-speed access ramps) OR >= 96 km/h Kraftfahrstraße
+      if ((hasMotorwayClass && (spdKmh >= 72 || distM >= 450)) || (isMotorwayRef && spdKmh >= 65) || (spdKmh >= 96 && distM >= 400)) {
+        return "m";
+      }
+      // 2. Überland: steady-flow 55–95 km/h (Landstraßen, Bundesstraßen, & 60–80 km/h urban Schnellstraßen)
+      if (spdKmh >= 55 || (isHighwayRef && spdKmh >= 48 && distM >= 450)) {
+        return "r";
+      }
+      // 3. Innerorts: city/residential streets, Ortsaus-/-einfahrten, roundabouts, stop-and-go (< 55 km/h)
+      return "u";
+    }
+
+    _smoothCompactRoadSegs(rawSegs) {
+      if (!Array.isArray(rawSegs) || !rawSegs.length) return [];
+      const mergeAdj = (arr) => {
+        const out = [];
+        for (const [cat, km] of arr) {
+          if (!Number.isFinite(km) || km <= 0.005) continue;
+          if (out.length && out[out.length - 1][0] === cat) {
+            out[out.length - 1][1] += km;
+          } else {
+            out.push([cat, km]);
+          }
+        }
+        return out;
+      };
+
+      let segs = mergeAdj(rawSegs);
+      // Remove tiny interior glitches (< 250 m) sandwiched by the same road type,
+      // while preserving genuine start/end Innerorts segments down to 120 m!
+      for (let pass = 0; pass < 2; pass++) {
+        if (segs.length < 3) break;
+        const next = [];
+        for (let i = 0; i < segs.length; i++) {
+          const [cat, km] = segs[i];
+          if (i > 0 && i < segs.length - 1 && km < 0.25 && segs[i - 1][0] === segs[i + 1][0]) {
+            if (next.length) next[next.length - 1][1] += km;
+            else next.push([segs[i + 1][0], km]);
+          } else {
+            next.push([cat, km]);
+          }
+        }
+        segs = mergeAdj(next);
+      }
+      // Absorb ultra-tiny noise (< 80 m) at edges only if another segment exists
+      if (segs.length >= 2 && segs[0][1] < 0.08) {
+        segs[1][1] += segs[0][1];
+        segs.shift();
+      }
+      if (segs.length >= 2 && segs[segs.length - 1][1] < 0.08) {
+        segs[segs.length - 2][1] += segs[segs.length - 1][1];
+        segs.pop();
+      }
+      return mergeAdj(segs).map(([c, k]) => [c, Math.round(k * 1000) / 1000]);
+    }
+
+    _extractOsrmRoadSegments(route) {
+      const legs = Array.isArray(route?.legs) ? route.legs : [];
+      const raw = [];
+      for (const leg of legs) {
+        const steps = Array.isArray(leg?.steps) ? leg.steps : [];
+        for (const step of steps) {
+          const distM = Number(step?.distance) || 0;
+          if (distM < 1) continue;
+          raw.push([this._classifyOsrmStep(step), distM / 1000]);
+        }
+      }
+      return this._smoothCompactRoadSegs(raw);
+    }
+
+    _getCachedOsrmRoadSegments(trip) {
+      if (!trip) return null;
+      if (Array.isArray(trip._osrmRoadSegments) && trip._osrmRoadSegments.length) {
+        return trip._osrmRoadSegments;
+      }
+      const rawTrack = Array.isArray(trip.track) ? trip.track : [];
+      if (rawTrack.length < 2) return null;
+      const cacheKey = this._getOsrmCacheKey(rawTrack);
+      const cached = cacheKey ? this._routeCache[cacheKey] : null;
+      if (cached && !Array.isArray(cached) && Array.isArray(cached.s) && cached.s.length) {
+        trip._osrmRoadSegments = cached.s;
+        return cached.s;
+      }
+      return null;
+    }
+
     async _fetchOsrmRoute(waypoints) {
       if (!waypoints || waypoints.length < 2) return null;
       const pts = this._downsampleWaypoints(waypoints, 22, 120);
       const cacheKey = pts.map(([la, lo]) => `${la.toFixed(4)},${lo.toFixed(4)}`).join(";");
-      if (this._routeCache[cacheKey]) return this._routeCache[cacheKey];
+      const cached = this._routeCache[cacheKey];
+      if (cached && !Array.isArray(cached) && Array.isArray(cached.c) && cached.c.length >= 2 && Array.isArray(cached.s)) {
+        return { coords: cached.c, roadSegments: cached.s };
+      }
 
       const coordStr = pts.map(([la, lo]) => `${lo.toFixed(5)},${la.toFixed(5)}`).join(";");
-      const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson&continue_straight=true`;
+      const url = `https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson&steps=true&continue_straight=true`;
       const resp = await fetch(url);
       if (!resp.ok) return null;
       const data = await resp.json();
-      const coords = data?.routes?.[0]?.geometry?.coordinates;
+      const route = data?.routes?.[0];
+      const coords = route?.geometry?.coordinates;
       if (!Array.isArray(coords) || coords.length < 2) return null;
 
       const latLngs = coords.map(([lo, la]) => [Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5]);
-      this._routeCache[cacheKey] = latLngs;
-      this._saveLocalCache("ev_hero_route_cache_v1", this._routeCache, 80);
-      return latLngs;
+      const roadSegments = this._extractOsrmRoadSegments(route);
+      this._routeCache[cacheKey] = { c: latLngs, s: roadSegments };
+      this._saveLocalCache("ev_hero_route_cache_v2", this._routeCache, 80);
+      return { coords: latLngs, roadSegments };
     }
 
     /* ===============================================================
@@ -2744,6 +3213,350 @@
       if (u === "wh_mi") return kwhPer100 * 10 * KM_PER_MILE;
       if (u === "mi_kwh") return (100 / kwhPer100) / KM_PER_MILE;
       return kwhPer100;
+    }
+
+    _computeTripRoadTimeline(trip, totalKmOverride = null) {
+      const empty = { segments: [], urban: 0, rural: 0, motorway: 0, totalKm: 0, source: "none", note: "" };
+      if (!trip) return empty;
+      const km = Math.max(0, Number(totalKmOverride ?? trip.km) || 0);
+      if (km <= 0) return empty;
+
+      const codeToKey = { u: "urban", r: "rural", m: "motorway" };
+      const buildResult = (rawList, source, note = "") => {
+        const merged = [];
+        for (const item of rawList) {
+          const cat = codeToKey[item.cat] || item.cat;
+          const dKm = Number(item.dKm) || 0;
+          if (!cat || dKm <= 0.001) continue;
+          if (merged.length && merged[merged.length - 1].cat === cat) {
+            merged[merged.length - 1].dKm += dKm;
+          } else {
+            merged.push({ cat, dKm });
+          }
+        }
+        const sumD = merged.reduce((s, x) => s + x.dKm, 0);
+        if (sumD <= 0.001) return { ...empty, totalKm: km, note };
+        const scale = km / sumD;
+        const segs = merged.map((x) => ({ cat: x.cat, dKm: x.dKm * scale }));
+
+        let uRaw = 0;
+        let rRaw = 0;
+        let mRaw = 0;
+        for (const s of segs) {
+          if (s.cat === "urban") uRaw += s.dKm;
+          else if (s.cat === "rural") rRaw += s.dKm;
+          else if (s.cat === "motorway") mRaw += s.dKm;
+        }
+        let u = Math.round(uRaw * 10) / 10;
+        let r = Math.round(rRaw * 10) / 10;
+        let m = Math.round(mRaw * 10) / 10;
+        // Keep rounded category sum aligned with rounded trip km
+        const targetRounded = Math.round(km * 10) / 10;
+        const diff = Math.round((targetRounded - (u + r + m)) * 10) / 10;
+        if (Math.abs(diff) >= 0.1 && Math.abs(diff) <= 0.3) {
+          if (r >= u && r >= m && r + diff >= 0) r = Math.round((r + diff) * 10) / 10;
+          else if (u >= m && u + diff >= 0) u = Math.round((u + diff) * 10) / 10;
+          else if (m + diff >= 0) m = Math.round((m + diff) * 10) / 10;
+        }
+        return { segments: segs, urban: u, rural: r, motorway: m, totalKm: km, source, note };
+      };
+
+      // 1. Best precision: Street-level OSRM steps (cached or fetched with the map route)
+      const osrmSegs = this._getCachedOsrmRoadSegments(trip);
+      if (osrmSegs && osrmSegs.length) {
+        return buildResult(
+          osrmSegs.map(([c, d]) => ({ cat: c, dKm: d })),
+          "osrm",
+          ""
+        );
+      }
+
+      const track = Array.isArray(trip.track) ? trip.track : [];
+      if (km < 5) {
+        if (track.length >= 2) {
+          const [lat1, lon1] = track[0];
+          const [lat2, lon2] = track[track.length - 1];
+          const dEndKm = this._haversineMeters([lat1, lon1], [lat2, lon2]) / 1000;
+          if (dEndKm <= 3.5) {
+            return buildResult([{ cat: "urban", dKm: km }], "short", this._t("road_short_urban_note"));
+          }
+        } else {
+          return buildResult([{ cat: "urban", dKm: km }], "short", this._t("road_short_urban_note"));
+        }
+      }
+
+      // 2. Recorded speed profile intervals along the trip (scaled cleanly to 0 -> km)
+      const prof = Array.isArray(trip.profile) ? trip.profile : [];
+      const profSegs = [];
+      if (prof.length >= 2) {
+        let prevM = 0;
+        for (const pr of prof) {
+          const mk = Number(pr.kmMark);
+          const spd = Number(pr.speedKmh);
+          if (!Number.isFinite(mk) || mk <= prevM + 0.05) continue;
+          const dKm = mk - prevM;
+          const effSpd = Number.isFinite(spd) && spd > 0 ? spd : 45;
+          const cat = effSpd >= 98 ? "motorway" : effSpd >= 55 ? "rural" : "urban";
+          profSegs.push({ cat, dKm });
+          prevM = mk;
+        }
+      }
+      if (profSegs.length >= 2) {
+        return buildResult(profSegs, "profile", "");
+      }
+
+      // 3. Stored backend breakdown (with realistic start/end urban layout when mixed)
+      if (trip.roadClassBreakdown && typeof trip.roadClassBreakdown === "object") {
+        const u = Math.max(0, Number(trip.roadClassBreakdown.urban) || 0);
+        const r = Math.max(0, Number(trip.roadClassBreakdown.rural) || 0);
+        const m = Math.max(0, Number(trip.roadClassBreakdown.motorway) || 0);
+        const tot = u + r + m;
+        if (tot > 0.05) {
+          const segs = [];
+          if (u > 0.05 && (r > 0.05 || m > 0.05)) {
+            segs.push({ cat: "urban", dKm: u * 0.5 });
+            if (r > 0.05 && m > 0.05) {
+              segs.push({ cat: "rural", dKm: r * 0.5 });
+              segs.push({ cat: "motorway", dKm: m });
+              segs.push({ cat: "rural", dKm: r * 0.5 });
+            } else {
+              if (r > 0.05) segs.push({ cat: "rural", dKm: r });
+              if (m > 0.05) segs.push({ cat: "motorway", dKm: m });
+            }
+            segs.push({ cat: "urban", dKm: u * 0.5 });
+          } else {
+            if (u > 0.05) segs.push({ cat: "urban", dKm: u });
+            if (r > 0.05) segs.push({ cat: "rural", dKm: r });
+            if (m > 0.05) segs.push({ cat: "motorway", dKm: m });
+          }
+          const note = km < 5 && r < 0.05 && m < 0.05 ? this._t("road_short_urban_note") : "";
+          return buildResult(segs, "stored", note);
+        }
+      }
+
+      // 4. Fallback from average trip speed (with realistic urban start/end approach for >= 8 km trips)
+      const avgSpd =
+        Number.isFinite(trip.avgSpeedKmh) && trip.avgSpeedKmh > 0
+          ? trip.avgSpeedKmh
+          : trip.duration > 0
+          ? km / (trip.duration / 60)
+          : 50;
+      const note = track.length < 2 && km >= 5 ? this._t("road_no_track_note") : "";
+      if (km >= 8 && avgSpd >= 55) {
+        const urbanEnds = Math.min(3.2, Math.max(1.2, km * 0.10));
+        const rem = Math.max(0, km - urbanEnds);
+        if (avgSpd >= 90) {
+          const mShare = Math.min(0.78, Math.max(0.35, (avgSpd - 68) / 55));
+          const mPart = rem * mShare;
+          const rPart = rem - mPart;
+          return buildResult(
+            [
+              { cat: "urban", dKm: urbanEnds * 0.5 },
+              { cat: "rural", dKm: rPart * 0.5 },
+              { cat: "motorway", dKm: mPart },
+              { cat: "rural", dKm: rPart * 0.5 },
+              { cat: "urban", dKm: urbanEnds * 0.5 },
+            ],
+            "estimate",
+            note
+          );
+        }
+        return buildResult(
+          [
+            { cat: "urban", dKm: urbanEnds * 0.5 },
+            { cat: "rural", dKm: rem },
+            { cat: "urban", dKm: urbanEnds * 0.5 },
+          ],
+          "estimate",
+          note
+        );
+      }
+      const cat = avgSpd >= 98 ? "motorway" : avgSpd >= 55 ? "rural" : "urban";
+      return buildResult([{ cat, dKm: km }], "estimate", note);
+    }
+
+    _computeTripRoadBreakdown(trip) {
+      const tl = this._computeTripRoadTimeline(trip);
+      return {
+        urban: tl.urban,
+        rural: tl.rural,
+        motorway: tl.motorway,
+        note: tl.note,
+      };
+    }
+    _computePeriodRoadStats(trips, fallbackConsKwh100 = 18.0) {
+      const buckets = {
+        urban: { km: 0, kwh: 0 },
+        rural: { km: 0, kwh: 0 },
+        motorway: { km: 0, kwh: 0 },
+      };
+
+      const spdFactor = (spd) => {
+        const v = Math.max(15, Math.min(160, spd || 50));
+        if (v < 45) return 0.96;
+        if (v < 90) return 0.92;
+        return 1.18;
+      };
+
+      for (const t of trips || []) {
+        const km = Math.max(0, Number(t.km) || 0);
+        if (km <= 0) continue;
+        const bd = this._computeTripRoadBreakdown(t);
+        const bSum = bd.urban + bd.rural + bd.motorway;
+        const uKm = bSum > 0.05 ? bd.urban * (km / bSum) : km;
+        const rKm = bSum > 0.05 ? bd.rural * (km / bSum) : 0;
+        const mKm = bSum > 0.05 ? bd.motorway * (km / bSum) : 0;
+
+        buckets.urban.km += uKm;
+        buckets.rural.km += rKm;
+        buckets.motorway.km += mKm;
+
+        const baseCons =
+          Number(t.consumption) > 6 && Number(t.consumption) < 55
+            ? Number(t.consumption)
+            : Number(t.kwh) > 0
+            ? (Number(t.kwh) / km) * 100
+            : fallbackConsKwh100;
+
+        // Weight category consumption realistically around the trip's actual consumption
+        const wU = 0.96;
+        const wR = 0.92;
+        const wM = 1.20;
+        const denom = uKm * wU + rKm * wR + mKm * wM;
+        const unitCons = denom > 0.01 ? (baseCons * km) / denom : baseCons;
+
+        buckets.urban.kwh += (uKm * unitCons * wU) / 100;
+        buckets.rural.kwh += (rKm * unitCons * wR) / 100;
+        buckets.motorway.kwh += (mKm * unitCons * wM) / 100;
+      }
+
+      const totKm = buckets.urban.km + buckets.rural.km + buckets.motorway.km;
+      const buildItem = (key, label) => {
+        const b = buckets[key];
+        const sharePct = totKm > 0.05 ? Math.round((b.km / totKm) * 1000) / 10 : 0;
+        const consKwh100 = b.km >= 0.2 && b.kwh > 0 ? b.kwh / (b.km / 100) : null;
+        return {
+          key,
+          label,
+          km: Math.round(b.km * 10) / 10,
+          sharePct,
+          consKwh100,
+        };
+      };
+
+      return {
+        totKm,
+        items: [
+          buildItem("urban", this._t("road_urban")),
+          buildItem("rural", this._t("road_rural")),
+          buildItem("motorway", this._t("road_motorway")),
+        ],
+      };
+    }
+
+    _parseConsumptionToKwh100(displayVal, unitOverride = null) {
+      const v = parseFloat(String(displayVal ?? "").replace(",", "."));
+      if (!Number.isFinite(v) || v <= 0) return NaN;
+      const u = unitOverride || this._effectiveConsumptionUnit();
+      if (u === "wh_km") return v / 10;
+      if (u === "wh_mi") return (v / 10) / KM_PER_MILE;
+      if (u === "mi_kwh") return 100 / (v * KM_PER_MILE);
+      return v;
+    }
+
+    _parseDistToKm(displayVal) {
+      const v = parseFloat(String(displayVal ?? "").replace(",", "."));
+      if (!Number.isFinite(v) || v <= 0) return NaN;
+      return this._isImperialDist() ? v * KM_PER_MILE : v;
+    }
+
+    _getConsumptionBaselineInfo() {
+      const be = this._integrationEntry?.consumption_baseline;
+      let bKm = Number(be?.km) || 0;
+      let bCons = Number(be?.kwh_100) || 0;
+      let refKm = Number(be?.ref_km) || 0;
+      let refKwh = Number(be?.ref_kwh) || 0;
+
+      if (!(bKm > 0 && bCons > 0) && this._localConsBaseline) {
+        const lKm = Number(this._localConsBaseline.km) || 0;
+        const lCons = Number(this._localConsBaseline.kwh_100) || 0;
+        if (lKm > 0 && lCons > 0 && !this._integrationEntry) {
+          bKm = lKm;
+          bCons = lCons;
+          refKm = Number(this._localConsBaseline.ref_km) || 0;
+          refKwh = Number(this._localConsBaseline.ref_kwh) || 0;
+        }
+      }
+
+      const tripsWithE = (this._trips || []).filter((t) => t.kwh > 0 && t.km > 0);
+      const curKm = tripsWithE.reduce((s, t) => s + t.km, 0);
+      const curKwh = tripsWithE.reduce((s, t) => s + t.kwh, 0);
+      const active = bKm > 0 && bCons >= 6 && bCons <= 55;
+      const deltaKm = active ? Math.max(0, curKm - refKm) : 0;
+      const deltaKwh = active ? Math.max(0, curKwh - refKwh) : 0;
+      const baseKwh = active ? (bKm * bCons) / 100 : 0;
+      const combinedKm = active ? bKm + deltaKm : curKm;
+      const combinedKwh = active ? baseKwh + deltaKwh : curKwh;
+      const combinedCons =
+        active && combinedKm > 0 && combinedKwh > 0 ? (combinedKwh / combinedKm) * 100 : null;
+
+      return {
+        active,
+        km: bKm,
+        kwh_100: bCons,
+        ref_km: refKm,
+        ref_kwh: refKwh,
+        deltaKm,
+        deltaKwh,
+        combinedKm,
+        combinedKwh,
+        combinedCons,
+      };
+    }
+
+    async _saveConsumptionBaseline(rawDist, rawCons, isReset = false) {
+      let cleanKm = 0;
+      let cleanCons = 0;
+      if (!isReset) {
+        const kmVal = this._parseDistToKm(rawDist);
+        const consVal = this._parseConsumptionToKwh100(rawCons);
+        if (!Number.isFinite(kmVal) || kmVal <= 0 || !Number.isFinite(consVal) || consVal < 6 || consVal > 55) {
+          return false;
+        }
+        cleanKm = Math.round(kmVal * 100) / 100;
+        cleanCons = Math.round(consVal * 1000) / 1000;
+      }
+
+      const tripsWithE = (this._trips || []).filter((t) => t.kwh > 0 && t.km > 0);
+      const curKm = Math.round(tripsWithE.reduce((s, t) => s + t.km, 0) * 1000) / 1000;
+      const curKwh = Math.round(tripsWithE.reduce((s, t) => s + t.kwh, 0) * 1000) / 1000;
+
+      const localObj = isReset
+        ? { km: 0, kwh_100: 0, ref_km: 0, ref_kwh: 0 }
+        : { km: cleanKm, kwh_100: cleanCons, ref_km: curKm, ref_kwh: curKwh };
+      this._localConsBaseline = localObj;
+      this._saveLocalCache("ev_hero_cons_base_v1", localObj, 20);
+
+      if (this._integrationEntry) {
+        this._integrationEntry.consumption_baseline = { ...localObj, updated_at: isReset ? "" : new Date().toISOString() };
+      }
+
+      if (this._hass && typeof this._hass.callWS === "function") {
+        try {
+          const res = await this._hass.callWS({
+            type: "ev_cockpit/set_consumption_baseline",
+            entry_id: this._integrationEntry?.entry_id || this._config.entry_id || "",
+            km: cleanKm,
+            kwh_per_100km: cleanCons,
+          });
+          if (this._integrationEntry && res?.consumption_baseline) {
+            this._integrationEntry.consumption_baseline = res.consumption_baseline;
+          }
+        } catch {}
+      }
+      this._updateValues();
+      this._renderOpenSheets();
+      return true;
     }
 
     _fmtConsumptionVal(kwhPer100) {
@@ -3068,6 +3881,7 @@
         billingType,
         startDate,
         endDate,
+        assignedChargeId: billingType === "once" && a?.assignedChargeId ? String(a.assignedChargeId) : "",
       };
     }
 
@@ -3222,7 +4036,7 @@
       return Math.round(sum * 100) / 100;
     }
 
-    _addAbo(name, amountRaw, billingType = "recurring", startDate = "", endDate = "") {
+    _addAbo(name, amountRaw, billingType = "recurring", startDate = "", endDate = "", assignedChargeId = "") {
       const val = parseFloat(String(amountRaw).replace(",", "."));
       if (!Number.isFinite(val) || val <= 0) return false;
       const todayIso = toIsoDate(new Date());
@@ -3235,6 +4049,7 @@
           billingType: billingType === "once" ? "once" : "recurring",
           startDate: startDate || todayIso,
           endDate: billingType === "once" ? null : endDate || null,
+          assignedChargeId: billingType === "once" ? String(assignedChargeId || "").trim() : "",
         },
         list.length
       );
@@ -3527,12 +4342,14 @@
       }
 
       const location = row.location || row.ort || row.cpo || row.anbieter || row.station || row.tarif || "Ladestation";
+      const avgTariffRaw = parseFloat(row.avgTariff ?? row.avg_tariff);
       return {
         date: date || toIsoDate(new Date()),
         time: time || "",
         ts,
         kwh: Math.round(kwh * 10) / 10,
         cost: Math.round(cost * 100) / 100,
+        costManual: Boolean(row.costManual),
         type,
         location: String(location),
         duration: Math.round(duration),
@@ -3542,6 +4359,10 @@
         avgKw: Math.round(avgKw * 10) / 10,
         curve,
         curveEstimated,
+        isHome: Boolean(row.isHome),
+        tariffSource: String(row.tariffSource || ""),
+        energySource: String(row.energySource || ""),
+        avgTariff: Number.isFinite(avgTariffRaw) ? avgTariffRaw : null,
       };
     }
 
@@ -3620,22 +4441,84 @@
         }
       }
 
+      const rawId = row.id ?? (ts > 0 ? String(ts) : "");
+      const driveDurRaw = parseFloat(row.driveDuration ?? row.drive_duration);
+      const chargeDurRaw = parseFloat(row.chargeDuration ?? row.charge_duration);
+      const pauseDurRaw = parseFloat(row.pauseDuration ?? row.pause_duration);
+      const totalDurRaw = parseFloat(row.totalDuration ?? row.total_duration);
+      const driveDuration = Number.isFinite(driveDurRaw) && driveDurRaw > 0 ? Math.round(driveDurRaw) : Math.round(duration);
+      const chargeDuration = Number.isFinite(chargeDurRaw) && chargeDurRaw >= 0 ? Math.round(chargeDurRaw) : 0;
+      const pauseDuration = Number.isFinite(pauseDurRaw) && pauseDurRaw >= 0 ? Math.round(pauseDurRaw) : 0;
+      const totalDuration = Number.isFinite(totalDurRaw) && totalDurRaw > 0
+        ? Math.round(totalDurRaw)
+        : Math.max(driveDuration + chargeDuration + pauseDuration, Math.round(duration));
+      const legs = Array.isArray(row.legs) ? row.legs.map((lg) => this._normalizeTrip(lg)) : [];
+      const stops = Array.isArray(row.stops) ? row.stops.map((st) => ({ ...st })) : [];
+
       const trip = {
+        id: String(rawId || ""),
         date: date || toIsoDate(new Date()),
         time: time || "",
         ts,
         km: Math.round(km * 10) / 10,
         kwh: Number.isFinite(kwh) ? Math.round(kwh * 100) / 100 : 0,
         consumption: Number.isFinite(consumption) ? Math.round(consumption * 10) / 10 : 0,
-        duration: Math.round(duration),
+        duration: driveDuration,
+        driveDuration,
+        chargeDuration,
+        pauseDuration,
+        totalDuration,
+        mergedTrip: Boolean(row.mergedTrip || legs.length >= 2),
+        autoMerged: Boolean(row.autoMerged),
+        legs,
+        stops,
+        tags: Array.isArray(row.tags) ? row.tags.map((x) => String(x || "").trim()).filter(Boolean) : [],
+        autoTags: Array.isArray(row.autoTags) ? row.autoTags.map((x) => String(x || "").trim()).filter(Boolean) : [],
+        excludedTags: Array.isArray(row.excludedTags) ? row.excludedTags.map((x) => String(x || "").trim()).filter(Boolean) : [],
+        effectiveTags: Array.isArray(row.effectiveTags)
+          ? row.effectiveTags.map((x) => String(x || "").trim()).filter(Boolean)
+          : Array.isArray(row.tags)
+          ? row.tags.map((x) => String(x || "").trim()).filter(Boolean)
+          : [],
+        extraCosts: Array.isArray(row.extraCosts)
+          ? row.extraCosts
+              .filter((x) => x && typeof x === "object")
+              .map((x, idx) => ({
+                id: String(x.id || `ec_${idx}`),
+                label: String(x.label || "Zusatzkosten").trim(),
+                amount: Math.max(0, Math.round((parseFloat(x.amount) || 0) * 100) / 100),
+              }))
+          : [],
+        extraCostsTotal: Number.isFinite(parseFloat(row.extraCostsTotal))
+          ? Math.round(parseFloat(row.extraCostsTotal) * 100) / 100
+          : 0,
+        batteryPricePerKwh: Number.isFinite(parseFloat(row.batteryPricePerKwh))
+          ? parseFloat(row.batteryPricePerKwh)
+          : null,
+        energyCost: Number.isFinite(parseFloat(row.energyCost))
+          ? Math.round(parseFloat(row.energyCost) * 100) / 100
+          : null,
+        aboCostShare: Number.isFinite(parseFloat(row.aboCostShare))
+          ? Math.round(parseFloat(row.aboCostShare) * 100) / 100
+          : 0,
+        tripCost: Number.isFinite(parseFloat(row.tripCost))
+          ? Math.round(parseFloat(row.tripCost) * 100) / 100
+          : null,
+        avgSpeedKmh: Number.isFinite(parseFloat(row.avgSpeedKmh ?? row.avg_speed_kmh))
+          ? Math.round(parseFloat(row.avgSpeedKmh ?? row.avg_speed_kmh) * 10) / 10
+          : duration > 0 && km > 0
+          ? Math.round((km / (duration / 60)) * 10) / 10
+          : null,
         socStart,
         socEnd,
         profile,
         from,
         to,
         track,
-        _hasExplicitFrom: Boolean(String(rawFrom).trim()),
-        _hasExplicitTo: Boolean(String(rawTo).trim() && !String(rawTo).trim().startsWith("Fahrt (")),
+        subSocApplied: Boolean(row.subSocApplied || (profile.length >= 2 && socStart != null && socEnd != null && (Math.abs(socStart - Math.round(socStart)) > 0.01 || Math.abs(socEnd - Math.round(socEnd)) > 0.01))),
+        dataVersion: String(row.dataVersion || ""),
+        _hasExplicitFrom: !this._isPlaceholderPlaceName(rawFrom),
+        _hasExplicitTo: !this._isPlaceholderPlaceName(rawTo),
       };
 
       this._applyTripLocationNames(trip);
@@ -3751,38 +4634,110 @@
           ? knownConsVals.reduce((a, b) => a + b, 0) / knownConsVals.length
           : 17.5;
 
+        const usedHaTripIdx = new Set();
         const mergedTrips = baseTrips.map((jt) => {
           const copy = { ...jt };
-          // Wenn diese JSON-Fahrt im 10-Tage-HA-Fenster liegt und noch keinen Verbrauchsverlauf/Sub-SoC hat -> direkt aus HA berechnen!
+          // Wenn diese gespeicherte Fahrt im 10-Tage-HA-Fenster liegt -> exakt die zeitlich nächste, passende HA-Fahrt zuordnen
           if (hasHaSeries && copy.ts > 0 && this._config.sub_soc_estimation !== false) {
             const haMinTs = this._haOdoPts[0].ts - 3600000;
             const haMaxTs = this._haOdoPts[this._haOdoPts.length - 1].ts + 3600000;
             if (copy.ts >= haMinTs && copy.ts <= haMaxTs) {
               const durMs = Math.max(2, copy.duration || Math.round(copy.km * 1.2)) * 60000;
-              // Prüfen, ob copy.ts eher Start- oder Endzeitpunkt ist, indem passende Odo-Punkte gesucht werden
-              const endMatch = this._haTrips.find(
-                (ht) =>
-                  Math.abs((ht.ts || 0) - copy.ts) <= 50 * 60000 &&
-                  Math.abs(ht.km - copy.km) <= Math.max(2.0, copy.km * 0.25)
-              );
+              const jStart = copy.ts;
+              const jEnd = jStart + durMs;
+              const kmTol = Math.max(1.5, copy.km * 0.25);
+
+              let bestIdx = -1;
+              let bestScore = Infinity;
+              for (let hi = 0; hi < this._haTrips.length; hi++) {
+                if (usedHaTripIdx.has(hi)) continue;
+                const ht = this._haTrips[hi];
+                const hStart = ht.ts || 0;
+                const hEnd = hStart + Math.max(2, ht.duration || Math.round(ht.km * 1.2)) * 60000;
+                const kmDiff = Math.abs((ht.km || 0) - copy.km);
+                if (kmDiff > kmTol) continue;
+
+                const startDiff = Math.abs(hStart - jStart);
+                const endDiff = Math.abs(hEnd - jStart); // Fallback falls JSON Endzeit statt Startzeit speichert
+                const overlapMs = Math.max(0, Math.min(hEnd, jEnd) - Math.max(hStart, jStart));
+                const minDurMs = Math.max(60000, Math.min(hEnd - hStart, durMs));
+                const hasTimeMatch =
+                  startDiff <= 12 * 60000 ||
+                  overlapMs >= minDurMs * 0.4 ||
+                  (baseTripsSource === "json" && endDiff <= 10 * 60000);
+                if (!hasTimeMatch) continue;
+
+                // Plausibilitätscheck gegen SoC (verhindert Zuordnung der Hin-/Rückfahrt)
+                if (Number.isFinite(copy.socStart) && Number.isFinite(ht.socStart)) {
+                  if (Math.abs(ht.socStart - copy.socStart) > 2.0) continue;
+                }
+                if (Number.isFinite(copy.socEnd) && Number.isFinite(ht.socEnd)) {
+                  if (Math.abs(ht.socEnd - copy.socEnd) > 2.0) continue;
+                }
+
+                const timeMetric = Math.min(startDiff, baseTripsSource === "json" ? endDiff : startDiff);
+                const score = timeMetric + kmDiff * 45000;
+                if (score < bestScore) {
+                  bestScore = score;
+                  bestIdx = hi;
+                }
+              }
+
+              const isLegacyIntTrip =
+                !copy.subSocApplied &&
+                (!copy.profile || !copy.profile.length) &&
+                (copy.socStart == null || Math.abs(copy.socStart - Math.round(copy.socStart)) < 0.01) &&
+                (copy.socEnd == null || Math.abs(copy.socEnd - Math.round(copy.socEnd)) < 0.01);
+
+              const endMatch = bestIdx >= 0 ? this._haTrips[bestIdx] : null;
               if (endMatch) {
+                usedHaTripIdx.add(bestIdx);
                 if (!copy.profile?.length && endMatch.profile?.length) copy.profile = endMatch.profile;
-                if (copy.socStart == null && endMatch.socStart != null) copy.socStart = endMatch.socStart;
-                if (copy.socEnd == null && endMatch.socEnd != null) copy.socEnd = endMatch.socEnd;
-                if ((!copy.consumption || copy.consumption <= 0) && endMatch.consumption > 0) {
+                if (endMatch.socStart != null && (copy.socStart == null || (isLegacyIntTrip && Math.abs(endMatch.socStart - copy.socStart) <= 1.5))) {
+                  copy.socStart = endMatch.socStart;
+                }
+                if (endMatch.socEnd != null && (copy.socEnd == null || (isLegacyIntTrip && Math.abs(endMatch.socEnd - copy.socEnd) <= 1.5))) {
+                  copy.socEnd = endMatch.socEnd;
+                }
+                if (endMatch.consumption > 0 && (!copy.consumption || copy.consumption <= 0 || isLegacyIntTrip)) {
                   copy.consumption = endMatch.consumption;
                   copy.kwh = endMatch.kwh;
                 }
+                if (isLegacyIntTrip) copy.subSocApplied = true;
               } else if (!copy.profile?.length) {
                 const prof = this._buildTripProfile(
                   this._haOdoPts,
                   this._haSocPts,
-                  copy.ts - 60000,
-                  copy.ts + durMs + 60000,
+                  copy.ts,
+                  copy.ts + durMs,
                   copy.km,
-                  copy.consumption || learnedCons
+                  copy.consumption || learnedCons,
+                  null,
+                  null,
+                  isLegacyIntTrip ? null : (Number.isFinite(copy.socStart) ? copy.socStart : null)
                 );
-                if (prof.length >= 2) copy.profile = prof;
+                if (prof.length >= 2) {
+                  copy.profile = prof;
+                  if (isLegacyIntTrip) {
+                    const pFirst = prof[0]?.socSub;
+                    const pLast = prof[prof.length - 1]?.socSub;
+                    if (Number.isFinite(pFirst) && (copy.socStart == null || Math.abs(pFirst - copy.socStart) <= 1.5)) {
+                      copy.socStart = Math.round(pFirst * 10) / 10;
+                    }
+                    if (Number.isFinite(pLast) && (copy.socEnd == null || Math.abs(pLast - copy.socEnd) <= 1.5)) {
+                      copy.socEnd = Math.round(pLast * 10) / 10;
+                    }
+                    if (Number.isFinite(copy.socStart) && Number.isFinite(copy.socEnd) && copy.socStart > copy.socEnd && copy.km > 0) {
+                      const updKwh = ((copy.socStart - copy.socEnd) / 100) * cap;
+                      const updCons = (updKwh / copy.km) * 100;
+                      if (updCons >= 6 && updCons <= 55) {
+                        copy.kwh = Math.round(updKwh * 100) / 100;
+                        copy.consumption = Math.round(updCons * 10) / 10;
+                      }
+                    }
+                    copy.subSocApplied = true;
+                  }
+                }
               }
             }
           }
@@ -3794,23 +4749,21 @@
           return copy;
         });
 
-        // Nur HA-Fahrten hinzufügen, die NACH dem neuesten JSON-Eintrag liegen und sich zeitlich nicht mit einer JSON-Fahrt überschneiden
-        const newestJsonTs = mergedTrips.reduce((mx, jt) => {
-          const endTs = (jt.ts || 0) + Math.max(2, jt.duration || 0) * 60000;
-          return Math.max(mx, endTs);
-        }, 0);
-
-        for (const ht of this._haTrips) {
+        // Alle noch nicht zugeordneten HA-Fahrten (inkl. vergangener Tage im 10-Tage-Fenster) sauber ergänzen
+        for (let hi = 0; hi < this._haTrips.length; hi++) {
+          if (usedHaTripIdx.has(hi)) continue;
+          const ht = this._haTrips[hi];
           const hStart = ht.ts || 0;
           const hEnd = hStart + Math.max(2, ht.duration || 0) * 60000;
-          // Vergangene Fahrten, die bereits im Zeitraum der JSON liegen, nicht als Duplikate/Fragmente doppelt einfügen
-          if (newestJsonTs > 0 && hStart <= newestJsonTs + 5 * 60000) continue;
-          const overlaps = mergedTrips.some((jt) => {
+          const isDupOrOverlap = mergedTrips.some((jt) => {
             const jStart = jt.ts || 0;
             const jEnd = jStart + Math.max(2, jt.duration || 0) * 60000;
-            return hStart <= jEnd + 15 * 60000 && hEnd >= jStart - 15 * 60000;
+            const startClose = Math.abs(hStart - jStart) <= 10 * 60000;
+            const kmClose = Math.abs((ht.km || 0) - (jt.km || 0)) <= Math.max(1.5, (jt.km || 0) * 0.25);
+            if (startClose && kmClose) return true;
+            return hStart <= jEnd + 2 * 60000 && hEnd >= jStart - 2 * 60000;
           });
-          if (!overlaps) mergedTrips.push(ht);
+          if (!isDupOrOverlap) mergedTrips.push(ht);
         }
         mergedTrips.sort((a, b) => (b.ts || 0) - (a.ts || 0));
         this._trips = mergedTrips;
@@ -3825,7 +4778,71 @@
         this._trips = [];
         this._tripsSource = "empty";
       }
+      this._applyBracketTagPropagation();
       this._trips.forEach((t, idx) => (t._idx = idx));
+    }
+
+    _applyBracketTagPropagation() {
+      const trips = Array.isArray(this._trips) ? this._trips : [];
+      if (trips.length < 2) {
+        for (const tr of trips) {
+          tr.autoTags = [];
+          tr.effectiveTags = Array.isArray(tr.tags) ? [...tr.tags] : [];
+        }
+        return;
+      }
+
+      const ordered = trips
+        .map((tr, origIdx) => ({
+          tr,
+          origIdx,
+          ts: Number(tr.ts) || Date.parse(`${tr.date || ""}T${tr.time || "12:00"}:00`) || 0,
+        }))
+        .sort((a, b) => a.ts - b.ts || a.origIdx - b.origIdx);
+
+      // Find explicit tag occurrences per lowercase key
+      const byTag = new Map();
+      for (let i = 0; i < ordered.length; i++) {
+        const expList = Array.isArray(ordered[i].tr.tags) ? ordered[i].tr.tags : [];
+        for (const tg of expList) {
+          const low = tg.toLowerCase();
+          const rec = byTag.get(low) || { canonical: tg, indices: [] };
+          rec.indices.push(i);
+          byTag.set(low, rec);
+        }
+      }
+
+      const autoByTripIdx = ordered.map(() => []);
+      for (const [low, rec] of byTag.entries()) {
+        if (rec.indices.length < 2) continue;
+        const firstIdx = rec.indices[0];
+        const lastIdx = rec.indices[rec.indices.length - 1];
+        for (let i = firstIdx + 1; i < lastIdx; i++) {
+          const tr = ordered[i].tr;
+          const hasExplicit = Array.isArray(tr.tags) && tr.tags.some((x) => x.toLowerCase() === low);
+          const isExcluded = Array.isArray(tr.excludedTags) && tr.excludedTags.some((x) => x.toLowerCase() === low);
+          if (!hasExplicit && !isExcluded) {
+            autoByTripIdx[i].push(rec.canonical);
+          }
+        }
+      }
+
+      for (let i = 0; i < ordered.length; i++) {
+        const tr = ordered[i].tr;
+        const expList = Array.isArray(tr.tags) ? tr.tags : [];
+        const inhList = autoByTripIdx[i];
+        tr.autoTags = inhList;
+        const seen = new Set();
+        const eff = [];
+        for (const tg of [...expList, ...inhList]) {
+          const low = tg.toLowerCase();
+          if (!seen.has(low)) {
+            seen.add(low);
+            eff.push(tg);
+          }
+        }
+        tr.effectiveTags = eff;
+      }
     }
 
     _interpValue(pts, targetTs, maxGapMs = 60 * 60 * 1000) {
@@ -3849,12 +4866,13 @@
     }
 
     // Abtastung über echte Zeitintervalle (damit 24h & 10 Tage auch bei ruhendem Auto exakt die volle Zeitachse abbilden)
-    _sampleTimeline(pts, startTs, endTs, count, labelFn, detailFn) {
+    _sampleTimeline(pts, startTs, endTs, count, labelFn, detailFn, digits = 0) {
       if (!pts || !pts.length) return [];
       const sorted = [...pts].sort((a, b) => a.ts - b.ts);
       const effectiveStart = Math.max(startTs, sorted[0].ts);
       const effectiveEnd = Math.max(effectiveStart, endTs);
       const span = effectiveEnd - effectiveStart;
+      const pow = Math.pow(10, Math.max(0, digits));
       const out = [];
 
       for (let i = 0; i < count; i++) {
@@ -3870,7 +4888,7 @@
           ts: t,
           label: labelFn(t),
           detail: detailFn(t),
-          value: Math.round(val),
+          value: Math.round(val * pow) / pow,
         });
       }
       return out;
@@ -4107,79 +5125,181 @@
       return best !== null ? Math.round(best * 100) / 100 : null;
     }
 
+    _speedConsFactor(vRaw) {
+      const v = Math.max(10, Math.min(180, Number(vRaw) || 50));
+      if (v < 30) return 1.04 + (30 - v) * 0.004;
+      if (v <= 75) return 0.92 + Math.abs(v - 60) * 0.002;
+      if (v <= 100) return 0.95 + (v - 75) * 0.0048;
+      return 1.07 + (v - 100) * 0.0075;
+    }
+
     _buildTripProfile(odoPts, socPts, startTs, endTs, totalKm, fallbackConsKwh100 = 17.5, prebuiltSeries = null, kmStartOverride = null, socStartOverride = null) {
       const cap = Number(this._config.battery_capacity_kwh) || 77;
       const series = prebuiltSeries || this._buildSubSocSeries(odoPts, socPts, fallbackConsKwh100);
-      const winOdo = (odoPts || []).filter((p) => p.ts >= startTs - 60000 && p.ts <= endTs + 60000);
-      if (!winOdo.length) return [];
+      const allOdo = Array.isArray(odoPts) ? odoPts : [];
+      if (!allOdo.length) return [];
 
-      const kmStart = kmStartOverride != null ? kmStartOverride : winOdo[0].val;
+      // Echten Start-Kilometerstand vor Fahrtbeginn suchen (verhindert abgeschnittene Graphen bei spätem ersten Odo-Poll)
+      let prePt = null;
+      for (const p of allOdo) {
+        if (p.ts <= startTs + 15000) prePt = p;
+        else break;
+      }
+      const winOdo = allOdo.filter((p) => p.ts >= startTs - 60000 && p.ts <= endTs + 180000);
+      if (!winOdo.length && !prePt) return [];
+
+      let kmStart;
+      if (kmStartOverride != null) kmStart = kmStartOverride;
+      else if (prePt) kmStart = prePt.val;
+      else if (winOdo.length && totalKm > 0 && winOdo[winOdo.length - 1].val - winOdo[0].val < totalKm * 0.9) {
+        kmStart = Math.max(0, winOdo[winOdo.length - 1].val - totalKm);
+      } else {
+        kmStart = winOdo[0].val;
+      }
+
       const socStart =
         socStartOverride != null
           ? socStartOverride
           : this._computeSubSocAtTs(odoPts, socPts, startTs, fallbackConsKwh100, "before", series);
       if (socStart == null) return [];
+      const socEndRaw = this._computeSubSocAtTs(odoPts, socPts, endTs, fallbackConsKwh100, "end", series);
+      const socEnd = socEndRaw != null ? Math.min(socStart, socEndRaw) : socStart;
 
-      const nodes = [{ ts: startTs, km: kmStart, soc: socStart }];
+      const maxAllowedKm = totalKm > 0 ? kmStart + totalKm + 0.25 : Infinity;
+      const rawNodes = [{ ts: startTs, km: kmStart, soc: socStart }];
       for (const p of winOdo) {
-        if (p.val <= nodes[nodes.length - 1].km) continue;
+        if (p.ts < startTs) continue;
+        if (p.val <= rawNodes[rawNodes.length - 1].km + 0.05 || p.val > maxAllowedKm) continue;
         const sAtP = this._computeSubSocAtTs(odoPts, socPts, p.ts, fallbackConsKwh100, "end", series);
-        nodes.push({ ts: p.ts, km: p.val, soc: sAtP != null ? sAtP : nodes[nodes.length - 1].soc });
+        rawNodes.push({
+          ts: Math.max(rawNodes[rawNodes.length - 1].ts + 10000, p.ts),
+          km: p.val,
+          soc: sAtP != null ? sAtP : rawNodes[rawNodes.length - 1].soc,
+        });
       }
-      if (nodes.length < 3) return [];
 
-      const profile = [];
-      let cumKm = 0;
-      const refTotalKm = Math.max(totalKm || 0, nodes[nodes.length - 1].km - kmStart, 1);
+      const spanKm = Math.max(totalKm || 0, rawNodes[rawNodes.length - 1].km - kmStart);
+      if (spanKm < 0.5) return [];
+      const targetEndKm = kmStart + spanKm;
+      if (rawNodes[rawNodes.length - 1].km < targetEndKm - 0.15) {
+        rawNodes.push({
+          ts: Math.max(endTs, rawNodes[rawNodes.length - 1].ts + 30000),
+          km: targetEndKm,
+          soc: socEnd,
+        });
+      } else {
+        rawNodes[rawNodes.length - 1].km = targetEndKm;
+        rawNodes[rawNodes.length - 1].soc = socEnd;
+        if (endTs > rawNodes[rawNodes.length - 1].ts) rawNodes[rawNodes.length - 1].ts = endTs;
+      }
+      if (rawNodes.length < 3) return [];
 
+      // Winzige Mikro-Segmente zusammenfassen (verhindert Sprünge durch 1-%-Quantisierung)
+      const minSegKm = Math.max(0.8, spanKm / 14);
+      let nodes = [rawNodes[0]];
+      for (let i = 1; i < rawNodes.length - 1; i++) {
+        const cand = rawNodes[i];
+        if (cand.km - nodes[nodes.length - 1].km >= minSegKm && cand.ts - nodes[nodes.length - 1].ts >= 45000) {
+          if (targetEndKm - cand.km >= minSegKm * 0.55) nodes.push(cand);
+        }
+      }
+      nodes.push(rawNodes[rawNodes.length - 1]);
+      if (nodes.length < 3) {
+        const midN = rawNodes[Math.floor(rawNodes.length / 2)];
+        if (midN.km > rawNodes[0].km + 0.15 && midN.km < rawNodes[rawNodes.length - 1].km - 0.15) {
+          nodes = [rawNodes[0], midN, rawNodes[rawNodes.length - 1]];
+        } else {
+          return [];
+        }
+      }
+
+      const durH = Math.max(0.02, (nodes[nodes.length - 1].ts - nodes[0].ts) / 3600000);
+      const tripAvgSpd = Math.min(160, Math.max(12, spanKm / durH));
+      let effTripCons = Number(fallbackConsKwh100) || 17.5;
+      if (socStart > socEnd) {
+        const candC = (((socStart - socEnd) / 100) * cap / spanKm) * 100;
+        if (candC >= 6 && candC <= 55) effTripCons = candC;
+      }
+      const hasNativeDec = (socPts || []).some((p) => Math.abs(p.val - Math.round(p.val)) > 0.02);
+
+      const segs = [];
       for (let k = 1; k < nodes.length; k++) {
         const a = nodes[k - 1];
         const b = nodes[k];
         const dkm = b.km - a.km;
-        if (dkm <= 0.1) continue;
+        if (dkm <= 0.05) continue;
         const dtH = Math.max(0.01, (b.ts - a.ts) / 3600000);
-        const spd = Math.min(180, Math.max(5, dkm / dtH));
-        cumKm += dkm;
-        const ds = Math.max(0, a.soc - b.soc);
-        const segKwh = (ds / 100) * cap;
-        const segCons = Math.max(6, Math.min(42, (segKwh / dkm) * 100));
-        profile.push({
-          label: `${fmtNum(cumKm, cumKm >= 10 ? 0 : 1)} km`,
-          detail: `${toHHMM(b.ts)} · ~${Math.round(spd)} km/h`,
+        const rawSpd = dkm / dtH;
+        const minSpd = Math.max(12, tripAvgSpd * (k === nodes.length - 1 ? 0.55 : 0.4));
+        const maxSpd = Math.min(180, Math.max(110, tripAvgSpd * 1.85));
+        const spd = Math.min(maxSpd, Math.max(minSpd, rawSpd));
+
+        const physPrior = effTripCons * this._speedConsFactor(spd);
+        const dsObs = Math.max(0, a.soc - b.soc);
+        const obsCons = (((dsObs / 100) * cap) / dkm) * 100;
+        const obsClamped = Math.max(Math.max(7, effTripCons * 0.62), Math.min(Math.min(46, Math.max(42, effTripCons * 1.5)), obsCons));
+        const alpha = hasNativeDec ? Math.min(0.9, dkm / (dkm + 1.5)) : Math.min(0.6, dkm / (dkm + 10));
+        segs.push({
           ts: b.ts,
-          kmMark: Math.round(cumKm * 10) / 10,
-          socSub: Math.round(b.soc * 10) / 10,
-          speedKmh: Math.round(spd),
-          consKwh100: Math.round(segCons * 10) / 10,
+          dkm,
+          kmMark: b.km - kmStart,
+          spd,
+          cons: (1 - alpha) * physPrior + alpha * obsClamped,
         });
       }
+      if (segs.length < 2) return [];
 
-      if (profile.length < 2) return [];
-      const smoothed =
-        profile.length >= 3
-          ? profile.map((item, idx) => {
-              const prevC = profile[Math.max(0, idx - 1)].consKwh100;
-              const nextC = profile[Math.min(profile.length - 1, idx + 1)].consKwh100;
-              return {
-                ...item,
-                consKwh100: Math.round(((prevC + item.consKwh100 * 2 + nextC) / 4) * 10) / 10,
-              };
-            })
-          : profile;
-
-      // Startanker bei 0 km ergänzen (der erste Segment-Verbrauch gilt für 0 km bis zum ersten Odo-Update)
-      if (smoothed[0].kmMark > 0.1) {
-        smoothed.unshift({
-          label: "0 km",
-          detail: `${toHHMM(startTs)} · Start`,
-          ts: startTs,
-          kmMark: 0,
-          socSub: Math.round(socStart * 10) / 10,
-          speedKmh: smoothed[0].speedKmh,
-          consKwh100: smoothed[0].consKwh100,
-        });
+      // Energieerhaltungs-Normierung: streckengewichteter Schnitt == effTripCons
+      const totD = segs.reduce((acc, s) => acc + s.dkm, 0);
+      const wMean = segs.reduce((acc, s) => acc + s.cons * s.dkm, 0) / Math.max(0.1, totD);
+      if (wMean > 0.1) {
+        const sc = effTripCons / wMean;
+        const cLo = Math.max(6, effTripCons * 0.58);
+        const cHi = Math.min(50, Math.max(42, effTripCons * 1.52));
+        for (const s of segs) s.cons = Math.max(cLo, Math.min(cHi, s.cons * sc));
       }
-      return smoothed;
+      if (segs.length >= 3) {
+        const sm = segs.map((s, idx) => {
+          const pC = segs[Math.max(0, idx - 1)].cons;
+          const nC = segs[Math.min(segs.length - 1, idx + 1)].cons;
+          return (pC + s.cons * 2 + nC) / 4;
+        });
+        segs.forEach((s, idx) => (s.cons = sm[idx]));
+        const wMean2 = segs.reduce((acc, s) => acc + s.cons * s.dkm, 0) / Math.max(0.1, totD);
+        if (wMean2 > 0.1) {
+          const sc2 = effTripCons / wMean2;
+          for (const s of segs) s.cons = Math.max(6, Math.min(50, s.cons * sc2));
+        }
+      }
+
+      const totEnergyW = segs.reduce((acc, s) => acc + s.cons * s.dkm, 0);
+      const totDs = Math.max(0, socStart - socEnd);
+      let curSoc = socStart;
+      const profile = segs.map((s, idx) => {
+        if (totEnergyW > 0 && totDs > 0) curSoc -= totDs * ((s.cons * s.dkm) / totEnergyW);
+        if (idx === segs.length - 1) curSoc = socEnd;
+        const kmM = Math.round((idx === segs.length - 1 ? spanKm : s.kmMark) * 10) / 10;
+        return {
+          label: `${fmtNum(kmM, kmM >= 10 ? 0 : 1)} km`,
+          detail: `${toHHMM(s.ts)} · ~${Math.round(s.spd)} km/h`,
+          ts: s.ts,
+          kmMark: kmM,
+          socSub: Math.round(curSoc * 10) / 10,
+          speedKmh: Math.round(s.spd),
+          consKwh100: Math.round(s.cons * 10) / 10,
+        };
+      });
+
+      profile.unshift({
+        label: "0 km",
+        detail: `${toHHMM(startTs)} · Start`,
+        ts: startTs,
+        kmMark: 0,
+        socSub: Math.round(socStart * 10) / 10,
+        speedKmh: profile[0].speedKmh,
+        consKwh100: profile[0].consKwh100,
+      });
+      return profile;
     }
 
     _parseIgnitionSessions(ignPts, odoPts = []) {
@@ -4625,8 +5745,9 @@
       const powerId = this._eff("power_entity");
       const locId = this._eff("location_entity");
       const ignId = this._eff("ignition_entity");
-      const ids = [socId, odoId, powerId].filter(Boolean);
-      const curKey = [socId, odoId, powerId, ignId].join("|");
+      const subSocId = this._eff("sub_soc_entity");
+      const ids = [socId, subSocId, odoId, powerId].filter(Boolean);
+      const curKey = [socId, subSocId, odoId, powerId, ignId].join("|");
 
       if (!ids.length) return;
       if (!force && this._historyEntityKey === curKey && Date.now() - this._historyLoadedAt < 300000) return;
@@ -4709,25 +5830,54 @@
         const powerFactor = powerUnit === "w" || powerUnit === "watt" ? 0.001 : 1;
         const powerPts = (seriesById.get(powerId) || []).map((p) => ({ ts: p.ts, val: p.val * powerFactor }));
 
-        // 1A. 24h SoC-Verlauf (exakte 24-Stunden-Zeitachse bis jetzt)
+        // 1A. 24h & 10-Tage SoC-Verlauf (bevorzugt Sub-SoC mit Nachkommastelle, falls aktiv)
         const cutoff24 = nowTs - 24 * 3600 * 1000;
-        if (socPts.length >= 2) {
+        const useSubSocHist = this._config.sub_soc_estimation !== false;
+        let socTimelineSrc = socPts;
+        if (useSubSocHist && socPts.length >= 2) {
+          const subSocHistPts = subSocId ? [...(seriesById.get(subSocId) || [])] : [];
+          const hasSubSpan =
+            subSocHistPts.length >= 2 &&
+            subSocHistPts[0].ts <= cutoff24 + 2 * 3600 * 1000;
+          if (hasSubSpan) {
+            const liveSubNow = this._getNumber(subSocId, null);
+            if (liveSubNow !== null) {
+              subSocHistPts.push({ ts: nowTs, val: liveSubNow });
+            }
+            subSocHistPts.sort((a, b) => a.ts - b.ts);
+            socTimelineSrc = subSocHistPts;
+          } else if (odoPts.length >= 2) {
+            const avgConsHist = this._computeStatsSummary().avgCons || 17.5;
+            const builtSub = this._buildSubSocSeries(odoPts, socPts, avgConsHist);
+            if (builtSub.length >= 2) {
+              const liveBackendSub = this._getLiveDisplaySoc(false);
+              if (liveBackendSub !== null) {
+                builtSub.push({ ts: nowTs, val: liveBackendSub });
+              }
+              socTimelineSrc = builtSub;
+            }
+          }
+        }
+        const socSampleDigits = useSubSocHist ? 1 : 0;
+        if (socTimelineSrc.length >= 2) {
           this._socHistory24h = this._sampleTimeline(
-            socPts,
+            socTimelineSrc,
             cutoff24,
             nowTs,
-            9,
+            13,
             (t) => toHHMM(t),
-            (t) => `${toHHMM(t)} Uhr`
+            (t) => this._t("time_oclock", { t: toHHMM(t) }),
+            socSampleDigits
           );
           // 1B. 10-Tage SoC-Verlauf (exakte 10-Tage-Zeitachse bis heute)
           this._socHistory10d = this._sampleTimeline(
-            socPts,
+            socTimelineSrc,
             start10dTs,
             nowTs,
-            11,
+            15,
             (t) => toDDMM(t),
-            (t) => `${toDDMM(t)} · ${toHHMM(t)}`
+            (t) => `${toDDMM(t)} · ${toHHMM(t)}`,
+            socSampleDigits
           );
         }
 
@@ -4842,8 +5992,11 @@
       const eKwh = tripsWithE.reduce((s, t) => s + t.kwh, 0);
       const chargedKwh = fCharges.reduce((s, c) => s + c.kwh, 0);
 
+      const calInfo = this._getConsumptionBaselineInfo();
       let cons = sum.avgCons;
-      if (eKm >= 5 && eKwh > 0) {
+      if (mode === "all" && calInfo.active && calInfo.combinedCons !== null) {
+        cons = calInfo.combinedCons;
+      } else if (eKm >= 5 && eKwh > 0) {
         const raw = (eKwh / eKm) * 100;
         if (raw >= 7 && raw <= 48) cons = raw;
       } else if (km >= 20 && chargedKwh > 0) {
@@ -4851,7 +6004,12 @@
         if (raw >= 8 && raw <= 45) cons = raw;
       }
 
-      const totalKwh = eKwh > 0 ? eKwh : (km * cons) / 100;
+      const totalKwh =
+        mode === "all" && calInfo.active
+          ? Math.max(calInfo.combinedKwh, (km * cons) / 100)
+          : eKwh > 0
+          ? eKwh
+          : (km * cons) / 100;
 
       // Dynamische Jahreskilometer-Schätzung (nutzt im neuen Jahr das Vorjahr als Basis!)
       const selYearNum = mode === "year" ? Number(this._statsSelectedYear) : curYear;
@@ -5192,8 +6350,14 @@
               : this._t("route_calc_direct");
           try {
             const routed = await this._fetchOsrmRoute(usedWaypoints);
-            if (routed && routed.length >= 2) {
-              lineCoords = routed;
+            if (routed && Array.isArray(routed.coords) && routed.coords.length >= 2) {
+              lineCoords = routed.coords;
+              if (Array.isArray(routed.roadSegments) && routed.roadSegments.length) {
+                trip._osrmRoadSegments = routed.roadSegments;
+                if (this._selectedTrip === trip) {
+                  this._renderTripRoadStrip(trip);
+                }
+              }
               noteEl.textContent =
                 wpCount > 2
                   ? this._t("route_osrm_wp", { n: wpCount })
@@ -5225,6 +6389,21 @@
               fillColor: accent,
               fillOpacity: 0.9,
             }).addTo(map);
+          }
+        }
+
+        if (Array.isArray(trip?.stops)) {
+          for (const st of trip.stops) {
+            if (Number.isFinite(Number(st.lat)) && Number.isFinite(Number(st.lon))) {
+              const isChg = st.type === "charge";
+              L.circleMarker([Number(st.lat), Number(st.lon)], {
+                radius: isChg ? 6.5 : 5,
+                color: isDark ? "#111316" : "#ffffff",
+                weight: 2,
+                fillColor: isChg ? "#f59e0b" : "#3b82f6",
+                fillOpacity: 1,
+              }).addTo(map);
+            }
           }
         }
 
@@ -6417,9 +7596,22 @@
       const kmPerHour = Math.round((kwNum / refCons) * 100);
       const kmPerMin = Math.round((kmPerHour / 60) * 10) / 10;
 
+      const liveIsHome = Boolean(intAct?.isHome);
+      const livePricePerKwh =
+        intAct?.livePricePerKwh != null && Number.isFinite(Number(intAct.livePricePerKwh))
+          ? Number(intAct.livePricePerKwh)
+          : null;
+      const liveCost =
+        intAct?.liveCost != null && Number.isFinite(Number(intAct.liveCost))
+          ? Number(intAct.liveCost)
+          : null;
+
       return {
         startTs,
         startTimeStr: toHHMM(startTs),
+        isHome: liveIsHome,
+        livePricePerKwh,
+        liveCost,
         socStart: startSoc,
         socCurrent: soc,
         target,
@@ -6695,7 +7887,16 @@
       addedKwhEl.textContent = `+${fmtNum(live.addedKwh, 1)} kWh · ${live.socStart} → ${live.socCurrent} %`;
       kmRateEl.textContent = `${fmtNum(rateHrDisp, 0)} ${dUnit}/h`;
       kmMinEl.textContent = `${fmtNum(rateMinDisp, 1)} ${dUnit}/${this._t("min_unit")}`;
-      curveMetaEl.textContent = this._t("since_peak", { type: live.type, t: live.startTimeStr, kw: fmtNum(live.peakKw, 1) });
+      const baseMeta = this._t("since_peak", { type: live.type, t: live.startTimeStr, kw: fmtNum(live.peakKw, 1) });
+      if (live.isHome && live.livePricePerKwh !== null) {
+        const dynMeta = this._t("live_home_tariff", {
+          rate: this._fmtSubUnitPrice(live.livePricePerKwh, 1),
+          cost: this._fmtMoney(live.liveCost ?? 0, 2),
+        });
+        curveMetaEl.textContent = `${baseMeta} · ${dynMeta}`;
+      } else {
+        curveMetaEl.textContent = baseMeta;
+      }
 
       const tapBtn = root.getElementById("sh-live-tapering-btn");
       const tapLbl = root.getElementById("sh-live-tapering-lbl");
@@ -6930,12 +8131,18 @@
       const tripsWithEnergy = this._trips.filter((t) => t.kwh > 0 && t.km > 0);
       const eKm = tripsWithEnergy.reduce((s, t) => s + t.km, 0);
       const eKwh = tripsWithEnergy.reduce((s, t) => s + t.kwh, 0);
-      const derivedCons = eKm >= 5 && eKwh > 0 ? (eKwh / eKm) * 100 : null;
+      const calInfo = this._getConsumptionBaselineInfo();
+      const derivedCons =
+        calInfo.active && calInfo.combinedCons !== null
+          ? calInfo.combinedCons
+          : eKm >= 5 && eKwh > 0
+          ? (eKwh / eKm) * 100
+          : null;
 
       const avgCons =
         sensorCons !== null
           ? sensorCons
-          : derivedCons !== null && derivedCons >= 8 && derivedCons <= 45
+          : derivedCons !== null && derivedCons >= 6 && derivedCons <= 55
           ? derivedCons
           : 17.2;
 
@@ -7212,7 +8419,7 @@
       if (["sheet-battery", "sheet-charge", "sheet-stats"].includes(id)) {
         this._loadHaHistory(false);
       }
-      if (!dialog.open) dialog.showModal();
+      this._showSheetModal(dialog);
       this._renderOpenSheets();
     }
 
@@ -7224,7 +8431,7 @@
       this._activeTripProfIdx = null;
       this._renderChargeCurveSheet();
       const dlg = this.shadowRoot.getElementById("sheet-charge-curve");
-      if (dlg && !dlg.open) dlg.showModal();
+      this._showSheetModal(dlg);
     }
 
     _openTripDetail(idx) {
@@ -7234,8 +8441,10 @@
       this._activeTripProfIdx = null;
       this._renderTripDetailSheet();
       const dlg = this.shadowRoot.getElementById("sheet-trip-detail");
-      if (dlg && !dlg.open) dlg.showModal();
-      this._renderTripMap(trip);
+      this._showSheetModal(dlg);
+      requestAnimationFrame(() => {
+        if (this._selectedTrip === trip) this._renderTripMap(trip);
+      });
     }
 
     _openStatsSheet(tab = "usage") {
@@ -7319,6 +8528,12 @@
        SHEET RENDERERS
        =============================================================== */
     _renderOpenSheets() {
+      const verBadgeEl = this.shadowRoot?.getElementById("ev-card-ver-badge");
+      if (verBadgeEl) {
+        const repVer = this._integrationEntry?.version || this._integrationEntry?.sw_version || "v0.5.1-17";
+        verBadgeEl.textContent = String(repVer).startsWith("v") ? String(repVer) : `v${repVer}`;
+      }
+
       if (!this._built) return;
       const root = this.shadowRoot;
       if (root.getElementById("sheet-battery")?.open) this._renderBatterySheet();
@@ -7348,30 +8563,248 @@
       }));
     }
 
+    _getLiveDisplaySoc(allowChargingInt = true) {
+      const socId = this._eff("soc_entity");
+      const rawSocFloat = this._getNumber(socId, null);
+      if (!socId || rawSocFloat === null) return null;
+      const isCharging = this._isCharging();
+      if (this._config.sub_soc_estimation === false || (allowChargingInt && isCharging)) {
+        return Math.min(100, Math.max(0, Math.round(rawSocFloat)));
+      }
+      const backendSubEntity = this._eff("sub_soc_entity");
+      const backendSubSensor = backendSubEntity ? this._getNumber(backendSubEntity, null) : null;
+      const backendSubPayload =
+        this._integrationEntry?.sub_soc != null && Number.isFinite(Number(this._integrationEntry.sub_soc))
+          ? Number(this._integrationEntry.sub_soc)
+          : null;
+      const backendSub = backendSubSensor !== null ? backendSubSensor : backendSubPayload;
+      if (backendSub !== null && Math.abs(backendSub - rawSocFloat) <= 1.5) {
+        return Math.round(backendSub * 10) / 10;
+      }
+      const odoNow = this._getOdoKm();
+      if (odoNow !== null && odoNow > 0 && this._haOdoPts.length >= 2 && this._haSocPts.length >= 2) {
+        const avgConsEst = this._computeStatsSummary().avgCons || 17.5;
+        const liveSub = this._computeSubSocAtTs(this._haOdoPts, this._haSocPts, Date.now(), avgConsEst, "end");
+        if (liveSub !== null) return Math.round(liveSub * 10) / 10;
+      }
+      return Math.round(rawSocFloat * 10) / 10;
+    }
+
+    _getBatteryCyclesInfo() {
+      const cap = Math.max(1, this._getCapacityKwh());
+      const directSensorId = this._integrationEntry?.sensors?.battery_cycles_entity || "";
+      const directSensorVal = directSensorId ? this._getNumber(directSensorId, null) : null;
+      if (directSensorVal !== null && directSensorVal >= 0) {
+        return {
+          cycles: Math.round(directSensorVal * 10) / 10,
+          baseline: Math.round(directSensorVal * 10) / 10,
+          isDirect: true,
+          cap,
+        };
+      }
+      const helperCyclesId = this._eff("battery_cycles_entity");
+      const helperCyclesVal = helperCyclesId ? this._getNumber(helperCyclesId, null) : null;
+      const payloadCycles = this._integrationEntry?.battery_cycles;
+      const payloadBaseline = this._integrationEntry?.cycle_baseline;
+
+      if (helperCyclesVal !== null && helperCyclesVal >= 0) {
+        return {
+          cycles: Math.round(helperCyclesVal * 10) / 10,
+          baseline: Number.isFinite(Number(payloadBaseline)) ? Number(payloadBaseline) : 0,
+          isDirect: false,
+          cap,
+        };
+      }
+      if (payloadCycles != null && Number.isFinite(Number(payloadCycles))) {
+        return {
+          cycles: Math.round(Number(payloadCycles) * 10) / 10,
+          baseline: Number.isFinite(Number(payloadBaseline)) ? Number(payloadBaseline) : 0,
+          isDirect: false,
+          cap,
+        };
+      }
+      const localBase = Number(this._localCycleState?.baseline) || 0;
+      const localRefKwh = Number(this._localCycleState?.refKwh) || 0;
+      const totalCharged = (this._charges || []).reduce((s, c) => s + (Number(c.kwh) || 0), 0);
+      const delta = Math.max(0, totalCharged - localRefKwh);
+      return {
+        cycles: Math.round((localBase + delta / cap) * 10) / 10,
+        baseline: localBase,
+        isDirect: false,
+        cap,
+      };
+    }
+
+    async _saveCycleBaseline(rawVal) {
+      const parsed = parseFloat(String(rawVal ?? "").replace(",", "."));
+      if (!Number.isFinite(parsed) || parsed < 0) return false;
+      const clean = Math.round(parsed * 100) / 100;
+      const totalCharged = (this._charges || []).reduce((s, c) => s + (Number(c.kwh) || 0), 0);
+      this._localCycleState = { baseline: clean, refKwh: Math.round(totalCharged * 1000) / 1000 };
+      this._saveLocalCache("ev_hero_cycles_v1", this._localCycleState, 20);
+
+      if (this._integrationEntry) {
+        this._integrationEntry.cycle_baseline = clean;
+        this._integrationEntry.battery_cycles = Math.round(clean * 10) / 10;
+      }
+
+      if (this._hass && typeof this._hass.callWS === "function") {
+        try {
+          const res = await this._hass.callWS({
+            type: "ev_cockpit/set_cycle_baseline",
+            entry_id: this._integrationEntry?.entry_id || this._config.entry_id || "",
+            cycles: clean,
+          });
+          if (this._integrationEntry && res && Number.isFinite(Number(res.battery_cycles))) {
+            this._integrationEntry.battery_cycles = Number(res.battery_cycles);
+            this._integrationEntry.cycle_baseline = Number(res.cycle_baseline ?? clean);
+          }
+        } catch {}
+      }
+      this._updateValues();
+      this._renderBatterySheet();
+      return true;
+    }
+
+    _getV2xInfo() {
+      const caps = this._integrationCaps || {};
+      const sessions = Array.isArray(this._integrationEntry?.v2x_sessions)
+        ? this._integrationEntry.v2x_sessions
+        : [];
+      const hasV2x = Boolean(caps.v2x || sessions.length > 0);
+      const pwrSensorVal = this._getNumber(this._eff("v2x_power_entity"), null);
+      const powerKw =
+        pwrSensorVal !== null
+          ? Math.max(0, Math.round(Math.abs(pwrSensorVal) * 100) / 100)
+          : Math.max(0, Number(this._integrationEntry?.v2x_power_kw) || 0);
+      const active = Boolean(this._integrationEntry?.v2x_active || powerKw > 0.05);
+      const energySensorVal = this._getNumber(this._eff("v2x_energy_entity"), null);
+      const sessionsKwh = sessions.reduce((s, x) => s + (Number(x.kwh) || 0), 0);
+      const totalKwh = energySensorVal !== null ? energySensorVal : sessionsKwh;
+      const savingsSensorVal = this._getNumber(this._eff("v2x_savings_entity"), null);
+      const sum = this._computeStatsSummary();
+      const totalSavings =
+        savingsSensorVal !== null
+          ? savingsSensorVal
+          : Math.round(totalKwh * Math.max(0, 0.32 - (sum.avgPrice || 0.32)) * 100) / 100;
+      const remSensorVal = this._getNumber(this._eff("v2x_remaining_minutes_entity"), null);
+      const remMins = remSensorVal !== null && remSensorVal > 0 ? Math.round(remSensorVal) : 0;
+      return { hasV2x, active, powerKw, totalKwh, totalSavings, remMins, sessions };
+    }
+
     _renderBatterySheet() {
       const root = this.shadowRoot;
-      const soc = Math.min(100, Math.max(0, Math.round(this._getNumber(this._eff("soc_entity"), 23))));
+      const useSubSoc = this._config.sub_soc_estimation !== false;
+      const liveSoc = this._getLiveDisplaySoc(false);
+      const soc = liveSoc !== null ? liveSoc : Math.min(100, Math.max(0, Math.round(this._getNumber(this._eff("soc_entity"), 23))));
       const is10d = this._socRange === "10d";
+      const v2x = this._getV2xInfo();
+
+      const batTabsEl = root.getElementById("bat-tabs");
+      if (batTabsEl) {
+        batTabsEl.classList.toggle("hidden", !v2x.hasV2x);
+        if (!v2x.hasV2x) this._batteryTab = "battery";
+        batTabsEl.querySelectorAll(".seg-tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.battab === this._batteryTab);
+        });
+      }
+      const paneMain = root.getElementById("bat-pane-main");
+      const paneV2x = root.getElementById("bat-pane-v2x");
+      if (paneMain) paneMain.classList.toggle("hidden", this._batteryTab !== "battery");
+      if (paneV2x) paneV2x.classList.toggle("hidden", this._batteryTab !== "v2x");
+
+      // Render Cycles Card
+      const cycInfo = this._getBatteryCyclesInfo();
+      const cycValEl = root.getElementById("sh-cycles-val");
+      const cycSubEl = root.getElementById("sh-cycles-formula-sub");
+      const cycEditRow = root.getElementById("sh-cycles-edit-row");
+      const cycInp = root.getElementById("sh-cycles-input");
+      if (cycValEl) cycValEl.textContent = fmtNum(cycInfo.cycles, 1);
+      if (cycSubEl) {
+        cycSubEl.textContent = cycInfo.isDirect
+          ? this._t("cycles_direct")
+          : this._t("cycles_formula", { b: fmtNum(cycInfo.baseline, 1), cap: fmtNum(cycInfo.cap, 0) });
+      }
+      if (cycEditRow) cycEditRow.classList.toggle("hidden", cycInfo.isDirect);
+      if (cycInp && root.activeElement !== cycInp && !cycInp.value) {
+        cycInp.placeholder = fmtNum(cycInfo.cycles, 1);
+      }
+
+      // Render V2L / V2X Tab
+      if (v2x.hasV2x && this._batteryTab === "v2x") {
+        const kwEl = root.getElementById("sh-v2x-kw");
+        const stEl = root.getElementById("sh-v2x-status-sub");
+        const kwhEl = root.getElementById("sh-v2x-kwh");
+        const cntEl = root.getElementById("sh-v2x-sessions-sub");
+        const savEl = root.getElementById("sh-v2x-savings");
+        const remEl = root.getElementById("sh-v2x-rem-sub");
+        const listEl = root.getElementById("sh-v2x-list");
+
+        if (kwEl) kwEl.textContent = `${fmtNum(v2x.powerKw, 1)} kW`;
+        if (stEl) stEl.textContent = v2x.active ? this._t("v2x_active") : this._t("v2x_idle");
+        if (kwhEl) kwhEl.textContent = `${fmtNum(v2x.totalKwh, 1)} kWh`;
+        if (cntEl) cntEl.textContent = this._t("v2x_sessions_cnt", { n: v2x.sessions.length });
+        if (savEl) savEl.textContent = this._fmtMoney(v2x.totalSavings, 2);
+        if (remEl) {
+          remEl.textContent =
+            v2x.active && v2x.remMins > 0
+              ? this._t("v2x_rem_time", { t: this._formatDuration(v2x.remMins) })
+              : this._t("v2x_rem_none");
+        }
+        if (listEl) {
+          if (!v2x.sessions.length) {
+            listEl.innerHTML = `<div class="empty-note">${this._t("v2x_empty")}</div>`;
+          } else {
+            listEl.innerHTML = v2x.sessions
+              .map((s) => {
+                const sKwh = Number(s.kwh) || 0;
+                const sKw = Number(s.peakKw ?? s.peak_power_kw ?? s.kw) || 0;
+                const sSav = Number(s.savings ?? s.net_savings);
+                const note = String(s.note || s.location || s.mode || "V2L / V2X").trim();
+                return `
+                  <div class="abo-row">
+                    <div class="abo-main">
+                      <div class="abo-title-line"><span class="abo-dot once"></span><span class="abo-name">${note}</span></div>
+                      <div class="abo-sub">${formatDeDate(s.date)}${s.time ? ` · ${s.time}` : ""}${sKw > 0 ? ` · Peak ${fmtNum(sKw, 1)} kW` : ""}</div>
+                    </div>
+                    <div class="abo-right">
+                      <div class="abo-amount-col">
+                        <b class="abo-price">-${fmtNum(sKwh, 1)} kWh</b>
+                        ${Number.isFinite(sSav) ? `<span class="abo-rate">+${this._fmtMoney(sSav, 2)}</span>` : ""}
+                      </div>
+                    </div>
+                  </div>`;
+              })
+              .join("");
+          }
+        }
+        return;
+      }
 
       root.querySelectorAll("#sh-soc-range-toggle .mini-pill").forEach((b) => {
         b.classList.toggle("active", b.dataset.range === this._socRange);
       });
 
       const rawPts = is10d ? this._socHistory10d : this._socHistory24h;
-      const pts =
+      const pts = (
         rawPts.length >= 2
-          ? rawPts
+          ? rawPts.map((p) => ({ ...p }))
           : is10d
           ? this._getFallbackSoc10d(soc)
-          : this._getFallbackSoc24h(soc);
+          : this._getFallbackSoc24h(soc)
+      );
+      if (pts.length >= 2 && liveSoc !== null) {
+        pts[pts.length - 1].value = useSubSoc ? liveSoc : Math.round(liveSoc);
+      }
 
+      const chartDigits = useSubSoc ? 1 : 0;
       this._renderSplineChart(
         root.getElementById("sh-soc-chart"),
         pts, "%", this._activeSocIdx, "grad-soc-curve",
         (ratio) => {
           this._activeSocIdx = ratio;
         },
-        0, 100, 0,
+        0, 100, chartDigits,
         { tsFormat: is10d ? "date_time" : "time" }
       );
     }
@@ -7386,6 +8819,30 @@
       root.getElementById("charge-pane-plan").classList.toggle("hidden", !isPlan);
       root.getElementById("charge-pane-history").classList.toggle("hidden", isPlan);
       if (isPlan) {
+        const timerSubEl = root.getElementById("sh-charge-timer-sub");
+        if (timerSubEl) {
+          const smartOn = Boolean(this._integrationEntry?.settings?.home_smart_charge_enabled);
+          const plan = this._integrationEntry?.smart_charge_plan;
+          const homeP = this._integrationEntry?.home_tariff_price;
+          if (smartOn && plan && plan.startTime && plan.endTime) {
+            const savTxt =
+              Number(plan.estSavings) > 0.05
+                ? this._t("smart_window_sav", { amt: this._fmtMoney(Number(plan.estSavings), 2) })
+                : "";
+            timerSubEl.textContent = this._t("smart_window_plan", {
+              s: plan.startTime,
+              e: plan.endTime,
+              rate: this._fmtSubUnitPrice(Number(plan.avgPrice), 1),
+              sav: savTxt,
+            });
+          } else if (smartOn && homeP != null && Number.isFinite(Number(homeP))) {
+            timerSubEl.textContent = this._t("smart_tariff_window", {
+              rate: this._fmtSubUnitPrice(Number(homeP), 1),
+            });
+          } else {
+            timerSubEl.textContent = this._t("charge_before_dep");
+          }
+        }
         this._renderLiveChargeSection();
         return;
       }
@@ -7509,7 +8966,12 @@
               <div class="hist-left">
                 <span class="type-badge ${c.type === "DC" ? "dc" : "ac"}">${c.type}</span>
                 <div class="hist-text">
-                  <div class="hist-title">${c.location}</div>
+                  <div class="hist-title" style="--item-title-fs:${
+                    String(c.location || "").length <= 24 ? 13
+                    : String(c.location || "").length <= 34 ? 12
+                    : String(c.location || "").length <= 46 ? 11.2
+                    : 10.4
+                  }px;">${c.location}</div>
                   <div class="hist-sub">${formatDeDate(c.date)}${c.time ? ` · ${c.time}` : ""}${
             c.socStart != null && c.socEnd != null ? ` · ${c.socStart}→${c.socEnd}%` : ""
           }${c.duration > 0 ? ` · ${this._formatDuration(c.duration)}` : ""}</div>
@@ -7553,9 +9015,14 @@
       if (costInp && root.activeElement !== costInp) {
         costInp.value = Number.isFinite(c.cost) ? c.cost.toFixed(2) : "";
       }
+      const rateTag = c.costManual
+        ? this._t("manual_tag")
+        : c.tariffSource === "dynamic_home"
+        ? this._t("dynamic_tag")
+        : "";
       root.getElementById("cc-cost-rate").textContent =
         c.kwh > 0
-          ? `${this._fmtSubUnitPrice(c.cost / c.kwh, 1)}/kWh${c.costManual ? this._t("manual_tag") : ""}`
+          ? `${this._fmtSubUnitPrice(c.cost / c.kwh, 1)}/kWh${rateTag}`
           : `– ${this._currency().sub}/kWh`;
 
       this._renderChargeCurveChart(
@@ -7583,15 +9050,124 @@
       const cUnit = this._consumptionUnitLabel();
       const cDigits = this._consumptionDigits();
 
+      const isLongTrip = Array.isArray(t.legs) && t.legs.length >= 2;
+      const driveMin = Number(t.driveDuration || t.duration || 0);
+      const chargeMin = Number(t.chargeDuration || 0);
+      const pauseMin = Number(t.pauseDuration || 0);
+      const totalMin = Number(t.totalDuration || (driveMin + chargeMin + pauseMin));
+
       root.getElementById("td-title").textContent = t.from ? `${t.from} → ${t.to}` : t.to;
-      root.getElementById("td-sub").textContent = `${formatDeDate(t.date)}${t.time ? ` · ${this._t("time_oclock", { t: t.time })}` : ""}${
-        t.duration > 0 ? ` · ${this._formatDuration(t.duration)}` : ""
-      }`;
+      root.getElementById("td-sub").textContent = isLongTrip
+        ? `${formatDeDate(t.date)}${t.time ? ` · ${this._t("time_oclock", { t: t.time })}` : ""} · ${this._t("lt_drive_time")} ${this._formatDuration(driveMin)} · ${this._t("lt_total_time")} ${this._formatDuration(totalMin)}`
+        : `${formatDeDate(t.date)}${t.time ? ` · ${this._t("time_oclock", { t: t.time })}` : ""}${
+            driveMin > 0 ? ` · ${this._formatDuration(driveMin)}` : ""
+          }`;
+
+      const ltCard = root.getElementById("td-longtrip-card");
+      const unmergeBtnEl = root.getElementById("td-unmerge-btn");
+      if (ltCard) {
+        ltCard.classList.toggle("hidden", !isLongTrip);
+        if (isLongTrip) {
+          root.getElementById("td-longtrip-badge").textContent = this._t("long_trip_badge", { n: t.legs.length });
+          root.getElementById("td-lt-total").textContent = this._formatDuration(totalMin);
+          root.getElementById("td-lt-drive").textContent = this._formatDuration(driveMin);
+          root.getElementById("td-lt-charge").textContent = chargeMin > 0 ? this._formatDuration(chargeMin) : "0 Min.";
+          root.getElementById("td-lt-pause").textContent = pauseMin > 0 ? this._formatDuration(pauseMin) : "0 Min.";
+
+          const tlEl = root.getElementById("td-lt-timeline");
+          const stopsByLeg = new Map();
+          for (const st of Array.isArray(t.stops) ? t.stops : []) {
+            stopsByLeg.set(Number(st.afterLeg), st);
+          }
+          const itemsHtml = [];
+          t.legs.forEach((leg, li) => {
+            const legTitle = leg.from && leg.to ? `${leg.from} → ${leg.to}` : `${this._t("lt_leg_lbl", { n: li + 1 })} (${this._fmtDist(leg.km, 1)})`;
+            const legCons = leg.consumption > 0 ? ` · ${this._fmtConsumptionVal(leg.consumption)} ${cUnit}` : "";
+            const legSoc = leg.socStart != null && leg.socEnd != null ? ` · ${fmtNum(leg.socStart, 1)}→${fmtNum(leg.socEnd, 1)}%` : "";
+            itemsHtml.push(`
+              <div class="lt-item">
+                <span class="lt-item-ico"><ha-icon icon="mdi:car-electric"></ha-icon></span>
+                <div class="lt-item-body">
+                  <div class="lt-item-title">${this._t("lt_leg_lbl", { n: li + 1 })}: ${legTitle}</div>
+                  <div class="lt-item-sub">${leg.time ? `${leg.time} · ` : ""}${this._fmtDist(leg.km, 1)}${leg.duration > 0 ? ` · ${this._formatDuration(leg.duration)}` : ""}${legCons}${legSoc}</div>
+                </div>
+              </div>
+            `);
+
+            const st = stopsByLeg.get(li + 1);
+            if (st) {
+              const isChg = st.type === "charge";
+              const stTitle = isChg
+                ? `${this._t("lt_charge_stop")}${st.chargeType ? ` (${st.chargeType})` : ""}${st.location ? ` · ${st.location}` : ""}`
+                : `${this._t("lt_pause_stop")}${st.location ? ` · ${st.location}` : ""}`;
+              const subParts = [];
+              if (st.time) subParts.push(st.time);
+              if (isChg) {
+                if (Number(st.chargeDuration) > 0) subParts.push(`${this._t("lt_charge_time")} ${this._formatDuration(st.chargeDuration)}`);
+                if (Number(st.pauseDuration) > 0) subParts.push(`${this._t("lt_pause_time")} ${this._formatDuration(st.pauseDuration)}`);
+                if (Number(st.kwh) > 0) subParts.push(`+${fmtNum(st.kwh, 1)} kWh`);
+                if (Number(st.peakKw) > 0) subParts.push(`max. ${fmtNum(st.peakKw, 0)} kW`);
+                if (st.socStart != null && st.socEnd != null) subParts.push(`${Math.round(st.socStart)}→${Math.round(st.socEnd)}%`);
+                if (Number(st.cost) > 0) subParts.push(this._fmtMoney(st.cost, 2));
+              } else {
+                if (Number(st.duration) > 0) subParts.push(this._formatDuration(st.duration));
+                if (st.socStart != null && st.socEnd != null && Math.abs(st.socEnd - st.socStart) >= 0.2) {
+                  subParts.push(`${fmtNum(st.socStart, 1)}→${fmtNum(st.socEnd, 1)}%`);
+                }
+              }
+              itemsHtml.push(`
+                <div class="lt-item ${isChg ? "is-charge" : ""}">
+                  <span class="lt-item-ico"><ha-icon icon="${isChg ? "mdi:ev-station" : "mdi:coffee-outline"}"></ha-icon></span>
+                  <div class="lt-item-body">
+                    <div class="lt-item-title">${stTitle}</div>
+                    <div class="lt-item-sub">${subParts.join(" · ")}</div>
+                  </div>
+                </div>
+              `);
+            }
+          });
+          tlEl.innerHTML = itemsHtml.join("");
+        }
+      }
+      if (unmergeBtnEl) {
+        unmergeBtnEl.classList.toggle("hidden", !(isLongTrip && this._tripsSource === "integration"));
+      }
       root.getElementById("td-km").textContent = this._fmtDist(t.km, 1);
+      const rawAvgSpdKmh =
+        Number.isFinite(t.avgSpeedKmh) && t.avgSpeedKmh > 0
+          ? t.avgSpeedKmh
+          : t.duration > 0 && t.km > 0
+          ? t.km / (t.duration / 60)
+          : null;
+      const tdSpdEl = root.getElementById("td-avg-speed");
+      if (tdSpdEl) {
+        if (rawAvgSpdKmh !== null && rawAvgSpdKmh >= 1 && rawAvgSpdKmh <= 250) {
+          const dispSpd = this._convDist(rawAvgSpdKmh);
+          tdSpdEl.textContent = `${fmtNum(dispSpd, dispSpd >= 100 ? 0 : 1)} ${sUnit}`;
+        } else {
+          tdSpdEl.textContent = `– ${sUnit}`;
+        }
+      }
       root.getElementById("td-cons").textContent =
         t.consumption > 0 ? `${this._fmtConsumptionVal(t.consumption)}` : "–";
       root.getElementById("td-cons-unit").textContent = cUnit;
-      root.getElementById("td-cost").textContent = `~${this._fmtMoney(estCost, 2)}`;
+      const hasLedgerCost = Number.isFinite(t.tripCost) && t.tripCost !== null;
+      const dispTripCost = hasLedgerCost ? t.tripCost : estCost;
+      root.getElementById("td-cost").textContent = hasLedgerCost
+        ? this._fmtMoney(dispTripCost, 2)
+        : `~${this._fmtMoney(dispTripCost, 2)}`;
+      const tdCostSub = root.getElementById("td-cost-sub");
+      if (tdCostSub) {
+        if (hasLedgerCost && Number.isFinite(t.batteryPricePerKwh) && t.batteryPricePerKwh > 0) {
+          const batP = this._fmtSubUnitPrice(t.batteryPricePerKwh, 1);
+          tdCostSub.textContent = t.extraCostsTotal > 0
+            ? `Ø ${batP} + ${this._fmtMoney(t.extraCostsTotal, 2)}`
+            : `Ø ${batP} im Akku`;
+        } else {
+          tdCostSub.textContent = this._t("estimated");
+        }
+      }
+      this._renderTripMetaCard(t);
 
       const hasRoute = Array.isArray(t.track) && t.track.length >= 2;
       root.getElementById("td-open-nav").classList.toggle("hidden", !hasRoute);
@@ -7601,9 +9177,19 @@
       if (prof.length >= 2 && this._config.sub_soc_estimation !== false) {
         profCard.classList.remove("hidden");
         root.getElementById("td-profile-title").textContent = this._t("trip_profile_title", { u: cUnit });
+        let dispSocStart = t.socStart;
+        let dispSocEnd = t.socEnd;
+        const pFirstSoc = prof[0]?.socSub;
+        const pLastSoc = prof[prof.length - 1]?.socSub;
+        if (Number.isFinite(pFirstSoc) && (dispSocStart == null || (!t.subSocApplied && Math.abs(pFirstSoc - dispSocStart) <= 1.5))) {
+          dispSocStart = pFirstSoc;
+        }
+        if (Number.isFinite(pLastSoc) && (dispSocEnd == null || (!t.subSocApplied && Math.abs(pLastSoc - dispSocEnd) <= 1.5))) {
+          dispSocEnd = pLastSoc;
+        }
         const socSpanStr =
-          t.socStart != null && t.socEnd != null
-            ? this._t("battery_span", { s0: fmtNum(t.socStart, 1), s1: fmtNum(t.socEnd, 1) })
+          dispSocStart != null && dispSocEnd != null
+            ? this._t("battery_span", { s0: fmtNum(dispSocStart, 1), s1: fmtNum(dispSocEnd, 1) })
             : "";
         root.getElementById("td-profile-soc-span").textContent = socSpanStr;
 
@@ -7631,6 +9217,16 @@
             value: Math.round(this._convConsumption(p.consKwh100) * pow) / pow,
           };
         });
+        const maxProfX = pts.length ? pts[pts.length - 1].xVal : 0;
+        if (pts.length >= 2 && maxProfX > 0.2 && maxProfX < totalDispDist - 0.3) {
+          const xScale = totalDispDist / maxProfX;
+          for (const pt of pts) {
+            pt.xVal = Math.round(pt.xVal * xScale * 10) / 10;
+            pt.label = `${fmtNum(pt.xVal, pt.xVal >= 10 || pt.xVal === 0 ? 0 : 1)} ${dUnit}`;
+          }
+          pts[pts.length - 1].xVal = totalDispDist;
+          if (dispSocEnd != null) pts[pts.length - 1].socSub = Math.round(dispSocEnd * 10) / 10;
+        }
         if (pts.length >= 2 && pts[0].xVal > 0.1) {
           pts.unshift({
             xVal: 0,
@@ -7678,6 +9274,416 @@
       } else {
         profCard.classList.add("hidden");
       }
+
+      this._renderTripRoadStrip(t);
+    }
+
+    _renderTripRoadStrip(t) {
+      const root = this.shadowRoot;
+      if (!root || !t) return;
+      const profCard = root.getElementById("td-profile-card");
+      const stripWrap = root.getElementById("td-road-strip-wrap");
+      const stripEl = root.getElementById("td-road-strip");
+      const kmLineEl = root.getElementById("td-road-km-line");
+      if (!stripWrap || !stripEl || !kmLineEl) return;
+
+      const prof = Array.isArray(t.profile) ? t.profile : [];
+      const totalTripKm = Math.max(
+        Number(t.km) || 0,
+        ...prof.map((p) => Number(p.kmMark) || 0),
+        0.1
+      );
+      const tl = this._computeTripRoadTimeline(t, totalTripKm);
+      const colorsMap = { urban: "#10b981", rural: "#3b82f6", motorway: "#f59e0b" };
+      const cats = [
+        { key: "urban", label: this._t("road_urban"), km: tl.urban, color: colorsMap.urban },
+        { key: "rural", label: this._t("road_rural"), km: tl.rural, color: colorsMap.rural },
+        { key: "motorway", label: this._t("road_motorway"), km: tl.motorway, color: colorsMap.motorway },
+      ];
+
+      // Exact same X-axis coordinate system as _renderSplineChart (W=320, padX=18, plotW=284)
+      const W = 320;
+      const H = 10;
+      const padX = 18;
+      const plotW = W - padX * 2;
+      const segs = tl.segments.length ? tl.segments : [{ cat: "urban", dKm: totalTripKm }];
+      const segTotal = Math.max(0.001, segs.reduce((s, x) => s + x.dKm, 0));
+      let curX = padX;
+      const rects = [];
+      for (let i = 0; i < segs.length; i++) {
+        const s = segs[i];
+        const w = i === segs.length - 1 ? Math.max(0, padX + plotW - curX) : (s.dKm / segTotal) * plotW;
+        const col = colorsMap[s.cat] || colorsMap.urban;
+        rects.push(`<rect x="${curX.toFixed(2)}" y="1" width="${(w + 0.35).toFixed(2)}" height="8" fill="${col}" />`);
+        curX += w;
+      }
+
+      stripEl.innerHTML = `
+        <svg class="td-road-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <clipPath id="td-road-clip">
+              <rect x="${padX}" y="1" width="${plotW}" height="8" rx="4" ry="4" />
+            </clipPath>
+          </defs>
+          <rect x="${padX}" y="1" width="${plotW}" height="8" rx="4" ry="4" fill="var(--ev-tile-border)" />
+          <g clip-path="url(#td-road-clip)">
+            ${rects.join("")}
+          </g>
+        </svg>
+      `;
+
+      kmLineEl.innerHTML = cats
+        .map((c) => {
+          const kmStr = this._fmtDist(c.km, c.km === 0 ? 0 : 1);
+          return `<span class="td-road-km-item"><span class="td-road-dot" style="background:${c.color};"></span>${c.label}: ${kmStr}</span>`;
+        })
+        .join("");
+
+      stripWrap.classList.remove("hidden");
+      if (profCard) profCard.classList.remove("hidden");
+    }
+    async _triggerRefreshTripNames() {
+      if (!this._hass || typeof this._hass.callWS !== "function") return;
+      const entryId = this._integrationEntry?.entry_id || this._config.entry_id || "";
+      this._nameRefreshActive = true;
+      this._renderOpenSheets();
+      try {
+        const res = await this._hass.callWS({
+          type: "ev_cockpit/refresh_trip_names",
+          entry_id: String(entryId),
+          force: true,
+        });
+        if (Array.isArray(res?.trips)) {
+          this._integrationTrips = res.trips
+            .map((r) => this._normalizeTrip(r))
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          this._rebuildMergedData();
+          this._updateValues();
+        }
+        this._nameRefreshActive = Boolean(res?.running);
+        this._renderOpenSheets();
+        if (this._nameRefreshActive && !this._nameRefreshPollTimer) {
+          this._nameRefreshPollTimer = setInterval(() => {
+            if (!this._nameRefreshActive) {
+              clearInterval(this._nameRefreshPollTimer);
+              this._nameRefreshPollTimer = null;
+              return;
+            }
+            this._loadIntegrationData(true);
+          }, 4500);
+        }
+      } catch (err) {
+        this._nameRefreshActive = false;
+        this._renderOpenSheets();
+        console.warn("[ev-hero-card] refresh_trip_names failed:", err);
+      }
+    }
+
+    _getTripEffectiveTags(tr) {
+      if (!tr) return [];
+      if (Array.isArray(tr.effectiveTags)) return tr.effectiveTags;
+      return Array.isArray(tr.tags) ? tr.tags : [];
+    }
+
+    _getAllExistingTags() {
+      const seen = new Map();
+      for (const tr of this._trips || []) {
+        for (const tg of this._getTripEffectiveTags(tr)) {
+          const low = tg.toLowerCase();
+          if (!seen.has(low)) seen.set(low, tg);
+        }
+      }
+      return Array.from(seen.values());
+    }
+
+    async _saveSelectedTripMeta(tags, extraCosts, excludedTags = null) {
+      const t = this._selectedTrip;
+      if (!t || !t.id || !this._hass || typeof this._hass.callWS !== "function") return;
+      const entryId = this._integrationEntry?.entry_id || this._config.entry_id || "";
+      const exList = Array.isArray(excludedTags)
+        ? excludedTags
+        : Array.isArray(t.excludedTags)
+        ? t.excludedTags
+        : [];
+      try {
+        const res = await this._hass.callWS({
+          type: "ev_cockpit/update_trip_meta",
+          entry_id: String(entryId),
+          trip_id: String(t.id),
+          tags,
+          excluded_tags: exList,
+          extra_costs: extraCosts,
+        });
+        if (Array.isArray(res?.trips)) {
+          this._integrationTrips = res.trips
+            .map((r) => this._normalizeTrip(r))
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          this._rebuildMergedData();
+          const refreshed = this._trips.find((x) => String(x.id || x.ts || "") === String(t.id));
+          if (refreshed) this._selectedTrip = refreshed;
+          this._updateValues();
+          this._renderOpenSheets();
+        }
+      } catch (err) {
+        console.warn("[ev-hero-card] update_trip_meta failed:", err);
+      }
+    }
+
+    _addTagToSelectedTrip(tagStr) {
+      const t = this._selectedTrip;
+      if (!t) return;
+      const low = tagStr.toLowerCase();
+      const cur = Array.isArray(t.tags) ? [...t.tags] : [];
+      if (!cur.some((x) => x.toLowerCase() === low)) cur.push(tagStr);
+      if (Array.isArray(t.excludedTags)) {
+        t.excludedTags = t.excludedTags.filter((x) => x.toLowerCase() !== low);
+      }
+      this._saveSelectedTripMeta(cur, Array.isArray(t.extraCosts) ? t.extraCosts : []);
+    }
+
+    _removeTagFromSelectedTrip(tagStr) {
+      const t = this._selectedTrip;
+      if (!t) return;
+      const low = tagStr.toLowerCase();
+      const next = (Array.isArray(t.tags) ? t.tags : []).filter((x) => x.toLowerCase() !== low);
+      const wasAuto = Array.isArray(t.autoTags) && t.autoTags.some((x) => x.toLowerCase() === low);
+      if (wasAuto) {
+        const ex = Array.isArray(t.excludedTags) ? [...t.excludedTags] : [];
+        if (!ex.some((x) => x.toLowerCase() === low)) ex.push(tagStr);
+        t.excludedTags = ex;
+      }
+      this._saveSelectedTripMeta(next, Array.isArray(t.extraCosts) ? t.extraCosts : []);
+    }
+
+    _addExtraCostToSelectedTrip(label, amount) {
+      const t = this._selectedTrip;
+      if (!t) return;
+      const cur = Array.isArray(t.extraCosts) ? [...t.extraCosts] : [];
+      cur.push({ id: `ec_${Date.now()}`, label, amount: Math.round(amount * 100) / 100 });
+      this._saveSelectedTripMeta(Array.isArray(t.tags) ? t.tags : [], cur);
+    }
+
+    _removeExtraCostFromSelectedTrip(ecId) {
+      const t = this._selectedTrip;
+      if (!t) return;
+      const next = (Array.isArray(t.extraCosts) ? t.extraCosts : []).filter((x) => String(x.id) !== String(ecId));
+      this._saveSelectedTripMeta(Array.isArray(t.tags) ? t.tags : [], next);
+    }
+
+    _renderTripMetaCard(t) {
+      const root = this.shadowRoot;
+      const card = root.getElementById("td-meta-card");
+      if (!card) return;
+      const canEdit = this._tripsSource === "integration" && Boolean(t?.id);
+      card.classList.toggle("hidden", !canEdit);
+      if (!canEdit) return;
+
+      const tagsEl = root.getElementById("td-tags-list");
+      const expTags = Array.isArray(t.tags) ? t.tags : [];
+      const autoTags = Array.isArray(t.autoTags)
+        ? t.autoTags.filter((tg) => !expTags.some((e) => e.toLowerCase() === tg.toLowerCase()))
+        : [];
+      const curTags = this._getTripEffectiveTags(t);
+      const chipsHtml = [
+        ...expTags.map((tg) => `<span class="tag-chip">#${tg}<button type="button" data-rm-tag="${tg}">×</button></span>`),
+        ...autoTags.map((tg) => `<span class="tag-chip suggest" title="Automatisch zwischen Start- und Endfahrt">#${tg} · auto<button type="button" data-rm-tag="${tg}">×</button></span>`),
+      ];
+      tagsEl.innerHTML = chipsHtml.length
+        ? chipsHtml.join("")
+        : `<span class="sheet-sub" style="font-size:11px;">Noch keine Tags</span>`;
+      tagsEl.querySelectorAll("[data-rm-tag]").forEach((btn) => {
+        btn.addEventListener("click", () => this._removeTagFromSelectedTrip(btn.dataset.rmTag));
+      });
+
+      const sugEl = root.getElementById("td-tags-suggest");
+      const allTags = this._getAllExistingTags().filter((tg) => !curTags.some((c) => c.toLowerCase() === tg.toLowerCase()));
+      if (sugEl) {
+        sugEl.classList.toggle("hidden", !allTags.length);
+        sugEl.innerHTML = allTags.slice(0, 6).map((tg) => `<button type="button" class="tag-chip suggest" data-add-tag="${tg}">+ ${tg}</button>`).join("");
+        sugEl.querySelectorAll("[data-add-tag]").forEach((btn) => {
+          btn.addEventListener("click", () => this._addTagToSelectedTrip(btn.dataset.addTag));
+        });
+      }
+
+      const ecEl = root.getElementById("td-ec-list");
+      const curEc = Array.isArray(t.extraCosts) ? t.extraCosts : [];
+      ecEl.innerHTML = curEc.length
+        ? curEc.map((ec) => `<div class="ec-row"><span>${ec.label}</span><span style="display:inline-flex;align-items:center;gap:6px;"><b>${this._fmtMoney(ec.amount, 2)}</b><button type="button" class="ec-del" data-rm-ec="${ec.id}">×</button></span></div>`).join("")
+        : `<span class="sheet-sub" style="font-size:11px;">Keine Zusatzkosten eingetragen</span>`;
+      ecEl.querySelectorAll("[data-rm-ec]").forEach((btn) => {
+        btn.addEventListener("click", () => this._removeExtraCostFromSelectedTrip(btn.dataset.rmEc));
+      });
+    }
+
+    _renderTripTagBarAndSummary() {
+      const root = this.shadowRoot;
+      const bar = root.getElementById("trip-tag-filter-bar");
+      const sumCard = root.getElementById("trip-tag-summary-card");
+      if (!bar || !sumCard) return;
+
+      const allTags = this._getAllExistingTags();
+      if (!allTags.length) {
+        this._selectedTripTag = "";
+        bar.classList.add("hidden");
+        sumCard.classList.add("hidden");
+        return;
+      }
+      if (this._selectedTripTag && !allTags.some((x) => x.toLowerCase() === this._selectedTripTag.toLowerCase())) {
+        this._selectedTripTag = "";
+      }
+
+      bar.classList.remove("hidden");
+      bar.innerHTML = [
+        `<button type="button" class="tag-pill ${!this._selectedTripTag ? "active" : ""}" data-tag-filter="">Alle</button>`,
+        ...allTags.map((tg) => `<button type="button" class="tag-pill ${this._selectedTripTag.toLowerCase() === tg.toLowerCase() ? "active" : ""}" data-tag-filter="${tg}">#${tg}</button>`),
+      ].join("");
+
+      bar.querySelectorAll("[data-tag-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this._selectedTripTag = btn.dataset.tagFilter || "";
+          this._renderStatsSheet();
+        });
+      });
+
+      if (!this._selectedTripTag) {
+        sumCard.classList.add("hidden");
+        return;
+      }
+
+      const matched = this._trips.filter((tr) => Array.isArray(tr.tags) && this._getTripEffectiveTags(tr).some((tg) => tg.toLowerCase() === this._selectedTripTag.toLowerCase()));
+      sumCard.classList.remove("hidden");
+
+      const sumAll = this._computeStatsSummary();
+      let totKm = 0, totKwh = 0, totDrive = 0, totTotal = 0, totChgMin = 0, totPauseMin = 0;
+      let totEnergyCost = 0, totExtraCost = 0, totAboShare = 0;
+      let chgCount = 0, chgKwh = 0, chgCost = 0;
+      let minTs = Infinity, maxTs = 0;
+
+      for (const tr of matched) {
+        totKm += Number(tr.km || 0);
+        const kwh = Number(tr.kwh || 0) > 0 ? Number(tr.kwh) : (Number(tr.km || 0) * sumAll.avgCons) / 100;
+        totKwh += kwh;
+        const dMin = Number(tr.driveDuration || tr.duration || 0);
+        const cMin = Number(tr.chargeDuration || 0);
+        const pMin = Number(tr.pauseDuration || 0);
+        totDrive += dMin;
+        totChgMin += cMin;
+        totPauseMin += pMin;
+        totTotal += Number(tr.totalDuration || (dMin + cMin + pMin));
+        const eCost = Number.isFinite(tr.energyCost) && tr.energyCost !== null ? tr.energyCost : kwh * sumAll.avgPrice;
+        totEnergyCost += eCost;
+        totExtraCost += Number(tr.extraCostsTotal || 0);
+        totAboShare += Number(tr.aboCostShare || 0);
+
+        if (tr.ts > 0) {
+          minTs = Math.min(minTs, tr.ts);
+          maxTs = Math.max(maxTs, tr.ts + Math.max(1, Number(tr.totalDuration || dMin)) * 60000);
+        }
+        for (const st of Array.isArray(tr.stops) ? tr.stops : []) {
+          if (st.type === "charge") {
+            chgCount += 1;
+            chgKwh += Number(st.kwh || 0);
+            chgCost += Number(st.cost || 0);
+          }
+        }
+      }
+
+      if (chgCount === 0 && minTs < Infinity && maxTs > minTs) {
+        for (const c of this._charges || []) {
+          if (c.ts >= minTs - 3600000 && c.ts <= maxTs + 3600000) {
+            chgCount += 1;
+            chgKwh += Number(c.kwh || 0);
+            chgCost += Number(c.cost || 0);
+          }
+        }
+      }
+
+      const avgCons = totKm > 0.1 ? (totKwh / totKm) * 100 : 0;
+      const avgSpd = totDrive > 0 ? totKm / (totDrive / 60) : 0;
+      const grandCost = totEnergyCost + totExtraCost;
+      const costPer100 = totKm > 0.1 ? (grandCost / totKm) * 100 : 0;
+
+      root.getElementById("tag-sum-title").textContent = `Tag: #${this._selectedTripTag}`;
+      root.getElementById("tag-sum-count").textContent = `${matched.length} Fahrten`;
+      root.getElementById("tag-sum-km").textContent = this._fmtDist(totKm, 1);
+      root.getElementById("tag-sum-kwh").textContent = `${fmtNum(totKwh, 1)} kWh`;
+      root.getElementById("tag-sum-cons").textContent = avgCons > 0 ? this._fmtConsumptionVal(avgCons) : "–";
+      root.getElementById("tag-sum-cons-u").textContent = this._consumptionUnitLabel();
+      root.getElementById("tag-sum-spd").textContent = avgSpd > 0 ? `${fmtNum(this._convDist(avgSpd), 1)} ${this._speedUnit()}` : "–";
+      root.getElementById("tag-sum-drive").textContent = `Fahrzeit ${this._formatDuration(totDrive)}`;
+      root.getElementById("tag-sum-cost").textContent = this._fmtMoney(grandCost, 2);
+      root.getElementById("tag-sum-cost-100").textContent = `${this._fmtMoney(costPer100, 2)} / 100 ${this._distUnit()}`;
+
+      root.getElementById("tag-sum-times").textContent =
+        `Reisezeit: ${this._formatDuration(totTotal)} · Fahrzeit: ${this._formatDuration(totDrive)} · Ladezeit: ${this._formatDuration(totChgMin)} · Pausen: ${this._formatDuration(totPauseMin)}`;
+      root.getElementById("tag-sum-charges").textContent =
+        chgCount > 0
+          ? `Ladungen: ${chgCount}× · +${fmtNum(chgKwh, 1)} kWh · ${this._fmtMoney(chgCost, 2)}`
+          : `Ladungen: keine im Zeitraum`;
+      const extraEl = root.getElementById("tag-sum-extras");
+      if (extraEl) {
+        const parts = [`Strom: ${this._fmtMoney(totEnergyCost, 2)}`];
+        if (totAboShare > 0.01) parts.push(`davon Abo-Anteil: ${this._fmtMoney(totAboShare, 2)}`);
+        if (totExtraCost > 0.01) parts.push(`Zusatzkosten (Maut/Fähre…): ${this._fmtMoney(totExtraCost, 2)}`);
+        extraEl.textContent = parts.join(" · ");
+      }
+    }
+
+    async _submitMergeTrips() {
+      const ids = Array.from(this._tripMergeSelectedIds);
+      if (ids.length < 2 || !this._hass || typeof this._hass.callWS !== "function") return;
+      const entryId = this._integrationEntry?.entry_id || this._config.entry_id || "";
+      try {
+        const res = await this._hass.callWS({
+          type: "ev_cockpit/merge_trips",
+          entry_id: String(entryId),
+          trip_ids: ids,
+        });
+        this._tripMergeMode = false;
+        this._tripMergeSelectedIds.clear();
+        if (Array.isArray(res?.trips)) {
+          this._integrationTrips = res.trips
+            .map((r) => this._normalizeTrip(r))
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          this._rebuildMergedData();
+          this._updateValues();
+          this._renderOpenSheets();
+          this._resolveTripAddressesAsync();
+        } else {
+          await this._loadIntegrationData(true);
+        }
+      } catch (err) {
+        console.warn("[ev-hero-card] merge_trips failed:", err);
+      }
+    }
+
+    async _submitUnmergeSelectedTrip() {
+      const t = this._selectedTrip;
+      if (!t || !t.id || !this._hass || typeof this._hass.callWS !== "function") return;
+      const entryId = this._integrationEntry?.entry_id || this._config.entry_id || "";
+      try {
+        const res = await this._hass.callWS({
+          type: "ev_cockpit/unmerge_trip",
+          entry_id: String(entryId),
+          trip_id: String(t.id),
+        });
+        const dlg = this.shadowRoot?.getElementById("sheet-trip-detail");
+        if (dlg && dlg.open) dlg.close();
+        this._selectedTrip = null;
+        if (Array.isArray(res?.trips)) {
+          this._integrationTrips = res.trips
+            .map((r) => this._normalizeTrip(r))
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          this._rebuildMergedData();
+          this._updateValues();
+          this._renderOpenSheets();
+          this._resolveTripAddressesAsync();
+        } else {
+          await this._loadIntegrationData(true);
+        }
+      } catch (err) {
+        console.warn("[ev-hero-card] unmerge_trip failed:", err);
+      }
     }
 
     _renderTripList(container, list) {
@@ -7687,6 +9693,7 @@
         return;
       }
       const sum = this._computeStatsSummary();
+      const inMerge = this._tripMergeMode;
       container.innerHTML = list
         .map((t) => {
           const estCost = (t.kwh > 0 ? t.kwh : (t.km * sum.avgCons) / 100) * sum.avgPrice;
@@ -7695,14 +9702,32 @@
               ? `${this._fmtConsumptionVal(t.consumption)} ${this._consumptionUnitLabel()}`
               : `~${this._fmtMoney(estCost, 2)}`;
           const hasRoute = Array.isArray(t.track) && t.track.length >= 2;
+          const isMerged = Array.isArray(t.legs) && t.legs.length >= 2;
+          const tid = String(t.id || t.ts || "");
+          const isSel = inMerge && tid && this._tripMergeSelectedIds.has(tid);
+          const legBadge = isMerged
+            ? `<span class="lt-badge">${this._t("long_trip_badge", { n: t.legs.length })}</span>`
+            : "";
+          const effRowTags = this._getTripEffectiveTags(t);
+          const tagBadges = effRowTags.length
+            ? effRowTags.slice(0, 2).map((tg) => `<span class="tag-mini-badge">#${tg}</span>`).join("")
+            : "";
+          const durDisp = isMerged && t.totalDuration > t.duration
+            ? `${this._formatDuration(t.duration)} / ${this._formatDuration(t.totalDuration)}`
+            : t.duration > 0
+            ? this._formatDuration(t.duration)
+            : "";
+          const rawTitleText = t.from ? `${t.from} → ${t.to}` : String(t.to || "");
+          const titleLen = rawTitleText.length;
+          const titleFsPx = titleLen <= 24 ? 13 : titleLen <= 34 ? 12 : titleLen <= 46 ? 11.2 : 10.4;
           return `
-            <button type="button" class="hist-row trip-row clickable" data-trip-idx="${t._idx}">
+            <button type="button" class="hist-row trip-row clickable ${isSel ? "merge-sel" : ""}" data-trip-idx="${t._idx}" data-trip-id="${tid}">
               <div class="hist-left">
-                <span class="icon-badge"><ha-icon icon="mdi:road-variant"></ha-icon></span>
+                ${inMerge ? `<span class="merge-check">${isSel ? "✓" : ""}</span>` : `<span class="icon-badge"><ha-icon icon="${isMerged ? "mdi:map-marker-distance" : "mdi:road-variant"}"></ha-icon></span>`}
                 <div class="hist-text">
-                  <div class="hist-title">${t.from ? `${t.from} → ${t.to}` : t.to}</div>
+                  <div class="hist-title" style="--trip-title-fs:${titleFsPx}px;">${rawTitleText}${legBadge}${tagBadges}</div>
                   <div class="hist-sub">${formatDeDate(t.date)}${t.time ? ` · ${t.time}` : ""}${
-            t.duration > 0 ? ` · ${this._formatDuration(t.duration)}` : ""
+            durDisp ? ` · ${durDisp}` : ""
           }</div>
                 </div>
               </div>
@@ -7711,14 +9736,24 @@
                   <div class="hist-val">${this._fmtDist(t.km, 1)}</div>
                   <div class="hist-sub">${consText}</div>
                 </div>
-                ${hasRoute ? `<ha-icon class="row-chev" icon="mdi:map-outline"></ha-icon>` : ""}
+                ${!inMerge && hasRoute ? `<ha-icon class="row-chev" icon="mdi:map-outline"></ha-icon>` : ""}
               </div>
             </button>`;
         })
         .join("");
 
       container.querySelectorAll(".trip-row").forEach((btn) => {
-        btn.addEventListener("click", () => this._openTripDetail(Number(btn.dataset.tripIdx)));
+        btn.addEventListener("click", () => {
+          if (this._tripMergeMode) {
+            const tid = btn.dataset.tripId;
+            if (!tid) return;
+            if (this._tripMergeSelectedIds.has(tid)) this._tripMergeSelectedIds.delete(tid);
+            else this._tripMergeSelectedIds.add(tid);
+            this._renderStatsSheet();
+            return;
+          }
+          this._openTripDetail(Number(btn.dataset.tripIdx));
+        });
       });
     }
 
@@ -7914,19 +9949,140 @@
         );
         root.getElementById("st-proj-km").textContent = `~${this._fmtDist(pStats.projectedYearKm, 0)}`;
         root.getElementById("st-proj-sub").textContent = pStats.projectionSub;
+
+        // 4. Bordcomputer-Verbrauchskalibrierung (einheiten- & sprachabhängig)
+        const calInfo = this._getConsumptionBaselineInfo();
+        const calSubEl = root.getElementById("st-cons-cal-sub");
+        const calResetBtn = root.getElementById("st-cons-cal-reset");
+        const calDistUnitEl = root.getElementById("st-cons-cal-dist-unit");
+        const calConsUnitEl = root.getElementById("st-cons-cal-cons-unit");
+        const calDistInp = root.getElementById("st-cons-cal-dist");
+        const calConsInp = root.getElementById("st-cons-cal-val");
+        const cUnitLbl = this._consumptionUnitLabel();
+        const cUnitCode = this._effectiveConsumptionUnit();
+
+        if (calDistUnitEl) calDistUnitEl.textContent = dUnit;
+        if (calConsUnitEl) calConsUnitEl.textContent = cUnitLbl;
+        if (calConsInp) {
+          const cStep = cUnitCode === "wh_km" || cUnitCode === "wh_mi" ? "1" : cUnitCode === "mi_kwh" ? "0.01" : "0.1";
+          calConsInp.step = cStep;
+          if (root.activeElement !== calConsInp && !calConsInp.value) {
+            const phVal = calInfo.active ? calInfo.kwh_100 : sum.avgCons;
+            calConsInp.placeholder = this._fmtConsumptionVal(phVal);
+          }
+        }
+        if (calDistInp && root.activeElement !== calDistInp && !calDistInp.value) {
+          const phKm = calInfo.active ? calInfo.km : Math.max(100, Math.round(sum.tripKmTotal || 1000));
+          calDistInp.placeholder = fmtNum(this._convDist(phKm), 0);
+        }
+        if (calResetBtn) calResetBtn.classList.toggle("hidden", !calInfo.active);
+        // 4b. Verbrauch & Streckenanteil nach Straßenart für gewählten Zeitraum (Monatlich / Jährlich / Absolut)
+        const rcStatsList = root.getElementById("st-road-class-list");
+        if (rcStatsList) {
+          const pPrefix =
+            this._statsPeriodMode === "month"
+              ? this._statsSelectedMonth
+              : this._statsPeriodMode === "year"
+              ? this._statsSelectedYear
+              : "";
+          const pTrips = pPrefix ? this._trips.filter((tr) => tr.date?.startsWith(pPrefix)) : this._trips;
+          const rcData = this._computePeriodRoadStats(pTrips, pStats.cons || sum.avgCons);
+          const colors = { urban: "#10b981", rural: "#3b82f6", motorway: "#f59e0b" };
+          rcStatsList.innerHTML = rcData.items
+            .map((it) => {
+              const consTxt =
+                it.consKwh100 !== null
+                  ? `${this._fmtConsumptionVal(it.consKwh100)} ${cUnitLbl}`
+                  : `– ${cUnitLbl}`;
+              const kmTxt = this._fmtDist(it.km, it.km >= 10 || it.km === 0 ? 0 : 1);
+              const subTxt = this._t("road_share_sub", { pct: fmtNum(it.sharePct, 0), km: kmTxt });
+              return `
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  <div class="sheet-row" style="font-size:12.5px;">
+                    <span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;">
+                      <span style="width:8px;height:8px;border-radius:50%;background:${colors[it.key] || "var(--ev-accent)"};display:inline-block;"></span>
+                      ${it.label}
+                    </span>
+                    <span style="font-variant-numeric:tabular-nums;font-weight:700;">${consTxt}</span>
+                  </div>
+                  <div class="sheet-sub" style="font-size:11.5px;margin-top:-2px;">${subTxt}</div>
+                  <div style="height:5px;border-radius:999px;background:var(--ev-tile-border);overflow:hidden;">
+                    <div style="height:100%;width:${Math.min(100, Math.max(0, it.sharePct))}%;background:${colors[it.key] || "var(--ev-accent)"};border-radius:999px;"></div>
+                  </div>
+                </div>`;
+            })
+            .join("");
+        }
+
+        if (calSubEl) {
+          if (calInfo.active) {
+            const deltaPart =
+              calInfo.deltaKm >= 0.5
+                ? this._t("cons_cal_delta", { d: this._fmtDist(calInfo.deltaKm, calInfo.deltaKm >= 100 ? 0 : 1) })
+                : "";
+            calSubEl.textContent = this._t("cons_cal_active", {
+              dist: this._fmtDist(calInfo.km, calInfo.km >= 100 ? 0 : 1),
+              cons: this._fmtConsumptionVal(calInfo.kwh_100),
+              u: cUnitLbl,
+              delta: deltaPart,
+            });
+          } else {
+            calSubEl.textContent = this._t("cons_cal_hint");
+          }
+        }
       }
 
       if (this._statsTab === "trips") {
+        const canMerge = this._tripsSource === "integration" && this._trips.length >= 2;
+        const mToggle = root.getElementById("trip-merge-toggle");
+        const mBar = root.getElementById("trip-merge-bar");
+        const mConfirm = root.getElementById("trip-merge-confirm");
+        const mConfirmLbl = root.getElementById("trip-merge-confirm-lbl");
+        if (!canMerge && this._tripMergeMode) {
+          this._tripMergeMode = false;
+          this._tripMergeSelectedIds.clear();
+        }
+        const rnBtn = root.getElementById("trip-refresh-names");
+        const rnLbl = root.getElementById("trip-refresh-names-lbl");
+        const canRefreshNames = this._tripsSource === "integration" && this._trips.length > 0;
+        const rnBusy = Boolean(this._nameRefreshActive || this._integrationEntry?.geo_refresh_running);
+        if (rnBtn) {
+          rnBtn.classList.toggle("hidden", !canRefreshNames);
+          rnBtn.classList.toggle("active", rnBusy);
+          rnBtn.disabled = rnBusy;
+        }
+        if (rnLbl) {
+          rnLbl.textContent = rnBusy ? this._t("refresh_names_busy") : this._t("refresh_names_btn");
+        }
+        if (mToggle) {
+          mToggle.classList.toggle("hidden", !canMerge);
+          mToggle.classList.toggle("active", this._tripMergeMode);
+        }
+        if (mBar) {
+          mBar.classList.toggle("hidden", !this._tripMergeMode);
+        }
+        const selCount = this._tripMergeSelectedIds.size;
+        if (mConfirm) mConfirm.disabled = selCount < 2;
+        if (mConfirmLbl) mConfirmLbl.textContent = this._t("merge_confirm_btn", { n: Math.max(2, selCount) });
+
         root.querySelectorAll("#trip-view-toggle .mini-pill").forEach((b) => {
           b.classList.toggle("active", b.dataset.view === this._tripView);
         });
         root.getElementById("trip-cal-wrap").classList.toggle("hidden", this._tripView !== "calendar");
         root.getElementById("trip-list-wrap").classList.toggle("hidden", this._tripView !== "list");
 
-        if (this._tripView === "calendar") {
+        this._renderTripTagBarAndSummary();
+        const filteredTrips = this._selectedTripTag
+          ? this._trips.filter((tr) => Array.isArray(tr.tags) && this._getTripEffectiveTags(tr).some((tg) => tg.toLowerCase() === this._selectedTripTag.toLowerCase()))
+          : this._trips;
+        if (this._tripView === "calendar" && !this._selectedTripTag) {
           this._renderTripCalendar();
         } else {
-          this._renderTripList(root.getElementById("st-trips-list"), this._trips);
+          if (this._selectedTripTag) {
+            root.getElementById("trip-cal-wrap").classList.add("hidden");
+            root.getElementById("trip-list-wrap").classList.remove("hidden");
+          }
+          this._renderTripList(root.getElementById("st-trips-list"), filteredTrips);
         }
       }
 
@@ -7968,6 +10124,22 @@
           : this._t("sub_ph_rec");
         root.getElementById("st-abo-end-wrap").classList.toggle("hidden", isOnceForm);
         root.getElementById("st-abo-once-end-wrap").classList.toggle("hidden", !isOnceForm);
+        const chgWrap = root.getElementById("st-abo-charge-wrap");
+        const chgSel = root.getElementById("st-abo-charge-select");
+        if (chgWrap) chgWrap.classList.toggle("hidden", !isOnceForm);
+        if (chgSel && isOnceForm) {
+          const curVal = chgSel.value || "";
+          const opts = [
+            `<option value="">Automatisch im 1-Monats-Zeitraum (DC / Anbieter)</option>`,
+            ...(this._charges || []).slice(0, 40).map((c, i) => {
+              const cid = String(c.id || c.ts || i);
+              const lbl = `${formatDeDate(c.date)}${c.time ? ` ${c.time}` : ""} · ${c.location || "Ladung"} (${c.type}, +${fmtNum(c.kwh, 1)} kWh)`;
+              return `<option value="${cid}">${lbl}</option>`;
+            }),
+          ];
+          chgSel.innerHTML = opts.join("");
+          chgSel.value = curVal;
+        }
         const startInp = root.getElementById("st-abo-start-input");
         if (startInp && !startInp.value) startInp.value = todayIso;
         this._updateAboFormPreview();
@@ -8911,6 +11083,7 @@
             display: flex; flex-direction: column; gap: 13px; max-height: 88dvh; overflow-y: auto;
             box-sizing: border-box; animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
           }
+          .sheet-box > * { flex-shrink: 0; }
           @media (max-width: 640px) {
             dialog.ev-sheet { width: 100vw; max-width: 100vw; margin: auto 0 0 0; }
             .sheet-box {
@@ -8982,9 +11155,54 @@
 
           .sheet-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
           .sheet-kpi-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+          .sheet-kpi-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+          .sheet-kpi-grid.cols-4 .sheet-mini-kpi { padding: 9px 8px; border-radius: 15px; min-width: 0; }
+          .sheet-kpi-grid.cols-4 .sheet-kicker { font-size: 9.5px; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .sheet-kpi-grid.cols-4 .sheet-mini-val { font-size: 14px; white-space: nowrap; }
+          .sheet-kpi-grid.cols-4 .sheet-mini-sub { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .sheet-mini-kpi { background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border); border-radius: 18px; padding: 11px 13px; display: flex; flex-direction: column; gap: 3px; }
           .sheet-mini-val { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
           .sheet-mini-sub { font-size: 11px; color: var(--ev-muted); }
+          .td-road-strip-wrap { margin-top: 2px; display: flex; flex-direction: column; gap: 6px; }
+          .td-road-strip { width: 100%; display: block; line-height: 0; }
+          .td-road-svg { width: 100%; height: auto; display: block; }
+          .td-road-km-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 0 5.625%; font-size: 11.5px; color: var(--ev-muted); font-variant-numeric: tabular-nums; }
+          .td-road-km-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--ev-text); }
+          .td-road-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+          .merge-toolbar { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ev-accent) 10%, var(--ev-tile-bg)); border: 1px solid color-mix(in srgb, var(--ev-accent) 32%, transparent); }
+          .merge-toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+          .merge-toggle-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--ev-tile-border); background: var(--ev-tile-bg); color: var(--ev-text); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+          .merge-toggle-btn.active { background: var(--ev-accent); color: var(--ev-accent-text); border-color: transparent; }
+          .merge-confirm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: 11px; border: none; background: var(--ev-accent); color: var(--ev-accent-text); font-size: 12px; font-weight: 700; cursor: pointer; }
+          .merge-confirm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+          .trip-row.merge-sel { border-color: var(--ev-accent) !important; background: color-mix(in srgb, var(--ev-accent) 12%, var(--ev-tile-bg)) !important; }
+          .merge-check { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--ev-muted); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; font-weight: 800; }
+          .trip-row.merge-sel .merge-check { background: var(--ev-accent); border-color: var(--ev-accent); color: var(--ev-accent-text); }
+          .lt-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: color-mix(in srgb, var(--ev-accent) 16%, transparent); color: var(--ev-text); margin-left: 6px; }
+          .lt-timeline { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+          .lt-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--ev-bg); border: 1px solid var(--ev-tile-border); }
+          .lt-item.is-charge { border-color: color-mix(in srgb, var(--ev-accent) 42%, transparent); background: color-mix(in srgb, var(--ev-accent) 7%, var(--ev-bg)); }
+          .lt-item-ico { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--ev-tile-bg); color: var(--ev-text); --mdc-icon-size: 15px; }
+          .lt-item.is-charge .lt-item-ico { background: var(--ev-accent); color: var(--ev-accent-text); }
+          .lt-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+          .lt-item-title { font-size: 12px; font-weight: 700; color: var(--ev-text); }
+          .lt-item-sub { font-size: 11px; color: var(--ev-muted); font-variant-numeric: tabular-nums; }
+          .tag-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 0 4px 0; scrollbar-width: none; }
+          .tag-bar::-webkit-scrollbar { display: none; }
+          .tag-pill { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--ev-tile-border); background: var(--ev-tile-bg); color: var(--ev-text); font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+          .tag-pill.active { background: var(--ev-accent); color: var(--ev-accent-text); border-color: transparent; }
+          .tag-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+          .tag-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ev-accent) 14%, var(--ev-bg)); border: 1px solid color-mix(in srgb, var(--ev-accent) 32%, transparent); color: var(--ev-text); font-size: 11.5px; font-weight: 700; }
+          .tag-chip button { border: none; background: transparent; color: var(--ev-muted); cursor: pointer; padding: 0; font-size: 13px; line-height: 1; font-weight: 800; }
+          .tag-chip.suggest { background: var(--ev-bg); border-color: var(--ev-tile-border); cursor: pointer; opacity: 0.85; }
+          .tag-mini-badge { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; background: color-mix(in srgb, var(--ev-accent) 14%, transparent); color: var(--ev-text); margin-left: 5px; }
+          .meta-input-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+          .meta-input-row input { flex: 1; min-width: 0; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--ev-tile-border); background: var(--ev-bg); color: var(--ev-text); font-size: 12px; font-family: inherit; }
+          .meta-input-row input.amt { flex: 0 0 84px; text-align: right; }
+          .meta-add-btn { padding: 7px 11px; border-radius: 10px; border: none; background: var(--ev-accent); color: var(--ev-accent-text); font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+          .ec-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+          .ec-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--ev-bg); border: 1px solid var(--ev-tile-border); font-size: 12px; }
+          .ec-del { border: none; background: transparent; color: var(--ev-muted); cursor: pointer; font-weight: 800; font-size: 14px; padding: 0 4px; }
 
           .source-banner {
             font-size: 11px; font-weight: 600; color: var(--ev-muted);
@@ -8994,7 +11212,7 @@
           }
 
           .trip-map-box {
-            width: 100%; height: 245px; border-radius: 18px; overflow: hidden;
+            width: 100%; height: 245px; min-height: 245px; flex: 0 0 245px; border-radius: 18px; overflow: hidden;
             background: var(--ev-bg); border: 1px solid var(--ev-tile-border); position: relative; z-index: 1;
           }
           .ev-root.is-dark .trip-map-box .leaflet-tile-pane {
@@ -9064,6 +11282,24 @@
           .hist-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
           .hist-text { min-width: 0; }
           .hist-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .trip-row .hist-title,
+          .charge-row .hist-title {
+            font-size: var(--item-title-fs, var(--trip-title-fs, 13px));
+            line-height: 1.24;
+            white-space: normal;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            text-overflow: unset;
+          }
+          .trip-row .lt-badge,
+          .trip-row .tag-mini-badge {
+            font-size: calc(var(--item-title-fs, var(--trip-title-fs, 13px)) * 0.78);
+            line-height: 1.15;
+            vertical-align: middle;
+          }
           .hist-sub { font-size: 11px; color: var(--ev-muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .hist-kw { font-size: 11px; font-weight: 700; color: var(--ev-accent-fg); margin-top: 2px; font-variant-numeric: tabular-nums; }
           .hist-right-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -9246,7 +11482,21 @@
           @keyframes sheetSlideUp { from { transform: translateY(100%); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
           @keyframes modalPop { from { transform: scale(0.95) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
           @keyframes backdropFade { from { opacity: 0; } to { opacity: 1; } }
-        </style>
+        
+          .ev-card-ver-badge {
+            position: absolute;
+            right: 12px;
+            bottom: 8px;
+            font-size: 9.5px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--ev-muted);
+            opacity: 0.65;
+            pointer-events: none;
+            user-select: none;
+            z-index: 2;
+          }
+</style>
 
         <div class="ev-root" id="ev-root">
           <div class="card ${layoutClass} ${posClass}" id="ev-card-frame">
@@ -9409,7 +11659,8 @@
                   </div>
                 </button>
               </div>
-            </div>
+                        <span class="ev-card-ver-badge" id="ev-card-ver-badge">v0.5.1-17</span>
+          </div>
           </div>
 
           <!-- ==================== SHEET 1: AKKU, REICHWEITE & LIMIT ==================== -->
@@ -9429,60 +11680,111 @@
                 </button>
               </div>
 
-              <div class="sheet-kpi-grid cols-3">
-                <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" data-i18n="battery_lbl">Akku</span>
-                  <span class="sheet-mini-val" id="sh-bat-soc">– %</span>
-                  <span class="sheet-mini-sub" id="sh-bat-kwh">~0 kWh</span>
+              <div class="seg-tabs hidden" id="bat-tabs">
+                <button class="seg-tab active" data-battab="battery" type="button" data-i18n="tab_battery">Akku</button>
+                <button class="seg-tab" data-battab="v2x" id="bat-tab-v2x" type="button" data-i18n="tab_v2x">V2L / V2X</button>
+              </div>
+
+              <div class="sheet-pane" id="bat-pane-main">
+                <div class="sheet-kpi-grid cols-3">
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="battery_lbl">Akku</span>
+                    <span class="sheet-mini-val" id="sh-bat-soc">– %</span>
+                    <span class="sheet-mini-sub" id="sh-bat-kwh">~0 kWh</span>
+                  </div>
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="range_lbl">Reichweite</span>
+                    <span class="sheet-mini-val" id="sh-bat-range">– km</span>
+                    <span class="sheet-mini-sub" id="sh-bat-100">~– km (100%)</span>
+                  </div>
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="avg_cons_lbl">Ø Verbrauch</span>
+                    <span class="sheet-mini-val" id="sh-bat-cons">–</span>
+                    <span class="sheet-mini-sub" id="sh-bat-cons-unit">kWh/100 km</span>
+                  </div>
                 </div>
-                <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" data-i18n="range_lbl">Reichweite</span>
-                  <span class="sheet-mini-val" id="sh-bat-range">– km</span>
-                  <span class="sheet-mini-sub" id="sh-bat-100">~– km (100%)</span>
+
+                <div class="sheet-card">
+                  <div class="sheet-row">
+                    <span class="sheet-kicker" data-i18n="soc_history">Akkustand-Verlauf</span>
+                    <div class="mini-toggle" id="sh-soc-range-toggle">
+                      <button class="mini-pill active" data-range="24h" type="button" data-i18n="range_24h">24 Std.</button>
+                      <button class="mini-pill" data-range="10d" type="button" data-i18n="range_10d">10 Tage</button>
+                    </div>
+                  </div>
+                  <div id="sh-soc-chart"></div>
                 </div>
-                <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" data-i18n="avg_cons_lbl">Ø Verbrauch</span>
-                  <span class="sheet-mini-val" id="sh-bat-cons">–</span>
-                  <span class="sheet-mini-sub" id="sh-bat-cons-unit">kWh/100 km</span>
+
+                <div class="sheet-card" id="sh-cycles-card">
+                  <div class="sheet-row">
+                    <div>
+                      <div class="sheet-kicker" data-i18n="cycles_title">Akkuzyklen (Fortlaufend)</div>
+                      <div class="sheet-sub" id="sh-cycles-formula-sub">Basis 0,0 + geladene kWh / 77 kWh</div>
+                    </div>
+                    <div class="limit-val" id="sh-cycles-val">0,0</div>
+                  </div>
+                  <div class="cost-edit-row" id="sh-cycles-edit-row">
+                    <div class="cost-input-wrap">
+                      <input type="number" class="ev-num-input" id="sh-cycles-input" min="0" max="10000" step="0.1" inputmode="decimal" placeholder="0,0" style="padding-right:58px;" />
+                      <span class="cost-unit" data-i18n="cycles_unit">Zyklen</span>
+                    </div>
+                    <button type="button" class="cost-save-btn clickable" id="sh-cycles-save" data-i18n="cycles_save">Basis setzen</button>
+                  </div>
+                </div>
+
+                <div class="sheet-card" id="sh-limit-card">
+                  <div class="sheet-row">
+                    <div>
+                      <div class="sheet-kicker" id="sh-limit-title">Ladelimit</div>
+                      <div class="sheet-sub" id="sh-limit-sub">Maximaler Ziel-Ladestand (5-%-Schritte)</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <button class="switch-pill hidden" id="sh-ha-limit-sw" type="button" aria-label="HA-Ladelimit aktiv"></button>
+                      <div class="limit-val" id="sh-limit-val">80 %</div>
+                    </div>
+                  </div>
+                  <input type="range" class="ev-slider" id="sh-limit-slider" min="20" max="100" step="5" value="80" />
+                  <div class="slider-scale">
+                    <span>20 %</span><span>40 %</span><span>60 %</span><span>80 %</span><span>100 %</span>
+                  </div>
+                  <div class="chip-row" id="sh-limit-chips">
+                    <button class="chip-btn clickable" data-limit="60" type="button">60 %</button>
+                    <button class="chip-btn clickable" data-limit="80" type="button">80 %</button>
+                    <button class="chip-btn clickable" data-limit="90" type="button">90 %</button>
+                    <button class="chip-btn clickable" data-limit="100" type="button">100 %</button>
+                  </div>
+                </div>
+
+                <div class="sheet-hint hidden" id="sh-limit-hint" data-i18n-html="limit_hint_html">
+                  Hinterlege unter <b>Laden, Limit & Timer</b> eine <b>Ladelimit-Entität</b>, um das generelle Limit hier per Slider anzupassen.
                 </div>
               </div>
 
-              <div class="sheet-card">
-                <div class="sheet-row">
-                  <span class="sheet-kicker" data-i18n="soc_history">Akkustand-Verlauf</span>
-                  <div class="mini-toggle" id="sh-soc-range-toggle">
-                    <button class="mini-pill active" data-range="24h" type="button" data-i18n="range_24h">24 Std.</button>
-                    <button class="mini-pill" data-range="10d" type="button" data-i18n="range_10d">10 Tage</button>
+              <div class="sheet-pane hidden" id="bat-pane-v2x">
+                <div class="sheet-kpi-grid cols-3">
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="v2x_power">V2L / V2X Leistung</span>
+                    <span class="sheet-mini-val" id="sh-v2x-kw">0,0 kW</span>
+                    <span class="sheet-mini-sub" id="sh-v2x-status-sub">Bereit / Inaktiv</span>
+                  </div>
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="v2x_discharged">Entladen (Gesamt)</span>
+                    <span class="sheet-mini-val" id="sh-v2x-kwh">0,0 kWh</span>
+                    <span class="sheet-mini-sub" id="sh-v2x-sessions-sub">0 Sessions</span>
+                  </div>
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="v2x_savings">Ersparnis</span>
+                    <span class="sheet-mini-val" id="sh-v2x-savings">0,00 €</span>
+                    <span class="sheet-mini-sub" id="sh-v2x-rem-sub">Restzeit –</span>
                   </div>
                 </div>
-                <div id="sh-soc-chart"></div>
-              </div>
 
-              <div class="sheet-card" id="sh-limit-card">
-                <div class="sheet-row">
-                  <div>
-                    <div class="sheet-kicker" id="sh-limit-title">Ladelimit</div>
-                    <div class="sheet-sub" id="sh-limit-sub">Maximaler Ziel-Ladestand (5-%-Schritte)</div>
+                <div class="sheet-card">
+                  <div class="sheet-row">
+                    <span class="sheet-kicker" data-i18n="v2x_history">V2L / V2X Historie</span>
                   </div>
-                  <div style="display:flex;align-items:center;gap:10px;">
-                    <button class="switch-pill hidden" id="sh-ha-limit-sw" type="button" aria-label="HA-Ladelimit aktiv"></button>
-                    <div class="limit-val" id="sh-limit-val">80 %</div>
-                  </div>
+                  <div class="hist-list" id="sh-v2x-list"></div>
                 </div>
-                <input type="range" class="ev-slider" id="sh-limit-slider" min="20" max="100" step="5" value="80" />
-                <div class="slider-scale">
-                  <span>20 %</span><span>40 %</span><span>60 %</span><span>80 %</span><span>100 %</span>
-                </div>
-                <div class="chip-row" id="sh-limit-chips">
-                  <button class="chip-btn clickable" data-limit="60" type="button">60 %</button>
-                  <button class="chip-btn clickable" data-limit="80" type="button">80 %</button>
-                  <button class="chip-btn clickable" data-limit="90" type="button">90 %</button>
-                  <button class="chip-btn clickable" data-limit="100" type="button">100 %</button>
-                </div>
-              </div>
-
-              <div class="sheet-hint hidden" id="sh-limit-hint" data-i18n-html="limit_hint_html">
-                Hinterlege unter <b>Laden, Limit & Timer</b> eine <b>Ladelimit-Entität</b>, um das generelle Limit hier per Slider anzupassen.
               </div>
 
               <button class="sheet-link" id="sh-bat-more" type="button">
@@ -9561,7 +11863,7 @@
                   <div class="sheet-row">
                     <div>
                       <div class="sheet-kicker" data-i18n="scheduled_departure">Geplante Abfahrtszeit</div>
-                      <div class="sheet-sub" data-i18n="charge_before_dep">Rechtzeitig vor Abfahrt laden</div>
+                      <div class="sheet-sub" id="sh-charge-timer-sub" data-i18n="charge_before_dep">Rechtzeitig vor Abfahrt laden</div>
                     </div>
                     <button class="switch-pill hidden" id="sh-charge-timer-sw" type="button" aria-label="Lade-Timer"></button>
                   </div>
@@ -9774,20 +12076,105 @@
                     <span class="icon-badge"><ha-icon icon="mdi:trending-up"></ha-icon></span>
                   </div>
                 </div>
+
+                <!-- Verbrauch & Streckenanteil nach Straßenart -->
+                <div class="sheet-card" id="st-road-class-card">
+                  <div class="sheet-kicker" data-i18n="road_stats_title">Verbrauch & Anteil nach Straßenart</div>
+                  <div id="st-road-class-list" style="display:flex;flex-direction:column;gap:10px;margin-top:4px;"></div>
+                </div>
+
+                <!-- Bordcomputer-Verbrauchskalibrierung (mit dynamischen Einheiten) -->
+                <div class="sheet-card" id="st-cons-cal-card">
+                  <div class="sheet-row">
+                    <div>
+                      <div class="sheet-kicker" data-i18n="cons_cal_title">Bordcomputer-Kalibrierung</div>
+                      <div class="sheet-sub" id="st-cons-cal-sub">Optional: Langzeit-Strecke & Ø Verbrauch aus dem Auto übernehmen</div>
+                    </div>
+                    <button type="button" class="mini-pill hidden" id="st-cons-cal-reset" data-i18n="cons_cal_reset">Zurücksetzen</button>
+                  </div>
+                  <div class="cost-edit-row" style="flex-wrap:wrap;">
+                    <div class="cost-input-wrap" style="min-width:110px;">
+                      <input type="number" class="ev-num-input" id="st-cons-cal-dist" min="1" max="1000000" step="1" inputmode="decimal" placeholder="1000" style="padding-right:38px;" />
+                      <span class="cost-unit" id="st-cons-cal-dist-unit">km</span>
+                    </div>
+                    <div class="cost-input-wrap" style="min-width:130px;">
+                      <input type="number" class="ev-num-input" id="st-cons-cal-val" min="0.1" max="1000" step="0.1" inputmode="decimal" placeholder="18,5" style="padding-right:76px;" />
+                      <span class="cost-unit" id="st-cons-cal-cons-unit">kWh/100 km</span>
+                    </div>
+                    <button type="button" class="cost-save-btn clickable" id="st-cons-cal-save" data-i18n="cons_cal_save">Kalibrieren</button>
+                  </div>
+                </div>
               </div>
 
               <!-- TAB 2: FAHRTENBUCH (KALENDER & LISTE) -->
               <div class="sheet-pane hidden" id="stats-pane-trips">
-                <div class="sheet-row">
+                <div class="sheet-row" style="gap:8px;flex-wrap:wrap;">
                   <span class="sheet-kicker" data-i18n="view_lbl">Ansicht</span>
-                  <div class="mini-toggle" id="trip-view-toggle">
-                    <button class="mini-pill active" data-view="calendar" type="button">
-                      <ha-icon icon="mdi:calendar-month"></ha-icon><span data-i18n="calendar">Kalender</span>
+                  <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+                    <button class="merge-toggle-btn hidden" id="trip-refresh-names" type="button">
+                      <ha-icon icon="mdi:map-marker-radius-outline" style="--mdc-icon-size:14px;"></ha-icon>
+                      <span id="trip-refresh-names-lbl" data-i18n="refresh_names_btn">Namen neu bestimmen</span>
                     </button>
-                    <button class="mini-pill" data-view="list" type="button">
-                      <ha-icon icon="mdi:format-list-bulleted"></ha-icon><span data-i18n="list">Liste</span>
+                    <button class="merge-toggle-btn hidden" id="trip-merge-toggle" type="button">
+                      <ha-icon icon="mdi:source-merge" style="--mdc-icon-size:14px;"></ha-icon>
+                      <span id="trip-merge-toggle-lbl" data-i18n="merge_mode_btn">Fahrten verbinden</span>
+                    </button>
+                    <div class="mini-toggle" id="trip-view-toggle">
+                      <button class="mini-pill active" data-view="calendar" type="button">
+                        <ha-icon icon="mdi:calendar-month"></ha-icon><span data-i18n="calendar">Kalender</span>
+                      </button>
+                      <button class="mini-pill" data-view="list" type="button">
+                        <ha-icon icon="mdi:format-list-bulleted"></ha-icon><span data-i18n="list">Liste</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="merge-toolbar hidden" id="trip-merge-bar">
+                  <div class="sheet-sub" style="font-size:11.5px;color:var(--ev-text);" data-i18n="merge_hint">
+                    Wähle 2 oder mehr Fahrten aus, um sie zu einer Langstreckenfahrt inkl. Pausen &amp; Ladestopps zu verbinden.
+                  </div>
+                  <div class="merge-toolbar-row">
+                    <button class="merge-toggle-btn" id="trip-merge-cancel" type="button" data-i18n="merge_cancel_btn">Abbrechen</button>
+                    <button class="merge-confirm-btn" id="trip-merge-confirm" type="button" disabled>
+                      <ha-icon icon="mdi:check" style="--mdc-icon-size:15px;"></ha-icon>
+                      <span id="trip-merge-confirm-lbl">2 Fahrten verbinden</span>
                     </button>
                   </div>
+                </div>
+
+                <div class="tag-bar hidden" id="trip-tag-filter-bar"></div>
+
+                <div class="sheet-card hidden" id="trip-tag-summary-card">
+                  <div class="sheet-row">
+                    <span class="sheet-kicker" id="tag-sum-title">Tag-Auswertung</span>
+                    <span class="lt-badge" id="tag-sum-count"></span>
+                  </div>
+                  <div class="sheet-kpi-grid cols-4" style="margin-top:4px;">
+                    <div class="sheet-mini-kpi">
+                      <span class="sheet-kicker">Strecke</span>
+                      <span class="sheet-mini-val" id="tag-sum-km">–</span>
+                      <span class="sheet-mini-sub" id="tag-sum-kwh">– kWh</span>
+                    </div>
+                    <div class="sheet-mini-kpi">
+                      <span class="sheet-kicker">Ø Verbrauch</span>
+                      <span class="sheet-mini-val" id="tag-sum-cons">–</span>
+                      <span class="sheet-mini-sub" id="tag-sum-cons-u">kWh/100 km</span>
+                    </div>
+                    <div class="sheet-mini-kpi">
+                      <span class="sheet-kicker">Ø Tempo</span>
+                      <span class="sheet-mini-val" id="tag-sum-spd">–</span>
+                      <span class="sheet-mini-sub" id="tag-sum-drive">Fahrzeit</span>
+                    </div>
+                    <div class="sheet-mini-kpi">
+                      <span class="sheet-kicker">Gesamtkosten</span>
+                      <span class="sheet-mini-val" id="tag-sum-cost">–</span>
+                      <span class="sheet-mini-sub" id="tag-sum-cost-100">– / 100 km</span>
+                    </div>
+                  </div>
+                  <div class="sheet-sub" id="tag-sum-times" style="margin-top:6px;"></div>
+                  <div class="sheet-sub" id="tag-sum-charges" style="margin-top:2px;"></div>
+                  <div class="sheet-sub" id="tag-sum-extras" style="margin-top:2px;"></div>
                 </div>
 
                 <div class="sheet-card" id="trip-cal-wrap">
@@ -9860,6 +12247,12 @@
                         <div class="abo-once-end" id="st-abo-once-end-val">–</div>
                       </div>
                     </div>
+                    <div class="abo-date-field hidden" id="st-abo-charge-wrap" style="margin-top:6px;">
+                      <span class="abo-date-lbl">Direkt einer bestimmten Ladung zuordnen (optional)</span>
+                      <select class="ev-select" id="st-abo-charge-select" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:10px;border:1px solid var(--ev-tile-border);background:var(--ev-bg);color:var(--ev-text);font-size:12px;">
+                        <option value="">Automatisch im 1-Monats-Zeitraum (DC / Anbieter)</option>
+                      </select>
+                    </div>
                     <div class="abo-preview hidden" id="st-abo-preview"></div>
                     <div class="abo-note" data-i18n-html="abo_note_html">
                       Jeder Abrechnungszeitraum läuft ab dem Starttag genau 1 Monat. <b>Kündigen</b> beendet zum Ende des laufenden Zeitraums, bisherige Beiträge bleiben erhalten.
@@ -9895,7 +12288,7 @@
                 </button>
               </div>
 
-              <div class="sheet-kpi-grid cols-3">
+              <div class="sheet-kpi-grid cols-4">
                 <div class="sheet-mini-kpi">
                   <span class="sheet-kicker" data-i18n="trip_route_lbl">Strecke</span>
                   <span class="sheet-mini-val" id="td-km">– km</span>
@@ -9907,10 +12300,42 @@
                   <span class="sheet-mini-sub" id="td-cons-unit">kWh/100 km</span>
                 </div>
                 <div class="sheet-mini-kpi">
+                  <span class="sheet-kicker" data-i18n="trip_avg_speed_lbl">Ø Tempo</span>
+                  <span class="sheet-mini-val" id="td-avg-speed">– km/h</span>
+                  <span class="sheet-mini-sub" data-i18n="trip_avg_speed_sub">Durchschnitt</span>
+                </div>
+                <div class="sheet-mini-kpi">
                   <span class="sheet-kicker" data-i18n="trip_cost_lbl">Kosten</span>
                   <span class="sheet-mini-val" id="td-cost">– €</span>
-                  <span class="sheet-mini-sub" data-i18n="estimated">Geschätzt</span>
+                  <span class="sheet-mini-sub" id="td-cost-sub" data-i18n="estimated">Geschätzt</span>
                 </div>
+              </div>
+
+              <div class="sheet-card hidden" id="td-longtrip-card">
+                <div class="sheet-row">
+                  <span class="sheet-kicker" id="td-longtrip-kicker">Langstrecken-Übersicht</span>
+                  <span class="lt-badge" id="td-longtrip-badge"></span>
+                </div>
+                <div class="sheet-kpi-grid cols-4" style="margin-top:4px;">
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="lt_total_time">Reisezeit</span>
+                    <span class="sheet-mini-val" id="td-lt-total">–</span>
+                  </div>
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="lt_drive_time">Fahrzeit</span>
+                    <span class="sheet-mini-val" id="td-lt-drive">–</span>
+                  </div>
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="lt_charge_time">Ladezeit</span>
+                    <span class="sheet-mini-val" id="td-lt-charge">–</span>
+                  </div>
+                  <div class="sheet-mini-kpi">
+                    <span class="sheet-kicker" data-i18n="lt_pause_time">Pausenzeit</span>
+                    <span class="sheet-mini-val" id="td-lt-pause">–</span>
+                  </div>
+                </div>
+                <div class="sheet-kicker" style="margin-top:8px;" data-i18n="lt_stops_title">Etappen, Ladestopps &amp; Pausen</div>
+                <div class="lt-timeline" id="td-lt-timeline"></div>
               </div>
 
               <div class="sheet-card hidden" id="td-profile-card">
@@ -9919,6 +12344,10 @@
                   <span class="sheet-sub" id="td-profile-soc-span"></span>
                 </div>
                 <div id="td-profile-chart"></div>
+                <div class="td-road-strip-wrap hidden" id="td-road-strip-wrap">
+                  <div class="td-road-strip" id="td-road-strip"></div>
+                  <div class="td-road-km-line" id="td-road-km-line"></div>
+                </div>
               </div>
 
               <div class="trip-map-box" id="td-map"></div>
@@ -9927,6 +12356,29 @@
               <button class="sheet-cta primary clickable hidden" id="td-open-nav" type="button">
                 <ha-icon icon="mdi:navigation-variant-outline"></ha-icon>
                 <span data-i18n="open_route_maps">Route in Karten-App öffnen</span>
+              </button>
+
+              <div class="sheet-card hidden" id="td-meta-card">
+                <div class="sheet-kicker">Tags (z. B. Schweden 26/27)</div>
+                <div class="tag-chip-row" id="td-tags-list"></div>
+                <div class="tag-chip-row hidden" id="td-tags-suggest"></div>
+                <div class="meta-input-row">
+                  <input type="text" id="td-tag-input" placeholder="Tag hinzufügen (z. B. Schweden 26/27)" />
+                  <button type="button" class="meta-add-btn" id="td-tag-add-btn">+ Tag</button>
+                </div>
+
+                <div class="sheet-kicker" style="margin-top:10px;">Zusatzkosten (Maut, Fähre, Parken …)</div>
+                <div class="ec-list" id="td-ec-list"></div>
+                <div class="meta-input-row">
+                  <input type="text" id="td-ec-label" placeholder="z. B. Maut / Fähre" />
+                  <input type="number" class="amt" id="td-ec-amount" min="0" step="0.01" inputmode="decimal" placeholder="0,00 €" />
+                  <button type="button" class="meta-add-btn" id="td-ec-add-btn">+</button>
+                </div>
+              </div>
+
+              <button class="sheet-cta clickable hidden" id="td-unmerge-btn" type="button">
+                <ha-icon icon="mdi:source-branch"></ha-icon>
+                <span data-i18n="unmerge_btn">In Einzelfahrten aufteilen</span>
               </button>
             </div>
           </dialog>
@@ -10115,12 +12567,34 @@
       const bindClose = (dlgId, btnId, onClose) => {
         const dlg = root.getElementById(dlgId);
         const closeNow = () => {
-          dlg.close();
-          if (onClose) onClose();
+          if (dlg.open) dlg.close();
         };
         root.getElementById(btnId).addEventListener("click", closeNow);
         dlg.addEventListener("click", (e) => {
           if (e.target === dlg) closeNow();
+        });
+        dlg.addEventListener("close", () => {
+          if (onClose) onClose();
+          const sIdx = this._sheetStack.indexOf(dlg);
+          if (sIdx !== -1) this._sheetStack.splice(sIdx, 1);
+          if (dlg._closedByPopstate) {
+            dlg._closedByPopstate = false;
+            return;
+          }
+          if (dlg._skipHistoryBack) {
+            dlg._skipHistoryBack = false;
+            return;
+          }
+          try {
+            if (
+              window.history.state &&
+              window.history.state._evHeroInst === this._instId &&
+              window.history.state._evHeroSheet === dlg.id
+            ) {
+              this._ignoreNextPopstate += 1;
+              window.history.back();
+            }
+          } catch {}
         });
       };
       bindClose("sheet-battery", "close-battery");
@@ -10130,6 +12604,33 @@
       bindClose("sheet-stats", "close-stats");
       bindClose("sheet-climate", "close-climate");
 
+      root.querySelectorAll("#bat-tabs .seg-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this._batteryTab = btn.dataset.battab;
+          this._renderBatterySheet();
+        });
+      });
+      const cycSaveBtn = root.getElementById("sh-cycles-save");
+      const cycInpEl = root.getElementById("sh-cycles-input");
+      if (cycSaveBtn && cycInpEl) {
+        const doSaveCycles = async () => {
+          const ok = await this._saveCycleBaseline(cycInpEl.value);
+          if (ok) {
+            cycInpEl.value = "";
+            cycSaveBtn.textContent = this._t("cycles_saved");
+            setTimeout(() => {
+              cycSaveBtn.textContent = this._t("cycles_save");
+            }, 1400);
+          }
+        };
+        cycSaveBtn.addEventListener("click", doSaveCycles);
+        cycInpEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            doSaveCycles();
+          }
+        });
+      }
       root.querySelectorAll("#sh-soc-range-toggle .mini-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
           this._socRange = btn.dataset.range;
@@ -10176,7 +12677,8 @@
         this._toggleEntity(this._eff("ha_charge_limit_switch"));
       });
       root.getElementById("sh-bat-more").addEventListener("click", () => {
-        root.getElementById("sheet-battery").close();
+        const d = root.getElementById("sheet-battery");
+        if (d) { d._skipHistoryBack = true; if (d.open) d.close(); }
         this._openMoreInfo(this._eff("soc_entity"));
       });
 
@@ -10258,7 +12760,9 @@
         });
       });
       const addAboNow = () => {
-        if (this._addAbo(aboNameInp.value, aboPriceInp.value, this._aboFormType, aboStartInp.value, aboEndInp.value)) {
+        const chgSelEl = root.getElementById("st-abo-charge-select");
+        const selChargeId = this._aboFormType === "once" && chgSelEl ? chgSelEl.value : "";
+        if (this._addAbo(aboNameInp.value, aboPriceInp.value, this._aboFormType, aboStartInp.value, aboEndInp.value, selChargeId)) {
           aboNameInp.value = "";
           aboPriceInp.value = "";
           aboEndInp.value = "";
@@ -10285,12 +12789,52 @@
       });
       root.querySelectorAll("#st-unit-toggle .mini-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
+          const prevUnit = this._effectiveConsumptionUnit();
+          const calConsInp = root.getElementById("st-cons-cal-val");
+          const prevTypedKwh100 = calConsInp?.value ? this._parseConsumptionToKwh100(calConsInp.value, prevUnit) : NaN;
           this._consumptionUnit = btn.dataset.unit;
           this._userPickedConsumptionUnit = true;
+          if (calConsInp && Number.isFinite(prevTypedKwh100)) {
+            const conv = this._convConsumption(prevTypedKwh100);
+            calConsInp.value = Number.isFinite(conv) ? conv.toFixed(this._consumptionDigits()) : "";
+          }
           this._updateValues();
           this._renderOpenSheets();
         });
       });
+      const calSaveBtn = root.getElementById("st-cons-cal-save");
+      const calResetBtn = root.getElementById("st-cons-cal-reset");
+      const calDistInpEl = root.getElementById("st-cons-cal-dist");
+      const calConsInpEl = root.getElementById("st-cons-cal-val");
+      if (calSaveBtn && calDistInpEl && calConsInpEl) {
+        const doSaveConsCal = async () => {
+          const ok = await this._saveConsumptionBaseline(calDistInpEl.value, calConsInpEl.value, false);
+          if (ok) {
+            calDistInpEl.value = "";
+            calConsInpEl.value = "";
+            calSaveBtn.textContent = this._t("cons_cal_saved");
+            setTimeout(() => {
+              calSaveBtn.textContent = this._t("cons_cal_save");
+            }, 1400);
+          }
+        };
+        calSaveBtn.addEventListener("click", doSaveConsCal);
+        [calDistInpEl, calConsInpEl].forEach((inp) => {
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              doSaveConsCal();
+            }
+          });
+        });
+      }
+      if (calResetBtn) {
+        calResetBtn.addEventListener("click", async () => {
+          await this._saveConsumptionBaseline(0, 0, true);
+          if (calDistInpEl) calDistInpEl.value = "";
+          if (calConsInpEl) calConsInpEl.value = "";
+        });
+      }
       root.querySelectorAll("#st-period-toggle .mini-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
           this._statsPeriodMode = btn.dataset.period;
@@ -10331,6 +12875,62 @@
           this._renderStatsSheet();
         });
       });
+
+      const refreshNamesBtn = root.getElementById("trip-refresh-names");
+      if (refreshNamesBtn) {
+        refreshNamesBtn.addEventListener("click", () => this._triggerRefreshTripNames());
+      }
+      const mergeToggleBtn = root.getElementById("trip-merge-toggle");
+      if (mergeToggleBtn) {
+        mergeToggleBtn.addEventListener("click", () => {
+          this._tripMergeMode = !this._tripMergeMode;
+          this._tripMergeSelectedIds.clear();
+          this._renderStatsSheet();
+        });
+      }
+      const mergeCancelBtn = root.getElementById("trip-merge-cancel");
+      if (mergeCancelBtn) {
+        mergeCancelBtn.addEventListener("click", () => {
+          this._tripMergeMode = false;
+          this._tripMergeSelectedIds.clear();
+          this._renderStatsSheet();
+        });
+      }
+      const mergeConfirmBtn = root.getElementById("trip-merge-confirm");
+      if (mergeConfirmBtn) {
+        mergeConfirmBtn.addEventListener("click", () => this._submitMergeTrips());
+      }
+      const unmergeBtn = root.getElementById("td-unmerge-btn");
+      if (unmergeBtn) {
+        unmergeBtn.addEventListener("click", () => this._submitUnmergeSelectedTrip());
+      }
+      const tagAddBtn = root.getElementById("td-tag-add-btn");
+      const tagInput = root.getElementById("td-tag-input");
+      if (tagAddBtn && tagInput) {
+        const doAddTag = () => {
+          const val = String(tagInput.value || "").trim();
+          if (!val) return;
+          tagInput.value = "";
+          this._addTagToSelectedTrip(val);
+        };
+        tagAddBtn.addEventListener("click", doAddTag);
+        tagInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); doAddTag(); }
+        });
+      }
+      const ecAddBtn = root.getElementById("td-ec-add-btn");
+      if (ecAddBtn) {
+        ecAddBtn.addEventListener("click", () => {
+          const lblEl = root.getElementById("td-ec-label");
+          const amtEl = root.getElementById("td-ec-amount");
+          const lbl = String(lblEl?.value || "").trim();
+          const amt = parseFloat(String(amtEl?.value || "").replace(",", "."));
+          if (!Number.isFinite(amt) || amt <= 0) return;
+          if (lblEl) lblEl.value = "";
+          if (amtEl) amtEl.value = "";
+          this._addExtraCostToSelectedTrip(lbl || "Zusatzkosten", amt);
+        });
+      }
       root.getElementById("trip-cal-prev").addEventListener("click", () => {
         this._tripCalMonth = new Date(this._tripCalMonth.getFullYear(), this._tripCalMonth.getMonth() - 1, 1);
         this._renderTripCalendar();
@@ -10389,7 +12989,8 @@
         });
       });
       root.getElementById("sh-climate-more").addEventListener("click", () => {
-        root.getElementById("sheet-climate").close();
+        const d = root.getElementById("sheet-climate");
+        if (d) { d._skipHistoryBack = true; if (d.open) d.close(); }
         this._openMoreInfo(this._eff("climate_entity"));
       });
 
@@ -10608,9 +13209,19 @@
       const odoNow = this._getNumber(odoId, null);
       let displaySocText = "–";
       if (socId && rawSocFloat !== null) {
-        if (this._config.sub_soc_estimation !== false && odoNow !== null && odoNow > 0 && !isCharging) {
-          const avgConsEst = this._computeStatsSummary().avgCons || 17.5;
-          if (this._haOdoPts.length >= 2 && this._haSocPts.length >= 2) {
+        if (this._config.sub_soc_estimation !== false && !isCharging) {
+          const backendSubEntity = this._eff("sub_soc_entity");
+          const backendSubSensor = backendSubEntity ? this._getNumber(backendSubEntity, null) : null;
+          const backendSubPayload =
+            this._integrationEntry?.sub_soc != null && Number.isFinite(Number(this._integrationEntry.sub_soc))
+              ? Number(this._integrationEntry.sub_soc)
+              : null;
+          const backendSub = backendSubSensor !== null ? backendSubSensor : backendSubPayload;
+
+          if (backendSub !== null && Math.abs(backendSub - rawSocFloat) <= 1.5) {
+            displaySocText = fmtNum(backendSub, 1);
+          } else if (odoNow !== null && odoNow > 0 && this._haOdoPts.length >= 2 && this._haSocPts.length >= 2) {
+            const avgConsEst = this._computeStatsSummary().avgCons || 17.5;
             const liveSub = this._computeSubSocAtTs(this._haOdoPts, this._haSocPts, Date.now(), avgConsEst, "end");
             displaySocText = liveSub != null ? fmtNum(liveSub, 1) : String(soc);
           } else {
@@ -10652,8 +13263,14 @@
         footLeft.textContent = this._t("plugged");
         footRight.textContent = limitNum !== null ? this._t("limit_short", { v: Math.round(limitNum) }) : `~${storedKwh} kWh`;
       } else {
-        footLeft.textContent = limitNum !== null ? this._t("limit_short", { v: Math.round(limitNum) }) : this._t("ready");
-        footRight.textContent = `~${storedKwh} kWh`;
+        const v2xFoot = this._getV2xInfo();
+        if (v2xFoot.active && v2xFoot.powerKw > 0.05) {
+          footLeft.textContent = this._t("v2x_tile_active");
+          footRight.textContent = `-${fmtNum(v2xFoot.powerKw, 1)} kW`;
+        } else {
+          footLeft.textContent = limitNum !== null ? this._t("limit_short", { v: Math.round(limitNum) }) : this._t("ready");
+          footRight.textContent = `~${storedKwh} kWh`;
+        }
       }
 
       const lowColor = !isCharging && soc <= 20 ? "#ef4444" : !isCharging && soc <= 30 ? "#f59e0b" : null;
@@ -10831,10 +13448,22 @@
         : isIgnOn
         ? this._t("driving_ign")
         : this._t("ready");
-      root.getElementById("sh-bat-soc").textContent = socId ? `${soc} %` : "– %";
-      root.getElementById("sh-bat-kwh").textContent = `~${storedKwh} / ${cap} kWh`;
+      const modalSocVal = this._getLiveDisplaySoc(true);
+      const modalSocText =
+        socId && modalSocVal !== null
+          ? this._config.sub_soc_estimation !== false && !isCharging
+            ? `${fmtNum(modalSocVal, 1)} %`
+            : `${Math.round(modalSocVal)} %`
+          : "– %";
+      const modalStoredKwh =
+        modalSocVal !== null
+          ? fmtNum((modalSocVal / 100) * cap, this._config.sub_soc_estimation !== false && !isCharging ? 1 : 0)
+          : String(storedKwh);
+      root.getElementById("sh-bat-soc").textContent = modalSocText;
+      root.getElementById("sh-bat-kwh").textContent = `~${modalStoredKwh} / ${cap} kWh`;
       root.getElementById("sh-bat-range").textContent = rangeNum !== null ? `${Math.round(rangeNum)} ${rangeUnit}` : `– ${dUnit}`;
-      const est100 = rangeNum !== null && soc >= 5 ? Math.round((rangeNum / soc) * 100) : null;
+      const effSocFor100 = modalSocVal !== null && modalSocVal >= 5 ? modalSocVal : soc;
+      const est100 = rangeNum !== null && effSocFor100 >= 5 ? Math.round((rangeNum / effSocFor100) * 100) : null;
       root.getElementById("sh-bat-100").textContent = est100 ? `~${est100} ${rangeUnit} (100%)` : this._t("projection");
       root.getElementById("sh-bat-cons").textContent = this._fmtConsumptionVal(sum.avgCons);
       root.getElementById("sh-bat-cons-unit").textContent = this._consumptionUnitLabel();

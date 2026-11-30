@@ -40,12 +40,17 @@
           "seat_left_entity": "Asiento calefactable delantero izquierdo",
           "seat_right_entity": "Asiento calefactable delantero derecho",
           "refresh_entity": "Botón de actualización del vehículo",
-          "image_entity": "Imagen del vehículo"
+          "image_entity": "Imagen del vehículo",
+          "v2x_status_entity": "Estado de descarga V2L / V2X",
+          "v2x_power_entity": "Potencia de descarga V2L / V2X",
+          "v2x_energy_entity": "Energía descargada V2L / V2X",
+          "v2x_limit_entity": "Límite mínimo SoC V2L / V2X",
+          "battery_cycles_entity": "Ciclos de batería (sensor del vehículo)"
         }
       },
       "extras": {
-        "title": "EV Cockpit · ABRP y Clima nocturno ({vehicle_name})",
-        "description": "Todos los ajustes de esta página son **opcionales**.\n\n* **ABRP:** Envía automáticamente SoC, estado de carga, potencia y GPS a A Better Routeplanner.\n* **Clima nocturno:** Envía una notificación por la noche preguntando si preacondicionar el vehículo antes de tu **hora de salida del clima** (detecta heladas y lluvia automáticamente).",
+        "title": "EV Cockpit · ABRP, Clima y Tarifa Doméstica ({vehicle_name})",
+        "description": "Todos los ajustes de esta página son **opcionales**.\n\n* **ABRP:** Envía automáticamente SoC, carga, potencia y GPS a A Better Routeplanner.\n* **Comprobación meteorológica nocturna:** Envía una notificación por la noche para activar el preacondicionamiento matutino.\n* **Tarifa eléctrica dinámica en casa:** Calcula automáticamente el coste ponderado en el tiempo de las cargas domésticas usando cualquier sensor de precio en HA (PVPC, Tibber, Octopus, Nordpool o plantilla).",
         "data": {
           "abrp_enabled": "Activar telemetría ABRP",
           "abrp_token": "Token de usuario ABRP (ABRP → Live Data → Generic)",
@@ -57,7 +62,13 @@
           "evening_prompt_time": "Hora del aviso nocturno",
           "frost_temp_threshold": "Activar desempañador si temperatura ≤",
           "climate_lead_minutes": "Antelación del preacondicionamiento",
-          "notification_url": "URL del panel al pulsar la notificación (opcional)"
+          "notification_url": "URL del panel al pulsar la notificación (opcional)",
+          "home_tariff_entity": "Tarifa eléctrica dinámica en casa (cualquier sensor de precio HA)",
+          "home_tariff_surcharge": "Recargo / peajes (opcional, 0 si el sensor ya es precio final)",
+          "home_wallbox_power_entity": "Potencia del cargador doméstico (opcional, para coste en vivo y garajes sin GPS)",
+          "home_wallbox_energy_entity": "Contador de energía del cargador (opcional, kWh brutos exactos)",
+          "home_zone_entity": "Zona de casa (por defecto: zone.home)",
+          "home_smart_charge_enabled": "Usar la franja más barata en el temporizador de carga"
         }
       }
     },
@@ -106,12 +117,17 @@
           "seat_left_entity": "Asiento calefactable delantero izquierdo",
           "seat_right_entity": "Asiento calefactable delantero derecho",
           "refresh_entity": "Botón de actualización del vehículo",
-          "image_entity": "Imagen del vehículo"
+          "image_entity": "Imagen del vehículo",
+          "v2x_status_entity": "Estado de descarga V2L / V2X",
+          "v2x_power_entity": "Potencia de descarga V2L / V2X",
+          "v2x_energy_entity": "Energía descargada V2L / V2X",
+          "v2x_limit_entity": "Límite mínimo SoC V2L / V2X",
+          "battery_cycles_entity": "Ciclos de batería (sensor del vehículo)"
         }
       },
       "extras": {
-        "title": "EV Cockpit · ABRP y Clima nocturno ({vehicle_name})",
-        "description": "Todos los ajustes de esta página son **opcionales**.\n\n* **ABRP:** Envía automáticamente SoC, estado de carga, potencia y GPS a A Better Routeplanner.\n* **Clima nocturno:** Envía una notificación por la noche preguntando si preacondicionar el vehículo antes de tu **hora de salida del clima**.",
+        "title": "EV Cockpit · ABRP, Clima y Tarifa Doméstica ({vehicle_name})",
+        "description": "Todos los ajustes de esta página son **opcionales**.\n\n* **ABRP:** Envía automáticamente SoC, carga, potencia y GPS a A Better Routeplanner.\n* **Comprobación meteorológica nocturna:** Envía una notificación por la noche para activar el preacondicionamiento matutino.\n* **Tarifa eléctrica dinámica en casa:** Calcula automáticamente el coste ponderado en el tiempo de las cargas domésticas usando cualquier sensor de precio en HA (PVPC, Tibber, Octopus, Nordpool o plantilla).",
         "data": {
           "abrp_enabled": "Activar telemetría ABRP",
           "abrp_token": "Token de usuario ABRP (ABRP → Live Data → Generic)",
@@ -123,7 +139,13 @@
           "evening_prompt_time": "Hora del aviso nocturno",
           "frost_temp_threshold": "Activar desempañador si temperatura ≤",
           "climate_lead_minutes": "Antelación del preacondicionamiento",
-          "notification_url": "URL del panel al pulsar la notificación (opcional)"
+          "notification_url": "URL del panel al pulsar la notificación (opcional)",
+          "home_tariff_entity": "Tarifa eléctrica dinámica en casa (cualquier sensor de precio HA)",
+          "home_tariff_surcharge": "Recargo / peajes (opcional, 0 si el sensor ya es precio final)",
+          "home_wallbox_power_entity": "Potencia del cargador doméstico (opcional, para coste en vivo y garajes sin GPS)",
+          "home_wallbox_energy_entity": "Contador de energía del cargador (opcional, kWh brutos exactos)",
+          "home_zone_entity": "Zona de casa (por defecto: zone.home)",
+          "home_smart_charge_enabled": "Usar la franja más barata en el temporizador de carga"
         }
       }
     }
@@ -150,6 +172,27 @@
       },
       "charge_power": {
         "name": "Potencia de carga"
+      },
+      "sub_soc": {
+        "name": "Estado de carga (estimado)"
+      },
+      "battery_cycles": {
+        "name": "Ciclos de batería"
+      },
+      "v2x_power_kw": {
+        "name": "Potencia V2X"
+      },
+      "v2x_energy_kwh": {
+        "name": "Energía V2X"
+      },
+      "v2x_remaining_minutes": {
+        "name": "Tiempo restante V2X"
+      },
+      "v2x_savings": {
+        "name": "Ahorro V2X"
+      },
+      "home_tariff_price": {
+        "name": "Precio electricidad casa (efectivo)"
       }
     },
     "switch": {

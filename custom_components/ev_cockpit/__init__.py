@@ -12,9 +12,10 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN, FRONTEND_JS_FILENAME, FRONTEND_JS_URL, PLATFORMS, VERSION
+from .const import DOMAIN, FRONTEND_CACHE_BUST, FRONTEND_JS_FILENAME, FRONTEND_JS_URL, PLATFORMS, VERSION
 from .coordinator import EvCockpitManager
 from .websocket_api import async_register_websocket_commands
 
@@ -26,6 +27,23 @@ SERVICE_IMPORT_SCHEMA = vol.Schema(
         vol.Optional("entry_id"): str,
         vol.Optional("trips_path"): str,
         vol.Optional("charges_path"): str,
+    }
+)
+
+SERVICE_RECALCULATE = "recalculate_history"
+SERVICE_RECALCULATE_SCHEMA = vol.Schema(
+    {
+        vol.Optional("entry_id"): str,
+        vol.Optional("days", default=10): vol.All(vol.Coerce(int), vol.Range(min=1, max=365)),
+        vol.Optional("force", default=True): bool,
+    }
+)
+
+SERVICE_REFRESH_NAMES = "refresh_trip_names"
+SERVICE_REFRESH_NAMES_SCHEMA = vol.Schema(
+    {
+        vol.Optional("entry_id"): str,
+        vol.Optional("force", default=True): bool,
     }
 )
 
@@ -49,9 +67,9 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
         # Fallback for older HA versions
         hass.http.register_static_path(FRONTEND_JS_URL, str(js_path), cache_headers=False)
 
-    add_extra_js_url(hass, f"{FRONTEND_JS_URL}?v={VERSION}")
+    add_extra_js_url(hass, f"{FRONTEND_JS_URL}?v={FRONTEND_CACHE_BUST}")
     domain_data["frontend_registered"] = True
-    _LOGGER.info("EV Cockpit frontend registered at %s?v=%s", FRONTEND_JS_URL, VERSION)
+    _LOGGER.info("EV Cockpit frontend registered at %s?v=%s", FRONTEND_JS_URL, FRONTEND_CACHE_BUST)
 
 
 async def _async_register_services(hass: HomeAssistant) -> None:
@@ -60,12 +78,32 @@ async def _async_register_services(hass: HomeAssistant) -> None:
         return
 
     def _read_json_list(path_str: str) -> list[dict[str, Any]]:
-        p = Path(path_str)
-        if not p.is_absolute():
-            p = Path(hass.config.path(path_str))
-        if not p.exists():
-            raise FileNotFoundError(f"Datei nicht gefunden: {p}")
-        data = json.loads(p.read_text(encoding="utf-8"))
+        raw = str(path_str or "").strip()
+        if not raw:
+            return []
+        candidates: list[Path] = []
+        p_raw = Path(raw)
+        if p_raw.is_absolute():
+            candidates.append(p_raw)
+        else:
+            candidates.append(Path(hass.config.path(raw)))
+            candidates.append(Path(hass.config.path("www", p_raw.name)))
+            candidates.append(Path(hass.config.path(p_raw.name)))
+            if raw.startswith("local/"):
+                candidates.append(Path(hass.config.path("www", raw[6:])))
+
+        found: Path | None = None
+        for cand in candidates:
+            if cand.exists() and cand.is_file():
+                found = cand
+                break
+        if found is None:
+            checked = ", ".join(str(c) for c in dict.fromkeys(candidates))
+            raise HomeAssistantError(f"JSON file not found. Checked: {checked}")
+        try:
+            data = json.loads(found.read_text(encoding="utf-8"))
+        except Exception as err:
+            raise HomeAssistantError(f"Invalid JSON in {found}: {err}") from err
         if isinstance(data, list):
             return [x for x in data if isinstance(x, dict)]
         if isinstance(data, dict):
@@ -86,24 +124,80 @@ async def _async_register_services(hass: HomeAssistant) -> None:
 
         trips_path = call.data.get("trips_path")
         charges_path = call.data.get("charges_path")
+        imported_trips = 0
+        imported_charges = 0
 
         if trips_path:
             rows = await hass.async_add_executor_job(_read_json_list, trips_path)
+            if not rows:
+                raise HomeAssistantError(f"Trips JSON contained no trip objects: {trips_path}")
             for row in rows:
-                await mgr.storage.async_add_trip(row)
-            _LOGGER.info("Imported %d trips into EV Cockpit (%s)", len(rows), mgr.vehicle_name)
+                item = dict(row)
+                if not item.get("id") and item.get("ts"):
+                    item["id"] = str(item["ts"])
+                await mgr.storage.async_add_trip(item)
+                imported_trips += 1
+            _LOGGER.info("Imported %d trips into EV Cockpit (%s) [total in store: %d]", imported_trips, mgr.vehicle_name, len(mgr.storage.trips))
 
         if charges_path:
             rows = await hass.async_add_executor_job(_read_json_list, charges_path)
+            if not rows:
+                raise HomeAssistantError(f"Charges JSON contained no charge objects: {charges_path}")
             for row in rows:
-                await mgr.storage.async_add_charge(row)
-            _LOGGER.info("Imported %d charges into EV Cockpit (%s)", len(rows), mgr.vehicle_name)
+                item = dict(row)
+                if not item.get("id") and item.get("ts"):
+                    item["id"] = str(item["ts"])
+                if item.get("cost") is not None:
+                    item["costManual"] = True
+                await mgr.storage.async_add_charge(item)
+                imported_charges += 1
+            _LOGGER.info("Imported %d charges into EV Cockpit (%s) [total in store: %d]", imported_charges, mgr.vehicle_name, len(mgr.storage.charges))
 
+        await mgr.storage.async_save()
         mgr.notify_listeners()
+        _LOGGER.info(
+            "EV Cockpit import_json complete (%s): +%d trips (%d total), +%d charges (%d total)",
+            mgr.vehicle_name,
+            imported_trips,
+            len(mgr.storage.trips),
+            imported_charges,
+            len(mgr.storage.charges),
+        )
+
+    async def handle_recalculate(call: ServiceCall) -> None:
+        managers: dict[str, EvCockpitManager] = hass.data.get(DOMAIN, {}).get("managers", {})
+        if not managers:
+            return
+        entry_id = call.data.get("entry_id")
+        days = int(call.data.get("days", 10))
+        force = bool(call.data.get("force", True))
+        targets = [managers[entry_id]] if (entry_id and entry_id in managers) else list(managers.values())
+        for mgr in targets:
+            res = await mgr.async_run_migrations(force=force, history_days=days)
+            _LOGGER.info("EV Cockpit recalculate_history (%s): %s", mgr.vehicle_name, res)
 
     hass.services.async_register(
         DOMAIN, SERVICE_IMPORT_JSON, handle_import, schema=SERVICE_IMPORT_SCHEMA
     )
+    if not hass.services.has_service(DOMAIN, SERVICE_RECALCULATE):
+        hass.services.async_register(
+            DOMAIN, SERVICE_RECALCULATE, handle_recalculate, schema=SERVICE_RECALCULATE_SCHEMA
+        )
+
+    async def handle_refresh_names(call: ServiceCall) -> None:
+        managers: dict[str, EvCockpitManager] = hass.data.get(DOMAIN, {}).get("managers", {})
+        if not managers:
+            return
+        entry_id = call.data.get("entry_id")
+        force = bool(call.data.get("force", True))
+        targets = [managers[entry_id]] if (entry_id and entry_id in managers) else list(managers.values())
+        for mgr in targets:
+            mgr.schedule_trip_name_refresh(force=force)
+
+    if not hass.services.has_service(DOMAIN, SERVICE_REFRESH_NAMES):
+        hass.services.async_register(
+            DOMAIN, SERVICE_REFRESH_NAMES, handle_refresh_names, schema=SERVICE_REFRESH_NAMES_SCHEMA
+        )
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
