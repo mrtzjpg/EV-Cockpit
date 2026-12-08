@@ -9,7 +9,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfEnergy, UnitOfPower, UnitOfTime
+from homeassistant.const import UnitOfEnergy, UnitOfLength, UnitOfPower, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -88,6 +88,15 @@ SENSOR_DESCRIPTIONS: tuple[EvSensorDesc, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
     ),
     EvSensorDesc(
+        key="sub_odometer",
+        role_key="sub_odometer_entity",
+        icon="mdi:counter",
+        unit=UnitOfLength.KILOMETERS,
+        cap_key="trips",
+        device_class=SensorDeviceClass.DISTANCE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    EvSensorDesc(
         key="home_tariff_price",
         role_key="home_tariff_price_entity",
         icon="mdi:flash-outline",
@@ -135,6 +144,38 @@ SENSOR_DESCRIPTIONS: tuple[EvSensorDesc, ...] = (
         icon="mdi:piggy-bank-outline",
         unit="€",
         cap_key="v2x",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    EvSensorDesc(
+        key="fuel_saved",
+        role_key="fuel_saved_entity",
+        icon="mdi:gas-station-off-outline",
+        unit="L",
+        cap_key="ice_comparison",
+        state_class=SensorStateClass.TOTAL,
+    ),
+    EvSensorDesc(
+        key="fuel_cost_savings",
+        role_key="fuel_cost_savings_entity",
+        icon="mdi:cash-plus",
+        unit="€",
+        cap_key="ice_comparison",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    EvSensorDesc(
+        key="co2_saved",
+        role_key="co2_saved_entity",
+        icon="mdi:molecule-co2",
+        unit="kg",
+        cap_key="co2_savings",
+        state_class=SensorStateClass.TOTAL,
+    ),
+    EvSensorDesc(
+        key="efficiency_score",
+        role_key="efficiency_score_entity",
+        icon="mdi:leaf-circle-outline",
+        unit="pts",
+        cap_key="trips",
         state_class=SensorStateClass.MEASUREMENT,
     ),
 )
@@ -186,9 +227,15 @@ class EvCockpitSensor(SensorEntity):
         elif desc.key == "home_tariff_price":
             self._attr_translation_key = desc.key
             self._attr_native_unit_of_measurement = f"{sym}/kWh"
-        elif desc.key in ("monthly_cost", "v2x_savings"):
+        elif desc.key in ("monthly_cost", "v2x_savings", "fuel_cost_savings"):
             self._attr_translation_key = desc.key
             self._attr_native_unit_of_measurement = sym
+        elif desc.key == "sub_odometer":
+            self._attr_translation_key = desc.key
+            self._attr_native_unit_of_measurement = UnitOfLength.MILES if is_imp else UnitOfLength.KILOMETERS
+        elif desc.key == "fuel_saved":
+            self._attr_translation_key = desc.key
+            self._attr_native_unit_of_measurement = "gal" if (is_imp and manager.currency_code != "GBP") else "L"
         else:
             self._attr_translation_key = desc.key
             self._attr_native_unit_of_measurement = desc.unit
@@ -202,4 +249,6 @@ class EvCockpitSensor(SensorEntity):
     def _handle_update(self) -> None:
         stats = self._mgr.compute_stats()
         self._attr_native_value = stats.get(self._desc.key)
+        if self._desc.key == "efficiency_score":
+            self._attr_extra_state_attributes = self._mgr.get_efficiency_score_attributes()
         self.async_write_ha_state()

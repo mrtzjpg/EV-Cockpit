@@ -4,7 +4,7 @@ A local, brand-agnostic **Home Assistant custom integration** paired with a cust
 
 ## Highlights
 
-* **2-Step UI Setup:** Select your vehicle device and EV Cockpit automatically discovers available sensors. Missing sensors (e.g., external GPS or OBD2 trackers) can be added manually.
+* **Guided 3-Step Quick Setup & Categorized Options Menu (v0.8.6):** Pick your vehicle, review auto-detected sensors, and optionally step through modules (Map API keys, Home Tariff/EVCC, ICE/CO₂, ABRP/Weather) with built-in instructions on where to get free API keys and tokens. Re-scan vehicle sensors anytime with one click directly from the card editor or Options menu.
 * **Automatic Capability Detection:** Features your car doesn't provide sensors for are automatically disabled, greyed out in the visual card editor, and hidden on the dashboard card.
 * **Multilingual & Unit-Aware (v0.4.1):**
   * Automatically follows Home Assistant's language (**English, German, French, Spanish**).

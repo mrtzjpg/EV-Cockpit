@@ -57,3 +57,47 @@ refresh_trip_names:
       default: true
       selector:
         boolean:
+
+set_winter_tires_retroactive:
+  name: Set winter tires retroactively
+  description: Retroactively mark stored trips (and long-distance legs) as winter or summer tires from a given start date (and optional end date), and recompute all efficiency scores.
+  fields:
+    entry_id:
+      name: Entry ID (optional)
+      description: Optional – leave empty to update all configured EV Cockpit vehicles.
+      selector:
+        text:
+    enabled:
+      name: Winter tires mounted
+      description: True = winter tires, False = summer tires.
+      default: true
+      selector:
+        boolean:
+    since_date:
+      name: From date (YYYY-MM-DD)
+      description: Start date of the tire change (all trips on or after this date will be updated).
+      example: "2026-11-01"
+      required: true
+      selector:
+        date:
+    until_date:
+      name: Until date (optional, YYYY-MM-DD)
+      description: Optional end date. Leave empty to apply up to today and also update the current Winter Tires switch.
+      selector:
+        date:
+
+backfill_trip_weather:
+  name: Backfill historical trip weather
+  description: Retroactively fetch hourly temperature, wind (speed & direction), rain, and snow from Open-Meteo for stored trips at their GPS coordinates and recompute efficiency scores.
+  fields:
+    entry_id:
+      name: Entry ID (optional)
+      description: Optional – leave empty to backfill all configured EV Cockpit vehicles.
+      selector:
+        text:
+    force:
+      name: Refresh all trips
+      description: Re-fetch weather even for trips that already have weather data.
+      default: false
+      selector:
+        boolean:

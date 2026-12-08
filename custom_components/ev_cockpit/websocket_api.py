@@ -42,8 +42,17 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_log_v2x_session)
     websocket_api.async_register_command(hass, ws_merge_trips)
     websocket_api.async_register_command(hass, ws_unmerge_trip)
+    websocket_api.async_register_command(hass, ws_merge_charges)
+    websocket_api.async_register_command(hass, ws_unmerge_charge)
     websocket_api.async_register_command(hass, ws_refresh_trip_names)
     websocket_api.async_register_command(hass, ws_update_trip_meta)
+    websocket_api.async_register_command(hass, ws_set_tag_color)
+    websocket_api.async_register_command(hass, ws_fetch_trip_elevation)
+    websocket_api.async_register_command(hass, ws_set_dc_base_speed)
+    websocket_api.async_register_command(hass, ws_get_range_map)
+    websocket_api.async_register_command(hass, ws_rescan_sensors)
+    websocket_api.async_register_command(hass, ws_set_winter_tires)
+    websocket_api.async_register_command(hass, ws_backfill_weather)
     domain_data["ws_registered"] = True
 
 
@@ -81,10 +90,13 @@ def ws_get_data(
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "ev_cockpit/update_charge",
-        vol.Required("entry_id"): str,
+        vol.Optional("entry_id", default=""): str,
         vol.Required("charge_id"): str,
         vol.Optional("cost"): vol.Coerce(float),
         vol.Optional("location"): str,
+        vol.Optional("green_power"): bool,
+        vol.Optional("tags"): [str],
+        vol.Optional("excluded_tags"): [str],
     }
 )
 @websocket_api.async_response
@@ -101,10 +113,13 @@ async def ws_update_charge(
         msg["charge_id"],
         cost=msg.get("cost"),
         location=msg.get("location"),
+        green_power=msg.get("green_power"),
+        tags=msg.get("tags"),
+        excluded_tags=msg.get("excluded_tags"),
     )
     if ok:
-        mgr.notify_listeners()
-    connection.send_result(msg["id"], {"updated": ok, "charges": mgr.storage.charges})
+        await mgr.async_recompute_cost_ledger()
+    connection.send_result(msg["id"], {"updated": ok, "charges": mgr.storage.charges, "trips": mgr.storage.trips})
 
 
 @websocket_api.websocket_command(
@@ -170,7 +185,7 @@ async def ws_save_abos(
     await mgr.storage.async_set_setting("abos", list(msg["abos"]))
     mgr.monthly_abo_cost = mgr.compute_active_monthly_abo_cost()
     await mgr.async_recompute_cost_ledger()
-    connection.send_result(msg["id"], {"saved": True, "abos": mgr.storage.settings.get("abos", []), "trips": mgr.storage.trips})
+    connection.send_result(msg["id"], {"saved": True, "abos": mgr.storage.settings.get("abos", []), "charges": mgr.storage.charges, "trips": mgr.storage.trips})
 
 
 @websocket_api.websocket_command(
@@ -269,6 +284,8 @@ async def ws_set_consumption_baseline(
         current_trip_km=cur_km,
         current_trip_kwh=cur_kwh,
     )
+    mgr._recompute_all_efficiency_scores()
+    await mgr.storage.async_save()
     mgr.notify_listeners()
     connection.send_result(
         msg["id"],
@@ -276,6 +293,8 @@ async def ws_set_consumption_baseline(
             "updated": True,
             "consumption_baseline": info,
             "avg_consumption_kwh_100": mgr.compute_avg_consumption_kwh_per_100km(),
+            "efficiency": mgr._build_efficiency_summary_payload(),
+            "trips": mgr.storage.trips,
         },
     )
 
@@ -330,6 +349,65 @@ async def ws_unmerge_trip(
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "ev_cockpit/merge_charges",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("charge_ids"): [str],
+        vol.Optional("fallback_charges"): list,
+    }
+)
+@websocket_api.async_response
+async def ws_merge_charges(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    fallback = msg.get("fallback_charges")
+    merged = await mgr.async_merge_charges_by_ids(
+        list(msg["charge_ids"]),
+        fallback_charges=list(fallback) if isinstance(fallback, list) else None,
+    )
+    if not merged:
+        connection.send_error(msg["id"], "invalid_merge", "Charges could not be merged")
+        return
+    connection.send_result(
+        msg["id"],
+        {"merged": True, "charge": merged, "charges": mgr.storage.charges, "trips": mgr.storage.trips},
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/unmerge_charge",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("charge_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_unmerge_charge(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    ok = await mgr.async_unmerge_charge_by_id(str(msg["charge_id"]))
+    if not ok:
+        connection.send_error(msg["id"], "invalid_unmerge", "Charge could not be split")
+        return
+    connection.send_result(
+        msg["id"],
+        {"unmerged": True, "charges": mgr.storage.charges, "trips": mgr.storage.trips},
+    )
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "ev_cockpit/refresh_trip_names",
         vol.Optional("entry_id", default=""): str,
         vol.Optional("force", default=True): bool,
@@ -374,6 +452,11 @@ async def ws_refresh_trip_names(
         vol.Optional("tags"): [str],
         vol.Optional("excluded_tags"): [str],
         vol.Optional("extra_costs"): list,
+        vol.Optional("from_name"): str,
+        vol.Optional("to_name"): str,
+        vol.Optional("winter_tires"): bool,
+        vol.Optional("soc_start"): vol.Coerce(float),
+        vol.Optional("soc_end"): vol.Coerce(float),
     }
 )
 @websocket_api.async_response
@@ -391,9 +474,234 @@ async def ws_update_trip_meta(
         tags=msg.get("tags"),
         extra_costs=msg.get("extra_costs"),
         excluded_tags=msg.get("excluded_tags"),
+        from_name=msg.get("from_name"),
+        to_name=msg.get("to_name"),
+        winter_tires=msg.get("winter_tires"),
+        soc_start=msg.get("soc_start"),
+        soc_end=msg.get("soc_end"),
     )
     if not updated:
         connection.send_error(msg["id"], "not_found", "Trip not found")
         return
+    if msg.get("soc_start") is not None or msg.get("soc_end") is not None:
+        mgr._recalculate_single_trip_energy_from_soc(updated)
     await mgr.async_recompute_cost_ledger()
-    connection.send_result(msg["id"], {"updated": True, "trip": updated, "trips": mgr.storage.trips})
+    connection.send_result(
+        msg["id"],
+        {
+            "updated": True,
+            "trip": updated,
+            "trips": mgr.storage.trips,
+            "efficiency": mgr._build_efficiency_summary_payload(),
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/set_tag_color",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("tag"): str,
+        vol.Required("color"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_set_tag_color(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    tag_key = str(msg["tag"] or "").strip().lower()[:48]
+    raw_color = str(msg["color"] or "").strip()
+    colors = dict(mgr.storage.settings.get("tag_colors") or {})
+    if tag_key:
+        if raw_color and len(raw_color) == 7 and raw_color.startswith("#"):
+            colors[tag_key] = raw_color.lower()
+        else:
+            colors.pop(tag_key, None)
+        await mgr.storage.async_set_setting("tag_colors", colors)
+        mgr.notify_listeners()
+    connection.send_result(msg["id"], {"saved": True, "tag_colors": colors})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/fetch_trip_elevation",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("trip_id"): str,
+        vol.Optional("track"): list,
+        vol.Optional("road_segments"): list,
+    }
+)
+@websocket_api.async_response
+async def ws_fetch_trip_elevation(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    fallback_track = msg.get("track") if isinstance(msg.get("track"), list) else None
+    road_segs = msg.get("road_segments") if isinstance(msg.get("road_segments"), list) else None
+    trip = await mgr.async_enrich_trip_elevation(
+        str(msg["trip_id"]),
+        fallback_track=fallback_track,
+        road_segments=road_segs,
+    )
+    if not trip:
+        connection.send_error(msg["id"], "elevation_unavailable", "Elevation profile could not be loaded")
+        return
+    connection.send_result(
+        msg["id"],
+        {
+            "updated": True,
+            "trip": trip,
+            "trips": mgr.storage.trips,
+            "efficiency": mgr._build_efficiency_summary_payload(),
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/set_dc_base_speed",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("dc_base_avg_kw"): vol.Coerce(float),
+    }
+)
+@websocket_api.async_response
+async def ws_set_dc_base_speed(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    kw = max(20.0, min(400.0, round(float(msg["dc_base_avg_kw"]), 1)))
+    mgr.dc_base_avg_kw = kw
+    await mgr.storage.async_set_setting("dc_base_avg_kw", kw)
+    mgr.notify_listeners()
+    connection.send_result(msg["id"], {"saved": True, "dc_base_avg_kw": kw})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/get_range_map",
+        vol.Optional("entry_id", default=""): str,
+        vol.Optional("reserve_soc", default=10): vol.All(vol.Coerce(int), vol.Range(min=0, max=50)),
+        vol.Optional("soc_mode", default="current"): vol.In(["current", "full"]),
+        vol.Optional("force", default=False): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_get_range_map(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    result = await mgr.async_get_range_map(
+        reserve_soc=int(msg.get("reserve_soc", 10)),
+        soc_mode=str(msg.get("soc_mode", "current") or "current"),
+        force=bool(msg.get("force", False)),
+    )
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/rescan_sensors",
+        vol.Optional("entry_id", default=""): str,
+    }
+)
+@websocket_api.async_response
+async def ws_rescan_sensors(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    result = await mgr.async_rescan_sensors()
+    connection.send_result(msg["id"], result)
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/set_winter_tires",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("enabled"): bool,
+        vol.Optional("since_date", default=""): str,
+        vol.Optional("until_date", default=""): str,
+    }
+)
+@websocket_api.async_response
+async def ws_set_winter_tires(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    since_d = str(msg.get("since_date") or "").strip()[:10] or None
+    until_d = str(msg.get("until_date") or "").strip()[:10] or None
+    res = await mgr.async_set_winter_tires(
+        bool(msg["enabled"]),
+        since_date=since_d,
+        until_date=until_d,
+    )
+    connection.send_result(
+        msg["id"],
+        {
+            "saved": True,
+            "winter_tires": bool(mgr.storage.settings.get("winter_tires", False)),
+            "updated_trips": int(res.get("updated_trips", 0)),
+            "since_date": res.get("since_date") or "",
+            "until_date": res.get("until_date") or "",
+            "efficiency": mgr._build_efficiency_summary_payload(),
+            "trips": mgr.storage.trips,
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/backfill_weather",
+        vol.Optional("entry_id", default=""): str,
+        vol.Optional("force", default=False): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_backfill_weather(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    res = await mgr.async_backfill_trip_weather(force=bool(msg.get("force", False)))
+    connection.send_result(
+        msg["id"],
+        {
+            "done": True,
+            **res,
+            "efficiency": mgr._build_efficiency_summary_payload(),
+            "trips": mgr.storage.trips,
+        },
+    )

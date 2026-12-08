@@ -4,10 +4,10 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.5.2"
-DATA_SCHEMA_VERSION = 3
-CALC_ENGINE_VERSION = 7
-FRONTEND_CACHE_BUST = "0.5.2"
+VERSION = "0.11.5"
+DATA_SCHEMA_VERSION = 5
+CALC_ENGINE_VERSION = 19
+FRONTEND_CACHE_BUST = "0.11.5"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
@@ -51,6 +51,25 @@ CONF_FROST_THRESHOLD = "frost_temp_threshold"
 CONF_CLIMATE_LEAD_MINUTES = "climate_lead_minutes"
 CONF_NOTIFICATION_URL = "notification_url"
 
+# Optional Live Charging Notification & Power-Drop / DC-Corridor Alert keys
+CONF_LIVE_CHARGE_NOTIFY = "live_charge_notify"
+CONF_CHARGE_COMPLETE_NOTIFY = "charge_complete_notify"
+CONF_CHARGE_NOTIFY_TARGET_SOC = "charge_notify_target_soc"
+CONF_AC_POWER_DROP_ALERT = "ac_power_drop_alert"
+CONF_AC_POWER_DROP_PCT = "ac_power_drop_pct"
+CONF_DC_CORRIDOR_ALERT = "dc_corridor_alert"
+CONF_DC_CORRIDOR_PCT = "dc_corridor_pct"
+
+# Optional Vehicle Profile, 1-100 Efficiency Score & Winter Tire Calibration keys
+CONF_VEHICLE_PROFILE = "vehicle_profile_id"
+CONF_VEHICLE_HAS_HEAT_PUMP = "vehicle_has_heat_pump"
+CONF_REF_URBAN_KWH_100 = "ref_urban_kwh_100"
+CONF_REF_RURAL_KWH_100 = "ref_rural_kwh_100"
+CONF_REF_MOTORWAY_KWH_100 = "ref_motorway_kwh_100"
+CONF_WINTER_TIRE_PENALTY_PCT = "winter_tire_penalty_pct"
+CONF_WINTER_TIRE_AUTO_CAL = "winter_tire_auto_calibrate"
+CONF_SCORE_CALIBRATION = "score_calibration_factor"
+
 # Optional Dynamic Home Tariff & Wallbox Meter keys (car-, wallbox- & provider-agnostic)
 CONF_HOME_TARIFF_ENTITY = "home_tariff_entity"
 CONF_HOME_TARIFF_SURCHARGE = "home_tariff_surcharge"
@@ -58,6 +77,40 @@ CONF_HOME_WALLBOX_POWER_ENTITY = "home_wallbox_power_entity"
 CONF_HOME_WALLBOX_ENERGY_ENTITY = "home_wallbox_energy_entity"
 CONF_HOME_ZONE_ENTITY = "home_zone_entity"
 CONF_HOME_SMART_CHARGE = "home_smart_charge_enabled"
+
+# Optional EVCC (ha-evcc / MQTT) Loadpoint integration keys
+CONF_EVCC_DEVICE_ID = "evcc_loadpoint_device_id"
+CONF_EVCC_VEHICLE_MATCH = "evcc_vehicle_match"
+CONF_EVCC_MODE_ENTITY = "evcc_mode_entity"
+CONF_EVCC_SOLAR_PCT_ENTITY = "evcc_solar_pct_entity"
+CONF_EVCC_SESSION_ENERGY_ENTITY = "evcc_session_energy_entity"
+CONF_EVCC_SESSION_PRICE_ENTITY = "evcc_session_price_entity"
+CONF_EVCC_LIMIT_SOC_ENTITY = "evcc_limit_soc_entity"
+CONF_EVCC_VEHICLE_NAME_ENTITY = "evcc_vehicle_name_entity"
+
+# Optional ICE (Petrol/Diesel) Fuel & CO2 Comparison keys
+CONF_ICE_COMPARISON_ENABLED = "ice_comparison_enabled"
+CONF_SHOW_CO2_SAVINGS = "show_co2_savings"
+CONF_SHOW_ENERGY_EQUIVALENT = "show_energy_equivalent"
+CONF_ICE_FUEL_TYPE = "ice_fuel_type"
+CONF_ICE_CONSUMPTION = "ice_consumption_l_100km"
+CONF_ICE_FUEL_PRICE_ENTITY = "ice_fuel_price_entity"
+CONF_ICE_FUEL_PRICE_FALLBACK = "ice_fuel_price_fallback"
+CONF_ICE_COUNTRY_CODE = "ice_country_code"
+CONF_ICE_CO2_INTENSITY_ENTITY = "ice_co2_intensity_entity"
+CONF_HOME_GREEN_ELECTRICITY = "home_green_electricity"
+
+# Optional Hybrid Smartphone GPS Tracking & Sub-Odometer Calibration keys
+CONF_PHONE_TRACKERS = "phone_tracker_entities"
+CONF_PHONE_BT_SENSORS = "phone_bt_sensors"
+CONF_VEHICLE_BT_MATCH = "vehicle_bt_match"
+CONF_SUB_ODOMETER_ENABLED = "sub_odometer_enabled"
+CONF_OSRM_MAP_MATCHING = "osrm_map_matching"
+CONF_VEHICLE_WEIGHT_KG = "vehicle_weight_kg"
+CONF_DC_BASE_AVG_KW = "dc_base_avg_kw"
+CONF_HERE_API_KEY = "here_api_key"
+CONF_HERE_MONTHLY_LIMIT = "here_monthly_limit"
+CONF_CARTO_API_KEY = "carto_api_key"
 
 DEFAULT_BATTERY_CAPACITY = 77.0
 DEFAULT_AVG_PRICE = 0.49
@@ -78,12 +131,90 @@ DEFAULT_FROST_THRESHOLD = 3.0
 DEFAULT_CLIMATE_LEAD_MINUTES = 30
 DEFAULT_NOTIFICATION_URL = ""
 
+DEFAULT_LIVE_CHARGE_NOTIFY = False
+DEFAULT_CHARGE_COMPLETE_NOTIFY = False
+DEFAULT_CHARGE_NOTIFY_TARGET_SOC = 80
+DEFAULT_AC_POWER_DROP_ALERT = False
+DEFAULT_AC_POWER_DROP_PCT = 25
+DEFAULT_DC_CORRIDOR_ALERT = False
+DEFAULT_DC_CORRIDOR_PCT = 20
+
+DEFAULT_VEHICLE_PROFILE = "custom"
+DEFAULT_VEHICLE_HAS_HEAT_PUMP = True
+DEFAULT_REF_URBAN_KWH_100 = 14.7
+DEFAULT_REF_RURAL_KWH_100 = 16.7
+DEFAULT_REF_MOTORWAY_KWH_100 = 23.1
+DEFAULT_WINTER_TIRE_PENALTY_PCT = 6.0
+DEFAULT_WINTER_TIRE_AUTO_CAL = False
+DEFAULT_SCORE_CALIBRATION = 1.0
+
+OPEN_METEO_WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
+OPEN_METEO_ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
+
 DEFAULT_HOME_TARIFF_ENTITY = ""
 DEFAULT_HOME_TARIFF_SURCHARGE = 0.0
 DEFAULT_HOME_WALLBOX_POWER_ENTITY = ""
 DEFAULT_HOME_WALLBOX_ENERGY_ENTITY = ""
 DEFAULT_HOME_ZONE_ENTITY = "zone.home"
 DEFAULT_HOME_SMART_CHARGE = False
+
+DEFAULT_EVCC_DEVICE_ID = ""
+DEFAULT_EVCC_VEHICLE_MATCH = ""
+
+DEFAULT_ICE_COMPARISON_ENABLED = True
+DEFAULT_SHOW_CO2_SAVINGS = True
+DEFAULT_SHOW_ENERGY_EQUIVALENT = True
+DEFAULT_ICE_FUEL_TYPE = "petrol"
+DEFAULT_ICE_CONSUMPTION = 7.5
+DEFAULT_ICE_FUEL_PRICE_ENTITY = ""
+DEFAULT_ICE_FUEL_PRICE_FALLBACK = 1.75
+DEFAULT_ICE_COUNTRY_CODE = ""
+DEFAULT_ICE_CO2_INTENSITY_ENTITY = ""
+DEFAULT_HOME_GREEN_ELECTRICITY = False
+
+DEFAULT_VEHICLE_BT_MATCH = ""
+DEFAULT_SUB_ODOMETER_ENABLED = True
+DEFAULT_OSRM_MAP_MATCHING = True
+DEFAULT_VEHICLE_WEIGHT_KG = 2100.0
+DEFAULT_DC_BASE_AVG_KW = 95.0
+DEFAULT_HERE_API_KEY = ""
+DEFAULT_HERE_MONTHLY_LIMIT = 2000
+DEFAULT_CARTO_API_KEY = ""
+
+OPEN_METEO_ELEVATION_URL = "https://api.open-meteo.com/v1/elevation"
+HERE_ISOLINE_URL = "https://isoline.router.hereapi.com/v8/isolines"
+
+FUEL_PRICES_EU_BOARD_URL = "https://www.fuel-prices.eu/live/board_now.php"
+FUEL_PRICES_EU_HISTORY_URL = "https://www.fuel-prices.eu/lang/api/country-history.php"
+LITERS_PER_US_GALLON = 3.785411784
+ENERGY_KWH_PER_LITER_PETROL = 8.5
+ENERGY_KWH_PER_LITER_DIESEL = 9.8
+CO2_KG_PER_LITER_PETROL = 2.37
+CO2_KG_PER_LITER_DIESEL = 2.65
+DEFAULT_GRID_CO2_G_KWH = 250.0
+
+# Average electricity grid carbon intensity by country (g CO2 / kWh; UBA 2025 & Ember 2024/2025)
+COUNTRY_GRID_CO2_G_KWH: dict[str, float] = {
+    "DE": 344.0, "AT": 110.0, "CH": 35.0, "FR": 35.0, "GB": 165.0,
+    "ES": 140.0, "IT": 285.0, "NL": 230.0, "BE": 130.0, "LU": 150.0,
+    "DK": 115.0, "SE": 35.0, "NO": 25.0, "FI": 55.0, "IS": 20.0,
+    "PL": 595.0, "CZ": 385.0, "SK": 120.0, "HU": 215.0, "HR": 175.0,
+    "SI": 205.0, "PT": 130.0, "IE": 260.0, "GR": 280.0, "RO": 240.0,
+    "BG": 310.0, "EE": 340.0, "LV": 115.0, "LT": 125.0, "MT": 360.0,
+    "CY": 560.0, "AD": 80.0, "US": 370.0, "CA": 115.0, "AU": 490.0,
+    "NZ": 95.0,
+}
+
+ISO3_TO_ISO2: dict[str, str] = {
+    "DEU": "DE", "AUT": "AT", "CHE": "CH", "FRA": "FR", "GBR": "GB",
+    "ESP": "ES", "ITA": "IT", "NLD": "NL", "BEL": "BE", "LUX": "LU",
+    "DNK": "DK", "SWE": "SE", "NOR": "NO", "FIN": "FI", "POL": "PL",
+    "CZE": "CZ", "SVK": "SK", "HUN": "HU", "HRV": "HR", "SVN": "SI",
+    "PRT": "PT", "IRL": "IE", "GRC": "GR", "ROU": "RO", "BGR": "BG",
+    "EST": "EE", "LVA": "LV", "LTU": "LT", "MLT": "MT", "CYP": "CY",
+    "ISL": "IS", "AND": "AD", "USA": "US", "CAN": "CA", "AUS": "AU",
+    "NZL": "NZ",
+}
 
 ABRP_TELEMETRY_URL = "https://api.iternio.com/1/tlm/send"
 
@@ -110,6 +241,7 @@ SENSOR_DEFROST_FRONT = "defrost_front_entity"
 SENSOR_DEFROST_REAR = "defrost_rear_entity"
 SENSOR_SEAT_LEFT = "seat_left_entity"
 SENSOR_SEAT_RIGHT = "seat_right_entity"
+SENSOR_LOCK = "lock_entity"
 SENSOR_REFRESH = "refresh_entity"
 SENSOR_IMAGE = "image_entity"
 
@@ -119,6 +251,7 @@ SENSOR_V2X_POWER = "v2x_power_entity"
 SENSOR_V2X_ENERGY = "v2x_energy_entity"
 SENSOR_V2X_LIMIT = "v2x_limit_entity"
 SENSOR_BATTERY_CYCLES = "battery_cycles_entity"
+SENSOR_OUTDOOR_TEMP = "outdoor_temp_entity"
 CONF_V2X_INVERT_POWER = "v2x_invert_power"
 CONF_V2X_EFFICIENCY = "v2x_efficiency_pct"
 CONF_V2X_GRID_PRICE = "v2x_grid_price_per_kwh"
@@ -146,6 +279,7 @@ SENSOR_KEYS: tuple[str, ...] = (
     SENSOR_DEFROST_REAR,
     SENSOR_SEAT_LEFT,
     SENSOR_SEAT_RIGHT,
+    SENSOR_LOCK,
     SENSOR_REFRESH,
     SENSOR_IMAGE,
     SENSOR_V2X_STATUS,
@@ -153,6 +287,7 @@ SENSOR_KEYS: tuple[str, ...] = (
     SENSOR_V2X_ENERGY,
     SENSOR_V2X_LIMIT,
     SENSOR_BATTERY_CYCLES,
+    SENSOR_OUTDOOR_TEMP,
 )
 
 # Metadata for Config Flow selectors & discovery summaries
@@ -283,6 +418,13 @@ SENSOR_META: dict[str, dict] = {
         "effect_de": "Button Sitz rechts",
         "effect_en": "Right seat heater button",
     },
+    SENSOR_LOCK: {
+        "label_de": "Türverriegelung / Schloss",
+        "label_en": "Door Lock Status",
+        "domains": ["lock", "binary_sensor", "sensor"],
+        "effect_de": "Schloss-Symbol auf der Karte (abgeschlossen / offen)",
+        "effect_en": "Lock status icon directly on the card",
+    },
     SENSOR_REFRESH: {
         "label_de": "Fahrzeug aktualisieren (Button)",
         "label_en": "Vehicle Refresh Button",
@@ -332,10 +474,18 @@ SENSOR_META: dict[str, dict] = {
         "effect_de": "Direkter Zyklenwert (sonst fortlaufend aus geladenen kWh berechnet)",
         "effect_en": "Direct cycle count (otherwise calculated from charged kWh)",
     },
+    SENSOR_OUTDOOR_TEMP: {
+        "label_de": "Außentemperatur am Fahrzeug",
+        "label_en": "Vehicle Outdoor Temperature",
+        "domains": ["sensor"],
+        "effect_de": "Exakte Außentemperatur für Effizienz-Score (sonst Open-Meteo am GPS-Standort)",
+        "effect_en": "Exact outdoor temperature for Efficiency Score (fallback: Open-Meteo at vehicle GPS)",
+    },
 }
 
 CHARGING_STATES = {
     "charging", "fast_charging", "dc_charging", "ac_charging",
+    "in_progress", "in progress",
     "on", "true", "active", "1",
 }
 
@@ -352,6 +502,15 @@ IGNITION_ON_STATES = {
 IGNITION_OFF_STATES = {
     "off", "key_out", "key_in", "accessory", "acc", "parked",
     "inactive", "false", "0", "ignition_off", "aus",
+}
+
+CLIMATE_ACTIVE_STATES = {
+    "on", "heat", "cool", "heat_cool", "auto", "fan_only",
+    "dry", "active", "running", "true", "1",
+}
+
+CLIMATE_OFF_STATES = {
+    "off", "idle", "inactive", "false", "0", "aus", "none",
 }
 
 

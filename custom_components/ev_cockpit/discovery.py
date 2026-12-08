@@ -21,6 +21,7 @@ from .const import (
     SENSOR_IMAGE,
     SENSOR_KEYS,
     SENSOR_LOCATION,
+    SENSOR_LOCK,
     SENSOR_META,
     SENSOR_ODOMETER,
     SENSOR_PLUG,
@@ -34,6 +35,7 @@ from .const import (
     SENSOR_V2X_ENERGY,
     SENSOR_V2X_LIMIT,
     SENSOR_BATTERY_CYCLES,
+    SENSOR_OUTDOOR_TEMP,
     SENSOR_SOC,
 )
 
@@ -327,6 +329,29 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
             return 11
         return 0
 
+    def _score_lock(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("lock", "binary_sensor", "sensor"):
+            return 0
+        if re.search(r"(child|kind|charge|cable|plug|port|flap|trunk|boot|frunk|hood|bonnet|window|fenster|sunroof|roof|steer|wheel|glove)", i["text"]):
+            return 0
+        if i["domain"] == "lock":
+            return 14
+        s = 0
+        if i["dc"] == "lock":
+            s += 9
+        if re.search(r"(door_?lock|central_?lock|vehicle_?lock|verriegel|abgeschlossen|schloss|locked)", i["text"]):
+            s += 9
+        return s
+
+    def _score_outdoor_temp(i: dict[str, Any]) -> int:
+        if any(b in i["text"] for b in ("battery", "akku", "cabin", "interior", "innen", "target", "ziel", "coolant", "motor", "oil", "tyre", "tire", "reifen")):
+            return 0
+        if any(k in i["text"] for k in ("outside_temp", "outdoor_temp", "ambient_temp", "exterior_temp", "aussentemp", "außentemp")):
+            return 12
+        if i["dc"] == "temperature" and any(k in i["text"] for k in ("outside", "outdoor", "ambient", "exterior", "aussen", "außen")):
+            return 8
+        return 0
+
     def _score_battery_cycles(i: dict[str, Any]) -> int:
         if i["domain"] != "sensor":
             return 0
@@ -353,6 +378,7 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
         SENSOR_DEFROST_REAR: (items, _score_defrost_rear),
         SENSOR_SEAT_LEFT: (items, _score_seat_left),
         SENSOR_SEAT_RIGHT: (items, _score_seat_right),
+        SENSOR_LOCK: (items, _score_lock),
         SENSOR_REFRESH: (
             items,
             lambda i: 10 if i["domain"] == "button" and re.search(r"(refresh|update|poll|sync|aktualisier)", i["text"]) else 0,
@@ -366,6 +392,7 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
         SENSOR_V2X_ENERGY: (sensors, _score_v2x_energy),
         SENSOR_V2X_LIMIT: (items, _score_v2x_limit),
         SENSOR_BATTERY_CYCLES: (sensors, _score_battery_cycles),
+        SENSOR_OUTDOOR_TEMP: (sensors, _score_outdoor_temp),
     }
 
     for key, (pool, scorer) in candidates_map.items():
@@ -374,6 +401,179 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
             found[key] = matched
 
     return found
+
+
+def discover_evcc_loadpoint_entities(hass: HomeAssistant, device_id: str) -> dict[str, str]:
+    """Auto-discover ha-evcc (evcc_intg) loadpoint entities on a selected EVCC loadpoint device."""
+    if not device_id or not hass:
+        return {}
+
+    ent_reg = er.async_get(hass)
+    if ent_reg is None:
+        return {}
+    entries = er.async_entries_for_device(ent_reg, device_id, include_disabled_entities=False)
+
+    items: list[dict[str, Any]] = []
+    for entry in entries:
+        if entry.hidden_by is not None:
+            continue
+        eid = entry.entity_id
+        domain = eid.split(".", 1)[0]
+        state_obj = hass.states.get(eid)
+        attrs = dict(state_obj.attributes) if state_obj else {}
+        friendly = attrs.get("friendly_name") or entry.name or entry.original_name or ""
+        text = f"{eid} {friendly}".lower()
+        items.append(
+            {
+                "id": eid,
+                "domain": domain,
+                "text": text,
+                "dc": str(attrs.get("device_class") or entry.device_class or entry.original_device_class or "").lower(),
+                "unit": str(attrs.get("unit_of_measurement") or entry.unit_of_measurement or "").lower(),
+                "attrs": attrs,
+            }
+        )
+
+    if not items:
+        return {}
+
+    sensors = [i for i in items if i["domain"] == "sensor"]
+    bins_and_sensors = [i for i in items if i["domain"] in ("binary_sensor", "sensor")]
+
+    def _s_mode(i: dict[str, Any]) -> int:
+        if i["domain"] != "select":
+            return 0
+        if re.search(r"(phase|vehicle|limit|plan|smart_cost|battery)", i["text"]):
+            return 0
+        if re.search(r"(_mode$|mode|lademodus)", i["text"]):
+            return 12
+        return 0
+
+    def _s_connected(i: dict[str, Any]) -> int:
+        if re.search(r"(duration|time|energy|power|vehicle|limit)", i["text"]):
+            return 0
+        if re.search(r"(connected|verbunden|angesteckt)", i["text"]):
+            return 12 if i["domain"] == "binary_sensor" else 8
+        return 0
+
+    def _s_charging(i: dict[str, Any]) -> int:
+        if re.search(r"(mode|power|energy|current|duration|remaining|limit|plan|price|cost|solar|total|phase)", i["text"]):
+            return 0
+        if re.search(r"(_charging$|charging|ladend|lädt)", i["text"]):
+            return 12 if i["domain"] == "binary_sensor" else 8
+        return 0
+
+    def _s_power(i: dict[str, Any]) -> int:
+        if re.search(r"(max|min|limit|energy|kwh|total|remaining|solar|grid|home|battery|pv)", i["text"]):
+            return 0
+        s = 0
+        if re.search(r"(charge_?power|ladeleistung)", i["text"]):
+            s += 10
+        elif re.search(r"(power|leistung)", i["text"]):
+            s += 5
+        if i["dc"] == "power" or i["unit"] in ("w", "kw"):
+            s += 3
+        return s
+
+    def _s_session_energy(i: dict[str, Any]) -> int:
+        if re.search(r"(total|import|remaining|limit|cost|price|solar|percent)", i["text"]):
+            return 0
+        if re.search(r"(charged_?energy|session_?energy|geladene_?energie)", i["text"]):
+            return 12
+        return 0
+
+    def _s_total_energy(i: dict[str, Any]) -> int:
+        if re.search(r"(session|remaining|limit|cost|price|solar)", i["text"]):
+            return 0
+        if re.search(r"(charge_?total_?import|total_?import|total_?energy|gesamt)", i["text"]):
+            return 11
+        return 0
+
+    def _s_solar_pct(i: dict[str, Any]) -> int:
+        if re.search(r"(session_?solar_?percentage|solar_?percentage|solar_?share|pv_?anteil|green_?share)", i["text"]):
+            return 12
+        if re.search(r"(solar|pv)", i["text"]) and i["unit"] == "%":
+            return 8
+        return 0
+
+    def _s_session_price(i: dict[str, Any]) -> int:
+        if re.search(r"(per_?kwh|limit|smart_?cost|forecast|co2)", i["text"]):
+            return 0
+        if re.search(r"(session_?price|session_?cost|ladekosten)", i["text"]):
+            return 12
+        return 0
+
+    def _s_session_price_kwh(i: dict[str, Any]) -> int:
+        if re.search(r"(limit|smart_?cost|forecast|co2)", i["text"]):
+            return 0
+        if re.search(r"(session_?price_?per_?kwh|price_?per_?kwh|effective_?price)", i["text"]):
+            return 12
+        return 0
+
+    def _s_limit_soc(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("number", "select", "sensor"):
+            return 0
+        if re.search(r"(min_?soc|effective_?min|priority|buffer|battery)", i["text"]):
+            return 0
+        if re.search(r"(limit_?soc|effective_?limit_?soc|target_?soc|ladelimit)", i["text"]):
+            return 12 if i["domain"] in ("number", "select") else 8
+        return 0
+
+    def _s_vehicle_name(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("select", "sensor"):
+            return 0
+        if re.search(r"(soc|range|odometer|limit|plan|detection|status|min|max|capacity)", i["text"]):
+            return 0
+        if re.search(r"(vehicle_?name|fahrzeug)", i["text"]):
+            return 12 if i["domain"] == "select" else 9
+        return 0
+
+    def _s_phases(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("select", "number", "sensor"):
+            return 0
+        if re.search(r"(active|enabled|current)", i["text"]):
+            return 0
+        if re.search(r"(phases_?configured|configured_?phases|phasen)", i["text"]):
+            return 12 if i["domain"] in ("select", "number") else 7
+        return 0
+
+    def _s_plan_active(i: dict[str, Any]) -> int:
+        if re.search(r"(time|soc|energy|projected|overdue)", i["text"]):
+            return 0
+        if re.search(r"(plan_?active|ladeplan_?aktiv)", i["text"]):
+            return 12 if i["domain"] == "binary_sensor" else 8
+        return 0
+
+    def _s_rem_dur(i: dict[str, Any]) -> int:
+        if re.search(r"(energy|kwh|soc)", i["text"]):
+            return 0
+        if re.search(r"(charge_?remaining_?duration|remaining_?duration|restzeit)", i["text"]):
+            return 12
+        return 0
+
+    evcc_map = {
+        "evcc_mode_entity": (items, _s_mode),
+        "evcc_connected_entity": (bins_and_sensors, _s_connected),
+        "evcc_charging_entity": (bins_and_sensors, _s_charging),
+        "evcc_power_entity": (sensors, _s_power),
+        "evcc_session_energy_entity": (sensors, _s_session_energy),
+        "evcc_total_energy_entity": (sensors, _s_total_energy),
+        "evcc_solar_pct_entity": (sensors, _s_solar_pct),
+        "evcc_session_price_entity": (sensors, _s_session_price),
+        "evcc_session_price_per_kwh_entity": (sensors, _s_session_price_kwh),
+        "evcc_limit_soc_entity": (items, _s_limit_soc),
+        "evcc_vehicle_name_entity": (items, _s_vehicle_name),
+        "evcc_phases_entity": (items, _s_phases),
+        "evcc_plan_active_entity": (bins_and_sensors, _s_plan_active),
+        "evcc_remaining_duration_entity": (sensors, _s_rem_dur),
+    }
+
+    found_evcc: dict[str, str] = {}
+    for key, (pool, scorer) in evcc_map.items():
+        matched = _pick_best(pool, scorer)
+        if matched:
+            found_evcc[key] = matched
+    return found_evcc
 
 
 def compute_capabilities(sensors: dict[str, str], hass: HomeAssistant | None = None) -> dict[str, bool]:
@@ -432,6 +632,7 @@ def compute_capabilities(sensors: dict[str, str], hass: HomeAssistant | None = N
         "charge_limit": has(SENSOR_CHARGE_LIMIT),
         "ha_charge_limit": has_charge_pause and has(SENSOR_SOC),
         "location": has(SENSOR_LOCATION),
+        "lock": has(SENSOR_LOCK),
         "refresh": has(SENSOR_REFRESH) or has(SENSOR_SOC) or has(SENSOR_ODOMETER),
         "v2x": any(has(k) for k in (SENSOR_V2X_STATUS, SENSOR_V2X_POWER, SENSOR_V2X_ENERGY, SENSOR_V2X_LIMIT)),
         "battery_cycles": has(SENSOR_SOC) or has(SENSOR_BATTERY_CYCLES),

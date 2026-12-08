@@ -77,6 +77,13 @@ SWITCH_DESCRIPTIONS: tuple[EvSwitchDesc, ...] = (
         req_all=("battery",),
         check_attr="has_abrp_config",
     ),
+    EvSwitchDesc(
+        key="winter_tires",
+        setting_key="winter_tires",
+        role_key="winter_tires_switch",
+        icon="mdi:snowflake-variant",
+        req_any=("trips", "consumption"),
+    ),
 )
 
 
@@ -126,6 +133,8 @@ class EvCockpitSwitch(SwitchEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         if self._desc.key == "camping_mode":
             await self._mgr.async_set_camping_mode(True)
+        elif self._desc.key == "winter_tires":
+            await self._mgr.async_set_winter_tires(True)
         else:
             await self._mgr.storage.async_set_setting(self._desc.setting_key, True)
             if self._desc.key == "abrp_enabled":
@@ -135,6 +144,8 @@ class EvCockpitSwitch(SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         if self._desc.key == "camping_mode":
             await self._mgr.async_set_camping_mode(False)
+        elif self._desc.key == "winter_tires":
+            await self._mgr.async_set_winter_tires(False)
         else:
             await self._mgr.storage.async_set_setting(self._desc.setting_key, False)
             self._mgr.notify_listeners()

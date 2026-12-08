@@ -11,6 +11,8 @@ from .const import DOMAIN, STORAGE_VERSION
 MAX_TRIPS = 2000
 MAX_CHARGES = 1000
 MAX_V2X_SESSIONS = 1000
+MAX_CLIMATE_SESSIONS = 500
+MAX_STANDBY_SESSIONS = 500
 
 DEFAULT_SETTINGS: dict[str, Any] = {
     "camping_mode": False,
@@ -39,22 +41,43 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "cons_baseline_ref_km": 0.0,
     "cons_baseline_ref_kwh": 0.0,
     "cons_baseline_updated_at": "",
+    "cons_baseline_cal_factor": 1.0,
     "sub_soc_est": None,
     "sub_soc_last_raw": None,
     "sub_soc_last_soc_ts": 0.0,
     "sub_soc_last_km": None,
     "sub_soc_last_km_ts": 0.0,
     "sub_soc_has_native_decimals": False,
+    "last_parked_soc_raw": None,
+    "last_parked_soc_sub": None,
+    "last_parked_odo": None,
+    "last_parked_ts": 0.0,
+    "sub_odo_km": None,
+    "sub_odo_last_raw": None,
+    "sub_odo_has_native_decimals": False,
     "migrated_version": "",
     "data_schema_version": 0,
     "calc_engine_version": 0,
     "last_battery_capacity_kwh": 0.0,
     "geo_cache": {},
+    "cpo_cache": {},
+    "tag_colors": {},
     "active_trip": None,
     "active_charge": None,
+    "active_climate": None,
+    "active_standby": None,
     "cfg_synced_abrp_enabled": None,
     "cfg_synced_evening_enabled": None,
     "cfg_synced_evening_time": None,
+    "last_charge_log_key": "",
+    "fuel_price_cache": {},
+    "dc_base_avg_kw": None,
+    "here_usage": {"ym": "", "count": 0},
+    "range_map_cache": {},
+    "winter_tires": False,
+    "tire_change_log": [],
+    "weather_gps_cache": {},
+    "weather_hist_cache": {},
 }
 
 
@@ -71,6 +94,8 @@ class EvCockpitStorage:
             "charges": [],
             "trips": [],
             "v2x_sessions": [],
+            "climate_sessions": [],
+            "standby_sessions": [],
             "settings": dict(DEFAULT_SETTINGS),
         }
 
@@ -81,6 +106,8 @@ class EvCockpitStorage:
             self.data["charges"] = list(stored.get("charges", []))
             self.data["trips"] = list(stored.get("trips", []))
             self.data["v2x_sessions"] = list(stored.get("v2x_sessions", []))
+            self.data["climate_sessions"] = list(stored.get("climate_sessions", []))
+            self.data["standby_sessions"] = list(stored.get("standby_sessions", []))
             merged_settings = dict(DEFAULT_SETTINGS)
             if isinstance(stored.get("settings"), dict):
                 merged_settings.update(stored["settings"])
@@ -104,6 +131,14 @@ class EvCockpitStorage:
     @property
     def v2x_sessions(self) -> list[dict[str, Any]]:
         return self.data["v2x_sessions"]
+
+    @property
+    def climate_sessions(self) -> list[dict[str, Any]]:
+        return self.data["climate_sessions"]
+
+    @property
+    def standby_sessions(self) -> list[dict[str, Any]]:
+        return self.data["standby_sessions"]
 
     @property
     def settings(self) -> dict[str, Any]:
@@ -136,6 +171,9 @@ class EvCockpitStorage:
         charge_id: str,
         cost: float | None = None,
         location: str | None = None,
+        green_power: bool | None = None,
+        tags: list[str] | None = None,
+        excluded_tags: list[str] | None = None,
     ) -> bool:
         for item in self.data["charges"]:
             if str(item.get("id") or item.get("ts") or "") == str(charge_id):
@@ -143,7 +181,31 @@ class EvCockpitStorage:
                     item["cost"] = round(float(cost), 2)
                     item["costManual"] = True
                 if location is not None:
-                    item["location"] = str(location).strip() or item.get("location", "Ladestation")
+                    clean_loc = str(location).strip()[:120]
+                    if clean_loc:
+                        item["location"] = clean_loc
+                        item["locationManual"] = True
+                if green_power is not None:
+                    item["greenPower"] = bool(green_power)
+                    item["greenPowerManual"] = True
+                if tags is not None:
+                    clean_tags: list[str] = []
+                    seen: set[str] = set()
+                    for raw_t in tags:
+                        t_str = str(raw_t or "").strip()[:48]
+                        if t_str and t_str.lower() not in seen:
+                            seen.add(t_str.lower())
+                            clean_tags.append(t_str)
+                    item["tags"] = clean_tags
+                if excluded_tags is not None:
+                    clean_ex: list[str] = []
+                    seen_ex: set[str] = set()
+                    for raw_ex in excluded_tags:
+                        ex_str = str(raw_ex or "").strip()[:48]
+                        if ex_str and ex_str.lower() not in seen_ex:
+                            seen_ex.add(ex_str.lower())
+                            clean_ex.append(ex_str)
+                    item["excludedTags"] = clean_ex
                 await self.async_save()
                 return True
         return False
@@ -198,6 +260,7 @@ class EvCockpitStorage:
             self.data["settings"]["cons_baseline_kwh_100"] = 0.0
             self.data["settings"]["cons_baseline_ref_km"] = 0.0
             self.data["settings"]["cons_baseline_ref_kwh"] = 0.0
+            self.data["settings"]["cons_baseline_cal_factor"] = 1.0
             self.data["settings"]["cons_baseline_updated_at"] = ""
             await self.async_save()
             return {
@@ -205,17 +268,37 @@ class EvCockpitStorage:
                 "kwh_100": 0.0,
                 "ref_km": 0.0,
                 "ref_kwh": 0.0,
+                "cal_factor": 1.0,
                 "updated_at": "",
             }
 
         cur_km, cur_kwh = self.total_trip_energy_totals()
         ref_km = float(current_trip_km) if current_trip_km is not None else cur_km
         ref_kwh = float(current_trip_kwh) if current_trip_kwh is not None else cur_kwh
+
+        # Derive global calibration factor from matching recent recorded trips vs onboard computer
+        win_km = 0.0
+        win_kwh = 0.0
+        for t in self.data.get("trips", []):
+            t_km = float(t.get("km") or 0.0)
+            t_kwh = float(t.get("kwh") or 0.0)
+            if t_km > 0.0 and t_kwh > 0.0:
+                win_km += t_km
+                win_kwh += t_kwh
+                if win_km >= clean_km * 0.95:
+                    break
+        cal_factor = 1.0
+        if win_km >= 30.0 and win_kwh > 0.5:
+            meas_cons = (win_kwh / win_km) * 100.0
+            if 6.0 <= meas_cons <= 55.0:
+                cal_factor = round(max(0.85, min(1.15, clean_cons / meas_cons)), 4)
+
         now_iso = datetime.now(timezone.utc).isoformat()
         self.data["settings"]["cons_baseline_km"] = clean_km
         self.data["settings"]["cons_baseline_kwh_100"] = clean_cons
         self.data["settings"]["cons_baseline_ref_km"] = round(max(0.0, ref_km), 3)
         self.data["settings"]["cons_baseline_ref_kwh"] = round(max(0.0, ref_kwh), 3)
+        self.data["settings"]["cons_baseline_cal_factor"] = cal_factor
         self.data["settings"]["cons_baseline_updated_at"] = now_iso
         await self.async_save()
         return {
@@ -223,6 +306,7 @@ class EvCockpitStorage:
             "kwh_100": clean_cons,
             "ref_km": self.data["settings"]["cons_baseline_ref_km"],
             "ref_kwh": self.data["settings"]["cons_baseline_ref_kwh"],
+            "cal_factor": cal_factor,
             "updated_at": now_iso,
         }
 
@@ -250,6 +334,28 @@ class EvCockpitStorage:
         self.data["v2x_sessions"].insert(0, session)
         self.data["v2x_sessions"].sort(key=lambda s: s.get("ts", 0), reverse=True)
         self.data["v2x_sessions"] = self.data["v2x_sessions"][:MAX_V2X_SESSIONS]
+        await self.async_save()
+
+    async def async_add_climate_session(self, session: dict[str, Any]) -> None:
+        sid = str(session.get("id") or session.get("ts") or "")
+        if sid:
+            self.data["climate_sessions"] = [
+                s for s in self.data["climate_sessions"] if str(s.get("id") or s.get("ts") or "") != sid
+            ]
+        self.data["climate_sessions"].insert(0, session)
+        self.data["climate_sessions"].sort(key=lambda s: s.get("ts", 0), reverse=True)
+        self.data["climate_sessions"] = self.data["climate_sessions"][:MAX_CLIMATE_SESSIONS]
+        await self.async_save()
+
+    async def async_add_standby_session(self, session: dict[str, Any]) -> None:
+        sid = str(session.get("id") or session.get("ts") or "")
+        if sid:
+            self.data["standby_sessions"] = [
+                s for s in self.data["standby_sessions"] if str(s.get("id") or s.get("ts") or "") != sid
+            ]
+        self.data["standby_sessions"].insert(0, session)
+        self.data["standby_sessions"].sort(key=lambda s: s.get("ts", 0), reverse=True)
+        self.data["standby_sessions"] = self.data["standby_sessions"][:MAX_STANDBY_SESSIONS]
         await self.async_save()
 
 
@@ -296,6 +402,57 @@ class EvCockpitStorage:
         await self.async_save()
         return True
 
+    async def async_merge_charges(
+        self,
+        charge_ids: list[str],
+        merged_record: dict[str, Any],
+        remove_indices: list[int] | None = None,
+    ) -> bool:
+        """Replace multiple charging sessions with one consolidated charging session."""
+        if remove_indices is not None:
+            idx_set = {int(i) for i in remove_indices if 0 <= int(i) < len(self.data["charges"])}
+            remaining = [
+                c for i, c in enumerate(self.data["charges"])
+                if i not in idx_set
+            ]
+        else:
+            id_set = {str(x) for x in charge_ids if str(x)}
+            if len(id_set) < 2:
+                return False
+            remaining = [
+                c for c in self.data["charges"]
+                if str(c.get("id") or c.get("ts") or "") not in id_set
+            ]
+            if len(remaining) == len(self.data["charges"]):
+                return False
+        self.data["charges"] = [merged_record] + remaining
+        self.data["charges"].sort(key=lambda c: c.get("ts", 0), reverse=True)
+        self.data["charges"] = self.data["charges"][:MAX_CHARGES]
+        await self.async_save()
+        return True
+
+    async def async_unmerge_charge(
+        self,
+        charge_id: str,
+        restored_sessions: list[dict[str, Any]],
+    ) -> bool:
+        """Split a merged charging session back into its original individual sessions."""
+        cid = str(charge_id)
+        if not cid or len(restored_sessions) < 2:
+            return False
+        before = len(self.data["charges"])
+        remaining = [
+            c for c in self.data["charges"]
+            if str(c.get("id") or c.get("ts") or "") != cid
+        ]
+        if len(remaining) == before:
+            return False
+        self.data["charges"] = list(restored_sessions) + remaining
+        self.data["charges"].sort(key=lambda c: c.get("ts", 0), reverse=True)
+        self.data["charges"] = self.data["charges"][:MAX_CHARGES]
+        await self.async_save()
+        return True
+
 
     async def async_update_trip_meta(
         self,
@@ -303,11 +460,24 @@ class EvCockpitStorage:
         tags: list[str] | None = None,
         extra_costs: list[dict[str, Any]] | None = None,
         excluded_tags: list[str] | None = None,
+        from_name: str | None = None,
+        to_name: str | None = None,
+        winter_tires: bool | None = None,
+        soc_start: float | None = None,
+        soc_end: float | None = None,
     ) -> dict[str, Any] | None:
-        """Update tags and extra fixed costs (e.g. tolls, ferry) on a stored trip."""
+        """Update tags, custom route names, and extra fixed costs on a stored trip."""
         tid = str(trip_id)
         for item in self.data["trips"]:
             if str(item.get("id") or item.get("ts") or "") == tid:
+                if from_name is not None:
+                    item["from"] = str(from_name).strip()[:100]
+                    item["nameManual"] = True
+                if to_name is not None:
+                    clean_to = str(to_name).strip()[:100]
+                    if clean_to:
+                        item["to"] = clean_to
+                        item["nameManual"] = True
                 if tags is not None:
                     clean_tags: list[str] = []
                     seen: set[str] = set()
@@ -345,12 +515,36 @@ class EvCockpitStorage:
                         })
                     item["extraCosts"] = clean_ec
                     item["extraCostsTotal"] = round(sum(x["amount"] for x in clean_ec), 2)
+                if winter_tires is not None:
+                    wt_val = bool(winter_tires)
+                    item["winterTires"] = wt_val
+                    if isinstance(item.get("legs"), list):
+                        for lg in item["legs"]:
+                            if isinstance(lg, dict):
+                                lg["winterTires"] = wt_val
+                if soc_start is not None:
+                    val_s0 = round(max(0.0, min(100.0, float(soc_start))), 1)
+                    item["socStart"] = val_s0
+                    item["socStartRaw"] = val_s0
+                    item["socManual"] = True
+                if soc_end is not None:
+                    val_s1 = round(max(0.0, min(100.0, float(soc_end))), 1)
+                    item["socEnd"] = val_s1
+                    item["socEndRaw"] = val_s1
+                    item["socManual"] = True
                 await self.async_save()
                 return item
         return None
 
     async def async_delete_item(self, kind: str, item_id: str) -> bool:
-        bucket = "charges" if kind == "charge" else "trips" if kind == "trip" else "v2x_sessions" if kind == "v2x" else None
+        bucket = (
+            "charges" if kind == "charge"
+            else "trips" if kind == "trip"
+            else "v2x_sessions" if kind == "v2x"
+            else "climate_sessions" if kind == "climate"
+            else "standby_sessions" if kind == "standby"
+            else None
+        )
         if not bucket:
             return False
         before = len(self.data[bucket])

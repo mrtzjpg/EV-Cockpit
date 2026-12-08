@@ -47,6 +47,24 @@ SERVICE_REFRESH_NAMES_SCHEMA = vol.Schema(
     }
 )
 
+SERVICE_WINTER_TIRES_RETRO = "set_winter_tires_retroactive"
+SERVICE_WINTER_TIRES_RETRO_SCHEMA = vol.Schema(
+    {
+        vol.Optional("entry_id"): str,
+        vol.Required("enabled", default=True): bool,
+        vol.Required("since_date"): str,
+        vol.Optional("until_date", default=""): str,
+    }
+)
+
+SERVICE_BACKFILL_WEATHER = "backfill_trip_weather"
+SERVICE_BACKFILL_WEATHER_SCHEMA = vol.Schema(
+    {
+        vol.Optional("entry_id"): str,
+        vol.Optional("force", default=False): bool,
+    }
+)
+
 
 async def _async_register_frontend(hass: HomeAssistant) -> None:
     """Serve and auto-register the bundled ev-hero-card.js Lovelace resource."""
@@ -197,6 +215,40 @@ async def _async_register_services(hass: HomeAssistant) -> None:
     if not hass.services.has_service(DOMAIN, SERVICE_REFRESH_NAMES):
         hass.services.async_register(
             DOMAIN, SERVICE_REFRESH_NAMES, handle_refresh_names, schema=SERVICE_REFRESH_NAMES_SCHEMA
+        )
+
+    async def handle_winter_tires_retro(call: ServiceCall) -> None:
+        managers: dict[str, EvCockpitManager] = hass.data.get(DOMAIN, {}).get("managers", {})
+        if not managers:
+            return
+        entry_id = call.data.get("entry_id")
+        enabled = bool(call.data.get("enabled", True))
+        since_date = str(call.data.get("since_date") or "").strip()[:10]
+        until_date = str(call.data.get("until_date") or "").strip()[:10]
+        targets = [managers[entry_id]] if (entry_id and entry_id in managers) else list(managers.values())
+        for mgr in targets:
+            res = await mgr.async_set_winter_tires(enabled, since_date=since_date, until_date=until_date or None)
+            _LOGGER.info("EV Cockpit set_winter_tires_retroactive (%s): %s", mgr.vehicle_name, res)
+
+    if not hass.services.has_service(DOMAIN, SERVICE_WINTER_TIRES_RETRO):
+        hass.services.async_register(
+            DOMAIN, SERVICE_WINTER_TIRES_RETRO, handle_winter_tires_retro, schema=SERVICE_WINTER_TIRES_RETRO_SCHEMA
+        )
+
+    async def handle_backfill_weather(call: ServiceCall) -> None:
+        managers: dict[str, EvCockpitManager] = hass.data.get(DOMAIN, {}).get("managers", {})
+        if not managers:
+            return
+        entry_id = call.data.get("entry_id")
+        force = bool(call.data.get("force", False))
+        targets = [managers[entry_id]] if (entry_id and entry_id in managers) else list(managers.values())
+        for mgr in targets:
+            res = await mgr.async_backfill_trip_weather(force=force)
+            _LOGGER.info("EV Cockpit backfill_trip_weather (%s): %s", mgr.vehicle_name, res)
+
+    if not hass.services.has_service(DOMAIN, SERVICE_BACKFILL_WEATHER):
+        hass.services.async_register(
+            DOMAIN, SERVICE_BACKFILL_WEATHER, handle_backfill_weather, schema=SERVICE_BACKFILL_WEATHER_SCHEMA
         )
 
 
