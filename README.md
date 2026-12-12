@@ -250,6 +250,12 @@ data:
 
 ---
 
+## Development & Credits
+
+**EV Cockpit** was designed, written, and iteratively refined in collaboration with **Google Gemini**.
+
+---
+
 ## License & Feedback
 
 Licensed under the [MIT License](LICENSE).
