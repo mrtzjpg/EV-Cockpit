@@ -18,7 +18,6 @@
 
 <br />
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mrtzjpg&repository=EV-Cockpit&category=integration)
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mrtzjpg&repository=EV-Cockpit&category=integration)
 
 *No manual YAML · No custom template sensors · No paid cloud subscriptions · 100% local storage*
@@ -167,7 +166,6 @@ EV Cockpit works out of the box with **any Home Assistant integration** that exp
 
 One-click installation from HACS:
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mrtzjpg&repository=EV-Cockpit&category=integration)
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mrtzjpg&repository=EV-Cockpit&category=integration)
 
 Or add it manually in HACS:
