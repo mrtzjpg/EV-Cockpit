@@ -26,7 +26,7 @@
 
 <br />
 
-<img src="docs/media/card-light-dark.png" alt="EV Cockpit Bento Dashboard Card in Light Mode (Parked) and Dark Mode (Live DC Charging)" width="100%" />
+<img src="docs/showcase/showcase-overview-en.png" alt="EV Cockpit 7-Slide Brand-Agnostic App Showcase" width="100%" />
 
 </div>
 
@@ -55,7 +55,9 @@ Understand *why* your consumption changes from trip to trip — and what cruisin
 * **Winter Tire & Baseline Calibration:** Dedicated winter tire toggle (including retroactive date ranges and automatic penalty calibration) plus optional long-term odometer/consumption baseline alignment.
 
 <div align="center">
-  <img src="docs/media/consumption-score.png" alt="EV Cockpit Consumption Breakdown, Road Classes, 1-100 Efficiency Score, and Optimal Cruise Speed Simulation" width="100%" />
+  <img src="docs/showcase/readme/02-cockpit-light.png" alt="EV Cockpit Light Mode and 30-Day Consumption" width="42%" />
+  &nbsp;&nbsp;
+  <img src="docs/showcase/readme/04-curves.png" alt="EV Cockpit Speed Curve, Optimal Cruise Speed and Live Charging Curve" width="42%" />
 </div>
 
 ---
@@ -68,7 +70,7 @@ Understand *why* your consumption changes from trip to trip — and what cruisin
 * **Mergeable Multi-Stage Road Trips:** Combine individual legs into long-distance road trips with charging stops, breaks, custom `#tags`, extra costs (tolls/parking), and a **Passenger Cost Split** calculator.
 
 <div align="center">
-  <img src="docs/media/trip-detail.png" alt="EV Cockpit Trip Detail with Synced Consumption and Elevation Chart, OSRM Route Map, and Efficiency Breakdown" width="100%" />
+  <img src="docs/showcase/readme/05-trip-map.png" alt="EV Cockpit Trip Detail with Full-Width Consumption and Elevation Chart plus Route Map" width="44%" />
 </div>
 
 ---
@@ -81,7 +83,7 @@ Understand *why* your consumption changes from trip to trip — and what cruisin
 * **Charging Plans & ICE / CO₂ Comparison:** Track recurring charging subscriptions and one-month passes alongside real monetary and CO₂ savings compared to a petrol or diesel baseline.
 
 <div align="center">
-  <img src="docs/media/charging-live.png" alt="EV Cockpit Live DC Charging Curve with Tapering ETA and Cost Breakdown with Solar Share and ICE/CO2 Savings" width="100%" />
+  <img src="docs/showcase/readme/03-live-charging.png" alt="EV Cockpit Live DC Fast Charging Status and Tapering ETA" width="44%" />
 </div>
 
 ---
@@ -94,7 +96,7 @@ Understand *why* your consumption changes from trip to trip — and what cruisin
 * **Cabin Climate, Frost Check & Camping Mode:** Control preconditioning, target temperature, front/rear defrost, and multi-stage seat heaters; schedule departure timers with an optional evening frost-check (**Yes/No** prompt); or run **Camping Mode** with automatic periodic climate restarts and a configurable **Battery Guard** cutoff.
 
 <div align="center">
-  <img src="docs/media/live-notifications.png" alt="EV Cockpit Dual-Channel Lock-Screen Live Notifications for Charging and Camping Mode plus Climate and Battery Guard Controls" width="100%" />
+  <img src="docs/showcase/readme/07-live-updates.png" alt="EV Cockpit Dual-Channel Lock-Screen Live Updates for Charging and Camping Mode" width="44%" />
 </div>
 
 ---
@@ -107,7 +109,7 @@ Understand *why* your consumption changes from trip to trip — and what cruisin
 * **Polished Concentric Design:** Concentric rounded surfaces, optical typography, Auto Light/Dark/System themes, custom parked & charging vehicle images, smooth animations with gliding tab indicators (`enable_animations`, respects `prefers-reduced-motion`), and pure color-matched MDI vector icons (zero emojis).
 
 <div align="center">
-  <img src="docs/media/card-editor.png" alt="EV Cockpit Visual 4-Column Bento Card Editor and Responsive Wide Desktop Layout" width="100%" />
+  <img src="docs/showcase/readme/08-desktop-bento.png" alt="EV Cockpit Responsive Wide Bento Dashboard on Desktop and Tablet" width="92%" />
 </div>
 
 ---
@@ -129,17 +131,7 @@ Share milestones, crowd-source real-world vehicle profiles, and compare monthly 
 * **Peer-to-Peer Friends Comparison:** Exchange lightweight monthly statistics (nickname, vehicle model, monthly efficiency score, consumption, and km/day trend — zero GPS and zero trip log) directly between Home Assistant instances via shared **Webhook** (`POST`), **MQTT** topic, or JSON paste.
 
 <div align="center">
-  <img src="docs/media/community-local.png" alt="EV Cockpit Zero-Server Community: Share-Cards with 500 m Privacy Blur, Open EV Catalog Export, and P2P Friends Comparison" width="100%" />
-</div>
-
----
-
-## Mobile & App Showcase
-
-<div align="center">
-  <img src="docs/showcase/feature-graphic/en/01-feature-graphic.png" alt="EV Cockpit Brand-Agnostic Feature Banner" width="76%" />
-  <br /><br />
-  <img src="docs/showcase/showcase-overview-en.png" alt="EV Cockpit 7-Slide App Showcase Overview" width="100%" />
+  <img src="docs/showcase/readme/09-desktop-community.png" alt="EV Cockpit Zero-Server Community: Share-Cards, Open EV Catalog Export and P2P Friends Sync" width="92%" />
 </div>
 
 ---
