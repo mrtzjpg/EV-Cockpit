@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Home Assistant local test/dev artifacts
+.storage/
+*.db
+*.db-shm
+*.db-wal
+home-assistant.log*
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Local exports / recordings
+brag-output*/
+*.gif
+*.mp4
+*.webm
+*.zip
+!docs/media/*.gif
+!docs/media/*.png
+
+# Local AI notes & dev sandbox
+GEMINI.md
+tools/
+
+# Raw high-res App Store / Play Store export folders (keep overview + feature graphics)
+docs/showcase/iphone/
+docs/showcase/android/
+docs/showcase/mac/
+docs/showcase/app-store-screenshots.json

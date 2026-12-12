@@ -646,7 +646,7 @@ def build_discovery_summary(
 ) -> tuple[str, str, str]:
     """Create markdown bullet lists for detected, auto-provided (virtual), and missing sensors."""
     code = (lang or "en").lower().split("-")[0]
-    if code not in ("de", "en", "fr", "es"):
+    if code not in ("de", "en", "fr", "es", "pt"):
         code = "en"
     lbl_key = "label_de" if code == "de" else "label_en"
     eff_key = "effect_de" if code == "de" else "effect_en"
@@ -687,6 +687,15 @@ def build_discovery_summary(
             "no_det": "No se detectaron sensores automáticamente.",
             "no_auto": "Ninguna.",
             "no_miss": "¡No faltan sensores!",
+        },
+        "pt": {
+            "power": "• Potência de carregamento: extraída automaticamente de `chargePowerKw` em `{cid}`",
+            "limit": "• Limite de carregamento HA: fornecido pelo EV Cockpit (pausa via `{src}`)",
+            "camp": "• Modo Camping e Temporizador de climatização: geridos nativamente pelo EV Cockpit",
+            "poll": "• Intervalo AC/DC: dinâmico (DC 30 s / AC 5 min)",
+            "no_det": "Nenhum sensor detetado automaticamente.",
+            "no_auto": "Nenhuma função virtual adicional.",
+            "no_miss": "Não faltam sensores!",
         },
     }[code]
 

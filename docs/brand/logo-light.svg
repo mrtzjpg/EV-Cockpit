@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 144" width="480" height="144" fill="none">
+  <defs>
+    <radialGradient id="bg-glow" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#113828" />
+      <stop offset="55%" stop-color="#071812" />
+      <stop offset="100%" stop-color="#030907" />
+    </radialGradient>
+    <linearGradient id="rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34e887" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.25" />
+    </linearGradient>
+    <linearGradient id="arc-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="55%" stop-color="#34e887" />
+      <stop offset="100%" stop-color="#a7f3d0" />
+    </linearGradient>
+    <linearGradient id="bolt-grad" x1="35%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="50%" stop-color="#86efac" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="horizon-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34e887" stop-opacity="0" />
+      <stop offset="50%" stop-color="#86efac" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#34e887" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Scaled EV Cockpit icon (112x112 centered vertically at x=16, y=16) -->
+  <g transform="translate(16, 16) scale(0.21875)">
+    <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#bg-glow)" />
+    <rect x="10" y="10" width="492" height="492" rx="114" stroke="url(#rim-grad)" stroke-width="5" />
+    <circle cx="256" cy="256" r="204" stroke="#34e887" stroke-opacity="0.09" stroke-width="3" />
+    <path d="M 136.4 343.7 A 146 146 0 1 1 375.6 343.7" stroke="#123426" stroke-width="24" stroke-linecap="round" />
+    <path d="M 136.4 343.7 A 146 146 0 1 1 397.0 222.2" stroke="url(#arc-grad)" stroke-width="24" stroke-linecap="round" />
+    <circle cx="397.0" cy="222.2" r="13" fill="#ecfdf5" />
+    <circle cx="397.0" cy="222.2" r="6" fill="#34e887" />
+    <path d="M 272 172 L 204 266 L 252 266 L 236 336 L 308 242 L 260 242 Z" fill="url(#bolt-grad)" />
+    <path d="M 148 386 Q 256 356 364 386" stroke="url(#horizon-grad)" stroke-width="8" stroke-linecap="round" />
+  </g>
+
+  <!-- Wordmark (Light Theme: Dark Ink) -->
+  <text
+    x="150"
+    y="66"
+    fill="#091511"
+    font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    font-size="45"
+    font-weight="800"
+    letter-spacing="-1.2"
+  >EV Cockpit</text>
+
+  <rect x="152" y="90" width="28" height="3.5" rx="1.75" fill="#10b981" />
+  <text
+    x="188"
+    y="96.5"
+    fill="#33574a"
+    font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+    font-size="13.5"
+    font-weight="700"
+    letter-spacing="2.4"
+  >LOCAL EV TELEMETRY</text>
+</svg>

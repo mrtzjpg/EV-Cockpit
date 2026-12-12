@@ -37,6 +37,13 @@ from .const import (
     CONF_FROST_THRESHOLD,
     CONF_HERE_API_KEY,
     CONF_HERE_MONTHLY_LIMIT,
+    CONF_FRIENDS_ENABLED,
+    CONF_FRIEND_NICKNAME,
+    CONF_FRIEND_VEHICLE_LABEL,
+    CONF_FRIEND_SHARE_SECRET,
+    CONF_FRIEND_WEBHOOK_URLS,
+    CONF_FRIEND_MQTT_ENABLED,
+    CONF_FRIEND_MQTT_TOPIC,
     CONF_HOME_GREEN_ELECTRICITY,
     CONF_HOME_SMART_CHARGE,
     CONF_HOME_TARIFF_ENTITY,
@@ -59,6 +66,7 @@ from .const import (
     CONF_DC_CORRIDOR_ALERT,
     CONF_DC_CORRIDOR_PCT,
     CONF_LIVE_CHARGE_NOTIFY,
+    CONF_LIVE_CLIMATE_NOTIFY,
     CONF_NOTIFICATION_URL,
     CONF_NOTIFY_SERVICE,
     CONF_OSRM_MAP_MATCHING,
@@ -101,6 +109,9 @@ from .const import (
     DEFAULT_FROST_THRESHOLD,
     DEFAULT_HERE_API_KEY,
     DEFAULT_HERE_MONTHLY_LIMIT,
+    DEFAULT_FRIENDS_ENABLED,
+    DEFAULT_FRIEND_MQTT_ENABLED,
+    DEFAULT_FRIEND_MQTT_TOPIC,
     DEFAULT_HOME_GREEN_ELECTRICITY,
     DEFAULT_HOME_SMART_CHARGE,
     DEFAULT_HOME_TARIFF_ENTITY,
@@ -123,6 +134,7 @@ from .const import (
     DEFAULT_DC_CORRIDOR_ALERT,
     DEFAULT_DC_CORRIDOR_PCT,
     DEFAULT_LIVE_CHARGE_NOTIFY,
+    DEFAULT_LIVE_CLIMATE_NOTIFY,
     DEFAULT_NOTIFICATION_URL,
     DEFAULT_OSRM_MAP_MATCHING,
     DEFAULT_SHOW_CO2_SAVINGS,
@@ -169,6 +181,7 @@ def _default_extras() -> dict[str, Any]:
         CONF_CLIMATE_LEAD_MINUTES: DEFAULT_CLIMATE_LEAD_MINUTES,
         CONF_NOTIFICATION_URL: DEFAULT_NOTIFICATION_URL,
         CONF_LIVE_CHARGE_NOTIFY: DEFAULT_LIVE_CHARGE_NOTIFY,
+        CONF_LIVE_CLIMATE_NOTIFY: DEFAULT_LIVE_CLIMATE_NOTIFY,
         CONF_CHARGE_COMPLETE_NOTIFY: DEFAULT_CHARGE_COMPLETE_NOTIFY,
         CONF_CHARGE_NOTIFY_TARGET_SOC: DEFAULT_CHARGE_NOTIFY_TARGET_SOC,
         CONF_AC_POWER_DROP_ALERT: DEFAULT_AC_POWER_DROP_ALERT,
@@ -602,6 +615,10 @@ def _build_charge_alerts_schema(hass: HomeAssistant, current: dict[str, Any]) ->
                 default=bool(current.get(CONF_LIVE_CHARGE_NOTIFY, DEFAULT_LIVE_CHARGE_NOTIFY)),
             ): selector.BooleanSelector(),
             vol.Optional(
+                CONF_LIVE_CLIMATE_NOTIFY,
+                default=bool(current.get(CONF_LIVE_CLIMATE_NOTIFY, DEFAULT_LIVE_CLIMATE_NOTIFY)),
+            ): selector.BooleanSelector(),
+            vol.Optional(
                 CONF_CHARGE_COMPLETE_NOTIFY,
                 default=bool(current.get(CONF_CHARGE_COMPLETE_NOTIFY, DEFAULT_CHARGE_COMPLETE_NOTIFY)),
             ): selector.BooleanSelector(),
@@ -640,6 +657,7 @@ def _extract_charge_alerts(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_NOTIFY_SERVICE: str(user_input.get(CONF_NOTIFY_SERVICE) or "").strip(),
         CONF_NOTIFICATION_URL: str(user_input.get(CONF_NOTIFICATION_URL) or DEFAULT_NOTIFICATION_URL).strip(),
         CONF_LIVE_CHARGE_NOTIFY: bool(user_input.get(CONF_LIVE_CHARGE_NOTIFY, DEFAULT_LIVE_CHARGE_NOTIFY)),
+        CONF_LIVE_CLIMATE_NOTIFY: bool(user_input.get(CONF_LIVE_CLIMATE_NOTIFY, DEFAULT_LIVE_CLIMATE_NOTIFY)),
         CONF_CHARGE_COMPLETE_NOTIFY: bool(user_input.get(CONF_CHARGE_COMPLETE_NOTIFY, DEFAULT_CHARGE_COMPLETE_NOTIFY)),
         CONF_CHARGE_NOTIFY_TARGET_SOC: max(
             50,
@@ -1068,6 +1086,7 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
                 "abrp_weather",
                 "charge_alerts",
                 "efficiency_profile",
+                "friends_community",
             ],
             description_placeholders={
                 "vehicle_name": self._merged().get(CONF_VEHICLE_NAME, self.config_entry.title),
@@ -1181,25 +1200,31 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
         lang = (self.hass.config.language or "de").lower().split("-")[0]
         if lang == "de":
             self._rescan_banner = (
-                f"🔄 **Neu-Erkennung abgeschlossen:** {len(detected)} Sensoren am Fahrzeug gefunden"
+                f"**Neu-Erkennung abgeschlossen:** {len(detected)} Sensoren am Fahrzeug gefunden"
                 + (f" (**{added_cnt} neu ergänzt**)." if added_cnt else " (alle bereits zugeordnet).")
                 + " Klicke unten auf **Absenden**, um zu speichern.\n\n"
             )
         elif lang == "fr":
             self._rescan_banner = (
-                f"🔄 **Détection terminée :** {len(detected)} capteurs trouvés"
+                f"**Détection terminée :** {len(detected)} capteurs trouvés"
                 + (f" (**{added_cnt} nouveaux ajoutés**)." if added_cnt else " (déjà tous assignés).")
                 + "\n\n"
             )
         elif lang == "es":
             self._rescan_banner = (
-                f"🔄 **Detección completada:** {len(detected)} sensores encontrados"
+                f"**Detección completada:** {len(detected)} sensores encontrados"
                 + (f" (**{added_cnt} nuevos añadidos**)." if added_cnt else " (todos ya asignados).")
+                + "\n\n"
+            )
+        elif lang == "pt":
+            self._rescan_banner = (
+                f"**Deteção concluída:** {len(detected)} sensores encontrados"
+                + (f" (**{added_cnt} novos adicionados**)." if added_cnt else " (todos já associados).")
                 + "\n\n"
             )
         else:
             self._rescan_banner = (
-                f"🔄 **Re-scan complete:** {len(detected)} vehicle sensors detected"
+                f"**Re-scan complete:** {len(detected)} vehicle sensors detected"
                 + (f" (**{added_cnt} newly added**)." if added_cnt else " (all already mapped).")
                 + " Click **Submit** below to save.\n\n"
             )
@@ -1319,4 +1344,77 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
             step_id="efficiency_profile",
             data_schema=_build_efficiency_schema(self.hass, merged, vname),
             description_placeholders={"vehicle_name": vname},
+        )
+
+    async def async_step_friends_community(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        merged = self._merged()
+        vname = merged.get(CONF_VEHICLE_NAME, self.config_entry.title)
+        if user_input is not None:
+            return self._save_partial(
+                {
+                    CONF_FRIENDS_ENABLED: bool(user_input.get(CONF_FRIENDS_ENABLED, DEFAULT_FRIENDS_ENABLED)),
+                    CONF_FRIEND_NICKNAME: str(user_input.get(CONF_FRIEND_NICKNAME) or "").strip()[:32],
+                    CONF_FRIEND_VEHICLE_LABEL: str(user_input.get(CONF_FRIEND_VEHICLE_LABEL) or "").strip()[:48],
+                    CONF_FRIEND_SHARE_SECRET: str(user_input.get(CONF_FRIEND_SHARE_SECRET) or "").strip()[:120],
+                    CONF_FRIEND_WEBHOOK_URLS: str(user_input.get(CONF_FRIEND_WEBHOOK_URLS) or "").strip(),
+                    CONF_FRIEND_MQTT_ENABLED: bool(
+                        user_input.get(CONF_FRIEND_MQTT_ENABLED, DEFAULT_FRIEND_MQTT_ENABLED)
+                    ),
+                    CONF_FRIEND_MQTT_TOPIC: (
+                        str(user_input.get(CONF_FRIEND_MQTT_TOPIC) or DEFAULT_FRIEND_MQTT_TOPIC).strip().strip("/")
+                        or DEFAULT_FRIEND_MQTT_TOPIC
+                    ),
+                }
+            )
+
+        mgr = self.hass.data.get(DOMAIN, {}).get("managers", {}).get(self.config_entry.entry_id)
+        webhook_path = "/api/webhook/<ev_cockpit_friend_...>"
+        if mgr is not None:
+            _, wid, _ = mgr.storage.ensure_friend_identity()
+            if wid:
+                webhook_path = f"/api/webhook/{wid}"
+
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_FRIENDS_ENABLED,
+                    default=bool(merged.get(CONF_FRIENDS_ENABLED, DEFAULT_FRIENDS_ENABLED)),
+                ): selector.BooleanSelector(),
+                vol.Optional(
+                    CONF_FRIEND_NICKNAME,
+                    default=str(merged.get(CONF_FRIEND_NICKNAME) or ""),
+                ): selector.TextSelector(),
+                vol.Optional(
+                    CONF_FRIEND_VEHICLE_LABEL,
+                    default=str(merged.get(CONF_FRIEND_VEHICLE_LABEL) or ""),
+                ): selector.TextSelector(),
+                vol.Optional(
+                    CONF_FRIEND_SHARE_SECRET,
+                    default=str(merged.get(CONF_FRIEND_SHARE_SECRET) or ""),
+                ): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                ),
+                vol.Optional(
+                    CONF_FRIEND_WEBHOOK_URLS,
+                    default=str(merged.get(CONF_FRIEND_WEBHOOK_URLS) or ""),
+                ): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
+                vol.Optional(
+                    CONF_FRIEND_MQTT_ENABLED,
+                    default=bool(merged.get(CONF_FRIEND_MQTT_ENABLED, DEFAULT_FRIEND_MQTT_ENABLED)),
+                ): selector.BooleanSelector(),
+                vol.Optional(
+                    CONF_FRIEND_MQTT_TOPIC,
+                    default=str(merged.get(CONF_FRIEND_MQTT_TOPIC) or DEFAULT_FRIEND_MQTT_TOPIC),
+                ): selector.TextSelector(),
+            }
+        )
+        return self.async_show_form(
+            step_id="friends_community",
+            data_schema=schema,
+            description_placeholders={
+                "vehicle_name": vname,
+                "webhook_path": webhook_path,
+            },
         )

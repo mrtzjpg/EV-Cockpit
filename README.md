@@ -1,32 +1,237 @@
-# EV Cockpit (Home Assistant Integration + EV Hero Card)
+<div align="center">
 
-A local, brand-agnostic **Home Assistant custom integration** paired with a customizable **EV Hero Card** — featuring trip logging, route maps, live & historical charging curves, cost & subscription tracking, climate/seat controls, and Camping Mode. No manual YAML, no custom helpers, and no cloud subscriptions required.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/brand/logo-light.svg" />
+  <img src="docs/brand/logo-light.svg" alt="EV Cockpit — Local EV Telemetry" width="380" />
+</picture>
 
-## Highlights
+# EV Cockpit for Home Assistant
 
-* **Guided 3-Step Quick Setup & Categorized Options Menu (v0.8.6):** Pick your vehicle, review auto-detected sensors, and optionally step through modules (Map API keys, Home Tariff/EVCC, ICE/CO₂, ABRP/Weather) with built-in instructions on where to get free API keys and tokens. Re-scan vehicle sensors anytime with one click directly from the card editor or Options menu.
-* **Automatic Capability Detection:** Features your car doesn't provide sensors for are automatically disabled, greyed out in the visual card editor, and hidden on the dashboard card.
-* **Multilingual & Unit-Aware (v0.4.1):**
-  * Automatically follows Home Assistant's language (**English, German, French, Spanish**).
-  * Automatically adapts to your HA unit system & currency (**km / mi**, **kWh/100 km / Wh/km / mi/kWh / Wh/mi**, **°C / °F**, and local currencies like **€, $, £, CHF, kr**).
-* **Customizable Bento Card:** Reorder, resize (`1×1`, `2×1`, `2×2`, `4×1`, `4×2`), or hide tiles in the visual editor. Supports Light/Dark Mode and custom vehicle images (idle & charging).
-* **Trip Log & Route Maps:** Automatic trip detection (via ignition state or odometer fallback), per-trip consumption curve, and interactive road-routed maps (Leaflet + OSRM).
-* **Charging Curves & Costs:** Live charging curve with optional **DC tapering ETA correction**, calendar & list views, manual cost overrides, and recurring/one-time charging subscription tracking.
-* **Climate, Timers & Camping Mode:** Preconditioning, defrost & seat heater controls, departure timers, optional evening frost/weather check notifications, and Camping Mode with battery SoC cutoff.
-* **Universal Dynamic Home Tariff & Wallbox Meter (v0.5.0):** Connect any HA electricity price sensor (Tibber, EPEX Spot, Octopus, Nordpool, Amber, or custom templates — incl. negative prices & optional surcharge) for automatic time-weighted home charging cost calculation, optional gross wallbox kWh metering, and cheapest-window departure charging.
-* **Battery Cycles & V2L / V2X (v0.4.1):** Tracks battery cycle count (manual baseline + continuous calculation from charged kWh) and integrates V2L/V2X discharge stats & history.
-* **100% Local Storage:** All trips, charges, and settings live locally in Home Assistant's `.storage` folder. Includes dynamic AC/DC/driving polling, optional HA-managed charge limit, and optional ABRP telemetry.
+**Local, brand-agnostic EV telemetry, trip logging, charging analytics, physics-based efficiency scoring, dual-channel live notifications, and a customizable Bento dashboard card.**
+
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge&logo=homeassistantcommunitystore&logoColor=white)](https://hacs.xyz/)
+[![HACS Validation](https://img.shields.io/github/actions/workflow/status/mrtzjpg/EV-Cockpit/hacs.yaml?style=for-the-badge&label=HACS%20Check&logo=github)](https://github.com/mrtzjpg/EV-Cockpit/actions/workflows/hacs.yaml)
+[![GitHub Release](https://img.shields.io/github/v/release/mrtzjpg/EV-Cockpit?style=for-the-badge&color=34E887)](https://github.com/mrtzjpg/EV-Cockpit/releases)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.12+-41BDF5.svg?style=for-the-badge&logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+
+<br />
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mrtzjpg&repository=EV-Cockpit&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mrtzjpg&repository=EV-Cockpit&category=integration)
+
+*No manual YAML · No custom template sensors · No paid cloud subscriptions · 100% local storage*
+
+[Features](#feature-tour) · [Community](#7-zero-server-community) · [Compatibility](#brand-agnostic-capability-detection) · [Installation](#installation) · [Quick Start](#quick-start) · [Optional APIs](#optional-free-api-keys--integrations) · [Actions](#home-assistant-actions-services)
+
+<br />
+
+<img src="docs/media/card-light-dark.png" alt="EV Cockpit Bento Dashboard Card in Light Mode (Parked) and Dark Mode (Live DC Charging)" width="100%" />
+
+</div>
+
+---
+
+## Why EV Cockpit?
+
+**EV Cockpit** connects to **any existing vehicle integration** in Home Assistant (FordPass, VW / Skoda / Cupra, Hyundai / Kia, BMW, Mercedes, Renault, Stellantis, Tesla, OVMS, etc.), automatically discovers your vehicle's entities, and pairs a rich local analytics backend with the bundled **EV Hero Card**.
+
+* **Brand-Agnostic Auto-Discovery:** Works with virtually any EV integration. Features your vehicle does not expose sensors for are cleanly disabled, greyed out in the visual card editor, and hidden on the dashboard.
+* **100% Local Long-Term Storage:** Trips, charging curves, subscriptions, climate/standby stats, and settings live locally inside Home Assistant's `.storage` directory — completely unaffected by Home Assistant's 10-day Recorder purge.
+* **Multilingual & Unit-Aware:** Automatically adapts to Home Assistant's language (**English, German, French, Spanish, Portuguese**), distance & consumption units (`km`/`mi`, `kWh/100 km`, `Wh/km`, `mi/kWh`, `Wh/mi`), temperature (`°C`/`°F`), and local currency.
+* **Zero External Dependencies:** Pure Python Home Assistant integration (`requirements: []`) and a self-contained ES2022 Web Component auto-registered at `/ev_cockpit/ev-hero-card.js`.
+
+---
+
+## Feature Tour
+
+### 1. Consumption Analytics, Road Classes & 1–100 Efficiency Score
+
+Understand *why* your consumption changes from trip to trip — and what cruising speed gets you there fastest.
+
+* **30-Day Consumption KPI & Road-Type Breakdown:** The main **Consumption** tile tracks your rolling **Last 30 Days** average (falling back to current month / all-time), while the Analytics sheet splits `7 Days`, `Monthly`, `Yearly`, and `All Time` into **Urban**, **Rural**, and **Motorway** metrics.
+* **Physics-Based Efficiency Score (1–100):** Adjusts expected consumption for ambient temperature, wind speed & direction, rain/snow, elevation change, road mix, and winter tires.
+* **Optimal Long-Distance Cruise Speed:** Combines your vehicle's learned DC charging curve with real speed-vs-consumption modeling to simulate 300 / 500 / 800 km routes and show both the **Fastest Cruise** and **Eco Pick**.
+* **Winter Tire & Baseline Calibration:** Dedicated winter tire toggle (including retroactive date ranges and automatic penalty calibration) plus optional long-term odometer/consumption baseline alignment.
+
+<div align="center">
+  <img src="docs/media/consumption-score.png" alt="EV Cockpit Consumption Breakdown, Road Classes, 1-100 Efficiency Score, and Optimal Cruise Speed Simulation" width="100%" />
+</div>
+
+---
+
+### 2. Trip Log, Hybrid Phone-GPS & Multi-Leg Road Trips
+
+* **Automatic Trip Detection:** Tracks trips via ignition state or odometer fallback, enhanced by **Sub-Percent SoC** and **Sub-Odometer** estimation between coarse vehicle updates.
+* **Hybrid Phone-GPS & OSRM Map-Matching:** Optionally pair Home Assistant Companion App trackers (gated by car Bluetooth connection) for high-frequency GPS routes, synced map/elevation scrubbing, and automatic road-class detection.
+* **Physics Breakdown & "What-If" Savings:** Tap any trip's efficiency score to inspect exact weather/tire factors and concrete savings (e.g. capping motorway speed at 120 km/h).
+* **Mergeable Multi-Stage Road Trips:** Combine individual legs into long-distance road trips with charging stops, breaks, custom `#tags`, extra costs (tolls/parking), and a **Passenger Cost Split** calculator.
+
+<div align="center">
+  <img src="docs/media/trip-detail.png" alt="EV Cockpit Trip Detail with Synced Consumption and Elevation Chart, OSRM Route Map, and Efficiency Breakdown" width="100%" />
+</div>
+
+---
+
+### 3. Live Charging Curves, Dynamic Tariffs, EVCC Solar & ICE / CO₂ Savings
+
+* **Live & Historical Charging Curves:** Records real-time AC/DC curves with peak/average power, interruption markers, and **learned DC tapering ETA correction** that beats naive linear estimates.
+* **Dynamic Home Tariffs & Smart Charging:** Connect any Home Assistant electricity price sensor (Tibber, Awattar, Nord Pool, EPEX Spot, etc. — including negative prices & surcharges) for time-weighted home charging costs and cheapest-window planning.
+* **Native EVCC Solar Integration:** Switch EVCC modes (`Off`, `PV`, `Min+PV`, `Smart`, `Fast`), adjust target SoC, and track live solar share per charging session.
+* **Charging Plans & ICE / CO₂ Comparison:** Track recurring charging subscriptions and one-month passes alongside real monetary and CO₂ savings compared to a petrol or diesel baseline.
+
+<div align="center">
+  <img src="docs/media/charging-live.png" alt="EV Cockpit Live DC Charging Curve with Tapering ETA and Cost Breakdown with Solar Share and ICE/CO2 Savings" width="100%" />
+</div>
+
+---
+
+### 4. Dual-Channel Live Notifications, Climate Control & Camping Mode
+
+* **Live Charging Notification (`ev_cockpit_live_charge`):** Persistent Android/iOS Companion App Live Update with SoC progress bar, dynamic target marker (`80%` → `100%`), live kW, added kWh, and countdown ETA.
+* **Independent Climate & Camping Mode Notification (`ev_cockpit_live_climate`):** Runs on a **separate notification channel** so charging and climate/camping updates stay visible simultaneously — with target/cabin temperature, Camping Mode Battery Guard marker, restart interval, one-tap **Stop** button, and automatic Battery Guard stop alerts.
+* **Power Drop & Throttle Alerts:** Instant alerts for sustained **AC load-sharing drops** and **DC coldgate / charger throttling**.
+* **Cabin Climate, Frost Check & Camping Mode:** Control preconditioning, target temperature, front/rear defrost, and multi-stage seat heaters; schedule departure timers with an optional evening frost-check (**Yes/No** prompt); or run **Camping Mode** with automatic periodic climate restarts and a configurable **Battery Guard** cutoff.
+
+<div align="center">
+  <img src="docs/media/live-notifications.png" alt="EV Cockpit Dual-Channel Lock-Screen Live Notifications for Charging and Camping Mode plus Climate and Battery Guard Controls" width="100%" />
+</div>
+
+---
+
+### 5. Customizable Bento Card, Visual Editor & Responsive Desktop Layout
+
+* **7 Modular Tiles:** Vehicle & Status, Battery & Range, Consumption, Trip Log, Climate, Charging, and Location.
+* **Interactive 4-Column Visual Editor:** Reorder, toggle, and resize any tile (`1×1`, `2×1`, `2×2`, `4×1`, `4×2`) with live grid preview — zero YAML editing required.
+* **Responsive Layouts:** Seamlessly adapts between vertical mobile dashboards and wide horizontal desktop/tablet views (`Auto`, `Vertical`, or `Wide`).
+* **Polished Concentric Design:** Concentric rounded surfaces, optical typography, Auto Light/Dark/System themes, custom parked & charging vehicle images, smooth animations with gliding tab indicators (`enable_animations`, respects `prefers-reduced-motion`), and pure color-matched MDI vector icons (zero emojis).
+
+<div align="center">
+  <img src="docs/media/card-editor.png" alt="EV Cockpit Visual 4-Column Bento Card Editor and Responsive Wide Desktop Layout" width="100%" />
+</div>
+
+---
+
+### 6. Battery Health, Interactive Range Map & V2L / V2X
+
+* **Interactive Range Map:** Visualizes **Round-Trip** and **One-Way** reachable areas with selectable arrival reserves (`0%`, `10%`, `20%`) powered by free OSRM + elevation/speed modeling or optional **HERE EV Isolines** (with automatic monthly request cap).
+* **Battery Cycles & Parked Drain:** Continuous full-cycle counter plus separated **Standby Drain** vs. **Climate Preconditioning** energy tracking.
+* **V2L / V2X Discharge Tracking:** Automatically logs external discharging sessions when supported by your vehicle.
+
+---
+
+### 7. Zero-Server Community
+
+Share milestones, crowd-source real-world vehicle profiles, and compare monthly efficiency with friends — **without any central server or cloud account**.
+
+* **Frontend Share-Cards (PNG & SVG):** Export clean `4:5` or `1:1` graphics from any trip or reporting period in dark or light style with an optional **500 m start/end privacy blur** so home and work locations never appear on the route.
+* **Crowd-Sourced Open EV Catalog (`ev_catalog.py`):** Export an anonymized JSON profile combining your learned 20 °C Urban / Rural / Motorway reference values and 10–80% DC fast-charging curve (zero GPS, zero timestamps, zero VINs, zero prices) and submit it in two clicks via GitHub Issue or PR.
+* **Peer-to-Peer Friends Comparison:** Exchange lightweight monthly statistics (nickname, vehicle model, monthly efficiency score, consumption, and km/day trend — zero GPS and zero trip log) directly between Home Assistant instances via shared **Webhook** (`POST`), **MQTT** topic, or JSON paste.
+
+<div align="center">
+  <img src="docs/media/community-local.png" alt="EV Cockpit Zero-Server Community: Share-Cards with 500 m Privacy Blur, Open EV Catalog Export, and P2P Friends Comparison" width="100%" />
+</div>
+
+---
+
+## Mobile & App Showcase
+
+<div align="center">
+  <img src="docs/showcase/feature-graphic/en/01-feature-graphic.png" alt="EV Cockpit Brand-Agnostic Feature Banner" width="76%" />
+  <br /><br />
+  <img src="docs/showcase/showcase-overview-en.png" alt="EV Cockpit 7-Slide App Showcase Overview" width="100%" />
+</div>
+
+---
+
+## Brand-Agnostic Capability Detection
+
+EV Cockpit works out of the box with **any Home Assistant integration** that exposes standard EV sensors. Only entities your car actually supports are enabled:
+
+| Vehicle Capability | Required Entity / Sensor | Enabled in EV Cockpit |
+| :--- | :--- | :--- |
+| **Battery & Range** | Battery SoC `%` (+ optional Range) | Sub-percent SoC, Range Map, Battery Cycles, Standby Drain |
+| **Trips & Consumption** | Odometer (+ optional Ignition & GPS) | Trip Log, Road Classes, 1–100 Efficiency Score, Elevation & Route Map |
+| **Charging Analytics** | Charging / Plug sensor (+ optional kW & Limit) | Live & Historical Charging Curves, Tapering ETA, Cost & ICE/CO₂ Stats |
+| **Climate & Camping** | Climate / Switch (+ optional Temp, Defrost, Seats) | Cabin Controls, Departure Timer, Frost Check, Camping Mode & Battery Guard |
+| **EVCC / Dynamic Tariffs** | Optional EVCC entities / HA price sensor | Solar Share Tracking, EVCC Mode Control, Time-Weighted Costs & Smart Charge |
+| **Live Notifications** | Home Assistant Companion App (`notify.mobile_app_*`) | Separate Live Updates for Charging and Climate/Camping + Power Alerts |
+| **Zero-Server Community Sync** | Local HA Webhook (`POST`) or MQTT integration | P2P Friends Leaderboard, Frontend PNG/SVG Share-Cards & Catalog JSON Export |
+
+---
 
 ## Installation
 
-1. Copy `custom_components/ev_cockpit` into `/config/custom_components/ev_cockpit` (or add the repository via HACS).
-2. Restart Home Assistant.
-3. Go to **Settings → Devices & Services → Add Integration**, search for **EV Cockpit**, and select your vehicle.
-4. Add the **EV Hero Card** to your dashboard (automatically registered — no manual `/www` resource needed) and select your vehicle.
+### Method 1: HACS (Recommended)
 
-## Importing Existing JSON Data
+One-click installation from HACS:
 
-If you previously stored trip or charging logs in JSON files (e.g., `www/ev_trips.json`), you can import them once under **Developer Tools → Actions**:
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mrtzjpg&repository=EV-Cockpit&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mrtzjpg&repository=EV-Cockpit&category=integration)
+
+Or add it manually in HACS:
+1. Open **HACS** → `⋮` (top right) → **Custom repositories**.
+2. Enter `https://github.com/mrtzjpg/EV-Cockpit` and select Category **Integration**.
+3. Search for **EV Cockpit**, click **Download**, and **restart Home Assistant**.
+
+### Method 2: Manual Installation
+
+1. Download the latest release from [GitHub Releases](https://github.com/mrtzjpg/EV-Cockpit/releases).
+2. Copy `custom_components/ev_cockpit` into your Home Assistant `/config/custom_components/ev_cockpit` directory.
+3. **Restart Home Assistant**.
+
+> **Note:** `ev-hero-card.js` is bundled with the integration and automatically registered at `/ev_cockpit/ev-hero-card.js` — no manual Lovelace resource entry is required.
+
+---
+
+## Quick Start
+
+1. Go to **Settings → Devices & Services → Add Integration → EV Cockpit**.
+2. Pick your vehicle device, confirm its net battery capacity and fallback electricity price, and review the auto-detected sensors.
+3. Open any dashboard → **Edit Dashboard → Add Card → EV Hero Card** and select your EV Cockpit vehicle.
+4. Fine-tune optional modules anytime via **Settings → Devices & Services → EV Cockpit → Configure**:
+   * **Map Keys & Hybrid Phone-GPS** (Bluetooth-gated Companion App tracking, OSRM / CARTO / HERE)
+   * **Home Electricity Tariff & EVCC Solar**
+   * **ICE Fuel & CO₂ Comparison**
+   * **ABRP Telemetry & Evening Frost Check**
+   * **Live Notifications & AC/DC Power Alerts**
+   * **Vehicle Efficiency Profile & Winter Tires**
+   * **Community & Friends (Zero-Server Sync)** (Nickname, P2P Webhook/MQTT endpoints, and publish cadence)
+
+---
+
+## Optional Free API Keys & Integrations
+
+EV Cockpit works out of the box with **zero API keys**. Optional free keys unlock enhanced map tiles, EV isolines, or live ABRP streaming:
+
+| Service | Benefit | Free Tier / Where to Get | Where to Configure |
+| :--- | :--- | :--- | :--- |
+| **CARTO Basemaps** | Crisp Light & Dark vector-styled map tiles | [carto.com](https://carto.com/) (free tier) | Configure → Map Keys & Hybrid GPS |
+| **HERE Platform** | Traffic- & elevation-aware EV range isolines | [platform.here.com](https://platform.here.com/) (built-in monthly cap) | Configure → Map Keys & Hybrid GPS |
+| **ABRP (Generic)** | Live telemetry streaming to A Better Routeplanner | ABRP → Settings → Live Data → Generic | Configure → ABRP & Weather Check |
+| **EVCC** | Solar share tracking & charging mode control | Existing EVCC integration in Home Assistant | Configure → Home Tariff & EVCC |
+
+---
+
+## Home Assistant Actions (Services)
+
+<details>
+<summary><strong>Click to expand available <code>ev_cockpit.*</code> actions</strong></summary>
+
+<br />
+
+Run any action under **Developer Tools → Actions**:
+
+| Action | Description |
+| :--- | :--- |
+| `ev_cockpit.import_json` | One-time import of existing trip or charging JSON files (e.g. `www/ev_trips.json`, `www/ev_charges.json`) into EV Cockpit's local storage. |
+| `ev_cockpit.recalculate_history` | Retroactively migrates stored trips & charges (Sub-SoC, consumption, profiles) and backfills missing trips from HA Recorder history (`days`, `force`). |
+| `ev_cockpit.refresh_trip_names` | Re-determines trip start/end names from GPS coordinates (`Start City → End City` or street addresses within the same city). |
+| `ev_cockpit.set_winter_tires_retroactive` | Retroactively tags trips in a date range (`since_date`, optional `until_date`) as winter/summer tires and recalculates all efficiency scores. |
+| `ev_cockpit.backfill_trip_weather` | Retroactively fetches historical hourly temperature, wind, and precipitation via Open-Meteo for stored trips and updates efficiency scores. |
+
+Example (importing existing JSON data):
 
 ```yaml
 action: ev_cockpit.import_json
@@ -34,3 +239,21 @@ data:
   trips_path: www/ev_trips.json
   charges_path: www/ev_charges.json
 ```
+
+</details>
+
+---
+
+## Privacy & Local-First Design
+
+* All trip logs, charging curves, subscriptions, and analytics are stored **locally** in Home Assistant's `.storage` folder.
+* External lookups (OSRM routing/map-matching, Open-Meteo weather, Nominatim reverse geocoding, optional CARTO / HERE / ABRP) are only used for their specific feature and can be toggled in the integration options.
+* No analytics, no tracking, no third-party cloud accounts required.
+
+---
+
+## License & Feedback
+
+Licensed under the [MIT License](LICENSE).
+
+Found a bug, want to request a vehicle profile for the built-in catalog, or have an idea for a new feature? Open an issue in the [Issue Tracker](https://github.com/mrtzjpg/EV-Cockpit/issues).

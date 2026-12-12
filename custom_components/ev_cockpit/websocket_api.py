@@ -1,6 +1,7 @@
 """WebSocket API connecting ev-hero-card.js with the EV Cockpit Python backend."""
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import voluptuous as vol
@@ -53,6 +54,10 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_rescan_sensors)
     websocket_api.async_register_command(hass, ws_set_winter_tires)
     websocket_api.async_register_command(hass, ws_backfill_weather)
+    websocket_api.async_register_command(hass, ws_export_catalog_profile)
+    websocket_api.async_register_command(hass, ws_sync_friends)
+    websocket_api.async_register_command(hass, ws_import_friend_packet)
+    websocket_api.async_register_command(hass, ws_delete_friend)
     domain_data["ws_registered"] = True
 
 
@@ -705,3 +710,98 @@ async def ws_backfill_weather(
             "trips": mgr.storage.trips,
         },
     )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/export_catalog_profile",
+        vol.Optional("entry_id", default=""): str,
+    }
+)
+@callback
+def ws_export_catalog_profile(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    connection.send_result(msg["id"], mgr.build_anonymized_catalog_profile())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/sync_friends",
+        vol.Optional("entry_id", default=""): str,
+    }
+)
+@websocket_api.async_response
+async def ws_sync_friends(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    res = await mgr.async_publish_friend_stats(force=True)
+    connection.send_result(
+        msg["id"],
+        {
+            **res,
+            "friends_sync": mgr._build_friends_sync_payload(),
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/import_friend_packet",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("packet"): vol.Any(dict, str),
+    }
+)
+@websocket_api.async_response
+async def ws_import_friend_packet(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    raw_pkt = msg.get("packet")
+    parsed: Any = raw_pkt
+    if isinstance(raw_pkt, str):
+        try:
+            parsed = json.loads(raw_pkt)
+        except Exception:
+            connection.send_error(msg["id"], "invalid_json", "Invalid JSON packet")
+            return
+    res = await mgr.async_import_friend_packet(parsed)
+    connection.send_result(msg["id"], res)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/delete_friend",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("sender_id"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_delete_friend(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    res = await mgr.async_delete_friend(str(msg.get("sender_id") or ""))
+    connection.send_result(msg["id"], res)

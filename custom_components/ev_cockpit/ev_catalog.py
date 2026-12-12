@@ -189,11 +189,12 @@ def get_profile(profile_id: str | None) -> dict[str, Any] | None:
 
 def get_catalog_select_options(lang: str = "de") -> list[dict[str, str]]:
     custom_lbl = {
-        "de": "⚙️ Benutzerdefiniert (eigene Werte)",
-        "en": "⚙️ Custom (manual specs)",
-        "fr": "⚙️ Personnalisé (valeurs manuelles)",
-        "es": "⚙️ Personalizado (valores manuales)",
-    }.get(lang, "⚙️ Custom (manual specs)")
+        "de": "Benutzerdefiniert (eigene Werte)",
+        "en": "Custom (manual specs)",
+        "fr": "Personnalisé (valeurs manuelles)",
+        "es": "Personalizado (valores manuales)",
+        "pt": "Personalizado (valores manuais)",
+    }.get(lang, "Custom (manual specs)")
     opts = [{"value": "custom", "label": custom_lbl}]
     for pid, p in sorted(EV_CATALOG.items(), key=lambda kv: kv[1]["label"].lower()):
         opts.append({"value": pid, "label": p["label"]})

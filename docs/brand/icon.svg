@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <radialGradient id="bg-glow" cx="50%" cy="42%" r="65%" fx="50%" fy="38%">
+      <stop offset="0%" stop-color="#113828" />
+      <stop offset="52%" stop-color="#071812" />
+      <stop offset="100%" stop-color="#030907" />
+    </radialGradient>
+    <linearGradient id="rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34e887" stop-opacity="0.42" />
+      <stop offset="50%" stop-color="#34e887" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#34e887" stop-opacity="0.28" />
+    </linearGradient>
+    <linearGradient id="arc-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="55%" stop-color="#34e887" />
+      <stop offset="100%" stop-color="#a7f3d0" />
+    </linearGradient>
+    <linearGradient id="bolt-grad" x1="35%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="48%" stop-color="#86efac" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="horizon-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34e887" stop-opacity="0" />
+      <stop offset="28%" stop-color="#34e887" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#86efac" stop-opacity="0.95" />
+      <stop offset="72%" stop-color="#34e887" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#34e887" stop-opacity="0" />
+    </linearGradient>
+    <filter id="mint-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="dot-glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded squircle base -->
+  <rect x="8" y="8" width="496" height="496" rx="116" fill="url(#bg-glow)" />
+  <rect x="10" y="10" width="492" height="492" rx="114" stroke="url(#rim-grad)" stroke-width="4" />
+
+  <!-- Subtle cockpit radar rings -->
+  <circle cx="256" cy="256" r="204" stroke="#34e887" stroke-opacity="0.07" stroke-width="2" />
+  <circle cx="256" cy="256" r="176" stroke="#34e887" stroke-opacity="0.06" stroke-width="1.5" stroke-dasharray="6 10" />
+
+  <!-- Gauge background track (250 deg arc around center 256,260 r=146) -->
+  <path
+    d="M 136.4 343.7 A 146 146 0 1 1 375.6 343.7"
+    stroke="#123426"
+    stroke-width="22"
+    stroke-linecap="round"
+  />
+
+  <!-- Gauge active telemetry arc -->
+  <path
+    d="M 136.4 343.7 A 146 146 0 1 1 397.0 222.2"
+    stroke="url(#arc-grad)"
+    stroke-width="22"
+    stroke-linecap="round"
+    filter="url(#mint-glow)"
+  />
+
+  <!-- Indicator node at arc head -->
+  <circle cx="397.0" cy="222.2" r="11" fill="#ecfdf5" filter="url(#dot-glow)" />
+  <circle cx="397.0" cy="222.2" r="5" fill="#34e887" />
+
+  <!-- Precision gauge bezel ticks (center 256,260, r1=114, r2=122) -->
+  <g stroke="#6ee7b7" stroke-opacity="0.38" stroke-width="3.5" stroke-linecap="round">
+    <line x1="162.6" y1="325.4" x2="156.1" y2="330.0" />
+    <line x1="142.0" y1="260.0" x2="134.0" y2="260.0" />
+    <line x1="162.6" y1="194.6" x2="156.1" y2="190.0" />
+    <line x1="217.0" y1="152.9" x2="214.3" y2="145.4" />
+    <line x1="256.0" y1="146.0" x2="256.0" y2="138.0" stroke-opacity="0.7" />
+    <line x1="295.0" y1="152.9" x2="297.7" y2="145.4" />
+    <line x1="349.4" y1="194.6" x2="355.9" y2="190.0" />
+    <line x1="370.0" y1="260.0" x2="378.0" y2="260.0" />
+    <line x1="349.4" y1="325.4" x2="355.9" y2="330.0" stroke-opacity="0.18" />
+  </g>
+
+  <!-- Central high-voltage EV emblem -->
+  <path
+    d="M 272 172 L 204 266 L 252 266 L 236 336 L 308 242 L 260 242 Z"
+    fill="url(#bolt-grad)"
+    filter="url(#mint-glow)"
+  />
+
+  <!-- Minimalist cockpit horizon / energy wave -->
+  <path
+    d="M 148 386 Q 256 356 364 386"
+    stroke="url(#horizon-grad)"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M 184 404 Q 256 386 328 404"
+    stroke="url(#horizon-grad)"
+    stroke-width="3"
+    stroke-opacity="0.5"
+    stroke-linecap="round"
+  />
+</svg>

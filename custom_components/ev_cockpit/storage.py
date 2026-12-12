@@ -1,7 +1,9 @@
 """Persistent JSON storage for EV Cockpit trips, charging sessions, and helper settings."""
 from __future__ import annotations
 
+import secrets
 from typing import Any
+import uuid
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
@@ -78,6 +80,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "tire_change_log": [],
     "weather_gps_cache": {},
     "weather_hist_cache": {},
+    "friend_sender_id": "",
+    "friend_webhook_id": "",
+    "friends": [],
+    "friend_last_sync_at": "",
 }
 
 
@@ -555,3 +561,63 @@ class EvCockpitStorage:
             await self.async_save()
             return True
         return False
+
+    def ensure_friend_identity(self) -> tuple[str, str, bool]:
+        """Ensure stable anonymous sender ID and incoming webhook ID exist for P2P friends sync."""
+        settings = self.data.setdefault("settings", dict(DEFAULT_SETTINGS))
+        dirty = False
+        sid = str(settings.get("friend_sender_id") or "").strip()
+        if not sid:
+            sid = uuid.uuid4().hex[:16]
+            settings["friend_sender_id"] = sid
+            dirty = True
+        wid = str(settings.get("friend_webhook_id") or "").strip()
+        if not wid:
+            wid = f"ev_cockpit_friend_{secrets.token_hex(12)}"
+            settings["friend_webhook_id"] = wid
+            dirty = True
+        if not isinstance(settings.get("friends"), list):
+            settings["friends"] = []
+            dirty = True
+        return sid, wid, dirty
+
+    def get_friends(self) -> list[dict[str, Any]]:
+        """Return persisted peer comparison packets."""
+        raw = self.settings.get("friends")
+        if not isinstance(raw, list):
+            return []
+        return [dict(item) for item in raw if isinstance(item, dict)]
+
+    async def async_upsert_friend(self, packet: dict[str, Any]) -> list[dict[str, Any]]:
+        """Insert or update a sanitized friend packet and persist."""
+        settings = self.data.setdefault("settings", dict(DEFAULT_SETTINGS))
+        sid = str(packet.get("sender_id") or "").strip()
+        if not sid:
+            return self.get_friends()
+        existing = [dict(x) for x in (settings.get("friends") or []) if isinstance(x, dict)]
+        filtered = [x for x in existing if str(x.get("sender_id") or "").strip() != sid]
+        filtered.append(dict(packet))
+        filtered.sort(
+            key=lambda x: (
+                int(x.get("month_score") if x.get("month_score") is not None else (x.get("score_30d") or 0)),
+                float(x.get("month_km") or 0.0),
+            ),
+            reverse=True,
+        )
+        settings["friends"] = filtered[:25]
+        await self.async_save()
+        return self.get_friends()
+
+    async def async_delete_friend(self, sender_id: str) -> bool:
+        """Delete a friend packet by sender_id and persist."""
+        settings = self.data.setdefault("settings", dict(DEFAULT_SETTINGS))
+        target = str(sender_id or "").strip()
+        if not target:
+            return False
+        existing = [dict(x) for x in (settings.get("friends") or []) if isinstance(x, dict)]
+        remaining = [x for x in existing if str(x.get("sender_id") or "").strip() != target]
+        if len(remaining) == len(existing):
+            return False
+        settings["friends"] = remaining
+        await self.async_save()
+        return True

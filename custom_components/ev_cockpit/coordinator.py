@@ -5,10 +5,13 @@ import asyncio
 import calendar
 from collections.abc import Callable
 from datetime import datetime, timedelta
+import json
 import logging
 import math
 import re
 from typing import Any
+
+import aiohttp
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
@@ -44,6 +47,7 @@ from .const import (
     CONF_DC_CORRIDOR_ALERT,
     CONF_DC_CORRIDOR_PCT,
     CONF_LIVE_CHARGE_NOTIFY,
+    CONF_LIVE_CLIMATE_NOTIFY,
     CONF_NOTIFICATION_URL,
     CONF_NOTIFY_SERVICE,
     CONF_SENSORS,
@@ -92,6 +96,13 @@ from .const import (
     CONF_HERE_MONTHLY_LIMIT,
     CONF_CARTO_API_KEY,
     CONF_WEATHER_ENTITY,
+    CONF_FRIENDS_ENABLED,
+    CONF_FRIEND_NICKNAME,
+    CONF_FRIEND_VEHICLE_LABEL,
+    CONF_FRIEND_SHARE_SECRET,
+    CONF_FRIEND_WEBHOOK_URLS,
+    CONF_FRIEND_MQTT_ENABLED,
+    CONF_FRIEND_MQTT_TOPIC,
     DEFAULT_ABRP_API_KEY,
     DEFAULT_ABRP_ENABLED,
     DEFAULT_ABRP_INTERVAL,
@@ -137,6 +148,9 @@ from .const import (
     DEFAULT_HERE_API_KEY,
     DEFAULT_HERE_MONTHLY_LIMIT,
     DEFAULT_CARTO_API_KEY,
+    DEFAULT_FRIENDS_ENABLED,
+    DEFAULT_FRIEND_MQTT_ENABLED,
+    DEFAULT_FRIEND_MQTT_TOPIC,
     HERE_ISOLINE_URL,
     DEFAULT_REF_MOTORWAY_KWH_100,
     DEFAULT_REF_RURAL_KWH_100,
@@ -156,6 +170,7 @@ from .const import (
     DEFAULT_DC_CORRIDOR_ALERT,
     DEFAULT_DC_CORRIDOR_PCT,
     DEFAULT_LIVE_CHARGE_NOTIFY,
+    DEFAULT_LIVE_CLIMATE_NOTIFY,
     DEFAULT_NOTIFICATION_URL,
     DOMAIN,
     FUEL_PRICES_EU_BOARD_URL,
@@ -198,7 +213,7 @@ from .const import (
     VERSION,
 )
 from .discovery import compute_capabilities, discover_evcc_loadpoint_entities
-from .ev_catalog import get_profile, suggest_profile_id
+from .ev_catalog import DEFAULT_DC_SHAPE, get_profile, suggest_profile_id
 from .storage import EvCockpitStorage
 
 _LOGGER = logging.getLogger(__name__)
@@ -313,6 +328,7 @@ class EvCockpitManager:
 
         # Optional Live Charging Notification & AC/DC Power Deviation Alerts
         self.live_charge_notify: bool = bool(merged.get(CONF_LIVE_CHARGE_NOTIFY, DEFAULT_LIVE_CHARGE_NOTIFY))
+        self.live_climate_notify: bool = bool(merged.get(CONF_LIVE_CLIMATE_NOTIFY, DEFAULT_LIVE_CLIMATE_NOTIFY))
         self.charge_complete_notify: bool = bool(merged.get(CONF_CHARGE_COMPLETE_NOTIFY, DEFAULT_CHARGE_COMPLETE_NOTIFY))
         self.charge_notify_target_soc: int = max(
             50,
@@ -465,6 +481,26 @@ class EvCockpitManager:
             ),
         )
 
+        # Optional zero-server P2P Friends Comparison (Webhook / MQTT)
+        self.friends_enabled: bool = bool(merged.get(CONF_FRIENDS_ENABLED, DEFAULT_FRIENDS_ENABLED))
+        self.friend_nickname: str = str(merged.get(CONF_FRIEND_NICKNAME) or "").strip()[:32]
+        self.friend_vehicle_label: str = str(merged.get(CONF_FRIEND_VEHICLE_LABEL) or "").strip()[:48]
+        self.friend_share_secret: str = str(merged.get(CONF_FRIEND_SHARE_SECRET) or "").strip()[:120]
+        raw_urls = str(merged.get(CONF_FRIEND_WEBHOOK_URLS) or "")
+        self.friend_webhook_urls: list[str] = [
+            u.strip()
+            for u in re.split(r"[\r\n,;]+", raw_urls)
+            if u.strip().lower().startswith(("http://", "https://"))
+        ][:20]
+        self.friend_mqtt_enabled: bool = bool(
+            merged.get(CONF_FRIEND_MQTT_ENABLED, DEFAULT_FRIEND_MQTT_ENABLED)
+        )
+        raw_mqtt_topic = str(merged.get(CONF_FRIEND_MQTT_TOPIC) or DEFAULT_FRIEND_MQTT_TOPIC).strip().strip("/")
+        self.friend_mqtt_topic: str = raw_mqtt_topic or DEFAULT_FRIEND_MQTT_TOPIC
+        self._friend_webhook_registered_id: str | None = None
+        self._friend_mqtt_unsub: Any = None
+        self._friend_last_push_ts: float = 0.0
+
         self.sensors: dict[str, str] = {k: v for k, v in raw_sensors.items() if isinstance(v, str) and v}
         self.capabilities: dict[str, bool] = compute_capabilities(self.sensors, hass=hass)
         self.capabilities["home_tariff"] = bool(self.home_tariff_entity)
@@ -476,6 +512,8 @@ class EvCockpitManager:
         short_id = entry.entry_id[:8].upper()
         self._action_preheat_yes = f"EV_COCKPIT_PREHEAT_YES_{short_id}"
         self._action_preheat_no = f"EV_COCKPIT_PREHEAT_NO_{short_id}"
+        self._action_stop_climate = f"EV_COCKPIT_STOP_CLIMATE_{short_id}"
+        self._action_stop_camp = f"EV_COCKPIT_STOP_CAMP_{short_id}"
 
         self.helper_entities: dict[str, str] = {}
         self._listeners: list[Callable[[], None]] = []
@@ -510,6 +548,9 @@ class EvCockpitManager:
         self._live_charge_notify_active: bool = False
         self._last_live_notify_ts: float = 0.0
         self._last_live_notify_sig: tuple[Any, ...] | None = None
+        self._live_climate_notify_active: bool = False
+        self._last_live_climate_notify_ts: float = 0.0
+        self._last_live_climate_notify_sig: tuple[Any, ...] | None = None
 
     @property
     def has_abrp_config(self) -> bool:
@@ -639,6 +680,9 @@ class EvCockpitManager:
         init_dirty = self._init_sub_soc()
         if self._init_sub_odo():
             init_dirty = True
+        _, _, friend_id_dirty = self.storage.ensure_friend_identity()
+        if friend_id_dirty:
+            init_dirty = True
         if init_dirty:
             await self.storage.async_save()
 
@@ -759,6 +803,10 @@ class EvCockpitManager:
 
         if self.capabilities.get("camping_mode") and self.storage.settings.get("camping_mode"):
             self._start_camping_loop()
+        if self.live_climate_notify and self.notify_service and (
+            self.storage.settings.get("camping_mode") or self.is_climate_active()
+        ):
+            self.hass.async_create_task(self._async_update_live_climate_notification(force=True))
 
         self._recompute_cost_ledger()
         if self.ice_comparison_enabled:
@@ -767,11 +815,18 @@ class EvCockpitManager:
             self._weather_backfill_task = self.hass.async_create_task(self._async_startup_weather_backfill())
         if self._needs_migration():
             self._migration_task = self.hass.async_create_task(self._async_startup_migration())
-        elif self._has_unnamed_trips() or any(
-            not c.get("locationManual") and self._is_placeholder_place(c.get("location"))
-            for c in self.storage.charges
+        elif (
+            int(self.storage.settings.get("trip_naming_version") or 0) < 2
+            or self._has_unnamed_trips()
+            or any(
+                not c.get("locationManual") and self._is_placeholder_place(c.get("location"))
+                for c in self.storage.charges
+            )
         ):
             self.schedule_trip_name_refresh(force=False)
+
+        if self.friends_enabled:
+            await self._async_setup_friends_sync()
 
     async def _async_restore_active_sessions(self) -> None:
         """Restore an active charging session or trip persisted prior to a restart/update."""
@@ -886,6 +941,7 @@ class EvCockpitManager:
             except Exception:
                 pass
         self._unsubs.clear()
+        await self._async_teardown_friends_sync()
         self._cancel_task(self._camping_task)
         self._cancel_task(self._migration_task)
         self._cancel_task(self._geo_task)
@@ -1239,7 +1295,7 @@ class EvCockpitManager:
         self.notify_listeners()
 
         lang_code = str(getattr(self.hass.config, "language", "en") or "en").lower().split("-")[0]
-        if lang_code not in ("de", "en", "fr", "es"):
+        if lang_code not in ("de", "en", "fr", "es", "pt"):
             lang_code = "en"
         t_unit = self.temperature_unit
         n_txt = {
@@ -1278,6 +1334,15 @@ class EvCockpitManager:
                 "msg": "¿Precalentar mañana desde las {pre} (salida {dep})? {temp} · Desempañador: {defrost}",
                 "yes": "Sí, activar para {dep}",
                 "no": "No, gracias",
+            },
+            "pt": {
+                "title": f"{self.vehicle_name} · Pré-climatização",
+                "temp": f"Temp. mín: {min_temp:.1f} {t_unit}" if min_temp is not None else "Dados meteorológicos indisponíveis",
+                "on": "SIM",
+                "off": "NÃO",
+                "msg": "Pré-aquecer amanhã a partir das {pre} (partida {dep})? {temp} · Desembaciador: {defrost}",
+                "yes": "Sim, ativar para {dep}",
+                "no": "Não, obrigado",
             },
         }[lang_code]
 
@@ -1320,6 +1385,16 @@ class EvCockpitManager:
             self.hass.async_create_task(self._apply_evening_prompt_response(True))
         elif action == self._action_preheat_no:
             self.hass.async_create_task(self._apply_evening_prompt_response(False))
+        elif action == self._action_stop_camp:
+            self.hass.async_create_task(self.async_set_camping_mode(False))
+        elif action == self._action_stop_climate:
+            self.hass.async_create_task(self._async_stop_climate_from_notify())
+
+    async def _async_stop_climate_from_notify(self) -> None:
+        clim_eid = self.sensors.get(SENSOR_CLIMATE, "")
+        if clim_eid:
+            await self._control_entity(clim_eid, False)
+        await self._async_clear_live_climate_notification()
 
     async def _apply_evening_prompt_response(self, activate: bool) -> None:
         if activate:
@@ -4124,6 +4199,7 @@ class EvCockpitManager:
             "de": "Zuhause",
             "fr": "Domicile",
             "es": "Casa",
+            "pt": "Casa",
         }.get(lang, "Home")
 
     def _is_coords_near_home(self, lat: float | None, lon: float | None) -> bool:
@@ -7246,17 +7322,41 @@ class EvCockpitManager:
         avg_cons_ref = self.compute_avg_consumption_kwh_per_100km(fallback=18.5)
         eff_price = self._get_effective_price_per_kwh()
 
-        # 1. Rolling 7 days vs previous 7 days (days 8..14 ago)
-        d7_start = (today_date - timedelta(days=6)).strftime("%Y-%m-%d")
-        prev7_start = (today_date - timedelta(days=13)).strftime("%Y-%m-%d")
-        prev7_end = (today_date - timedelta(days=7)).strftime("%Y-%m-%d")
-        p7 = self._compute_period_efficiency_score(None, start_date=d7_start, end_date=today_iso, elapsed_days=7.0)
-        p7_prev = self._compute_period_efficiency_score(None, start_date=prev7_start, end_date=prev7_end, elapsed_days=7.0)
-        p7["comparison"] = self._build_period_comparison(
-            p7, p7_prev,
-            prev_label_de="Vorwoche", prev_label_en="prev. week",
-            avg_cons_ref=avg_cons_ref, price_per_kwh=eff_price,
-        )
+        # 1. Navigable 7-day rolling windows (offset 0 = last 7 days, 1 = prev 7 days, ..., up to 52 weeks)
+        total_weeks_avail = max(1, min(52, int((today_date - first_trip_date).days // 7) + 1))
+        raw_weeks: list[dict[str, Any]] = []
+        for w_idx in range(total_weeks_avail + 1):
+            w_end_d = today_date - timedelta(days=w_idx * 7)
+            w_start_d = w_end_d - timedelta(days=6)
+            w_start_iso = w_start_d.strftime("%Y-%m-%d")
+            w_end_iso = w_end_d.strftime("%Y-%m-%d")
+            eff_w_start = max(w_start_d, first_trip_date) if w_start_d < first_trip_date <= w_end_d else w_start_d
+            w_days = max(1.0, float((w_end_d - eff_w_start).days + 1)) if w_end_d >= first_trip_date else 7.0
+            wp = self._compute_period_efficiency_score(
+                None,
+                start_date=w_start_iso,
+                end_date=w_end_iso,
+                elapsed_days=w_days,
+            )
+            wp["offset"] = w_idx
+            wp["start_date"] = w_start_iso
+            wp["end_date"] = w_end_iso
+            raw_weeks.append(wp)
+
+        weeks_7d: list[dict[str, Any]] = []
+        for w_idx in range(total_weeks_avail):
+            cur_wp = raw_weeks[w_idx]
+            prev_wp = raw_weeks[w_idx + 1] if (w_idx + 1) < len(raw_weeks) else None
+            if prev_wp and prev_wp.get("total_trips", 0) > 0:
+                cur_wp["comparison"] = self._build_period_comparison(
+                    cur_wp, prev_wp,
+                    prev_label_de="Vorwoche", prev_label_en="prev. week",
+                    avg_cons_ref=avg_cons_ref, price_per_kwh=eff_price,
+                )
+            else:
+                cur_wp["comparison"] = None
+            weeks_7d.append(cur_wp)
+        p7 = weeks_7d[0]
 
         # 2. Rolling 30 days & All-Time (All-Time shows recent 30d vs All-Time trend)
         eff_30d_days = min(30.0, all_days)
@@ -7346,6 +7446,7 @@ class EvCockpitManager:
             "score_30d": p30["score"],
             "score_all": p_all["score"],
             "period_7d": p7,
+            "weeks_7d": weeks_7d,
             "period_30d": p30,
             "period_all": p_all,
             "by_month": by_month,
@@ -7672,9 +7773,16 @@ class EvCockpitManager:
                 self._start_climate_session()
             else:
                 self._update_active_climate_flags()
-        elif self._active_climate is not None:
-            self._cancel_task(self._climate_close_task)
-            self._climate_close_task = self.hass.async_create_task(self._delayed_finish_climate(45))
+            if self.live_climate_notify and self.notify_service:
+                self.hass.async_create_task(
+                    self._async_update_live_climate_notification(force=not self._live_climate_notify_active)
+                )
+        else:
+            if self._active_climate is not None:
+                self._cancel_task(self._climate_close_task)
+                self._climate_close_task = self.hass.async_create_task(self._delayed_finish_climate(45))
+            if not self.storage.settings.get("camping_mode") and self._live_climate_notify_active:
+                self.hass.async_create_task(self._async_clear_live_climate_notification())
 
     def _start_climate_session(self) -> None:
         # Avoid starting stationary preconditioning tracking if a trip is already moving
@@ -7824,6 +7932,8 @@ class EvCockpitManager:
                 float(self._active_standby.get("climate_kwh") or 0.0) + float(record.get("kwh") or 0.0), 2
             )
         await self.storage.async_add_climate_session(record)
+        if not self.storage.settings.get("camping_mode") and self._live_climate_notify_active:
+            await self._async_clear_live_climate_notification()
         self.notify_listeners()
 
     def _build_climate_stats_payload(self) -> dict[str, Any]:
@@ -9919,6 +10029,8 @@ class EvCockpitManager:
         await self._try_auto_merge_with_previous_trip(record)
         await self.async_recompute_cost_ledger()
         self.schedule_trip_name_refresh(force=False)
+        if self.friends_enabled:
+            self.hass.async_create_task(self.async_publish_friend_stats(force=False))
         if not self.is_ignition_on() and not self.is_charging():
             self._start_standby_session()
 
@@ -11140,14 +11252,13 @@ class EvCockpitManager:
     def _has_unnamed_trips(self) -> bool:
         for t in self.storage.trips:
             trk = t.get("track")
-            if not isinstance(trk, list) or len(trk) < 2:
-                continue
-            if self._is_placeholder_place(t.get("from")) or self._is_placeholder_place(t.get("to")):
-                return True
+            if isinstance(trk, list) and len(trk) >= 2 and not t.get("nameManual"):
+                if not t.get("geoNamedV2") or self._is_placeholder_place(t.get("from")) or self._is_placeholder_place(t.get("to")):
+                    return True
             for leg in (t.get("legs") or []):
                 ltrk = leg.get("track") if isinstance(leg, dict) else None
-                if isinstance(ltrk, list) and len(ltrk) >= 2:
-                    if self._is_placeholder_place(leg.get("from")) or self._is_placeholder_place(leg.get("to")):
+                if isinstance(ltrk, list) and len(ltrk) >= 2 and not leg.get("nameManual"):
+                    if not leg.get("geoNamedV2") or self._is_placeholder_place(leg.get("from")) or self._is_placeholder_place(leg.get("to")):
                         return True
         return False
 
@@ -11162,7 +11273,7 @@ class EvCockpitManager:
         cache = self._get_geo_cache()
         key = self._geo_cache_key(lat, lon)
         cached = cache.get(key)
-        if isinstance(cached, dict) and (cached.get("city") or cached.get("address")):
+        if isinstance(cached, dict) and "district" in cached and (cached.get("city") or cached.get("address")):
             return cached
 
         lang = str(getattr(self.hass.config, "language", "de") or "de").split("-")[0].lower()
@@ -11194,9 +11305,18 @@ class EvCockpitManager:
             or addr.get("village")
             or addr.get("municipality")
             or addr.get("hamlet")
+            or addr.get("county")
             or addr.get("city_district")
             or addr.get("suburb")
-            or addr.get("county")
+            or ""
+        ).strip()
+
+        district = str(
+            addr.get("suburb")
+            or addr.get("city_district")
+            or addr.get("quarter")
+            or addr.get("borough")
+            or addr.get("neighbourhood")
             or ""
         ).strip()
 
@@ -11216,9 +11336,9 @@ class EvCockpitManager:
             or ""
         ).strip()
         house = str(addr.get("house_number") or "").strip()
-        address_full = f"{street} {house}".strip() if street else city
+        address_full = f"{street} {house}".strip() if street else (district or city)
 
-        res = {"city": city, "address": address_full}
+        res = {"city": city, "district": district, "address": address_full}
         if city or address_full:
             cache[key] = res
             if len(cache) > 600:
@@ -11234,13 +11354,25 @@ class EvCockpitManager:
     ) -> tuple[str, str]:
         s_city = str((s_geo or {}).get("city") or "").strip()
         e_city = str((e_geo or {}).get("city") or "").strip()
+        s_dist = str((s_geo or {}).get("district") or "").strip()
+        e_dist = str((e_geo or {}).get("district") or "").strip()
         s_addr = str((s_geo or {}).get("address") or "").strip()
         e_addr = str((e_geo or {}).get("address") or "").strip()
 
+        def _city_or_district(city: str, dist: str, addr: str) -> str:
+            if city and dist:
+                cl, dl = city.lower(), dist.lower()
+                if cl == dl:
+                    return city
+                if cl in dl:
+                    return dist
+                return f"{city}-{dist}"
+            return city or dist or addr
+
         same_city = bool(s_city and e_city and s_city.lower() == e_city.lower())
         if same_city:
-            return (s_addr or s_city, e_addr or e_city)
-        return (s_city or s_addr, e_city or e_addr)
+            return (s_addr or s_dist or s_city, e_addr or e_dist or e_city)
+        return (_city_or_district(s_city, s_dist, s_addr), _city_or_district(e_city, e_dist, e_addr))
 
     def _apply_geo_to_trip_dict(
         self,
@@ -11263,16 +11395,22 @@ class EvCockpitManager:
                 if s_lat is not None and s_lon is not None and e_lat is not None and e_lon is not None:
                     s_geo = cache.get(self._geo_cache_key(s_lat, s_lon))
                     e_geo = cache.get(self._geo_cache_key(e_lat, e_lon))
-                    if s_geo or e_geo:
+                    s_ok = isinstance(s_geo, dict) and "district" in s_geo
+                    e_ok = isinstance(e_geo, dict) and "district" in e_geo
+                    if s_ok and e_ok:
                         new_from, new_to = self._format_trip_pair_names(s_geo, e_geo)
-                        if new_from and (force or self._is_placeholder_place(trip.get("from"))):
+                        can_update = force or not trip.get("geoNamedV2")
+                        if new_from and (can_update or self._is_placeholder_place(trip.get("from"))):
                             if trip.get("from") != new_from:
                                 trip["from"] = new_from
                                 changed = True
-                        if new_to and (force or self._is_placeholder_place(trip.get("to"))):
+                        if new_to and (can_update or self._is_placeholder_place(trip.get("to"))):
                             if trip.get("to") != new_to:
                                 trip["to"] = new_to
                                 changed = True
+                        if not trip.get("geoNamedV2"):
+                            trip["geoNamedV2"] = True
+                            changed = True
 
         # Also update legs of consolidated long-distance trips
         if isinstance(trip.get("legs"), list):
@@ -11340,13 +11478,18 @@ class EvCockpitManager:
                 if k in seen_keys:
                     return
                 c_hit = cache.get(k)
-                if isinstance(c_hit, dict) and (c_hit.get("city") or c_hit.get("address")):
+                if isinstance(c_hit, dict) and "district" in c_hit and (c_hit.get("city") or c_hit.get("address")):
                     return
                 seen_keys.add(k)
                 needed_coords.append((la, lo))
 
             def _scan_trip(tr: dict[str, Any]) -> None:
-                needs_this = force or self._is_placeholder_place(tr.get("from")) or self._is_placeholder_place(tr.get("to"))
+                needs_this = (not tr.get("nameManual")) and (
+                    force
+                    or not tr.get("geoNamedV2")
+                    or self._is_placeholder_place(tr.get("from"))
+                    or self._is_placeholder_place(tr.get("to"))
+                )
                 trk = tr.get("track") if isinstance(tr.get("track"), list) else []
                 if needs_this and len(trk) >= 2:
                     if isinstance(trk[0], (list, tuple)) and len(trk[0]) >= 2:
@@ -11387,7 +11530,10 @@ class EvCockpitManager:
                 if idx < len(needed_coords) - 1:
                     await asyncio.sleep(1.05)
 
-            if dirty_since_save > 0 or fetched > 0:
+            dirty_naming_ver = int(self.storage.settings.get("trip_naming_version") or 0) < 2
+            if dirty_naming_ver:
+                self.storage.settings["trip_naming_version"] = 2
+            if dirty_since_save > 0 or fetched > 0 or dirty_naming_ver:
                 await self.storage.async_save()
             self.notify_listeners()
             _LOGGER.info(
@@ -11432,7 +11578,7 @@ class EvCockpitManager:
     # ------------------------------------------------------------------
     def _lang_code(self) -> str:
         code = str(getattr(self.hass.config, "language", "en") or "en").lower().split("-")[0]
-        return code if code in ("de", "en", "fr", "es") else "en"
+        return code if code in ("de", "en", "fr", "es", "pt") else "en"
 
     @staticmethod
     def _format_duration_i18n(minutes: float, lang: str = "de") -> str:
@@ -11698,8 +11844,8 @@ class EvCockpitManager:
             return
 
         lang = self._lang_code()
-        kw_str = f"{eff_kw:.1f}".replace(".", ",") if lang in ("de", "fr", "es") else f"{eff_kw:.1f}"
-        kwh_str = f"{added_kwh:.1f}".replace(".", ",") if lang in ("de", "fr", "es") else f"{added_kwh:.1f}"
+        kw_str = f"{eff_kw:.1f}".replace(".", ",") if lang in ("de", "fr", "es", "pt") else f"{eff_kw:.1f}"
+        kwh_str = f"{added_kwh:.1f}".replace(".", ",") if lang in ("de", "fr", "es", "pt") else f"{added_kwh:.1f}"
 
         eta_part = ""
         eta_ts: int | None = None
@@ -11714,6 +11860,7 @@ class EvCockpitManager:
                     "en": f"Full (100%) at {eta_hhmm} (full in {dur_str})",
                     "fr": f"Plein (100 %) à {eta_hhmm} (dans {dur_str})",
                     "es": f"Lleno (100 %) a las {eta_hhmm} (en {dur_str})",
+                    "pt": f"Cheio (100 %) às {eta_hhmm} (em {dur_str})",
                 }[lang]
             else:
                 eta_part = {
@@ -11721,6 +11868,7 @@ class EvCockpitManager:
                     "en": f"{target_soc}% at {eta_hhmm} ({dur_str} left)",
                     "fr": f"{target_soc} % à {eta_hhmm} (reste {dur_str})",
                     "es": f"{target_soc} % a las {eta_hhmm} (quedan {dur_str})",
+                    "pt": f"{target_soc} % às {eta_hhmm} (faltam {dur_str})",
                 }[lang]
         elif soc_int >= 100:
             eta_part = {
@@ -11728,6 +11876,7 @@ class EvCockpitManager:
                 "en": "Fully charged (100%)",
                 "fr": "Charge complète (100 %)",
                 "es": "Carga completa (100 %)",
+                "pt": "Carga completa (100 %)",
             }[lang]
 
         title = {
@@ -11735,6 +11884,7 @@ class EvCockpitManager:
             "en": f"{self.vehicle_name} · Charging ({ctype} {kw_str} kW)" if eff_kw > 0.5 else f"{self.vehicle_name} · Charging ({ctype})",
             "fr": f"{self.vehicle_name} · En charge ({ctype} {kw_str} kW)" if eff_kw > 0.5 else f"{self.vehicle_name} · En charge ({ctype})",
             "es": f"{self.vehicle_name} · Cargando ({ctype} {kw_str} kW)" if eff_kw > 0.5 else f"{self.vehicle_name} · Cargando ({ctype})",
+            "pt": f"{self.vehicle_name} · A carregar ({ctype} {kw_str} kW)" if eff_kw > 0.5 else f"{self.vehicle_name} · A carregar ({ctype})",
         }[lang]
 
         parts = [f"{soc_int} %"]
@@ -11774,6 +11924,185 @@ class EvCockpitManager:
             self._last_live_notify_ts = now_ts
             self._last_live_notify_sig = sig
 
+    def _get_climate_temps_for_notify(self) -> tuple[float | None, float | None]:
+        """Return (target_temp, current_cabin_temp) in the user display unit."""
+        target_temp = self.get_sensor_float(SENSOR_CLIMATE_TEMP)
+        cabin_temp: float | None = None
+        clim_eid = self.sensors.get(SENSOR_CLIMATE, "")
+        if clim_eid:
+            st = self.hass.states.get(clim_eid)
+            if st:
+                if target_temp is None:
+                    target_temp = _safe_float(st.attributes.get("temperature"))
+                cabin_temp = _safe_float(st.attributes.get("current_temperature"))
+        return target_temp, cabin_temp
+
+    async def _async_clear_live_climate_notification(self) -> None:
+        if not self.notify_service:
+            self._live_climate_notify_active = False
+            self._last_live_climate_notify_sig = None
+            return
+        if not self._live_climate_notify_active:
+            return
+        tag = f"ev_cockpit_live_climate_{self.entry.entry_id[:8]}"
+        await self._async_send_notify("", "clear_notification", {"tag": tag})
+        self._live_climate_notify_active = False
+        self._last_live_climate_notify_sig = None
+
+    async def _async_update_live_climate_notification(self, force: bool = False) -> None:
+        """Send or silently update the live Climate / Camping Mode notification on the Companion App."""
+        if not self.live_climate_notify or not self.notify_service:
+            return
+        camp_on = bool(self.capabilities.get("camping_mode") and self.storage.settings.get("camping_mode"))
+        clim_on = self.is_climate_active()
+        if not camp_on and not clim_on:
+            if self._live_climate_notify_active:
+                await self._async_clear_live_climate_notification()
+            return
+
+        now = dt_util.now()
+        now_ts = now.timestamp()
+        lang = self._lang_code()
+        t_unit = "°F" if self.is_fahrenheit else "°C"
+        fmt_t = lambda v: (f"{v:.0f}" if self.is_fahrenheit else (f"{v:.1f}".replace(".", ",") if lang in ("de", "fr", "es", "pt") else f"{v:.1f}")) + f" {t_unit}"
+        fmt_d = lambda v: f"{v:.1f}".replace(".", ",") if lang in ("de", "fr", "es", "pt") else f"{v:.1f}"
+        target_temp, cabin_temp = self._get_climate_temps_for_notify()
+        soc = self.get_sensor_float(SENSOR_SOC)
+        soc_int = int(round(soc)) if soc is not None else None
+
+        tag = f"ev_cockpit_live_climate_{self.entry.entry_id[:8]}"
+        is_first = not self._live_climate_notify_active
+        stop_lbl = {"de": "Stoppen", "en": "Stop", "fr": "Arrêter", "es": "Detener", "pt": "Parar"}[lang]
+
+        if camp_on:
+            min_soc = max(5, min(80, int(round(float(self.storage.settings.get("camping_min_soc", 20))))))
+            interval_min = max(5, int(self.storage.settings.get("camping_interval", 15)))
+            sig = ("camp", soc_int, min_soc, interval_min, round(target_temp, 1) if target_temp is not None else None)
+            if (
+                not force
+                and self._live_climate_notify_active
+                and self._last_live_climate_notify_sig == sig
+                and (now_ts - self._last_live_climate_notify_ts) < 180.0
+            ):
+                return
+
+            t_suffix = f" ({fmt_t(target_temp)})" if target_temp is not None else ""
+            title = {
+                "de": f"{self.vehicle_name} · Camping-Modus aktiv{t_suffix}",
+                "en": f"{self.vehicle_name} · Camping Mode Active{t_suffix}",
+                "fr": f"{self.vehicle_name} · Mode Camping actif{t_suffix}",
+                "es": f"{self.vehicle_name} · Modo Camping activo{t_suffix}",
+                "pt": f"{self.vehicle_name} · Modo Camping ativo{t_suffix}",
+            }[lang]
+            parts: list[str] = []
+            if soc_int is not None:
+                parts.append({"de": f"{soc_int} % Akku", "en": f"{soc_int}% battery", "fr": f"{soc_int} % batterie", "es": f"{soc_int} % batería", "pt": f"{soc_int} % bateria"}[lang])
+            parts.append({
+                "de": f"Neustart alle {interval_min} Min · Schutz < {min_soc} %",
+                "en": f"Restart every {interval_min} min · Guard < {min_soc}%",
+                "fr": f"Relance toutes les {interval_min} min · Seuil < {min_soc} %",
+                "es": f"Reinicio cada {interval_min} min · Límite < {min_soc} %",
+                "pt": f"Reinício a cada {interval_min} min · Proteção < {min_soc} %",
+            }[lang])
+            message = " · ".join(parts)
+            notify_data: dict[str, Any] = {
+                "tag": tag,
+                "live_update": True,
+                "sticky": True,
+                "persistent": True,
+                "alert_once": True,
+                "importance": "default" if is_first else "low",
+                "notification_icon": "mdi:tent",
+                "channel": "ev_cockpit_live_climate",
+                "actions": [{"action": self._action_stop_camp, "title": stop_lbl}],
+            }
+            if soc_int is not None:
+                notify_data["progress"] = max(0, min(100, soc_int))
+                notify_data["progress_max"] = 100
+                notify_data["critical_text"] = f"{soc_int}%"
+                notify_data["progress_points"] = [{"position": min_soc, "color": "#f59e0b"}]
+            if self.notification_url:
+                notify_data["url"] = self.notification_url
+                notify_data["clickAction"] = self.notification_url
+        else:
+            sess = self._active_climate
+            start_ts = float(sess.get("start_ts") or now_ts) if sess else now_ts
+            dur_min = max(0, int(round((now_ts - start_ts) / 60.0)))
+            grid_powered = bool(self.is_charging() or (sess and sess.get("was_charging")))
+            est_kwh = 0.0
+            if not grid_powered and sess:
+                s0 = _safe_float(sess.get("start_soc"))
+                if s0 is not None and soc is not None and s0 > soc:
+                    est_kwh = round(((s0 - soc) / 100.0) * self.battery_capacity_kwh, 1)
+                elif dur_min >= 1:
+                    est_kwh = round((dur_min / 60.0) * 3.0, 1)
+            defrost_on = self._is_comfort_entity_active(SENSOR_DEFROST_FRONT) or self._is_comfort_entity_active(SENSOR_DEFROST_REAR)
+            seats_on = self._is_comfort_entity_active(SENSOR_SEAT_LEFT) or self._is_comfort_entity_active(SENSOR_SEAT_RIGHT)
+            sig = (
+                "climate",
+                round(target_temp, 1) if target_temp is not None else None,
+                int(round(cabin_temp)) if cabin_temp is not None else None,
+                int(dur_min // 2),
+                grid_powered,
+                defrost_on,
+                seats_on,
+            )
+            if (
+                not force
+                and self._live_climate_notify_active
+                and self._last_live_climate_notify_sig == sig
+                and (now_ts - self._last_live_climate_notify_ts) < 180.0
+            ):
+                return
+
+            title = {
+                "de": f"{self.vehicle_name} · Vorklimatisierung läuft",
+                "en": f"{self.vehicle_name} · Climate Preconditioning",
+                "fr": f"{self.vehicle_name} · Préconditionnement actif",
+                "es": f"{self.vehicle_name} · Climatización activa",
+                "pt": f"{self.vehicle_name} · Pré-climatização ativa",
+            }[lang]
+            parts = []
+            if target_temp is not None:
+                parts.append({"de": f"Ziel {fmt_t(target_temp)}", "en": f"Target {fmt_t(target_temp)}", "fr": f"Cible {fmt_t(target_temp)}", "es": f"Objetivo {fmt_t(target_temp)}", "pt": f"Alvo {fmt_t(target_temp)}"}[lang])
+            if cabin_temp is not None:
+                parts.append({"de": f"Innen {fmt_t(cabin_temp)}", "en": f"Cabin {fmt_t(cabin_temp)}", "fr": f"Habitacle {fmt_t(cabin_temp)}", "es": f"Interior {fmt_t(cabin_temp)}", "pt": f"Interior {fmt_t(cabin_temp)}"}[lang])
+            if grid_powered:
+                parts.append({"de": "Am Stromkabel", "en": "On wallbox/grid", "fr": "Sur secteur", "es": "Con cable", "pt": "Na wallbox/rede"}[lang])
+            elif est_kwh >= 0.1:
+                parts.append(f"−{fmt_d(est_kwh)} kWh")
+            if defrost_on:
+                parts.append({"de": "Scheibenheizung", "en": "Defrost", "fr": "Dégivrage", "es": "Desempañador", "pt": "Desembaciador"}[lang])
+            if seats_on:
+                parts.append({"de": "Sitzheizung", "en": "Seat heating", "fr": "Sièges chauffants", "es": "Asientos", "pt": "Bancos"}[lang])
+            if not parts:
+                parts.append({"de": "Aktiv", "en": "Active", "fr": "Actif", "es": "Activo", "pt": "Ativo"}[lang])
+            message = " · ".join(parts)
+            notify_data = {
+                "tag": tag,
+                "live_update": True,
+                "sticky": True,
+                "persistent": True,
+                "alert_once": True,
+                "importance": "default" if is_first else "low",
+                "notification_icon": "mdi:fan",
+                "channel": "ev_cockpit_live_climate",
+                "chronometer": True,
+                "when": int(start_ts),
+                "when_relative": True,
+                "actions": [{"action": self._action_stop_climate, "title": stop_lbl}],
+            }
+            if target_temp is not None:
+                notify_data["critical_text"] = fmt_t(target_temp)
+            if self.notification_url:
+                notify_data["url"] = self.notification_url
+                notify_data["clickAction"] = self.notification_url
+
+        if await self._async_send_notify(title, message, notify_data):
+            self._live_climate_notify_active = True
+            self._last_live_climate_notify_ts = now_ts
+            self._last_live_climate_notify_sig = sig
+
     def _build_power_alert_eta_suffix(
         self,
         now: datetime,
@@ -11801,12 +12130,14 @@ class EvCockpitManager:
                 "en": f"Full (100%) now at {eta_hhmm} (full in {dur_str}{delay_part})",
                 "fr": f"Plein (100 %) maintenant à {eta_hhmm} (dans {dur_str}{delay_part})",
                 "es": f"Lleno (100 %) ahora a las {eta_hhmm} (en {dur_str}{delay_part})",
+                "pt": f"Cheio (100 %) agora às {eta_hhmm} (em {dur_str}{delay_part})",
             }[lang]
         return {
             "de": f"{target_soc} % jetzt um {eta_hhmm} Uhr (noch {dur_str}{delay_part})",
             "en": f"{target_soc}% now at {eta_hhmm} ({dur_str} left{delay_part})",
             "fr": f"{target_soc} % maintenant à {eta_hhmm} (reste {dur_str}{delay_part})",
             "es": f"{target_soc} % ahora a las {eta_hhmm} (quedan {dur_str}{delay_part})",
+            "pt": f"{target_soc} % agora às {eta_hhmm} (faltam {dur_str}{delay_part})",
         }[lang]
 
     async def _async_send_charge_alert(self, title: str, message: str, high_priority: bool = True) -> None:
@@ -11866,7 +12197,7 @@ class EvCockpitManager:
 
         def _fmt_kw(val: float, dec: int = 1) -> str:
             s = f"{val:.{dec}f}"
-            return s.replace(".", ",") if lang in ("de", "fr", "es") else s
+            return s.replace(".", ",") if lang in ("de", "fr", "es", "pt") else s
 
         # --- 1. AC Load-Sharing / Power Drop Alert ---
         if not is_dc and self.ac_power_drop_alert:
@@ -11915,16 +12246,18 @@ class EvCockpitManager:
                         drop_pct = int(round(drop_frac * 100.0))
                         eta_txt = self._build_power_alert_eta_suffix(now_dt, soc, eff_kw, baseline, False, lang)
                         title = {
-                            "de": f"⚠️ {self.vehicle_name} · AC-Ladeleistung gefallen",
-                            "en": f"⚠️ {self.vehicle_name} · AC Charging Power Dropped",
-                            "fr": f"⚠️ {self.vehicle_name} · Puissance AC en baisse",
-                            "es": f"⚠️ {self.vehicle_name} · Potencia AC reducida",
+                            "de": f"{self.vehicle_name} · AC-Ladeleistung gefallen",
+                            "en": f"{self.vehicle_name} · AC Charging Power Dropped",
+                            "fr": f"{self.vehicle_name} · Puissance AC en baisse",
+                            "es": f"{self.vehicle_name} · Potencia AC reducida",
+                            "pt": f"{self.vehicle_name} · Potência AC reduzida",
                         }[lang]
                         body = {
                             "de": f"{_fmt_kw(eff_kw)} kW statt {_fmt_kw(baseline)} kW (−{drop_pct} %) bei {round(soc)} %",
                             "en": f"{_fmt_kw(eff_kw)} kW instead of {_fmt_kw(baseline)} kW (−{drop_pct}%) at {round(soc)}%",
                             "fr": f"{_fmt_kw(eff_kw)} kW au lieu de {_fmt_kw(baseline)} kW (−{drop_pct} %) à {round(soc)} %",
                             "es": f"{_fmt_kw(eff_kw)} kW en vez de {_fmt_kw(baseline)} kW (−{drop_pct} %) al {round(soc)} %",
+                            "pt": f"{_fmt_kw(eff_kw)} kW em vez de {_fmt_kw(baseline)} kW (−{drop_pct} %) a {round(soc)} %",
                         }[lang]
                         msg = f"{body} · {eta_txt}" if eta_txt else body
                         self.hass.async_create_task(self._async_send_charge_alert(title, msg, high_priority=True))
@@ -11938,16 +12271,18 @@ class EvCockpitManager:
                         now_dt, soc, eff_kw, float(sess.get("ac_alert_kw") or eff_kw), False, lang
                     )
                     title = {
-                        "de": f"✅ {self.vehicle_name} · AC-Ladeleistung wieder normal",
-                        "en": f"✅ {self.vehicle_name} · AC Charging Power Restored",
-                        "fr": f"✅ {self.vehicle_name} · Puissance AC rétablie",
-                        "es": f"✅ {self.vehicle_name} · Potencia AC restablecida",
+                        "de": f"{self.vehicle_name} · AC-Ladeleistung wieder normal",
+                        "en": f"{self.vehicle_name} · AC Charging Power Restored",
+                        "fr": f"{self.vehicle_name} · Puissance AC rétablie",
+                        "es": f"{self.vehicle_name} · Potencia AC restablecida",
+                        "pt": f"{self.vehicle_name} · Potência AC restabelecida",
                     }[lang]
                     body = {
                         "de": f"Wieder {_fmt_kw(eff_kw)} kW bei {round(soc)} %",
                         "en": f"Back to {_fmt_kw(eff_kw)} kW at {round(soc)}%",
                         "fr": f"Retour à {_fmt_kw(eff_kw)} kW à {round(soc)} %",
                         "es": f"De nuevo {_fmt_kw(eff_kw)} kW al {round(soc)} %",
+                        "pt": f"Novamente {_fmt_kw(eff_kw)} kW a {round(soc)} %",
                     }[lang]
                     msg = f"{body} · {eta_txt}" if eta_txt else body
                     self.hass.async_create_task(self._async_send_charge_alert(title, msg, high_priority=False))
@@ -11993,16 +12328,18 @@ class EvCockpitManager:
                         drop_pct = max(1, int(round(((ref_kw - eff_kw) / ref_kw) * 100.0)))
                         eta_txt = self._build_power_alert_eta_suffix(now_dt, soc, eff_kw, ref_kw, True, lang)
                         title = {
-                            "de": f"⚠️ {self.vehicle_name} · DC-Ladekurve unter Erwartung",
-                            "en": f"⚠️ {self.vehicle_name} · DC Power Below Curve",
-                            "fr": f"⚠️ {self.vehicle_name} · Puissance DC sous la courbe",
-                            "es": f"⚠️ {self.vehicle_name} · Potencia DC bajo la curva",
+                            "de": f"{self.vehicle_name} · DC-Ladekurve unter Erwartung",
+                            "en": f"{self.vehicle_name} · DC Power Below Curve",
+                            "fr": f"{self.vehicle_name} · Puissance DC sous la courbe",
+                            "es": f"{self.vehicle_name} · Potencia DC bajo la curva",
+                            "pt": f"{self.vehicle_name} · Potência DC abaixo da curva",
                         }[lang]
                         body = {
                             "de": f"{_fmt_kw(eff_kw, 0)} kW statt ~{_fmt_kw(ref_kw, 0)} kW (−{drop_pct} %) bei {round(soc)} %",
                             "en": f"{_fmt_kw(eff_kw, 0)} kW instead of ~{_fmt_kw(ref_kw, 0)} kW (−{drop_pct}%) at {round(soc)}%",
                             "fr": f"{_fmt_kw(eff_kw, 0)} kW au lieu de ~{_fmt_kw(ref_kw, 0)} kW (−{drop_pct} %) à {round(soc)} %",
                             "es": f"{_fmt_kw(eff_kw, 0)} kW en vez de ~{_fmt_kw(ref_kw, 0)} kW (−{drop_pct} %) al {round(soc)} %",
+                            "pt": f"{_fmt_kw(eff_kw, 0)} kW em vez de ~{_fmt_kw(ref_kw, 0)} kW (−{drop_pct} %) a {round(soc)} %",
                         }[lang]
                         msg = f"{body} · {eta_txt}" if eta_txt else body
                         self.hass.async_create_task(self._async_send_charge_alert(title, msg, high_priority=True))
@@ -12017,7 +12354,7 @@ class EvCockpitManager:
         if not self.charge_complete_notify or not self.notify_service:
             return
         lang = self._lang_code()
-        dec_sep = "," if lang in ("de", "fr", "es") else "."
+        dec_sep = "," if lang in ("de", "fr", "es", "pt") else "."
         kwh_s = f"{float(record.get('kwh') or 0.0):.1f}".replace(".", dec_sep)
         cost_s = f"{float(record.get('cost') or 0.0):.2f}".replace(".", dec_sep)
         sym = self.currency_symbol
@@ -12028,10 +12365,11 @@ class EvCockpitManager:
         loc = str(record.get("location") or "").strip()
 
         title = {
-            "de": f"✅ {self.vehicle_name} · Ladevorgang beendet",
-            "en": f"✅ {self.vehicle_name} · Charging Complete",
-            "fr": f"✅ {self.vehicle_name} · Recharge terminée",
-            "es": f"✅ {self.vehicle_name} · Carga finalizada",
+            "de": f"{self.vehicle_name} · Ladevorgang beendet",
+            "en": f"{self.vehicle_name} · Charging Complete",
+            "fr": f"{self.vehicle_name} · Recharge terminée",
+            "es": f"{self.vehicle_name} · Carga finalizada",
+            "pt": f"{self.vehicle_name} · Carregamento concluído",
         }[lang]
         parts = [p for p in (soc_span, f"+{kwh_s} kWh", f"{cost_s} {sym}", dur_s, loc) if p]
         tag = f"ev_cockpit_charge_done_{self.entry.entry_id[:8]}"
@@ -12766,8 +13104,12 @@ class EvCockpitManager:
 
         if enabled:
             self._start_camping_loop()
+            if self.live_climate_notify and self.notify_service:
+                await self._async_update_live_climate_notification(force=True)
         else:
             await self._control_entity(self.sensors.get(SENSOR_CLIMATE, ""), False)
+            if self._live_climate_notify_active:
+                await self._async_clear_live_climate_notification()
         self.notify_listeners()
 
     def _start_camping_loop(self) -> None:
@@ -12787,10 +13129,37 @@ class EvCockpitManager:
                 if soc is not None and soc <= min_soc:
                     await self._control_entity(climate_eid, False)
                     await self.storage.async_set_setting("camping_mode", False)
+                    await self._async_clear_live_climate_notification()
+                    if self.live_climate_notify and self.notify_service:
+                        lang = self._lang_code()
+                        g_title = {
+                            "de": f"{self.vehicle_name} · Camping-Modus gestoppt",
+                            "en": f"{self.vehicle_name} · Camping Mode Stopped",
+                            "fr": f"{self.vehicle_name} · Mode Camping arrêté",
+                            "es": f"{self.vehicle_name} · Modo Camping detenido",
+                            "pt": f"{self.vehicle_name} · Modo Camping parado",
+                        }[lang]
+                        g_msg = {
+                            "de": f"Akku-Schutzgrenze erreicht ({int(round(soc))} % ≤ {int(round(min_soc))} %) – Klimatisierung automatisch ausgeschaltet.",
+                            "en": f"Battery guard reached ({int(round(soc))}% ≤ {int(round(min_soc))}%) – climate turned off automatically.",
+                            "fr": f"Seuil batterie atteint ({int(round(soc))} % ≤ {int(round(min_soc))} %) – climatisation arrêtée.",
+                            "es": f"Límite de batería alcanzado ({int(round(soc))} % ≤ {int(round(min_soc))} %) – clima apagado.",
+                            "pt": f"Limite da bateria atingido ({int(round(soc))} % ≤ {int(round(min_soc))} %) – climatização desligada.",
+                        }[lang]
+                        g_data: dict[str, Any] = {
+                            "tag": f"ev_cockpit_camp_guard_{self.entry.entry_id[:8]}",
+                            "notification_icon": "mdi:battery-alert",
+                        }
+                        if self.notification_url:
+                            g_data["url"] = self.notification_url
+                            g_data["clickAction"] = self.notification_url
+                        await self._async_send_notify(g_title, g_msg, g_data)
                     self.notify_listeners()
                     return
 
                 await self._control_entity(climate_eid, True)
+                if self.live_climate_notify and self.notify_service:
+                    await self._async_update_live_climate_notification(force=False)
                 interval_min = max(5, int(self.storage.settings.get("camping_interval", 15)))
                 await asyncio.sleep(interval_min * 60)
 
@@ -12823,6 +13192,11 @@ class EvCockpitManager:
             if self.live_charge_notify and self.notify_service:
                 await self._async_update_live_charge_notification(force=False)
             self.notify_listeners()
+        if self.live_climate_notify and self.notify_service:
+            if self.storage.settings.get("camping_mode") or self.is_climate_active():
+                await self._async_update_live_climate_notification(force=False)
+            elif self._live_climate_notify_active:
+                await self._async_clear_live_climate_notification()
         if (self._active_charge is not None or self._active_trip is not None or self._active_climate is not None or self._active_standby is not None) and (local_now.minute % 2 == 0):
             if self._sync_active_sessions_to_storage():
                 await self.storage.async_save()
@@ -13446,6 +13820,426 @@ class EvCockpitManager:
         }
 
     # ------------------------------------------------------------------
+    # Community & Zero-Server Features: Catalog Export & Friends Sync
+    # ------------------------------------------------------------------
+    def build_anonymized_catalog_profile(self) -> dict[str, Any]:
+        """Build a strictly anonymized JSON profile (20 C refs & 10-80% DC curve) for ev_catalog.py."""
+        prof = self._vehicle_profile or {}
+        ref_u = float(self.ref_urban_kwh_100)
+        ref_r = float(self.ref_rural_kwh_100)
+        ref_m = float(self.ref_motorway_kwh_100)
+
+        rc_20c_kwh: dict[str, float] = {"urban": 0.0, "rural": 0.0, "motorway": 0.0}
+        rc_km: dict[str, float] = {"urban": 0.0, "rural": 0.0, "motorway": 0.0}
+        valid_trips = 0
+        valid_km = 0.0
+
+        for t in self.storage.trips:
+            if not isinstance(t, dict) or t.get("defective"):
+                continue
+            t_km = _safe_float(t.get("km"))
+            if t_km is None or t_km < 3.0:
+                continue
+            det = t.get("scoreDetails") if isinstance(t.get("scoreDetails"), dict) else {}
+            conf = str(t.get("scoreConfidence") or det.get("confidence") or "")
+            if conf not in ("high", "medium") and t_km < 8.0:
+                continue
+            act_c = _safe_float(det.get("actualAdjCons"))
+            if act_c is None:
+                act_c = _safe_float(t.get("consumption"))
+            if act_c is None or not (7.0 <= act_c <= 55.0):
+                continue
+
+            tf = float(det.get("tempFactor") or 1.0)
+            wf = float(det.get("windFactor") or 1.0)
+            pf = float(det.get("precipFactor") or det.get("wetFactor") or 1.0)
+            trf = float(det.get("tireFactor") or 1.0)
+            env_factor = max(0.85, min(1.65, tf * wf * pf * trf))
+            norm_ist_kwh = ((act_c / env_factor) / 100.0) * t_km
+
+            rc = t.get("roadClassBreakdown") if isinstance(t.get("roadClassBreakdown"), dict) else self._estimate_road_class_breakdown(t)
+            u_k = max(0.0, float(rc.get("urban") or 0.0))
+            r_k = max(0.0, float(rc.get("rural") or 0.0))
+            m_k = max(0.0, float(rc.get("motorway") or 0.0))
+            rc_sum = u_k + r_k + m_k
+            if rc_sum <= 0.05:
+                continue
+            sc_rc = t_km / rc_sum
+            u_k *= sc_rc
+            r_k *= sc_rc
+            m_k *= sc_rc
+
+            e_base = u_k * ref_u + r_k * ref_r + m_k * ref_m
+            if e_base <= 0.01:
+                continue
+            for rkey, rkm, rref in (("urban", u_k, ref_u), ("rural", r_k, ref_r), ("motorway", m_k, ref_m)):
+                if rkm > 0.2:
+                    frac = (rkm * rref) / e_base
+                    rc_20c_kwh[rkey] += norm_ist_kwh * frac
+                    rc_km[rkey] += rkm
+
+            valid_trips += 1
+            valid_km += t_km
+
+        min_class_km = 15.0
+        meas_u = round((rc_20c_kwh["urban"] / rc_km["urban"]) * 100.0, 1) if rc_km["urban"] >= min_class_km else None
+        meas_r = round((rc_20c_kwh["rural"] / rc_km["rural"]) * 100.0, 1) if rc_km["rural"] >= min_class_km else None
+        meas_m = round((rc_20c_kwh["motorway"] / rc_km["motorway"]) * 100.0, 1) if rc_km["motorway"] >= min_class_km else None
+
+        out_u = meas_u if (meas_u is not None and 8.0 <= meas_u <= 32.0) else round(ref_u, 1)
+        out_r = meas_r if (meas_r is not None and 9.0 <= meas_r <= 34.0) else round(ref_r, 1)
+        out_m = meas_m if (meas_m is not None and 12.0 <= meas_m <= 42.0) else round(ref_m, 1)
+
+        # Learned 5%-SoC DC charging curve from recorded DC sessions (peak >= 24 kW)
+        dc_buckets: dict[int, list[float]] = {}
+        dc_peaks: list[float] = []
+        dc_sessions = 0
+        for chg in self.storage.charges:
+            if not isinstance(chg, dict) or str(chg.get("type") or "").upper() != "DC":
+                continue
+            curve = chg.get("curve") or []
+            if len(curve) < 3:
+                continue
+            pk = max([float(p.get("kw") or 0.0) for p in curve if isinstance(p, dict)] + [float(chg.get("peakKw") or 0.0)])
+            if pk < 24.0:
+                continue
+            dc_sessions += 1
+            dc_peaks.append(pk)
+            for pt in curve:
+                if not isinstance(pt, dict):
+                    continue
+                ps = _safe_float(pt.get("soc"))
+                pk_pt = _safe_float(pt.get("kw"))
+                if ps is None or pk_pt is None or pk_pt < 3.0:
+                    continue
+                bucket = int(round(ps / 5.0) * 5)
+                if 5 <= bucket <= 95:
+                    dc_buckets.setdefault(bucket, []).append(pk_pt)
+
+        curve_5pct: list[list[Any]] = []
+        dc_source = "profile_fallback"
+        if dc_sessions >= 1 and len(dc_buckets) >= 3:
+            dc_source = "measured"
+            dc_peak_kw = round(max(dc_peaks), 1)
+            for b in range(10, 100, 5):
+                vals = sorted(dc_buckets.get(b) or [])
+                if vals:
+                    mid = vals[len(vals) // 2]
+                    avg_b = round(sum(vals) / len(vals), 1)
+                    curve_5pct.append([b, round((mid + avg_b) / 2.0, 1)])
+            in_win = [kw for s, kw in curve_5pct if 10 <= s <= 80]
+            dc_avg_10_80 = round(sum(in_win) / len(in_win), 1) if in_win else round(float(self.dc_base_avg_kw or 95.0), 1)
+        else:
+            dc_peak_kw = round(float(prof.get("dc_peak_kw") or max(45.0, float(self.dc_base_avg_kw or 95.0) * 1.28)), 1)
+            dc_avg_10_80 = round(float(prof.get("dc_avg_10_80_kw") or self.dc_base_avg_kw or 95.0), 1)
+            raw_curve = prof.get("dc_curve") or [(s, round(dc_peak_kw * frac, 1)) for s, frac in DEFAULT_DC_SHAPE]
+            curve_5pct = [[int(round(float(s))), round(float(kw), 1)] for s, kw in raw_curve if 10 <= float(s) <= 95]
+
+        make = str(prof.get("make") or "").strip()
+        model = str(prof.get("model") or self.friend_vehicle_label or self.vehicle_name or "Custom EV").strip()[:48]
+        variant = str(prof.get("variant") or f"{round(self.battery_capacity_kwh, 1)} kWh").strip()[:48]
+        pid_slug = str(self.vehicle_profile_id or "custom_ev").strip()
+        if pid_slug == "custom":
+            pid_slug = re.sub(r"[^a-z0-9]+", "_", f"{make}_{model}".lower()).strip("_") or "custom_ev"
+
+        label = str(prof.get("label") or f"{make} {model} ({variant})".strip()).strip()
+        tuple_preview = (
+            f'("{pid_slug}", "{make or "Make"}", "{model}", "{variant}", '
+            f'{round(self.battery_capacity_kwh, 1)}, {int(round(self.vehicle_weight_kg))}, '
+            f'{bool(self.vehicle_has_heat_pump)}, 11.0, {dc_peak_kw}, {dc_avg_10_80}, '
+            f'{out_u}, {out_r}, {out_m})'
+        )
+
+        return {
+            "schema_version": 1,
+            "ev_cockpit_version": VERSION,
+            "anonymized": True,
+            "profile_id": pid_slug,
+            "vehicle_label": label[:80],
+            "usable_kwh": round(float(self.battery_capacity_kwh), 1),
+            "weight_kg": int(round(float(self.vehicle_weight_kg))),
+            "has_heat_pump": bool(self.vehicle_has_heat_pump),
+            "ref_20c_kwh_100": {
+                "urban": out_u,
+                "rural": out_r,
+                "motorway_130": out_m,
+                "sources": {
+                    "urban": "measured" if meas_u is not None else "configured",
+                    "rural": "measured" if meas_r is not None else "configured",
+                    "motorway_130": "measured" if meas_m is not None else "configured",
+                },
+                "sample_trips": valid_trips,
+                "sample_km": round(valid_km, 0),
+            },
+            "dc_charging": {
+                "source": dc_source,
+                "dc_peak_kw": dc_peak_kw,
+                "dc_avg_10_80_kw": dc_avg_10_80,
+                "sample_dc_sessions": dc_sessions,
+                "curve_5pct": curve_5pct,
+            },
+            "catalog_tuple_preview": tuple_preview,
+        }
+
+    def build_friend_stats_packet(self) -> dict[str, Any]:
+        """Build a tiny, privacy-safe summary packet for peer-to-peer Friends Comparison (zero GPS/trips)."""
+        sender_id, _, _ = self.storage.ensure_friend_identity()
+        eff = self._build_efficiency_summary_payload()
+        ym = dt_util.as_local(dt_util.now()).strftime("%Y-%m")
+        cur_m = (eff.get("by_month") or {}).get(ym) or eff.get("period_30d") or {}
+        comp = cur_m.get("comparison") if isinstance(cur_m.get("comparison"), dict) else {}
+
+        def _int_or_none(v: Any) -> int | None:
+            fv = _safe_float(v)
+            return int(round(fv)) if fv is not None else None
+
+        def _round_or_none(v: Any, nd: int = 1) -> float | None:
+            fv = _safe_float(v)
+            return round(fv, nd) if fv is not None else None
+
+        nickname = (self.friend_nickname or self.vehicle_name or "EV Driver").strip()[:32]
+        vehicle = (
+            self.friend_vehicle_label
+            or (self._vehicle_profile or {}).get("label")
+            or self.vehicle_name
+            or "EV"
+        ).strip()[:48]
+
+        return {
+            "schema": 1,
+            "sender_id": sender_id,
+            "nickname": nickname,
+            "vehicle": vehicle,
+            "month": ym,
+            "month_score": _int_or_none(cur_m.get("score")),
+            "score_30d": _int_or_none(eff.get("score_30d")),
+            "avg_cons_kwh_100": _round_or_none(cur_m.get("actual_cons"), 1),
+            "km_per_day": _round_or_none(cur_m.get("km_per_day"), 1),
+            "km_per_day_delta_pct": _int_or_none(comp.get("km_per_day_delta_pct")),
+            "month_km": _round_or_none(cur_m.get("total_km_all") or cur_m.get("km"), 0),
+            "updated_at": dt_util.utcnow().isoformat(),
+        }
+
+    def _sanitize_friend_packet(self, raw: Any, source: str = "webhook") -> dict[str, Any] | None:
+        """Strictly validate and allowlist-filter an incoming peer packet."""
+        if not isinstance(raw, dict):
+            return None
+        own_id, _, _ = self.storage.ensure_friend_identity()
+        sid = str(raw.get("sender_id") or "").strip()[:48]
+        nick = str(raw.get("nickname") or "").strip()[:32]
+        if not sid or not nick or sid == own_id:
+            return None
+
+        veh = str(raw.get("vehicle") or "EV").strip()[:48]
+        month = str(raw.get("month") or dt_util.as_local(dt_util.now()).strftime("%Y-%m")).strip()[:7]
+
+        def _clamp_int(key: str, lo: int, hi: int) -> int | None:
+            v = _safe_float(raw.get(key))
+            if v is None:
+                return None
+            return max(lo, min(hi, int(round(v))))
+
+        def _clamp_float(key: str, lo: float, hi: float, nd: int = 1) -> float | None:
+            v = _safe_float(raw.get(key))
+            if v is None:
+                return None
+            return round(max(lo, min(hi, v)), nd)
+
+        updated_at = str(raw.get("updated_at") or dt_util.utcnow().isoformat()).strip()[:40]
+        return {
+            "schema": 1,
+            "sender_id": sid,
+            "nickname": nick,
+            "vehicle": veh,
+            "month": month,
+            "month_score": _clamp_int("month_score", 1, 100),
+            "score_30d": _clamp_int("score_30d", 1, 100),
+            "avg_cons_kwh_100": _clamp_float("avg_cons_kwh_100", 5.0, 60.0, 1),
+            "km_per_day": _clamp_float("km_per_day", 0.0, 2000.0, 1),
+            "km_per_day_delta_pct": _clamp_int("km_per_day_delta_pct", -100, 500),
+            "month_km": _clamp_float("month_km", 0.0, 50000.0, 0),
+            "updated_at": updated_at,
+            "source": str(source or "webhook")[:16],
+        }
+
+    async def _async_setup_friends_sync(self) -> None:
+        """Register local webhook endpoint and optional MQTT subscription for P2P friends sync."""
+        _, webhook_id, _ = self.storage.ensure_friend_identity()
+        if webhook_id and self._friend_webhook_registered_id != webhook_id:
+            try:
+                from homeassistant.components import webhook as ha_webhook
+
+                try:
+                    ha_webhook.async_unregister(self.hass, webhook_id)
+                except Exception:
+                    pass
+                ha_webhook.async_register(
+                    self.hass,
+                    DOMAIN,
+                    f"EV Cockpit Friends ({self.vehicle_name})",
+                    webhook_id,
+                    self._async_handle_friend_webhook,
+                    allowed_methods=["POST"],
+                )
+                self._friend_webhook_registered_id = webhook_id
+            except Exception as err:
+                _LOGGER.debug("EV Cockpit (%s): webhook registration skipped (%s)", self.vehicle_name, err)
+
+        if self.friend_mqtt_enabled and self.friend_mqtt_topic and self._friend_mqtt_unsub is None:
+            try:
+                from homeassistant.components import mqtt as ha_mqtt
+
+                if "mqtt" in self.hass.config.components:
+                    sub_topic = f"{self.friend_mqtt_topic}/+"
+
+                    @callback
+                    def _on_mqtt_message(msg: Any) -> None:
+                        try:
+                            payload_str = msg.payload if isinstance(msg.payload, str) else msg.payload.decode("utf-8")
+                            data = json.loads(payload_str)
+                        except Exception:
+                            return
+                        pkt = self._sanitize_friend_packet(data, source="mqtt")
+                        if pkt is None:
+                            return
+
+                        async def _store() -> None:
+                            await self.storage.async_upsert_friend(pkt)
+                            self.notify_listeners()
+
+                        self.hass.async_create_task(_store())
+
+                    self._friend_mqtt_unsub = await ha_mqtt.async_subscribe(self.hass, sub_topic, _on_mqtt_message)
+            except Exception as err:
+                _LOGGER.debug("EV Cockpit (%s): MQTT friends subscribe skipped (%s)", self.vehicle_name, err)
+
+    async def _async_teardown_friends_sync(self) -> None:
+        """Unregister friends webhook and MQTT listener cleanly on unload/reload."""
+        if self._friend_webhook_registered_id:
+            try:
+                from homeassistant.components import webhook as ha_webhook
+
+                ha_webhook.async_unregister(self.hass, self._friend_webhook_registered_id)
+            except Exception:
+                pass
+            self._friend_webhook_registered_id = None
+        if self._friend_mqtt_unsub is not None:
+            try:
+                self._friend_mqtt_unsub()
+            except Exception:
+                pass
+            self._friend_mqtt_unsub = None
+
+    async def _async_handle_friend_webhook(self, hass: HomeAssistant, webhook_id: str, request: Any) -> Any:
+        """Handle incoming P2P friend stats POST on /api/webhook/<friend_webhook_id>."""
+        from aiohttp import web
+
+        try:
+            body = await request.json()
+        except Exception:
+            return web.json_response({"ok": False, "error": "invalid_json"}, status=400)
+
+        if not isinstance(body, dict):
+            return web.json_response({"ok": False, "error": "invalid_payload"}, status=400)
+
+        if self.friend_share_secret:
+            hdr_sec = str(request.headers.get("X-EV-Cockpit-Secret") or "").strip()
+            body_sec = str(body.get("secret") or "").strip()
+            if hdr_sec != self.friend_share_secret and body_sec != self.friend_share_secret:
+                return web.json_response({"ok": False, "error": "forbidden"}, status=403)
+
+        pkt = self._sanitize_friend_packet(body, source="webhook")
+        if pkt is None:
+            return web.json_response({"ok": False, "error": "invalid_packet"}, status=400)
+
+        await self.storage.async_upsert_friend(pkt)
+        self.notify_listeners()
+        return web.json_response({"ok": True, "received": pkt["sender_id"]})
+
+    async def async_publish_friend_stats(self, force: bool = False) -> dict[str, Any]:
+        """Push tiny anonymized summary stats to configured friend webhooks and/or MQTT topic."""
+        now_ts = dt_util.now().timestamp()
+        if not force and (now_ts - self._friend_last_push_ts) < 120.0:
+            return {"ok": True, "throttled": True, "packet": self.build_friend_stats_packet()}
+        self._friend_last_push_ts = now_ts
+
+        packet = self.build_friend_stats_packet()
+        sent = 0
+        failed = 0
+        mqtt_published = False
+
+        if self.friend_webhook_urls:
+            session = async_get_clientsession(self.hass)
+            headers: dict[str, str] = {"Content-Type": "application/json"}
+            if self.friend_share_secret:
+                headers["X-EV-Cockpit-Secret"] = self.friend_share_secret
+            timeout = aiohttp.ClientTimeout(total=8)
+            for url in self.friend_webhook_urls:
+                try:
+                    async with session.post(url, json=packet, headers=headers, timeout=timeout) as resp:
+                        if 200 <= resp.status < 300:
+                            sent += 1
+                        else:
+                            failed += 1
+                            _LOGGER.debug("EV Cockpit friend webhook %s returned HTTP %s", url, resp.status)
+                except Exception as err:
+                    failed += 1
+                    _LOGGER.debug("EV Cockpit friend webhook %s failed: %s", url, err)
+
+        if self.friend_mqtt_enabled and self.friend_mqtt_topic:
+            try:
+                from homeassistant.components import mqtt as ha_mqtt
+
+                if "mqtt" in self.hass.config.components:
+                    pub_topic = f"{self.friend_mqtt_topic}/{packet['sender_id']}"
+                    await ha_mqtt.async_publish(self.hass, pub_topic, json.dumps(packet), qos=0, retain=True)
+                    mqtt_published = True
+            except Exception as err:
+                _LOGGER.debug("EV Cockpit friend MQTT publish failed: %s", err)
+
+        self.storage.settings["friend_last_sync_at"] = dt_util.utcnow().isoformat()
+        await self.storage.async_save()
+        self.notify_listeners()
+        return {
+            "ok": True,
+            "webhooks_sent": sent,
+            "webhooks_failed": failed,
+            "mqtt_published": mqtt_published,
+            "packet": packet,
+        }
+
+    async def async_import_friend_packet(self, raw: Any) -> dict[str, Any]:
+        """Import a manually shared friend JSON packet (zero-config peer exchange)."""
+        pkt = self._sanitize_friend_packet(raw, source="manual")
+        if pkt is None:
+            return {"ok": False, "error": "invalid_packet", "friends_sync": self._build_friends_sync_payload()}
+        await self.storage.async_upsert_friend(pkt)
+        self.notify_listeners()
+        return {"ok": True, "friend": pkt, "friends_sync": self._build_friends_sync_payload()}
+
+    async def async_delete_friend(self, sender_id: str) -> dict[str, Any]:
+        """Remove a friend entry by sender_id."""
+        removed = await self.storage.async_delete_friend(sender_id)
+        if removed:
+            self.notify_listeners()
+        return {"ok": removed, "friends_sync": self._build_friends_sync_payload()}
+
+    def _build_friends_sync_payload(self) -> dict[str, Any]:
+        sender_id, webhook_id, _ = self.storage.ensure_friend_identity()
+        return {
+            "enabled": bool(self.friends_enabled),
+            "sender_id": sender_id,
+            "webhook_id": webhook_id,
+            "webhook_path": f"/api/webhook/{webhook_id}" if webhook_id else "",
+            "webhook_targets_count": len(self.friend_webhook_urls),
+            "mqtt_enabled": bool(self.friend_mqtt_enabled),
+            "mqtt_topic": self.friend_mqtt_topic,
+            "last_sync_at": str(self.storage.settings.get("friend_last_sync_at") or ""),
+            "self_packet": self.build_friend_stats_packet(),
+            "friends": self.storage.get_friends(),
+        }
+
+    # ------------------------------------------------------------------
     # Payload for WebSocket API -> ev-hero-card.js
     # ------------------------------------------------------------------
     def to_summary_payload(self) -> dict[str, Any]:
@@ -13492,6 +14286,7 @@ class EvCockpitManager:
                 "here_usage": self._get_here_usage_dict(),
                 "carto_api_key": self.carto_api_key,
                 "live_charge_notify": self.live_charge_notify,
+                "live_climate_notify": self.live_climate_notify,
                 "charge_complete_notify": self.charge_complete_notify,
                 "charge_notify_target_soc": self.charge_notify_target_soc,
                 "ac_power_drop_alert": self.ac_power_drop_alert,
@@ -13519,6 +14314,7 @@ class EvCockpitManager:
             "climate_stats": self._build_climate_stats_payload(),
             "standby_stats": self._build_standby_stats_payload(),
             "efficiency": self._build_efficiency_summary_payload(),
+            "friends_sync": self._build_friends_sync_payload(),
             "system_units": {
                 "distance_unit": "mi" if self.is_imperial_distance else "km",
                 "temperature_unit": self.temperature_unit,

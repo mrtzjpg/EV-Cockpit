@@ -4,10 +4,10 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.11.5"
+VERSION = "0.12.2"
 DATA_SCHEMA_VERSION = 5
 CALC_ENGINE_VERSION = 19
-FRONTEND_CACHE_BUST = "0.11.5"
+FRONTEND_CACHE_BUST = "0.12.2"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
@@ -53,6 +53,7 @@ CONF_NOTIFICATION_URL = "notification_url"
 
 # Optional Live Charging Notification & Power-Drop / DC-Corridor Alert keys
 CONF_LIVE_CHARGE_NOTIFY = "live_charge_notify"
+CONF_LIVE_CLIMATE_NOTIFY = "live_climate_notify"
 CONF_CHARGE_COMPLETE_NOTIFY = "charge_complete_notify"
 CONF_CHARGE_NOTIFY_TARGET_SOC = "charge_notify_target_soc"
 CONF_AC_POWER_DROP_ALERT = "ac_power_drop_alert"
@@ -112,6 +113,15 @@ CONF_HERE_API_KEY = "here_api_key"
 CONF_HERE_MONTHLY_LIMIT = "here_monthly_limit"
 CONF_CARTO_API_KEY = "carto_api_key"
 
+# Optional Peer-to-Peer Friends Comparison (Webhook / MQTT) keys
+CONF_FRIENDS_ENABLED = "friends_enabled"
+CONF_FRIEND_NICKNAME = "friend_nickname"
+CONF_FRIEND_VEHICLE_LABEL = "friend_vehicle_label"
+CONF_FRIEND_SHARE_SECRET = "friend_share_secret"
+CONF_FRIEND_WEBHOOK_URLS = "friend_webhook_urls"
+CONF_FRIEND_MQTT_ENABLED = "friend_mqtt_enabled"
+CONF_FRIEND_MQTT_TOPIC = "friend_mqtt_topic"
+
 DEFAULT_BATTERY_CAPACITY = 77.0
 DEFAULT_AVG_PRICE = 0.49
 DEFAULT_MONTHLY_ABO = 0.0
@@ -132,6 +142,7 @@ DEFAULT_CLIMATE_LEAD_MINUTES = 30
 DEFAULT_NOTIFICATION_URL = ""
 
 DEFAULT_LIVE_CHARGE_NOTIFY = False
+DEFAULT_LIVE_CLIMATE_NOTIFY = False
 DEFAULT_CHARGE_COMPLETE_NOTIFY = False
 DEFAULT_CHARGE_NOTIFY_TARGET_SOC = 80
 DEFAULT_AC_POWER_DROP_ALERT = False
@@ -180,6 +191,10 @@ DEFAULT_DC_BASE_AVG_KW = 95.0
 DEFAULT_HERE_API_KEY = ""
 DEFAULT_HERE_MONTHLY_LIMIT = 2000
 DEFAULT_CARTO_API_KEY = ""
+
+DEFAULT_FRIENDS_ENABLED = False
+DEFAULT_FRIEND_MQTT_ENABLED = False
+DEFAULT_FRIEND_MQTT_TOPIC = "ev_cockpit/friends"
 
 OPEN_METEO_ELEVATION_URL = "https://api.open-meteo.com/v1/elevation"
 HERE_ISOLINE_URL = "https://isoline.router.hereapi.com/v8/isolines"

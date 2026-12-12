@@ -18,7 +18,7 @@
       },
       "sensors": {
         "title": "Schritt 2/3 · Sensoren prüfen ({vehicle_name})",
-        "description": "{rescan_banner}**{detected_count} von {total_count} Fahrzeug-Sensoren zugeordnet.** Alle erkannten Sensoren sind unten bereits vorausgefüllt.\n\n**✅ Aktiv zugeordnet:**\n{detected_summary}\n\n**✨ Automatisch von EV Cockpit bereitgestellt:**\n{auto_summary}\n\n**⚠️ Nicht gefunden (optional manuell ergänzen):**\n{missing_summary}\n\n*Funktionen ohne Sensor werden automatisch ausgeblendet.*",
+        "description": "{rescan_banner}**{detected_count} von {total_count} Fahrzeug-Sensoren zugeordnet.** Alle erkannten Sensoren sind unten bereits vorausgefüllt.\n\n** Aktiv zugeordnet:**\n{detected_summary}\n\n** Automatisch von EV Cockpit bereitgestellt:**\n{auto_summary}\n\n** Nicht gefunden (optional manuell ergänzen):**\n{missing_summary}\n\n*Funktionen ohne Sensor werden automatisch ausgeblendet.*",
         "data": {
           "soc_entity": "Akkustand (SoC)",
           "range_entity": "Reichweite",
@@ -53,12 +53,12 @@
         "title": "Schritt 3/3 · Optionale Extras ({vehicle_name})",
         "description": "Dein Fahrzeug ist **sofort einsatzbereit**! Klicke einfach direkt auf **Absenden**, um die Einrichtung jetzt abzuschließen.\n\nOder hake unten die Extras an, die du direkt einrichten möchtest – du wirst Schritt für Schritt durchgeführt (inkl. Anleitung für API-Keys & Tokens). Alles lässt sich auch später jederzeit unter **Konfigurieren** ändern.",
         "data": {
-          "setup_maps_gps": "🗺️ Karten-Keys (CARTO / HERE), Reichweitenkarte & Handy-GPS einrichten",
-          "setup_home_charging": "⚡ Heim-Stromtarif, Wallbox & EVCC (PV-Überschuss) verbinden",
-          "setup_ice_co2": "⛽ Verbrenner- & CO₂-Vergleich anpassen (Standard bereits aktiv)",
-          "setup_abrp_weather": "🧭 ABRP Live-Telemetrie & ❄️ Abend-Wettercheck einrichten",
-          "setup_charge_alerts": "🔔 Live-Ladebenachrichtigung & AC/DC-Leistungsalarme",
-          "setup_efficiency": "🏆 Effizienz-Score (1–100), Fahrzeugprofil & Winterreifen"
+          "setup_maps_gps": "Karten-Keys (CARTO / HERE), Reichweitenkarte & Handy-GPS einrichten",
+          "setup_home_charging": "Heim-Stromtarif, Wallbox & EVCC (PV-Überschuss) verbinden",
+          "setup_ice_co2": "Verbrenner- & CO₂-Vergleich anpassen (Standard bereits aktiv)",
+          "setup_abrp_weather": "ABRP Live-Telemetrie & Abend-Wettercheck einrichten",
+          "setup_charge_alerts": "Live-Ladebenachrichtigung & AC/DC-Leistungsalarme",
+          "setup_efficiency": "Effizienz-Score (1–100), Fahrzeugprofil & Winterreifen"
         },
         "data_description": {
           "setup_maps_gps": "Optional: CARTO/HERE API-Keys (inkl. kostenloser Anleitung), Reichweitenkarte & Handy-GPS-Tracking.",
@@ -70,8 +70,8 @@
         }
       },
       "maps_gps": {
-        "title": "🗺️ Karten, Reichweitenkarte & Handy-GPS ({vehicle_name})",
-        "description": "Alle Keys sind **optional** – ohne Key funktionieren Karte & Reichweitenkarte komplett kostenlos!\n\n* **CARTO API-Key (optional, kostenlos):** Schaltet helle/dunkle CARTO-Karten (*Positron / Dark Matter*) frei. Leer lassen = kostenlose Standardkarte ohne Key.\n  👉 **Woher?** `https://carto.com/basemaps/apikey/` öffnen → E-Mail angeben (ohne Kreditkarte, 5 Mio. Abrufe/Monat frei) → Key hier einfügen.\n* **HERE API-Key (optional, kostenlos bis Limit):** Echte EV-Reichweiten-Isolinen inkl. Topografie & Verkehr auf der Reichweitenkarte. Leer lassen = kostenloses OSRM + Höhenprofil.\n  👉 **Woher?** `https://platform.here.com` → kostenlos registrieren → *Access Manager → Apps → Neue App → API Keys → Create API Key*. Der eingebaute Kostenschutz wechselt beim Limit automatisch zurück auf OSRM.\n* **Hybrid Handy-GPS:** Wähle den GPS-Tracker + Bluetooth-Sensor der HA Companion App für exakte Routen, Straßenarten & Sub-Kilometerstand.",
+        "title": "Karten, Reichweitenkarte & Handy-GPS ({vehicle_name})",
+        "description": "Alle Keys sind **optional** – ohne Key funktionieren Karte & Reichweitenkarte komplett kostenlos!\n\n* **CARTO API-Key (optional, kostenlos):** Schaltet helle/dunkle CARTO-Karten (*Positron / Dark Matter*) frei. Leer lassen = kostenlose Standardkarte ohne Key.\n**Woher?** `https://carto.com/basemaps/apikey/` öffnen → E-Mail angeben (ohne Kreditkarte, 5 Mio. Abrufe/Monat frei) → Key hier einfügen.\n* **HERE API-Key (optional, kostenlos bis Limit):** Echte EV-Reichweiten-Isolinen inkl. Topografie & Verkehr auf der Reichweitenkarte. Leer lassen = kostenloses OSRM + Höhenprofil.\n**Woher?** `https://platform.here.com` → kostenlos registrieren → *Access Manager → Apps → Neue App → API Keys → Create API Key*. Der eingebaute Kostenschutz wechselt beim Limit automatisch zurück auf OSRM.\n* **Hybrid Handy-GPS:** Wähle den GPS-Tracker + Bluetooth-Sensor der HA Companion App für exakte Routen, Straßenarten & Sub-Kilometerstand.",
         "data": {
           "carto_api_key": "CARTO Basemaps API-Key (optional, kostenlos unter carto.com/basemaps/apikey – leer = Karte ohne Key)",
           "here_api_key": "HERE API-Key (optional, für EV-Isoline-Reichweitenkarte – leer = kostenloses OSRM)",
@@ -96,7 +96,7 @@
         }
       },
       "home_charging": {
-        "title": "⚡ Heim-Stromtarif, Wallbox & EVCC ({vehicle_name})",
+        "title": "Heim-Stromtarif, Wallbox & EVCC ({vehicle_name})",
         "description": "Verbinde dein Zuhause-Laden für genaue Kosten, Brutto-kWh und PV-Anteil (alles optional):\n\n* **Dynamischer Stromtarif:** Wähle einen beliebigen HA-Strompreissensor (z. B. *Tibber, EPEX Spot, Octopus, Nordpool* oder Template). EV Cockpit berechnet zeitgewichtete Ladekosten und plant optional das günstigste Ladefenster.\n* **Wallbox-Sensoren:** Optional für exakte Brutto-kWh (inkl. Ladeverluste) und zuverlässige Heim-Erkennung auch in Garagen ohne GPS.\n* **EVCC (`ha-evcc`):** Wähle einfach dein EVCC-Ladepunkt-Gerät – Lademodus, PV-Anteil %, Session-kWh & Kosten werden automatisch erkannt.",
         "data": {
           "home_tariff_entity": "Dynamischer Stromtarif zuhause (beliebiger HA-Preissensor)",
@@ -123,7 +123,7 @@
         }
       },
       "ice_co2": {
-        "title": "⛽ Verbrenner- & CO₂-Vergleich ({vehicle_name})",
+        "title": "Verbrenner- & CO₂-Vergleich ({vehicle_name})",
         "description": "Vergleicht jeden Ladevorgang automatisch mit einem Vergleichs-Verbrenner (Spritersparnis, Geld & CO₂):\n\n* **Spritpreise:** In Europa (EUR) werden Tages- & historische Spritpreise automatisch kostenlos über *fuel-prices.eu* geladen. Optional kannst du auch deinen eigenen HA-Sensor (z. B. *Tankerkönig*) hinterlegen.\n* **CO₂-Bilanz:** Nutzt automatisch den Strommix deines Landes (oder optional einen *Electricity Maps* Sensor). Heim-Ladungen lassen sich als 100 % Ökostrom (0 g CO₂) markieren.",
         "data": {
           "ice_comparison_enabled": "Verbrenner-Vergleich aktivieren (Kraftstoff-, Kosten- & CO₂-Ersparnis)",
@@ -144,8 +144,8 @@
         }
       },
       "abrp_weather": {
-        "title": "🧭 ABRP Live-Telemetrie & ❄️ Abend-Wettercheck ({vehicle_name})",
-        "description": "* **ABRP (A Better Routeplanner, optional & kostenlos):** Sendet Akkustand, Ladeleistung & GPS live an ABRP.\n  👉 **Woher das Token?** In der **ABRP App / Website** → *Einstellungen → Dein Fahrzeug → Live-Daten → Generisch (Generic) → Verknüpfen* → angezeigtes **User-Token** kopieren & unten einfügen *(der API-Key ist bereits vorausgefüllt)*.\n* **Abend-Wettercheck (optional):** Prüft abends die stündliche Wettervorhersage für deine morgendliche Abfahrt und fragt per Push-Nachricht, ob das Auto inkl. Scheibenheizung vorgeheizt werden soll.",
+        "title": "ABRP Live-Telemetrie & Abend-Wettercheck ({vehicle_name})",
+        "description": "* **ABRP (A Better Routeplanner, optional & kostenlos):** Sendet Akkustand, Ladeleistung & GPS live an ABRP.\n**Woher das Token?** In der **ABRP App / Website** → *Einstellungen → Dein Fahrzeug → Live-Daten → Generisch (Generic) → Verknüpfen* → angezeigtes **User-Token** kopieren & unten einfügen *(der API-Key ist bereits vorausgefüllt)*.\n* **Abend-Wettercheck (optional):** Prüft abends die stündliche Wettervorhersage für deine morgendliche Abfahrt und fragt per Push-Nachricht, ob das Auto inkl. Scheibenheizung vorgeheizt werden soll.",
         "data": {
           "abrp_enabled": "ABRP Telemetrie-Synchronisation aktivieren",
           "abrp_token": "ABRP User-Token (aus ABRP → Live-Daten → Generisch)",
@@ -168,7 +168,7 @@
         }
       },
       "charge_alerts": {
-        "title": "🔔 Ladebenachrichtigungen & Alarme ({vehicle_name})",
+        "title": "Ladebenachrichtigungen & Alarme ({vehicle_name})",
         "description": "Erhalte während jeder Ladung eine **Live-Kachel** auf Sperrbildschirm & Statusleiste sowie sofortige Warnungen bei Leistungseinbrüchen:\n\n* **Live-Benachrichtigung:** Zeigt SoC, kW, nachgeladene kWh und erwartete Endzeit (schaltet ab Erreichen des Ziels, z. B. `80 %`, automatisch auf **Voll / 100 %** um) – still aktualisiert und bei Ladeende automatisch entfernt.\n* **AC-Load-Sharing-Alarm:** Meldet dauerhafte Leistungseinbrüche (z. B. wenn ein zweites Auto an der Doppelsäule ansteckt) inkl. neuer Endzeit & Verzögerung. Bei **EVCC (PV)** und ab `88 % SoC` automatisch stumm.\n* **DC-Ladekurven-Korridor:** Vergleicht Live-DC-kW mit deiner gelernten Schnellladekurve (`5–85 % SoC`) und warnt bei Coldgate, Säulen-Drosselung oder HPC-Load-Sharing.",
         "data": {
           "notify_service": "Benachrichtigungsdienst (z. B. notify.mobile_app_...)",
@@ -190,7 +190,7 @@
         }
       },
       "efficiency_profile": {
-        "title": "🏆 Effizienz-Score & Fahrzeugprofil ({vehicle_name})",
+        "title": "Effizienz-Score & Fahrzeugprofil ({vehicle_name})",
         "description": "Wähle dein **Fahrzeugprofil** für marken- und modellunabhängige **1–100-Effizienz-Scores** auf Basis realistischer **20-°C-Realverbräuche (ab Akku)** statt knapper WLTP-Normwerte:\n\n* **Auto-Fill bei Profilwechsel:** Nutzbare Akkukapazität, Leergewicht, Basis-DC-Ladeleistung (`10–80 %`), Wärmepumpe & praxisnahe Ab-Akku-Referenzverbräuche (`20 °C`) werden automatisch übernommen.\n* **Reisezeit-intelligentes Autobahnmodell:** `≤ 130 km/h` belohnt sparsames Fahren; zwischen `130 km/h` und deinem zeitoptimalen Reisetempo (`v_opt` inkl. DC-Nachladezeit) bleibt schnelles Reisen fair; erst darüber kostet es Punkte.\n* **Temperatur am Fahrzeugstandort:** Nutzt primär den Auto-Außensensor, sonst kostenlos **Open-Meteo an den exakten GPS-Koordinaten der Fahrt**.\n* **Winterreifen-Switch (auch rückwirkend):** Den Saison-Wechsel schaltest du über `switch.auto_winter_tires` oder direkt in der Statistik-Karte (inkl. rückwirkender Datums-Auswahl für bereits gespeicherte Fahrten).",
         "data": {
           "vehicle_profile_id": "Fahrzeugprofil (Open-EV-Katalog)",
@@ -219,19 +219,20 @@
         "title": "EV Cockpit · Einstellungen ({vehicle_name})",
         "description": "Wähle den Bereich, den du anpassen möchtest. Alle übrigen Einstellungen bleiben automatisch erhalten.",
         "menu_options": {
-          "vehicle": "🚗 Fahrzeug, Akku, Strompreis & Polling",
-          "sensors": "🔌 Sensoren anzeigen & manuell anpassen",
-          "rescan_sensors": "🔄 Sensoren am Fahrzeug neu erkennen",
-          "maps_gps": "🗺️ Karten-Keys (CARTO / HERE), Reichweite & Handy-GPS",
-          "home_charging": "⚡ Heim-Stromtarif, Wallbox & EVCC (PV-Laden)",
-          "ice_co2": "⛽ Verbrenner- & CO₂-Vergleich",
-          "abrp_weather": "🧭 ABRP Token & ❄️ Abend-Wettercheck",
-          "charge_alerts": "🔔 Live-Ladebenachrichtigung & AC/DC-Alarme",
-          "efficiency_profile": "🏆 Effizienz-Score (1–100), Fahrzeugprofil & Winterreifen"
+          "vehicle": "Fahrzeug, Akku, Strompreis & Polling",
+          "sensors": "Sensoren anzeigen & manuell anpassen",
+          "rescan_sensors": "Sensoren am Fahrzeug neu erkennen",
+          "maps_gps": "Karten-Keys (CARTO / HERE), Reichweite & Handy-GPS",
+          "home_charging": "Heim-Stromtarif, Wallbox & EVCC (PV-Laden)",
+          "ice_co2": "Verbrenner- & CO₂-Vergleich",
+          "abrp_weather": "ABRP Token & Abend-Wettercheck",
+          "charge_alerts": "Live-Ladebenachrichtigung & AC/DC-Alarme",
+          "efficiency_profile": "Effizienz-Score (1–100), Fahrzeugprofil & Winterreifen",
+          "friends_community": "Freunde-Vergleich (Webhook / MQTT) & Community"
         }
       },
       "vehicle": {
-        "title": "🚗 Fahrzeug, Akku & Polling ({vehicle_name})",
+        "title": "Fahrzeug, Akku & Polling ({vehicle_name})",
         "description": "Passe Anzeigename, Akkukapazität, Fallback-Strompreis sowie die Abfrageintervalle beim Laden und Fahren an.",
         "data": {
           "name": "Anzeigename",
@@ -246,8 +247,8 @@
         }
       },
       "sensors": {
-        "title": "🔌 Sensoren prüfen & anpassen ({vehicle_name})",
-        "description": "{rescan_banner}**Aktiv zugeordnet ({detected_count} von {total_count}):** Alle aktuell genutzten Sensoren sind unten vorausgefüllt.\n\n**✅ Aktiv zugeordnet:**\n{detected_summary}\n\n**✨ Automatisch von EV Cockpit bereitgestellt:**\n{auto_summary}\n\n**⚠️ Nicht zugeordnet (ausgeblendet):**\n{missing_summary}",
+        "title": "Sensoren prüfen & anpassen ({vehicle_name})",
+        "description": "{rescan_banner}**Aktiv zugeordnet ({detected_count} von {total_count}):** Alle aktuell genutzten Sensoren sind unten vorausgefüllt.\n\n** Aktiv zugeordnet:**\n{detected_summary}\n\n** Automatisch von EV Cockpit bereitgestellt:**\n{auto_summary}\n\n** Nicht zugeordnet (ausgeblendet):**\n{missing_summary}",
         "data": {
           "soc_entity": "Akkustand (SoC)",
           "range_entity": "Reichweite",
@@ -279,8 +280,8 @@
         }
       },
       "maps_gps": {
-        "title": "🗺️ Karten, Reichweitenkarte & Handy-GPS ({vehicle_name})",
-        "description": "Alle Keys sind **optional** – ohne Key funktionieren Karte & Reichweitenkarte komplett kostenlos!\n\n* **CARTO API-Key (optional, kostenlos):** Schaltet helle/dunkle CARTO-Karten (*Positron / Dark Matter*) frei. Leer lassen = kostenlose Standardkarte ohne Key.\n  👉 **Woher?** `https://carto.com/basemaps/apikey/` öffnen → E-Mail angeben (ohne Kreditkarte, 5 Mio. Abrufe/Monat frei) → Key hier einfügen.\n* **HERE API-Key (optional, kostenlos bis Limit):** Echte EV-Reichweiten-Isolinen inkl. Topografie & Verkehr auf der Reichweitenkarte. Leer lassen = kostenloses OSRM + Höhenprofil.\n  👉 **Woher?** `https://platform.here.com` → kostenlos registrieren → *Access Manager → Apps → Neue App → API Keys → Create API Key*. Der eingebaute Kostenschutz wechselt beim Limit automatisch zurück auf OSRM.\n* **Hybrid Handy-GPS:** Wähle den GPS-Tracker + Bluetooth-Sensor der HA Companion App für exakte Routen, Straßenarten & Sub-Kilometerstand.",
+        "title": "Karten, Reichweitenkarte & Handy-GPS ({vehicle_name})",
+        "description": "Alle Keys sind **optional** – ohne Key funktionieren Karte & Reichweitenkarte komplett kostenlos!\n\n* **CARTO API-Key (optional, kostenlos):** Schaltet helle/dunkle CARTO-Karten (*Positron / Dark Matter*) frei. Leer lassen = kostenlose Standardkarte ohne Key.\n**Woher?** `https://carto.com/basemaps/apikey/` öffnen → E-Mail angeben (ohne Kreditkarte, 5 Mio. Abrufe/Monat frei) → Key hier einfügen.\n* **HERE API-Key (optional, kostenlos bis Limit):** Echte EV-Reichweiten-Isolinen inkl. Topografie & Verkehr auf der Reichweitenkarte. Leer lassen = kostenloses OSRM + Höhenprofil.\n**Woher?** `https://platform.here.com` → kostenlos registrieren → *Access Manager → Apps → Neue App → API Keys → Create API Key*. Der eingebaute Kostenschutz wechselt beim Limit automatisch zurück auf OSRM.\n* **Hybrid Handy-GPS:** Wähle den GPS-Tracker + Bluetooth-Sensor der HA Companion App für exakte Routen, Straßenarten & Sub-Kilometerstand.",
         "data": {
           "carto_api_key": "CARTO Basemaps API-Key (optional, kostenlos unter carto.com/basemaps/apikey – leer = Karte ohne Key)",
           "here_api_key": "HERE API-Key (optional, für EV-Isoline-Reichweitenkarte – leer = kostenloses OSRM)",
@@ -305,7 +306,7 @@
         }
       },
       "home_charging": {
-        "title": "⚡ Heim-Stromtarif, Wallbox & EVCC ({vehicle_name})",
+        "title": "Heim-Stromtarif, Wallbox & EVCC ({vehicle_name})",
         "description": "Verbinde dein Zuhause-Laden für genaue Kosten, Brutto-kWh und PV-Anteil (alles optional):\n\n* **Dynamischer Stromtarif:** Wähle einen beliebigen HA-Strompreissensor (z. B. *Tibber, EPEX Spot, Octopus, Nordpool* oder Template). EV Cockpit berechnet zeitgewichtete Ladekosten und plant optional das günstigste Ladefenster.\n* **Wallbox-Sensoren:** Optional für exakte Brutto-kWh (inkl. Ladeverluste) und zuverlässige Heim-Erkennung auch in Garagen ohne GPS.\n* **EVCC (`ha-evcc`):** Wähle einfach dein EVCC-Ladepunkt-Gerät – Lademodus, PV-Anteil %, Session-kWh & Kosten werden automatisch erkannt.",
         "data": {
           "home_tariff_entity": "Dynamischer Stromtarif zuhause (beliebiger HA-Preissensor)",
@@ -332,7 +333,7 @@
         }
       },
       "ice_co2": {
-        "title": "⛽ Verbrenner- & CO₂-Vergleich ({vehicle_name})",
+        "title": "Verbrenner- & CO₂-Vergleich ({vehicle_name})",
         "description": "Vergleicht jeden Ladevorgang automatisch mit einem Vergleichs-Verbrenner (Spritersparnis, Geld & CO₂):\n\n* **Spritpreise:** In Europa (EUR) werden Tages- & historische Spritpreise automatisch kostenlos über *fuel-prices.eu* geladen. Optional kannst du auch deinen eigenen HA-Sensor (z. B. *Tankerkönig*) hinterlegen.\n* **CO₂-Bilanz:** Nutzt automatisch den Strommix deines Landes (oder optional einen *Electricity Maps* Sensor). Heim-Ladungen lassen sich als 100 % Ökostrom (0 g CO₂) markieren.",
         "data": {
           "ice_comparison_enabled": "Verbrenner-Vergleich aktivieren (Kraftstoff-, Kosten- & CO₂-Ersparnis)",
@@ -353,8 +354,8 @@
         }
       },
       "abrp_weather": {
-        "title": "🧭 ABRP Live-Telemetrie & ❄️ Abend-Wettercheck ({vehicle_name})",
-        "description": "* **ABRP (A Better Routeplanner, optional & kostenlos):** Sendet Akkustand, Ladeleistung & GPS live an ABRP.\n  👉 **Woher das Token?** In der **ABRP App / Website** → *Einstellungen → Dein Fahrzeug → Live-Daten → Generisch (Generic) → Verknüpfen* → angezeigtes **User-Token** kopieren & unten einfügen *(der API-Key ist bereits vorausgefüllt)*.\n* **Abend-Wettercheck (optional):** Prüft abends die stündliche Wettervorhersage für deine morgendliche Abfahrt und fragt per Push-Nachricht, ob das Auto inkl. Scheibenheizung vorgeheizt werden soll.",
+        "title": "ABRP Live-Telemetrie & Abend-Wettercheck ({vehicle_name})",
+        "description": "* **ABRP (A Better Routeplanner, optional & kostenlos):** Sendet Akkustand, Ladeleistung & GPS live an ABRP.\n**Woher das Token?** In der **ABRP App / Website** → *Einstellungen → Dein Fahrzeug → Live-Daten → Generisch (Generic) → Verknüpfen* → angezeigtes **User-Token** kopieren & unten einfügen *(der API-Key ist bereits vorausgefüllt)*.\n* **Abend-Wettercheck (optional):** Prüft abends die stündliche Wettervorhersage für deine morgendliche Abfahrt und fragt per Push-Nachricht, ob das Auto inkl. Scheibenheizung vorgeheizt werden soll.",
         "data": {
           "abrp_enabled": "ABRP Telemetrie-Synchronisation aktivieren",
           "abrp_token": "ABRP User-Token (aus ABRP → Live-Daten → Generisch)",
@@ -377,12 +378,13 @@
         }
       },
       "charge_alerts": {
-        "title": "🔔 Ladebenachrichtigungen & Alarme ({vehicle_name})",
+        "title": "Ladebenachrichtigungen & Alarme ({vehicle_name})",
         "description": "Erhalte während jeder Ladung eine **Live-Kachel** auf Sperrbildschirm & Statusleiste sowie sofortige Warnungen bei Leistungseinbrüchen:\n\n* **Live-Benachrichtigung:** Zeigt SoC, kW, nachgeladene kWh und erwartete Endzeit (schaltet ab Erreichen des Ziels, z. B. `80 %`, automatisch auf **Voll / 100 %** um) – still aktualisiert und bei Ladeende automatisch entfernt.\n* **AC-Load-Sharing-Alarm:** Meldet dauerhafte Leistungseinbrüche (z. B. wenn ein zweites Auto an der Doppelsäule ansteckt) inkl. neuer Endzeit & Verzögerung. Bei **EVCC (PV)** und ab `88 % SoC` automatisch stumm.\n* **DC-Ladekurven-Korridor:** Vergleicht Live-DC-kW mit deiner gelernten Schnellladekurve (`5–85 % SoC`) und warnt bei Coldgate, Säulen-Drosselung oder HPC-Load-Sharing.",
         "data": {
           "notify_service": "Benachrichtigungsdienst (z. B. notify.mobile_app_...)",
           "notification_url": "Dashboard-Link beim Tippen (optional, z. B. /dashboard-auto/0)",
           "live_charge_notify": "Live-Ladebenachrichtigung (Sperrbildschirm / Live Update)",
+          "live_climate_notify": "Live-Benachrichtigung für Klima & Camping-Modus",
           "charge_complete_notify": "Abschlussmeldung nach Ladeende (kWh, SoC & Kosten)",
           "charge_notify_target_soc": "Standard-Ladeziel für Endzeit (schaltet ab Erreichen auf 100 % um)",
           "ac_power_drop_alert": "AC-Leistungsabfall-Alarm (Load-Sharing an Doppelsäulen)",
@@ -393,13 +395,14 @@
         "data_description": {
           "notify_service": "Wird mit dem Abend-Wettercheck geteilt. Für Live-Updates die HA Companion App wählen.",
           "live_charge_notify": "Nutzt Android Live Updates / Fortschrittsbalken inkl. 80-%-Marker & stillen Hintergrund-Updates.",
+          "live_climate_notify": "Zeigt aktive Vorklimatisierung (Zieltemperatur, Laufzeit, kWh) sowie den Camping-Modus (Akkustand mit Schutzgrenzen-Marker & Neustart-Intervall) inkl. Stoppen-Button als Live-Update an.",
           "charge_notify_target_soc": "Wird verwendet, falls kein Fahrzeug-, EVCC- oder HA-Ladelimit aktiv ist. Lädst du darüber hinaus, wechselt das Ziel automatisch auf 100 %.",
           "ac_power_drop_pct": "Standard: 25 %. Automatisch pausiert bei EVCC-PV-Laden und ab 88 % SoC.",
           "dc_corridor_pct": "Standard: 20 % unterhalb deiner gelernten DC-Ladekurve (zwischen 5 % und 85 % SoC)."
         }
       },
       "efficiency_profile": {
-        "title": "🏆 Effizienz-Score & Fahrzeugprofil ({vehicle_name})",
+        "title": "Effizienz-Score & Fahrzeugprofil ({vehicle_name})",
         "description": "Wähle dein **Fahrzeugprofil** für marken- und modellunabhängige **1–100-Effizienz-Scores** auf Basis realistischer **20-°C-Realverbräuche (ab Akku)** statt knapper WLTP-Normwerte:\n\n* **Auto-Fill bei Profilwechsel:** Nutzbare Akkukapazität, Leergewicht, Basis-DC-Ladeleistung (`10–80 %`), Wärmepumpe & praxisnahe Ab-Akku-Referenzverbräuche (`20 °C`) werden automatisch übernommen.\n* **Reisezeit-intelligentes Autobahnmodell:** `≤ 130 km/h` belohnt sparsames Fahren; zwischen `130 km/h` und deinem zeitoptimalen Reisetempo (`v_opt` inkl. DC-Nachladezeit) bleibt schnelles Reisen fair; erst darüber kostet es Punkte.\n* **Temperatur am Fahrzeugstandort:** Nutzt primär den Auto-Außensensor, sonst kostenlos **Open-Meteo an den exakten GPS-Koordinaten der Fahrt**.\n* **Winterreifen-Switch (auch rückwirkend):** Den Saison-Wechsel schaltest du über `switch.auto_winter_tires` oder direkt in der Statistik-Karte (inkl. rückwirkender Datums-Auswahl für bereits gespeicherte Fahrten).",
         "data": {
           "vehicle_profile_id": "Fahrzeugprofil (Open-EV-Katalog)",
@@ -415,6 +418,24 @@
           "vehicle_profile_id": "Bei Auswahl eines neuen Modells werden Referenzwerte, Kapazität, Gewicht und DC-Basis automatisch aktualisiert.",
           "winter_tire_penalty_pct": "Standard: +6,0 %. Aktiv, sobald der HA-Schalter „Winterreifen“ eingeschaltet ist.",
           "winter_tire_auto_calibrate": "Aus = Fixwert wird nur geprüft und mit der realen Differenz verglichen. Ein = sanfte Nachkalibrierung ab ≥ 150 km vor & nach dem Wechsel."
+        }
+      },
+      "friends_community": {
+        "title": "Freunde-Vergleich (Webhook / MQTT) ({vehicle_name})",
+        "description": "Tausche optional ohne zentralen Server ein winziges, GPS-freies Statistik-Paket mit Freunden aus (Nickname, Modell, Monats-Score, Ø Verbrauch, km/Tag).\n\n* **Dein eingehender Webhook-Pfad:** `{webhook_path}` (mit deiner HA-URL kombinieren und deinen Freunden geben)\n* **Zero-Config-Alternative:** Im Statistik-Popup kannst du das Paket jederzeit als JSON kopieren oder das JSON eines Freundes direkt einfügen.",
+        "data": {
+          "friends_enabled": "Freunde-Vergleich (Webhook-Empfang & Auto-Sync) aktivieren",
+          "friend_nickname": "Dein Nickname (für Freunde sichtbar)",
+          "friend_vehicle_label": "Angezeigtes Fahrzeugmodell (optional)",
+          "friend_share_secret": "Gemeinsames Secret / Passwort (optional, empfohlen)",
+          "friend_webhook_urls": "Ziel-Webhook-URLs deiner Freunde (eine URL pro Zeile)",
+          "friend_mqtt_enabled": "Zusätzlich MQTT-Topic-Sync nutzen (falls MQTT in HA aktiv ist)",
+          "friend_mqtt_topic": "Gemeinsames MQTT-Basis-Topic"
+        },
+        "data_description": {
+          "friend_share_secret": "Wenn gesetzt, müssen eingehende Webhooks diesen Schlüssel im Header `X-EV-Cockpit-Secret` oder JSON mitsenden.",
+          "friend_webhook_urls": "Nach abgeschlossenen Fahrten wird automatisch nur deine Monats-Zusammenfassung (ohne GPS/Fahrtenbuch) an diese URLs gesendet.",
+          "friend_mqtt_topic": "Standard: `ev_cockpit/friends` (abonniert `.../+` und veröffentlicht unter `.../<sender_id>`)."
         }
       }
     }
