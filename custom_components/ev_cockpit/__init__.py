@@ -13,6 +13,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from .const import DOMAIN, FRONTEND_CACHE_BUST, FRONTEND_JS_FILENAME, FRONTEND_JS_URL, PLATFORMS, VERSION
@@ -20,6 +21,7 @@ from .coordinator import EvCockpitManager
 from .websocket_api import async_register_websocket_commands
 
 _LOGGER = logging.getLogger(__name__)
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 SERVICE_IMPORT_JSON = "import_json"
 SERVICE_IMPORT_SCHEMA = vol.Schema(

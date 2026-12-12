@@ -435,7 +435,7 @@
         "data_description": {
           "friend_share_secret": "Wenn gesetzt, müssen eingehende Webhooks diesen Schlüssel im Header `X-EV-Cockpit-Secret` oder JSON mitsenden.",
           "friend_webhook_urls": "Nach abgeschlossenen Fahrten wird automatisch nur deine Monats-Zusammenfassung (ohne GPS/Fahrtenbuch) an diese URLs gesendet.",
-          "friend_mqtt_topic": "Standard: `ev_cockpit/friends` (abonniert `.../+` und veröffentlicht unter `.../<sender_id>`)."
+          "friend_mqtt_topic": "Standard: `ev_cockpit/friends` (abonniert `.../+` und veröffentlicht unter `.../sender_id`)."
         }
       }
     }

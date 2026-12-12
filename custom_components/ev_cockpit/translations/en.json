@@ -435,7 +435,7 @@
         "data_description": {
           "friend_share_secret": "If set, incoming webhook calls must send this secret in header `X-EV-Cockpit-Secret` or JSON body.",
           "friend_webhook_urls": "Automatically pushes your monthly summary only (no GPS, no trip log) to these URLs after trips finish.",
-          "friend_mqtt_topic": "Default: `ev_cockpit/friends` (subscribes to `.../+` and publishes to `.../<sender_id>`)."
+          "friend_mqtt_topic": "Default: `ev_cockpit/friends` (subscribes to `.../+` and publishes to `.../sender_id`)."
         }
       }
     }

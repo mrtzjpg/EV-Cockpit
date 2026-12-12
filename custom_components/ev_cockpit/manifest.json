@@ -1,6 +1,10 @@
 {
   "domain": "ev_cockpit",
   "name": "EV Cockpit",
+  "after_dependencies": [
+    "mqtt",
+    "recorder"
+  ],
   "codeowners": [
     "@mrtzjpg"
   ],
