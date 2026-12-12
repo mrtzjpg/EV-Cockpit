@@ -972,6 +972,8 @@ class EvCockpitConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=_build_maps_gps_schema(self._extras_data),
             description_placeholders={
                 "vehicle_name": self._base_data.get(CONF_VEHICLE_NAME, "Vehicle"),
+                "carto_url": "https://carto.com/basemaps/apikey/",
+                "here_url": "https://platform.here.com",
             },
         )
 
@@ -1274,6 +1276,8 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
             data_schema=_build_maps_gps_schema(merged),
             description_placeholders={
                 "vehicle_name": merged.get(CONF_VEHICLE_NAME, self.config_entry.title),
+                "carto_url": "https://carto.com/basemaps/apikey/",
+                "here_url": "https://platform.here.com",
             },
         )
 

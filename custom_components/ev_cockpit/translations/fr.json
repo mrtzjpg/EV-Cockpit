@@ -58,7 +58,7 @@
       },
       "maps_gps": {
         "title": "Cartes, Autonomie & GPS Mobile ({vehicle_name})",
-        "description": "Toutes les clés sont **optionnelles** — les cartes fonctionnent gratuitement sans clé !\n\n* **Clé API CARTO (gratuit) :** `https://carto.com/basemaps/apikey/` (e-mail uniquement, sans carte bancaire, 5M tuiles/mois) pour les cartes Positron / Dark Matter.\n* **Clé API HERE (gratuit avec limite) :** `https://platform.here.com` → *Access Manager → Apps → API Keys* pour les isolignes VE (sinon OSRM gratuit + relief).\n* **GPS Hybride Mobile :** Trackers GPS + capteurs Bluetooth de l'app HA Companion.",
+        "description": "Toutes les clés sont **optionnelles** — les cartes fonctionnent gratuitement sans clé !\n\n* **Clé API CARTO (gratuit) :** `{carto_url}` (e-mail uniquement, sans carte bancaire, 5M tuiles/mois) pour les cartes Positron / Dark Matter.\n* **Clé API HERE (gratuit avec limite) :** `{here_url}` → *Access Manager → Apps → API Keys* pour les isolignes VE (sinon OSRM gratuit + relief).\n* **GPS Hybride Mobile :** Trackers GPS + capteurs Bluetooth de l'app HA Companion.",
         "data": {
           "carto_api_key": "Clé API CARTO Basemaps (optionnel, gratuit sur carto.com/basemaps/apikey – vide = carte sans clé)",
           "here_api_key": "Clé API HERE (optionnel, carte d’autonomie VE – vide = OSRM gratuit)",
@@ -236,7 +236,7 @@
       },
       "maps_gps": {
         "title": "Cartes, Autonomie & GPS Mobile ({vehicle_name})",
-        "description": "Toutes les clés sont **optionnelles** — les cartes fonctionnent gratuitement sans clé !\n\n* **Clé API CARTO (gratuit) :** `https://carto.com/basemaps/apikey/` (e-mail uniquement, sans carte bancaire, 5M tuiles/mois) pour les cartes Positron / Dark Matter.\n* **Clé API HERE (gratuit avec limite) :** `https://platform.here.com` → *Access Manager → Apps → API Keys* pour les isolignes VE (sinon OSRM gratuit + relief).\n* **GPS Hybride Mobile :** Trackers GPS + capteurs Bluetooth de l'app HA Companion.",
+        "description": "Toutes les clés sont **optionnelles** — les cartes fonctionnent gratuitement sans clé !\n\n* **Clé API CARTO (gratuit) :** `{carto_url}` (e-mail uniquement, sans carte bancaire, 5M tuiles/mois) pour les cartes Positron / Dark Matter.\n* **Clé API HERE (gratuit avec limite) :** `{here_url}` → *Access Manager → Apps → API Keys* pour les isolignes VE (sinon OSRM gratuit + relief).\n* **GPS Hybride Mobile :** Trackers GPS + capteurs Bluetooth de l'app HA Companion.",
         "data": {
           "carto_api_key": "Clé API CARTO Basemaps (optionnel, gratuit sur carto.com/basemaps/apikey – vide = carte sans clé)",
           "here_api_key": "Clé API HERE (optionnel, carte d’autonomie VE – vide = OSRM gratuit)",

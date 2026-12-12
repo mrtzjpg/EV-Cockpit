@@ -58,7 +58,7 @@
       },
       "maps_gps": {
         "title": "Mapas, Autonomía y GPS Híbrido ({vehicle_name})",
-        "description": "Todas las claves son **opcionales** — ¡los mapas funcionan gratis sin clave!\n\n* **Clave API CARTO (gratis):** `https://carto.com/basemaps/apikey/` (solo email, sin tarjeta, 5M teselas/mes) para estilos Positron / Dark Matter.\n* **Clave API HERE (gratis hasta límite):** `https://platform.here.com` → *Access Manager → Apps → API Keys* para isolíneas VE (vacío = OSRM gratis + altitud).\n* **GPS Híbrido Móvil:** Rastreadores GPS y sensores Bluetooth de la app HA Companion.",
+        "description": "Todas las claves son **opcionales** — ¡los mapas funcionan gratis sin clave!\n\n* **Clave API CARTO (gratis):** `{carto_url}` (solo email, sin tarjeta, 5M teselas/mes) para estilos Positron / Dark Matter.\n* **Clave API HERE (gratis hasta límite):** `{here_url}` → *Access Manager → Apps → API Keys* para isolíneas VE (vacío = OSRM gratis + altitud).\n* **GPS Híbrido Móvil:** Rastreadores GPS y sensores Bluetooth de la app HA Companion.",
         "data": {
           "carto_api_key": "Clave API CARTO Basemaps (opcional, gratis en carto.com/basemaps/apikey – vacío = mapa sin clave)",
           "here_api_key": "Clave API HERE (opcional, mapa de autonomía VE – vacío = OSRM gratuito)",
@@ -236,7 +236,7 @@
       },
       "maps_gps": {
         "title": "Mapas, Autonomía y GPS Híbrido ({vehicle_name})",
-        "description": "Todas las claves son **opcionales** — ¡los mapas funcionan gratis sin clave!\n\n* **Clave API CARTO (gratis):** `https://carto.com/basemaps/apikey/` (solo email, sin tarjeta, 5M teselas/mes) para estilos Positron / Dark Matter.\n* **Clave API HERE (gratis hasta límite):** `https://platform.here.com` → *Access Manager → Apps → API Keys* para isolíneas VE (vacío = OSRM gratis + altitud).\n* **GPS Híbrido Móvil:** Rastreadores GPS y sensores Bluetooth de la app HA Companion.",
+        "description": "Todas las claves son **opcionales** — ¡los mapas funcionan gratis sin clave!\n\n* **Clave API CARTO (gratis):** `{carto_url}` (solo email, sin tarjeta, 5M teselas/mes) para estilos Positron / Dark Matter.\n* **Clave API HERE (gratis hasta límite):** `{here_url}` → *Access Manager → Apps → API Keys* para isolíneas VE (vacío = OSRM gratis + altitud).\n* **GPS Híbrido Móvil:** Rastreadores GPS y sensores Bluetooth de la app HA Companion.",
         "data": {
           "carto_api_key": "Clave API CARTO Basemaps (opcional, gratis en carto.com/basemaps/apikey – vacío = mapa sin clave)",
           "here_api_key": "Clave API HERE (opcional, mapa de autonomía VE – vacío = OSRM gratuito)",
