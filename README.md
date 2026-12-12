@@ -150,6 +150,17 @@ EV Cockpit works out of the box with **any Home Assistant integration** that exp
 | **Live Notifications** | Home Assistant Companion App (`notify.mobile_app_*`) | Separate Live Updates for Charging and Climate/Camping + Power Alerts |
 | **Zero-Server Community Sync** | Local HA Webhook (`POST`) or MQTT integration | P2P Friends Leaderboard, Frontend PNG/SVG Share-Cards & Catalog JSON Export |
 
+### Tested Integrations & Help Wanted
+
+EV Cockpit is actively looking for testers running different vehicle integrations so auto-discovery and real-world DC charging curves keep getting better:
+
+| Vehicle Integration | Status | Help Improve |
+| :--- | :--- | :--- |
+| **FordPass** | Verified (daily driver) | [Submit Vehicle Profile JSON](https://github.com/mrtzjpg/EV-Cockpit/issues/new?template=vehicle_profile.yml) |
+| **VW / Skoda / Cupra, Hyundai / Kia, BMW, Mercedes, Renault, Stellantis, Tesla, Volvo / Polestar, OVMS** | Testers welcome | [Report Auto-Discovery / Missing Sensors](https://github.com/mrtzjpg/EV-Cockpit/issues/new?template=discovery_support.yml) |
+
+> Using EV Cockpit with another car brand? Let us know which sensors worked automatically and export your anonymized 20 °C & DC charging curve profile straight from the card!
+
 ---
 
 ## Installation
@@ -252,4 +263,6 @@ data:
 
 Licensed under the [MIT License](LICENSE).
 
-Found a bug, want to request a vehicle profile for the built-in catalog, or have an idea for a new feature? Open an issue in the [Issue Tracker](https://github.com/mrtzjpg/EV-Cockpit/issues).
+- Found a bug, missing sensor for your car brand, or want to submit a vehicle profile? Open a structured form in the [Issue Tracker](https://github.com/mrtzjpg/EV-Cockpit/issues/new/choose).
+- Have a question, want to share your dashboard setup, or discuss new ideas? Join [GitHub Discussions](https://github.com/mrtzjpg/EV-Cockpit/discussions).
+- Interested in helping out? Read [CONTRIBUTING.md](CONTRIBUTING.md).

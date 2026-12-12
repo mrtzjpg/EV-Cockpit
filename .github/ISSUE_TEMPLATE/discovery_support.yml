@@ -1,0 +1,41 @@
+name: Vehicle Auto-Discovery / Missing Sensors
+description: Report a car integration where EV Cockpit missed entities or mapped them incorrectly
+title: "[Discovery]: <Vehicle Brand / Integration>"
+labels: ["discovery", "compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help make EV Cockpit work seamlessly with every EV integration. Please remove personal identifiers such as VINs, license plates, or home coordinates before submitting.
+  - type: input
+    id: vehicle_model
+    attributes:
+      label: Vehicle Make, Model & Year
+      placeholder: "e.g. VW ID.4 Pro Performance (2024)"
+    validations:
+      required: true
+  - type: input
+    id: integration_name
+    attributes:
+      label: Home Assistant Vehicle Integration
+      placeholder: "e.g. VW We Connect, Kia / Hyundai UVO, BMW Connected Drive, Tesla, OVMS..."
+    validations:
+      required: true
+  - type: textarea
+    id: detected_vs_missed
+    attributes:
+      label: Auto-Detected vs. Missing Sensors
+      description: Which entities worked out of the box, and which ones were missing or mapped wrongly?
+      placeholder: |
+        Detected: SoC, Range
+        Missing / Incorrect: Odometer, Charging Power (kW), Plug Status, Cabin Climate
+    validations:
+      required: true
+  - type: textarea
+    id: entity_dump
+    attributes:
+      label: Relevant Entity IDs & Units (Sanitized)
+      description: Paste relevant entity IDs, units (`kW`, `km`, `%`), or state attributes from Developer Tools -> States.
+      render: yaml
+    validations:
+      required: false

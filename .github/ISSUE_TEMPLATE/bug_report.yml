@@ -1,0 +1,41 @@
+name: Bug Report
+description: Report unexpected behavior, UI glitches, or errors in Home Assistant
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version_ev
+    attributes:
+      label: EV Cockpit Version
+      placeholder: "e.g. v0.12.2"
+    validations:
+      required: true
+  - type: input
+    id: version_ha
+    attributes:
+      label: Home Assistant Version
+      placeholder: "e.g. 2026.12.0"
+    validations:
+      required: true
+  - type: input
+    id: car_integration
+    attributes:
+      label: Vehicle Integration Used
+      placeholder: "e.g. FordPass, Kia UVO, Skoda Connect, OVMS..."
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened & Steps to Reproduce
+      placeholder: Describe what you expected to happen and what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Home Assistant / Browser Console Logs
+      description: Paste any relevant log lines (remove personal tokens/addresses).
+      render: text
+    validations:
+      required: false

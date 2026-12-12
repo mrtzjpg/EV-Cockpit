@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions & Dashboard Show and Tell
+    url: https://github.com/mrtzjpg/EV-Cockpit/discussions
+    about: Ask setup questions, share your dashboard layout, or discuss new ideas in GitHub Discussions.
+  - name: Open EV Catalog Guidelines
+    url: https://github.com/mrtzjpg/EV-Cockpit/blob/main/CONTRIBUTING.md
+    about: Learn how to contribute anonymized 20 C reference profiles and DC charging curves.
