@@ -215,6 +215,7 @@ from .const import (
 from .discovery import compute_capabilities, discover_evcc_loadpoint_entities
 from .ev_catalog import DEFAULT_DC_SHAPE, get_profile, suggest_profile_id
 from .storage import EvCockpitStorage
+from .trip_history import odometer_lead_seconds, recover_route, separate_odometer_ranges
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -2774,6 +2775,13 @@ class EvCockpitManager:
             )
             if eid
         ]
+        end_dt = dt_util.utcnow()
+        start_dt = end_dt - timedelta(days=max(1, int(days)))
+        return await self._recorder_window(entity_ids, start_dt, end_dt)
+
+    async def _recorder_window(
+        self, entity_ids: list[str], start_dt: datetime, end_dt: datetime
+    ) -> dict[str, list[Any]]:
         if not entity_ids:
             return {}
         try:
@@ -2781,9 +2789,6 @@ class EvCockpitManager:
             from homeassistant.components.recorder.history import get_significant_states
         except Exception:
             return {}
-
-        end_dt = dt_util.utcnow()
-        start_dt = end_dt - timedelta(days=max(1, int(days)))
 
         def _query() -> dict[str, list[Any]]:
             try:
@@ -3020,7 +3025,7 @@ class EvCockpitManager:
                     return
                 t_first = pts[0]["ts"]
                 t_end = pts[-1]["ts"]
-                lead_s = min(25.0 * 60.0, max(120.0, (pts[0]["val"] - base_pt["val"]) * 1.15 * 60.0))
+                lead_s = odometer_lead_seconds(pts[0]["val"] - base_pt["val"])
                 t_start = max(base_pt["ts"], t_first - lead_s)
                 dur_min = max(2, round((t_end - t_start) / 60.0))
                 raw_trips.append(
@@ -3757,6 +3762,8 @@ class EvCockpitManager:
                     start_close = abs(h_start - j_start) <= 10 * 60000
                     km_close = abs(float(ht.get("km") or 0.0) - float(jt.get("km") or 0.0)) <= max(1.5, float(jt.get("km") or 0.0) * 0.25)
                     if (start_close and km_close) or (h_start <= j_end + 2 * 60000 and h_end >= j_start - 2 * 60000):
+                        if separate_odometer_ranges(ht, jt):
+                            continue
                         dup = True
                         break
                 if not dup:
@@ -8229,6 +8236,10 @@ class EvCockpitManager:
             if self._last_odo_val is not None and odo_km > self._last_odo_val:
                 if self._active_trip is None:
                     self._start_trip(start_km_override=self._last_odo_val)
+                    if self._active_trip is not None:
+                        self._active_trip["single_odo_km"] = odo_km
+                else:
+                    self._active_trip.pop("single_odo_km", None)
                 self._cancel_task(self._trip_close_task)
                 self._trip_close_task = self.hass.async_create_task(self._delayed_finish_trip(20 * 60))
         if self._active_climate is not None:
@@ -9690,6 +9701,47 @@ class EvCockpitManager:
         except asyncio.CancelledError:
             return
 
+    async def _recover_single_update(
+        self, trip: dict[str, Any], car_track: list[list[float]], km: float
+    ) -> None:
+        """Treat a lone odometer jump as arrival, excluding the inactivity timeout."""
+        arrival = float(trip["start_ts"])
+        start = arrival - odometer_lead_seconds(km)
+        loc = self.sensors.get(SENSOR_LOCATION)
+        if loc and car_track:
+            phone = trip.get("phone_tracker")
+            ids = [loc]
+            if phone and phone != loc and phone in self.phone_trackers:
+                ids.append(phone)
+            end_dt = dt_util.utc_from_timestamp(arrival)
+            history = await self._recorder_window(ids, end_dt - timedelta(minutes=25), end_dt)
+            endpoints, samples = recover_route(
+                history.get(loc) or [], (history.get(phone) or []) if len(ids) == 2 else [],
+                car_track[-1], arrival, km, self._haversine_meters,
+            )
+            if endpoints:
+                car_track[:] = endpoints
+            if samples:
+                start = samples[0]["ts"]
+                track = [[p["lat"], p["lon"]] for p in samples]
+                trip["phone_samples"] = samples
+                trip["phone_track"] = track
+                trip["phone_gps_km"] = sum(
+                    self._haversine_meters(*a, *b) for a, b in zip(track, track[1:])
+                ) / 1000
+
+        local = dt_util.as_local(dt_util.utc_from_timestamp(start))
+        trip.update(start_ts=start, date=local.strftime("%Y-%m-%d"), time=local.strftime("%H:%M"))
+        # Only move the parked anchor. With missing initial SoC the first node
+        # can already be the destination. Exclude samples from the idle wait.
+        if trip.get("nodes") and trip["nodes"][0]["km"] < trip["single_odo_km"]:
+            trip["nodes"][0]["ts"] = start
+        if trip.get("raw_nodes"):
+            raw = [p for p in trip["raw_nodes"] if p[0] <= round(arrival)]
+            if raw and raw[0][1] < trip["single_odo_km"]:
+                raw[0][0] = int(round(start))
+            trip["raw_nodes"] = raw
+
     async def _finish_trip(self) -> None:
         self._cancel_task(self._drive_poll_task)
         self._drive_poll_task = None
@@ -9712,6 +9764,14 @@ class EvCockpitManager:
         car_track: list[list[float]] = list(trip.get("track") or [])
         if pt and (not car_track or abs(car_track[-1][0] - pt[0]) > 0.0001 or abs(car_track[-1][1] - pt[1]) > 0.0001):
             car_track.append(pt)
+
+        arrival_ts = None
+        if (
+            trip.get("single_odo_km") == end_km and raw_odo_delta >= 0.4
+            and len(car_track) <= 2 and float(trip.get("phone_gps_km") or 0) < 0.35
+        ):
+            arrival_ts = float(trip["start_ts"])
+            await self._recover_single_update(trip, car_track, raw_odo_delta)
 
         # Evaluate Hybrid Smartphone GPS track (OSRM Map-Matching -> fallback selective gap bridging)
         phone_track: list[list[float]] = list(trip.get("phone_track") or [])
@@ -9854,13 +9914,14 @@ class EvCockpitManager:
             consumption = round(learned_cons, 1)
             used_kwh = round((dist * consumption) / 100.0, 2)
 
+        end_ts = arrival_ts if arrival_ts is not None else now_ts
         nodes: list[dict[str, float]] = list(trip.get("nodes") or [])
         if end_soc is not None:
             if not nodes or eff_end_km > nodes[-1]["km"] + 0.05:
-                nodes.append({"ts": now_ts, "km": round(float(eff_end_km), 3), "soc": round(float(end_soc), 2)})
+                nodes.append({"ts": end_ts, "km": round(float(eff_end_km), 3), "soc": round(float(end_soc), 2)})
             else:
                 nodes[-1]["soc"] = round(float(end_soc), 2)
-                nodes[-1]["ts"] = now_ts
+                nodes[-1]["ts"] = end_ts
 
         elev_data = (
             await self._async_fetch_elevation_profile(final_track, dist, consumption)
@@ -9873,18 +9934,18 @@ class EvCockpitManager:
             float(eff_start_km),
             float(start_soc) if start_soc is not None else None,
             total_km=dist,
-            end_ts=now_ts,
+            end_ts=end_ts,
             end_soc=float(end_soc) if end_soc is not None else None,
             trip_cons=consumption,
             elevation_profile=elev_data.get("elevationProfile") if isinstance(elev_data, dict) else None,
         )
 
-        dur_min = max(1, round((now_ts - float(trip["start_ts"])) / 60.0))
+        dur_min = max(1, round((end_ts - float(trip["start_ts"])) / 60.0))
         avg_spd_kmh = round(dist / (dur_min / 60.0), 1) if dur_min > 0 else None
 
         raw_nodes: list[list[float]] = list(trip.get("raw_nodes") or [])
         if raw_end_soc is not None:
-            end_raw_pt = [int(round(now_ts)), round(float(end_km), 3), round(float(raw_end_soc), 2)]
+            end_raw_pt = [int(round(end_ts)), round(float(end_km), 3), round(float(raw_end_soc), 2)]
             if not raw_nodes or end_raw_pt[1] > raw_nodes[-1][1] + 0.05 or abs(end_raw_pt[2] - raw_nodes[-1][2]) >= 0.05:
                 if len(raw_nodes) < 180:
                     raw_nodes.append(end_raw_pt)
@@ -9915,6 +9976,8 @@ class EvCockpitManager:
             "calcVersion": CALC_ENGINE_VERSION,
             "dataVersion": VERSION,
         }
+        if arrival_ts is not None:
+            record["durationEstimated"] = True
         if avg_spd_kmh is not None and 1.0 <= avg_spd_kmh <= 250.0:
             record["avgSpeedKmh"] = avg_spd_kmh
         if phone_valid:

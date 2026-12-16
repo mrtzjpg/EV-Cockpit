@@ -7595,6 +7595,8 @@
         maxSpeedKmh: Number.isFinite(parseFloat(row.maxSpeedKmh ?? row.max_speed_kmh))
           ? Math.round(parseFloat(row.maxSpeedKmh ?? row.max_speed_kmh) * 10) / 10
           : null,
+        startKm: row.startKm,
+        endKm: row.endKm,
         gpsSource: String(row.gpsSource || ""),
         distanceSource: String(row.distanceSource || ""),
         bridgedGaps: Number(row.bridgedGaps) || 0,
@@ -7697,6 +7699,13 @@
       this._updateValues();
       this._renderOpenSheets();
       this._resolveTripAddressesAsync();
+    }
+
+    _separateOdometerRanges(a, b) {
+      const { startKm: a0, endKm: a1 } = a;
+      const { startKm: b0, endKm: b1 } = b;
+      return [a0, a1, b0, b1].every(Number.isFinite) &&
+        a0 >= 0 && b0 >= 0 && a0 < a1 && b0 < b1 && (a1 <= b0 || b1 <= a0);
     }
 
     _rebuildMergedData() {
@@ -7820,7 +7829,7 @@
                   startDiff <= 12 * 60000 ||
                   overlapMs >= minDurMs * 0.4 ||
                   (baseTripsSource === "json" && endDiff <= 10 * 60000);
-                if (!hasTimeMatch) continue;
+                if (!hasTimeMatch || this._separateOdometerRanges(ht, copy)) continue;
 
                 // Plausibilitätscheck gegen SoC (verhindert Zuordnung der Hin-/Rückfahrt)
                 if (Number.isFinite(copy.socStart) && Number.isFinite(ht.socStart)) {
@@ -7915,8 +7924,8 @@
             const jEnd = jStart + Math.max(2, jt.duration || 0) * 60000;
             const startClose = Math.abs(hStart - jStart) <= 10 * 60000;
             const kmClose = Math.abs((ht.km || 0) - (jt.km || 0)) <= Math.max(1.5, (jt.km || 0) * 0.25);
-            if (startClose && kmClose) return true;
-            return hStart <= jEnd + 2 * 60000 && hEnd >= jStart - 2 * 60000;
+            const overlaps = hStart <= jEnd + 2 * 60000 && hEnd >= jStart - 2 * 60000;
+            return ((startClose && kmClose) || overlaps) && !this._separateOdometerRanges(ht, jt);
           });
           if (!isDupOrOverlap) mergedTrips.push(ht);
         }
@@ -8714,6 +8723,8 @@
           time: toHHMM(startDt),
           ts: rt.tEstStart,
           km: rt.km,
+          startKm: rt.kmStart,
+          endKm: rt.kmStart + rt.km,
           kwh,
           consumption,
           duration: rt.durMin,
