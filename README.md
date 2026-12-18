@@ -10,8 +10,8 @@
 
 **Local, brand-agnostic EV telemetry, trip logging, charging analytics, physics-based efficiency scoring, dual-channel live notifications, and a customizable Bento dashboard card.**
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge&logo=homeassistantcommunitystore&logoColor=white)](https://hacs.xyz/)
-[![HACS Validation](https://img.shields.io/github/actions/workflow/status/mrtzjpg/EV-Cockpit/hacs.yaml?style=for-the-badge&label=HACS%20Check&logo=github)](https://github.com/mrtzjpg/EV-Cockpit/actions/workflows/hacs.yaml)
+[![Home Assistant Marketplace](https://img.shields.io/badge/HA%20Marketplace-HACS-41BDF5.svg?style=for-the-badge&logo=homeassistantcommunitystore&logoColor=white)](https://hacs.xyz/)
+[![Marketplace Check](https://img.shields.io/github/actions/workflow/status/mrtzjpg/EV-Cockpit/hacs.yaml?style=for-the-badge&label=Marketplace%20Check&logo=github)](https://github.com/mrtzjpg/EV-Cockpit/actions/workflows/hacs.yaml)
 [![GitHub Release](https://img.shields.io/github/v/release/mrtzjpg/EV-Cockpit?style=for-the-badge&color=34E887)](https://github.com/mrtzjpg/EV-Cockpit/releases)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.12+-41BDF5.svg?style=for-the-badge&logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
@@ -39,7 +39,7 @@
 * **Brand-Agnostic Auto-Discovery:** Works with virtually any EV integration. Features your vehicle does not expose sensors for are cleanly disabled, greyed out in the visual card editor, and hidden on the dashboard.
 * **100% Local Long-Term Storage:** Trips, charging curves, subscriptions, climate/standby stats, and settings live locally inside Home Assistant's `.storage` directory — completely unaffected by Home Assistant's 10-day Recorder purge.
 * **Multilingual & Unit-Aware:** Automatically adapts to Home Assistant's language (**English, German, French, Spanish, Portuguese**), distance & consumption units (`km`/`mi`, `kWh/100 km`, `Wh/km`, `mi/kWh`, `Wh/mi`), temperature (`°C`/`°F`), and local currency.
-* **Zero External Dependencies:** Pure Python Home Assistant integration (`requirements: []`) and a self-contained ES2022 Web Component auto-registered at `/ev_cockpit/ev-hero-card.js`.
+* **Zero External Runtime Dependencies:** Pure Python Home Assistant integration (`requirements: []`) and a self-contained ES2022 Web Component auto-registered at `/ev_cockpit/ev-hero-card.js` with Leaflet and the Kodchasan font bundled locally under `/ev_cockpit/vendor/` (no external CDN script or font loads).
 
 ---
 
@@ -165,16 +165,23 @@ EV Cockpit is actively looking for testers running different vehicle integration
 
 ## Installation
 
-### Method 1: HACS (Recommended)
+### Method 1: Home Assistant Marketplace (HACS) (Recommended)
 
-One-click installation from HACS:
+1. Open **Home Assistant Marketplace (HACS)** in Home Assistant.
+2. Search for **EV Cockpit**, click **Download**, and **restart Home Assistant**.
+
+Or open the repository directly with one click:
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mrtzjpg&repository=EV-Cockpit&category=integration)
 
-Or add it manually in HACS:
-1. Open **HACS** → `⋮` (top right) → **Custom repositories**.
+<details>
+<summary>Alternative: Add manually via Custom Repository URL</summary>
+
+1. Open **Home Assistant Marketplace (HACS)** → `⋮` (top right) → **Custom repositories**.
 2. Enter `https://github.com/mrtzjpg/EV-Cockpit` and select Category **Integration**.
 3. Search for **EV Cockpit**, click **Download**, and **restart Home Assistant**.
+
+</details>
 
 ### Method 2: Manual Installation
 

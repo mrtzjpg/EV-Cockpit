@@ -1,0 +1,387 @@
+"""One-minute periodic scheduler for evening prompt, morning climate, and charge timers."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+import logging
+
+
+from homeassistant.util import dt as dt_util
+
+from .const import (
+    DEFAULT_EVENING_PROMPT_TIME,
+    SENSOR_CHARGE_SWITCH,
+    SENSOR_LOCK,
+    SENSOR_REFRESH,
+    SENSOR_SOC,
+)
+from .logic.climate_scheduler import evaluate_climate_timer_trigger
+
+
+_LOGGER = logging.getLogger(__name__)
+
+
+class SchedulerMixin:
+    """One-minute periodic scheduler for evening prompt, morning climate, and charge timers."""
+
+    # ------------------------------------------------------------------
+    # 1-minute scheduler for Evening Weather Prompt, Morning Climate & Charge Timers
+    # ------------------------------------------------------------------
+    async def _handle_minute_tick(self, now: datetime) -> None:
+        local_now = dt_util.as_local(now)
+        today_str = local_now.strftime("%Y-%m-%d")
+        soc = self.get_sensor_float(SENSOR_SOC)
+
+        # 0. Minute-precision time-weighted cost integration & periodic checkpointing of active sessions
+        if self._active_charge is not None and self.is_charging():
+            self._accumulate_active_charge_cost(now.timestamp())
+            live_soc_m = self.get_live_charging_soc()
+            live_kw_m = self.get_charge_power_kw()
+            is_dc_m = self.is_dc_charging_now() if (live_kw_m > 0.5 or self.get_charging_type_hint()) else False
+            self._evaluate_charge_power_alerts(now.timestamp(), live_soc_m, live_kw_m, is_dc_m)
+            if self.live_charge_notify and self.notify_service:
+                await self._async_update_live_charge_notification(force=False)
+            self.notify_listeners()
+        if self.live_climate_notify and self.notify_service:
+            if self.storage.settings.get("camping_mode") or self.is_climate_active():
+                await self._async_update_live_climate_notification(force=False)
+            elif self._live_climate_notify_active:
+                await self._async_clear_live_climate_notification()
+        if (self._active_charge is not None or self._active_trip is not None or self._active_climate is not None or self._active_standby is not None) and (local_now.minute % 2 == 0):
+            if self._sync_active_sessions_to_storage():
+                await self.storage.async_save()
+
+        # 0b. 5-minute parked unlocked-vehicle alert
+        if self.unlocked_alert and self.notify_service and self.sensors.get(SENSOR_LOCK):
+            await self._async_check_unlocked_vehicle_alert()
+
+        # 1. Evening weather check prompt (at user's configured evening_prompt_time)
+        if (
+            self.capabilities.get("climate_control")
+            and self.has_evening_prompt_config
+            and self.storage.settings.get("evening_prompt_enabled")
+            and self._last_evening_prompt_day != today_str
+        ):
+            prompt_str = str(self.storage.settings.get("evening_prompt_time", DEFAULT_EVENING_PROMPT_TIME))
+            prompt_dt = self._parse_today_time(local_now, prompt_str)
+            if prompt_dt and prompt_dt <= local_now < (prompt_dt + timedelta(minutes=2)):
+                self._last_evening_prompt_day = today_str
+                await self.async_run_evening_weather_check()
+
+        # 2. Morning climate departure timer (independent climate timer AND coupled with charge planner)
+        if self.capabilities.get("climate_control") and (soc is None or soc >= float(self.low_battery_climate_guard_soc)):
+            sync_with_charge = bool(
+                self.storage.settings.get("charge_plan_sync_climate")
+                and self.storage.settings.get("charge_timer_active")
+            )
+            charge_dep_dt: datetime | None = self._compute_next_departure_dt(local_now) if sync_with_charge else None
+            should_clim, clim_src, dep_dt_clim, trig_key = evaluate_climate_timer_trigger(
+                now_local=local_now,
+                lead_minutes=self.climate_lead_minutes,
+                standalone_active=bool(self.storage.settings.get("climate_timer_active")),
+                standalone_time_str=str(self.storage.settings.get("climate_timer_time", "06:30:00")),
+                charge_sync_dep=charge_dep_dt,
+                last_fired_key=self._last_climate_timer_key,
+            )
+            if should_clim and dep_dt_clim is not None:
+                self._last_climate_timer_key = trig_key
+                if clim_src == "charge_sync" and self.is_plugged() and not self.is_charging() and self.capabilities.get("charge_control"):
+                    chg_sw = self.sensors.get(SENSOR_CHARGE_SWITCH)
+                    if chg_sw and (soc is None or soc < 99.0):
+                        await self._control_entity(chg_sw, True)
+                        self._log_charge_planner_event(
+                            "climate_sync_start",
+                            "climate_preheat",
+                            f"Vorklimatisierung gestartet ({dep_dt_clim.strftime('%H:%M')}) – Ladeanschluss für Netzbetrieb freigegeben",
+                            now_dt=local_now,
+                        )
+                await self._trigger_morning_climate()
+
+        # 3. Two-Phase Charge Planner, AC Power Advisor, Quiet-Pause & Retry Watchdog
+        now_ts = local_now.timestamp()
+        if (
+            self.capabilities.get("charge_control")
+            and self.storage.settings.get("charge_timer_active")
+            and not self.is_evcc_active_for_vehicle()
+        ):
+            plan = self._build_smart_charge_plan(local_now)
+            if plan is not None and self._last_charge_timer_day != today_str:
+                phase = str(plan.get("phase") or "continuous")
+                dep_key = str(plan.get("depKey") or "")
+
+                if self._planner_pause_dep_key and dep_key and self._planner_pause_dep_key != dep_key:
+                    self._planner_pause_dep_key = ""
+                    self._planner_pause_count = 0
+                    self._planner_active_pause_until_ts = 0.0
+                    self._planner_active_pause_ref_kw = 0.0
+                    self._planner_resume_soc = None
+                    self._planner_resume_ts = 0.0
+                    self._planner_underpower_streak = 0
+
+                if self._planner_active_pause_until_ts > 0:
+                    if phase in ("waiting_plug", "done"):
+                        self._planner_active_pause_until_ts = 0.0
+                        self._planner_active_pause_ref_kw = 0.0
+                    elif now_ts >= self._planner_active_pause_until_ts - 60.0:
+                        self._planner_active_pause_until_ts = 0.0
+                        self._planner_active_pause_ref_kw = 0.0
+                        self._planner_resume_soc = soc
+                        self._planner_resume_ts = now_ts
+                        self._planner_ac_kw_samples.clear()
+                        self._log_charge_planner_event(
+                            "pause_window_end",
+                            "phase2_charging",
+                            f"Ruhefenster beendet bei {round(soc or 0)} % (Pause {self._planner_pause_count}/2)",
+                            now_dt=local_now,
+                        )
+                        plan = self._build_smart_charge_plan(local_now) or plan
+                        phase = str(plan.get("phase") or "phase2_charging")
+
+                soc_bucket = int(round((soc or 0.0) / 5.0))
+                obs_sig = (phase, plan.get("charging"), plan.get("plugged"), plan.get("reducedAcActive"), soc_bucket)
+
+                # Track Phase 1 completion once reached so hysteresis never oscillates back to Phase 1
+                p1_stop = float(plan.get("phase1StopSoc") or 0)
+                if soc is not None and p1_stop > 0 and soc >= p1_stop - 0.1 and dep_key:
+                    if phase in ("paused_waiting", "phase2_charging") and self._planner_phase1_done_for_dep != dep_key:
+                        self._planner_phase1_done_for_dep = dep_key
+                        self._log_charge_planner_event(
+                            "phase1_complete",
+                            phase,
+                            f"Sofort-Reserve ({round(p1_stop)} %) erreicht – Ruhe-Pause bis {plan.get('startTime')}",
+                            now_dt=local_now,
+                        )
+
+                # State-change & 15-minute heartbeat logging while scheduled charging is armed
+                if self._planner_last_obs_sig != obs_sig:
+                    self._planner_last_obs_sig = obs_sig
+                    self._planner_last_heartbeat_ts = now_ts
+                    self._log_charge_planner_event(
+                        "state_change",
+                        phase,
+                        f"Statuswechsel (Empf. {plan.get('recommendedKw')} kW · Ziel {plan.get('targetSoc')} % bis {plan.get('depTime')})",
+                        now_dt=local_now,
+                    )
+                elif now_ts - self._planner_last_heartbeat_ts >= 900.0:
+                    self._planner_last_heartbeat_ts = now_ts
+                    self._log_charge_planner_event(
+                        "heartbeat",
+                        phase,
+                        f"15-Min-Protokoll (Start {plan.get('startTime')} -> {plan.get('endTime')})",
+                        now_dt=local_now,
+                    )
+
+                if phase == "waiting_plug":
+                    self._planner_underpower_streak = 0
+                    if not self._planner_waiting_plug_logged:
+                        self._planner_waiting_plug_logged = True
+                        self._log_charge_planner_event(
+                            "waiting_plug",
+                            phase,
+                            "Timer aktiv, aber Ladekabel nicht angesteckt – warte auf Verbindung",
+                            now_dt=local_now,
+                        )
+                elif phase == "done":
+                    self._planner_retry_state = None
+                    self._smart_charge_paused_for_ts = 0.0
+                    self._planner_active_pause_until_ts = 0.0
+                    self._planner_active_pause_ref_kw = 0.0
+                    self._planner_underpower_streak = 0
+                    self._last_charge_timer_day = today_str
+                    repeat_mode = str(self.storage.settings.get("charge_plan_repeat", "once") or "once")
+                    self._log_charge_planner_event(
+                        "target_reached",
+                        "done",
+                        f"Ziel-SoC ({plan.get('targetSoc')} %) erreicht (Wiederholung: {repeat_mode})",
+                        now_dt=local_now,
+                    )
+                    if repeat_mode == "once":
+                        await self.storage.async_set_setting("charge_timer_active", False)
+                    self.notify_listeners()
+                else:
+                    self._planner_waiting_plug_logged = False
+
+                    # Optional automatic 5.5 kW switching if vehicle supports SENSOR_CHARGE_REDUCED
+                    if (
+                        self.storage.settings.get("charge_plan_auto_reduce_ac")
+                        and self.capabilities.get("charge_reduced")
+                    ):
+                        want_reduced = float(plan.get("recommendedKw") or 11.0) <= 6.0
+                        cur_reduced = self.is_reduced_ac_active()
+                        if cur_reduced is not None and cur_reduced != want_reduced:
+                            await self.async_set_reduced_ac(want_reduced, reason=f"plan:{plan.get('powerReason')}")
+
+                    if phase == "paused_waiting":
+                        self._planner_retry_state = None
+                        self._planner_underpower_streak = 0
+                        is_new_pause = self._planner_active_pause_until_ts <= now_ts
+                        if self.is_charging() and self.capabilities.get("charge_pause"):
+                            if now_ts - self._planner_last_pause_cmd_ts >= 180.0:
+                                self._planner_last_pause_cmd_ts = now_ts
+                                pause_end_ts = float(plan.get("startTs") or 0) / 1000.0
+                                self._smart_charge_paused_for_ts = pause_end_ts
+                                if is_new_pause:
+                                    same_dep_tick = self._planner_pause_dep_key == dep_key
+                                    self._planner_pause_count = min(2, (self._planner_pause_count if same_dep_tick else 0) + 1)
+                                    self._planner_pause_dep_key = dep_key
+                                    self._planner_active_pause_until_ts = pause_end_ts
+                                    self._planner_active_pause_ref_kw = float(plan.get("refKw") or 0.0)
+                                    self._planner_resume_soc = None
+                                    self._planner_resume_ts = 0.0
+                                await self._pause_charging()
+                                evt_name = "quiet_pause_2_start" if self._planner_pause_count == 2 else "quiet_pause_start"
+                                self._log_charge_planner_event(
+                                    evt_name,
+                                    phase,
+                                    f"Laden pausiert bis {plan.get('startTime')} (Pause {self._planner_pause_count}/2 · ref {self._planner_active_pause_ref_kw:.1f} kW)",
+                                    now_dt=local_now,
+                                )
+                                self.notify_listeners()
+                        elif not self.is_charging() and is_new_pause:
+                            pause_end_ts = float(plan.get("startTs") or 0) / 1000.0
+                            same_dep_tick = self._planner_pause_dep_key == dep_key
+                            self._planner_pause_count = min(2, max(1, (self._planner_pause_count if same_dep_tick else 0) + 1))
+                            self._planner_pause_dep_key = dep_key
+                            self._planner_active_pause_until_ts = pause_end_ts
+                            self._planner_active_pause_ref_kw = float(plan.get("refKw") or 0.0)
+                            self._planner_resume_soc = None
+                            self._planner_resume_ts = 0.0
+                            evt_name = "quiet_pause_2_start" if self._planner_pause_count == 2 else "quiet_pause_start"
+                            self._log_charge_planner_event(
+                                evt_name,
+                                phase,
+                                f"Ruhefenster aktiv bis {plan.get('startTime')} (Pause {self._planner_pause_count}/2 · ref {self._planner_active_pause_ref_kw:.1f} kW)",
+                                now_dt=local_now,
+                            )
+                            self.notify_listeners()
+                    else:
+                        # Active window: phase1_reserve, phase2_charging, or continuous
+                        if self.is_charging():
+                            if self._planner_retry_state and not self._planner_retry_state.get("verified"):
+                                live_kw = self.get_charge_power_kw()
+                                self._log_charge_planner_event(
+                                    "resume_verified",
+                                    phase,
+                                    f"Ladevorgang läuft stabil mit {live_kw:.1f} kW",
+                                    now_dt=local_now,
+                                )
+                                self._planner_retry_state = None
+                                self.notify_listeners()
+                            # Underpower detection (5 consecutive minutes with >= 15 min predicted delay)
+                            if (
+                                int(plan.get("lateMin") or 0) >= 15
+                                and self._active_charge is not None
+                                and (now_ts - float(self._active_charge.get("start_ts") or now_ts)) >= 300.0
+                            ):
+                                self._planner_underpower_streak += 1
+                                if (
+                                    self._planner_underpower_streak >= 5
+                                    and dep_key
+                                    and self._planner_underpower_notified_dep != dep_key
+                                ):
+                                    self._planner_underpower_notified_dep = dep_key
+                                    msg = (
+                                        f"Ladeleistung nur {plan.get('refKw')} kW – Ziel {plan.get('targetSoc')} % erst ca. "
+                                        f"{plan.get('endTime')} Uhr (bis {plan.get('depTime')} ca. {plan.get('reachableSocAtDep')} %)."
+                                    )
+                                    self._log_charge_planner_event("underpower_warning", phase, msg, now_dt=local_now)
+                                    await self._async_send_notify(f"EV Cockpit: {self.vehicle_name}", msg, sheet="charge", tab="plan")
+                            else:
+                                self._planner_underpower_streak = 0
+                        else:
+                            self._planner_underpower_streak = 0
+                            wd = self._planner_retry_state
+                            if wd is None or wd.get("phase") != phase:
+                                self._smart_charge_paused_for_ts = 0.0
+                                self._planner_retry_state = {
+                                    "attempt": 1,
+                                    "last_cmd_ts": now_ts,
+                                    "phase": phase,
+                                    "failed": False,
+                                    "verified": False,
+                                }
+                                await self._control_entity(self.sensors.get(SENSOR_CHARGE_SWITCH, ""), True)
+                                self._log_charge_planner_event(
+                                    f"{phase}_start",
+                                    phase,
+                                    f"Startbefehl gesendet (Versuch 1/3 · Ziel {plan.get('targetSoc')} %)",
+                                    now_dt=local_now,
+                                )
+                                self.notify_listeners()
+                            elif (not wd.get("failed")) and (now_ts - float(wd.get("last_cmd_ts") or 0.0) >= 180.0):
+                                attempt = int(wd.get("attempt") or 1)
+                                if attempt < 3:
+                                    wd["attempt"] = attempt + 1
+                                    wd["last_cmd_ts"] = now_ts
+                                    ref_eid = self.sensors.get(SENSOR_REFRESH)
+                                    if ref_eid:
+                                        await self._control_entity(ref_eid, True)
+                                    await self._control_entity(self.sensors.get(SENSOR_CHARGE_SWITCH, ""), True)
+                                    self._log_charge_planner_event(
+                                        "resume_retry",
+                                        phase,
+                                        f"Laden noch inaktiv – erneuter Startbefehl (Versuch {wd['attempt']}/3)",
+                                        now_dt=local_now,
+                                    )
+                                    self.notify_listeners()
+                                else:
+                                    wd["failed"] = True
+                                    self._log_charge_planner_event(
+                                        "resume_failed",
+                                        phase,
+                                        "Laden konnte nach 3 Versuchen nicht gestartet werden (ggf. Ladesäule neu freischalten)",
+                                        now_dt=local_now,
+                                    )
+                                    await self._async_send_notify(
+                                        f"EV Cockpit: {self.vehicle_name}",
+                                        f"Geplantes Laden konnte bei {round(soc or 0)} % nicht gestartet werden (ggf. öffentliche Säule neu freischalten).",
+                                        sheet="charge",
+                                        tab="plan",
+                                    )
+                                    self.notify_listeners()
+
+        # 4. Pre-full alert on public chargers (warns X min before reaching target limit)
+        pre_full_min = int(self.storage.settings.get("charge_plan_pre_full_alert_min", 15) or 0)
+        if (
+            pre_full_min > 0
+            and self._active_charge is not None
+            and self.is_charging()
+            and not self.is_at_home()
+            and soc is not None
+        ):
+            sess_ts = float(self._active_charge.get("start_ts") or self._active_charge.get("ts") or 0.0)
+            target_soc_pub = self._get_effective_planner_target_soc()
+            live_kw_pub = self.get_charge_power_kw()
+            if (
+                sess_ts > 0
+                and self._planner_pre_full_notified_session_ts != sess_ts
+                and soc < target_soc_pub - 0.5
+                and live_kw_pub >= 1.2
+            ):
+                rem_kwh = max(0.0, (target_soc_pub - soc) / 100.0 * self.battery_capacity_kwh)
+                rem_min = (rem_kwh / live_kw_pub) * 60.0
+                if 2.0 <= rem_min <= float(pre_full_min):
+                    self._planner_pre_full_notified_session_ts = sess_ts
+                    self._log_charge_planner_event(
+                        "pre_full_alert",
+                        "public_alert",
+                        f"Öffentliche Säule erreicht ~{round(target_soc_pub)} % in ~{round(rem_min)} Min.",
+                        now_dt=local_now,
+                    )
+                    await self._async_send_notify(
+                        f"EV Cockpit: {self.vehicle_name}",
+                        f"Ladelimit ({round(target_soc_pub)} %) in ca. {round(rem_min)} Min. erreicht – ggf. umparken oder Limit erhöhen.",
+                        sheet="charge",
+                        tab="plan",
+                    )
+
+    @staticmethod
+    def _parse_today_time(local_now: datetime, hhmmss: str) -> datetime | None:
+        parts = hhmmss.split(":")
+        if len(parts) < 2:
+            return None
+        try:
+            hour = int(parts[0])
+            minute = int(parts[1])
+            return local_now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+        except ValueError:
+            return None

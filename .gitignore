@@ -23,6 +23,9 @@ Thumbs.db
 .idea/
 *.swp
 
+# Frontend build tooling
+node_modules/
+
 # Local exports / recordings
 brag-output*/
 *.gif

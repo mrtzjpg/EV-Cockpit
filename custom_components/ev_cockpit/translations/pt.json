@@ -32,6 +32,7 @@
           "charge_limit_entity": "Limite de carregamento nativo do veículo (opcional)",
           "charge_switch_entity": "Iniciar carregamento / Interruptor",
           "charge_pause_entity": "Pausar / Parar carregamento (Botão)",
+          "charge_reduced_entity": "Corrente AC reduzida (5,5 kW, opcional)",
           "climate_entity": "Climatização",
           "climate_temp_entity": "Temperatura alvo",
           "defrost_front_entity": "Desembaciador dianteiro",
@@ -157,6 +158,8 @@
           "evening_prompt_time": "Hora do aviso noturno",
           "frost_temp_threshold": "Ativar desembaciador automaticamente a temperatura ≤",
           "climate_lead_minutes": "Antecedência da pré-climatização antes da partida",
+          "low_battery_climate_guard": "Desligar climatização/bancos automaticamente com bateria baixa (opcional)",
+          "low_battery_climate_guard_soc": "Limiar de corte por bateria baixa",
           "notification_url": "URL do painel ao tocar na notificação (opcional)"
         },
         "data_description": {
@@ -179,14 +182,17 @@
           "ac_power_drop_alert": "Alerta de queda de potência AC (Partilha de posto duplo)",
           "ac_power_drop_pct": "Limiar do alerta AC (Queda de potência ≥)",
           "dc_corridor_alert": "Alerta de desvio da curva de carregamento DC",
-          "dc_corridor_pct": "Limiar do alerta DC (Abaixo da curva esperada ≥)"
+          "dc_corridor_pct": "Limiar do alerta DC (Abaixo da curva esperada ≥)",
+          "unlocked_alert": "Alertar se o veículo ficar destrancado com ignição desligada",
+          "unlocked_alert_minutes": "Atraso do alerta destrancado (minutos)"
         },
         "data_description": {
           "notify_service": "Partilhado com a Verificação Meteorológica Noturna. Escolha um serviço HA Companion App para Live Updates.",
           "live_charge_notify": "Usa Android Live Updates / barra de progresso com marcador de alvo e atualizações silenciosas.",
           "charge_notify_target_soc": "Usado quando não há limite ativo no carro, EVCC ou HA. Muda automaticamente para 100 % se o carregamento continuar.",
           "ac_power_drop_pct": "Predefinição: 25 %. Silenciado automaticamente em carregamento solar EVCC e com SoC ≥ 88 %.",
-          "dc_corridor_pct": "Predefinição: 20 % abaixo da sua curva DC aprendida (entre 5 % e 85 % SoC)."
+          "dc_corridor_pct": "Predefinição: 20 % abaixo da sua curva DC aprendida (entre 5 % e 85 % SoC).",
+          "unlocked_alert_minutes": "Predefinição: 5 minutos. Requer um sensor de fechadura associado."
         }
       },
       "efficiency_profile": {
@@ -238,6 +244,8 @@
           "name": "Nome de exibição",
           "battery_capacity_kwh": "Capacidade útil da bateria",
           "avg_price_per_kwh": "Preço de eletricidade padrão",
+          "ac_charging_loss_pct": "Perda de carregamento AC (sem contador Wallbox/EVCC, 0 = desativado)",
+          "dc_charging_loss_pct": "Perda de carregamento DC (sem contador de posto, 0 = desativado)",
           "monthly_abo_cost": "Subscrição mensal de carregamento",
           "dynamic_charge_polling": "Atualização dinâmica da curva de carregamento AC/DC",
           "dc_poll_interval": "Intervalo de atualização DC (carregamento rápido)",
@@ -262,6 +270,7 @@
           "charge_limit_entity": "Limite de carregamento nativo do veículo (opcional)",
           "charge_switch_entity": "Iniciar carregamento / Interruptor",
           "charge_pause_entity": "Pausar / Parar carregamento (Botão)",
+          "charge_reduced_entity": "Corrente AC reduzida (5,5 kW, opcional)",
           "climate_entity": "Climatização",
           "climate_temp_entity": "Temperatura alvo",
           "defrost_front_entity": "Desembaciador dianteiro",
@@ -367,6 +376,8 @@
           "evening_prompt_time": "Hora do aviso noturno",
           "frost_temp_threshold": "Ativar desembaciador automaticamente a temperatura ≤",
           "climate_lead_minutes": "Antecedência da pré-climatização antes da partida",
+          "low_battery_climate_guard": "Desligar climatização/bancos automaticamente com bateria baixa (opcional)",
+          "low_battery_climate_guard_soc": "Limiar de corte por bateria baixa",
           "notification_url": "URL do painel ao tocar na notificação (opcional)"
         },
         "data_description": {
@@ -390,7 +401,9 @@
           "ac_power_drop_alert": "Alerta de queda de potência AC (Partilha de posto duplo)",
           "ac_power_drop_pct": "Limiar do alerta AC (Queda de potência ≥)",
           "dc_corridor_alert": "Alerta de desvio da curva de carregamento DC",
-          "dc_corridor_pct": "Limiar do alerta DC (Abaixo da curva esperada ≥)"
+          "dc_corridor_pct": "Limiar do alerta DC (Abaixo da curva esperada ≥)",
+          "unlocked_alert": "Alertar se o veículo ficar destrancado com ignição desligada",
+          "unlocked_alert_minutes": "Atraso do alerta destrancado (minutos)"
         },
         "data_description": {
           "notify_service": "Partilhado com a Verificação Meteorológica Noturna. Escolha um serviço HA Companion App para Live Updates.",
@@ -398,7 +411,8 @@
           "live_climate_notify": "Mostra a pré-climatização ativa (temperatura alvo, duração, kWh) e o Modo Camping (barra de bateria com limite de proteção) com botão Parar.",
           "charge_notify_target_soc": "Usado quando não há limite ativo no carro, EVCC ou HA. Muda automaticamente para 100 % se o carregamento continuar.",
           "ac_power_drop_pct": "Predefinição: 25 %. Silenciado automaticamente em carregamento solar EVCC e com SoC ≥ 88 %.",
-          "dc_corridor_pct": "Predefinição: 20 % abaixo da sua curva DC aprendida (entre 5 % e 85 % SoC)."
+          "dc_corridor_pct": "Predefinição: 20 % abaixo da sua curva DC aprendida (entre 5 % e 85 % SoC).",
+          "unlocked_alert_minutes": "Predefinição: 5 minutos. Requer um sensor de fechadura associado."
         }
       },
       "efficiency_profile": {

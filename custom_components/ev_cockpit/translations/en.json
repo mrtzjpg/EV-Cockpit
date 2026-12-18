@@ -32,6 +32,7 @@
           "charge_limit_entity": "Native Vehicle Charge Limit (optional)",
           "charge_switch_entity": "Charge Start / Switch",
           "charge_pause_entity": "Charge Pause / Stop (Button)",
+          "charge_reduced_entity": "Reduced AC Charging Current (5.5 kW, optional)",
           "climate_entity": "Climate Control",
           "climate_temp_entity": "Target Temperature",
           "defrost_front_entity": "Front Defrost",
@@ -157,6 +158,8 @@
           "evening_prompt_time": "Evening Prompt Time",
           "frost_temp_threshold": "Auto-enable Defrost at Temperature ≤",
           "climate_lead_minutes": "Preconditioning Lead Time before Departure",
+          "low_battery_climate_guard": "Auto turn off vehicle climate/defrost/seats at low battery (opt-in)",
+          "low_battery_climate_guard_soc": "Low-battery shutoff threshold",
           "notification_url": "Dashboard URL on Notification Tap (optional)"
         },
         "data_description": {
@@ -179,14 +182,17 @@
           "ac_power_drop_alert": "AC Power Drop Alert (Dual-Charger Load-Sharing)",
           "ac_power_drop_pct": "AC Alert Trigger Threshold (Power Drop ≥)",
           "dc_corridor_alert": "DC Charging Curve Corridor Alert",
-          "dc_corridor_pct": "DC Alert Trigger Threshold (Below Expected Curve ≥)"
+          "dc_corridor_pct": "DC Alert Trigger Threshold (Below Expected Curve ≥)",
+          "unlocked_alert": "Alert when vehicle stays unlocked with ignition off",
+          "unlocked_alert_minutes": "Unlocked alert delay (minutes)"
         },
         "data_description": {
           "notify_service": "Shared with Evening Weather Check. Pick an HA Companion App service for Live Updates.",
           "live_charge_notify": "Uses Android Live Updates / progress bar with target marker & silent background refreshes.",
           "charge_notify_target_soc": "Used when no vehicle, EVCC, or HA charge limit is active. Automatically switches to 100% if charging continues past this target.",
           "ac_power_drop_pct": "Default: 25%. Automatically muted during EVCC solar charging and at SoC ≥ 88%.",
-          "dc_corridor_pct": "Default: 20% below your learned DC charging curve (between 5% and 85% SoC)."
+          "dc_corridor_pct": "Default: 20% below your learned DC charging curve (between 5% and 85% SoC).",
+          "unlocked_alert_minutes": "Default: 5 minutes. Requires a linked door lock sensor."
         }
       },
       "efficiency_profile": {
@@ -238,6 +244,8 @@
           "name": "Display Name",
           "battery_capacity_kwh": "Usable Battery Capacity",
           "avg_price_per_kwh": "Default Electricity Price",
+          "ac_charging_loss_pct": "AC Charging Loss Offset (when no wallbox/EVCC meter exists, 0 = off)",
+          "dc_charging_loss_pct": "DC Charging Loss Offset (when no charger meter exists, 0 = off)",
           "monthly_abo_cost": "Monthly Charging Subscription",
           "dynamic_charge_polling": "Dynamic AC/DC charging curve polling",
           "dc_poll_interval": "DC polling interval (fast charging)",
@@ -262,6 +270,7 @@
           "charge_limit_entity": "Native Vehicle Charge Limit (optional)",
           "charge_switch_entity": "Charge Start / Switch",
           "charge_pause_entity": "Charge Pause / Stop (Button)",
+          "charge_reduced_entity": "Reduced AC Charging Current (5.5 kW, optional)",
           "climate_entity": "Climate Control",
           "climate_temp_entity": "Target Temperature",
           "defrost_front_entity": "Front Defrost",
@@ -367,6 +376,8 @@
           "evening_prompt_time": "Evening Prompt Time",
           "frost_temp_threshold": "Auto-enable Defrost at Temperature ≤",
           "climate_lead_minutes": "Preconditioning Lead Time before Departure",
+          "low_battery_climate_guard": "Auto turn off vehicle climate/defrost/seats at low battery (opt-in)",
+          "low_battery_climate_guard_soc": "Low-battery shutoff threshold",
           "notification_url": "Dashboard URL on Notification Tap (optional)"
         },
         "data_description": {
@@ -390,7 +401,9 @@
           "ac_power_drop_alert": "AC Power Drop Alert (Dual-Charger Load-Sharing)",
           "ac_power_drop_pct": "AC Alert Trigger Threshold (Power Drop ≥)",
           "dc_corridor_alert": "DC Charging Curve Corridor Alert",
-          "dc_corridor_pct": "DC Alert Trigger Threshold (Below Expected Curve ≥)"
+          "dc_corridor_pct": "DC Alert Trigger Threshold (Below Expected Curve ≥)",
+          "unlocked_alert": "Alert when vehicle stays unlocked with ignition off",
+          "unlocked_alert_minutes": "Unlocked alert delay (minutes)"
         },
         "data_description": {
           "notify_service": "Shared with Evening Weather Check. Pick an HA Companion App service for Live Updates.",
@@ -398,7 +411,8 @@
           "live_climate_notify": "Displays active preconditioning (target temp, duration, kWh) and Camping Mode (battery SoC bar with guard marker & restart interval) including a Stop action button.",
           "charge_notify_target_soc": "Used when no vehicle, EVCC, or HA charge limit is active. Automatically switches to 100% if charging continues past this target.",
           "ac_power_drop_pct": "Default: 25%. Automatically muted during EVCC solar charging and at SoC ≥ 88%.",
-          "dc_corridor_pct": "Default: 20% below your learned DC charging curve (between 5% and 85% SoC)."
+          "dc_corridor_pct": "Default: 20% below your learned DC charging curve (between 5% and 85% SoC).",
+          "unlocked_alert_minutes": "Default: 5 minutes. Requires a linked door lock sensor."
         }
       },
       "efficiency_profile": {

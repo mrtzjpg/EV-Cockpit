@@ -251,4 +251,18 @@ class EvCockpitSensor(SensorEntity):
         self._attr_native_value = stats.get(self._desc.key)
         if self._desc.key == "efficiency_score":
             self._attr_extra_state_attributes = self._mgr.get_efficiency_score_attributes()
+        elif self._desc.key == "avg_consumption":
+            self._attr_extra_state_attributes = {
+                "estimated": bool(stats.get("avg_consumption_estimated"))
+            }
+        elif self._desc.key == "cost_per_100km":
+            self._attr_extra_state_attributes = {
+                "estimated": bool(
+                    stats.get("avg_consumption_estimated") or stats.get("price_estimated")
+                )
+            }
+        elif self._desc.key in ("time_to_80", "time_to_100"):
+            self._attr_extra_state_attributes = {
+                "estimated": bool(stats.get("charge_kw_estimated"))
+            }
         self.async_write_ha_state()

@@ -14,10 +14,21 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
-from .const import DOMAIN, FRONTEND_CACHE_BUST, FRONTEND_JS_FILENAME, FRONTEND_JS_URL, PLATFORMS, VERSION
+from .const import (
+    DOMAIN,
+    FRONTEND_ADMIN_JS_FILENAME,
+    FRONTEND_ADMIN_JS_URL,
+    FRONTEND_CACHE_BUST,
+    FRONTEND_JS_FILENAME,
+    FRONTEND_JS_URL,
+    FRONTEND_VENDOR_URL,
+    PLATFORMS,
+)
 from .coordinator import EvCockpitManager
+from .logic.import_paths import resolve_allowed_import_path
 from .websocket_api import async_register_websocket_commands
 
 _LOGGER = logging.getLogger(__name__)
@@ -88,6 +99,26 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
         hass.http.register_static_path(FRONTEND_JS_URL, str(js_path), cache_headers=False)
 
     add_extra_js_url(hass, f"{FRONTEND_JS_URL}?v={FRONTEND_CACHE_BUST}")
+
+    admin_js_path = Path(__file__).parent / "frontend" / FRONTEND_ADMIN_JS_FILENAME
+    if admin_js_path.exists():
+        try:
+            await hass.http.async_register_static_paths(
+                [StaticPathConfig(FRONTEND_ADMIN_JS_URL, str(admin_js_path), cache_headers=False)]
+            )
+        except Exception:
+            hass.http.register_static_path(FRONTEND_ADMIN_JS_URL, str(admin_js_path), cache_headers=False)
+        add_extra_js_url(hass, f"{FRONTEND_ADMIN_JS_URL}?v={FRONTEND_CACHE_BUST}")
+
+    vendor_path = Path(__file__).parent / "frontend" / "vendor"
+    if vendor_path.exists():
+        try:
+            await hass.http.async_register_static_paths(
+                [StaticPathConfig(FRONTEND_VENDOR_URL, str(vendor_path), cache_headers=True)]
+            )
+        except Exception:
+            hass.http.register_static_path(FRONTEND_VENDOR_URL, str(vendor_path), cache_headers=True)
+
     domain_data["frontend_registered"] = True
     _LOGGER.info("EV Cockpit frontend registered at %s?v=%s", FRONTEND_JS_URL, FRONTEND_CACHE_BUST)
 
@@ -98,32 +129,22 @@ async def _async_register_services(hass: HomeAssistant) -> None:
         return
 
     def _read_json_list(path_str: str) -> list[dict[str, Any]]:
-        raw = str(path_str or "").strip()
-        if not raw:
+        found, status = resolve_allowed_import_path(
+            path_str,
+            hass.config.config_dir,
+            hass.config.is_allowed_path,
+        )
+        if status == "empty":
             return []
-        candidates: list[Path] = []
-        p_raw = Path(raw)
-        if p_raw.is_absolute():
-            candidates.append(p_raw)
-        else:
-            candidates.append(Path(hass.config.path(raw)))
-            candidates.append(Path(hass.config.path("www", p_raw.name)))
-            candidates.append(Path(hass.config.path(p_raw.name)))
-            if raw.startswith("local/"):
-                candidates.append(Path(hass.config.path("www", raw[6:])))
-
-        found: Path | None = None
-        for cand in candidates:
-            if cand.exists() and cand.is_file():
-                found = cand
-                break
+        if status == "disallowed":
+            raise HomeAssistantError("Path is not allowed by Home Assistant configuration.")
         if found is None:
-            checked = ", ".join(str(c) for c in dict.fromkeys(candidates))
-            raise HomeAssistantError(f"JSON file not found. Checked: {checked}")
+            raise HomeAssistantError("JSON file not found in allowed paths.")
         try:
             data = json.loads(found.read_text(encoding="utf-8"))
         except Exception as err:
-            raise HomeAssistantError(f"Invalid JSON in {found}: {err}") from err
+            _LOGGER.warning("EV Cockpit import_json: failed parsing JSON file %s: %s", found, err)
+            raise HomeAssistantError("Failed to parse JSON file.") from err
         if isinstance(data, list):
             return [x for x in data if isinstance(x, dict)]
         if isinstance(data, dict):
@@ -150,7 +171,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
         if trips_path:
             rows = await hass.async_add_executor_job(_read_json_list, trips_path)
             if not rows:
-                raise HomeAssistantError(f"Trips JSON contained no trip objects: {trips_path}")
+                raise HomeAssistantError("Trips JSON contained no trip objects.")
             for row in rows:
                 item = dict(row)
                 if not item.get("id") and item.get("ts"):
@@ -162,7 +183,7 @@ async def _async_register_services(hass: HomeAssistant) -> None:
         if charges_path:
             rows = await hass.async_add_executor_job(_read_json_list, charges_path)
             if not rows:
-                raise HomeAssistantError(f"Charges JSON contained no charge objects: {charges_path}")
+                raise HomeAssistantError("Charges JSON contained no charge objects.")
             for row in rows:
                 item = dict(row)
                 if not item.get("id") and item.get("ts"):
@@ -196,12 +217,12 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             res = await mgr.async_run_migrations(force=force, history_days=days)
             _LOGGER.info("EV Cockpit recalculate_history (%s): %s", mgr.vehicle_name, res)
 
-    hass.services.async_register(
-        DOMAIN, SERVICE_IMPORT_JSON, handle_import, schema=SERVICE_IMPORT_SCHEMA
+    async_register_admin_service(
+        hass, DOMAIN, SERVICE_IMPORT_JSON, handle_import, schema=SERVICE_IMPORT_SCHEMA
     )
     if not hass.services.has_service(DOMAIN, SERVICE_RECALCULATE):
-        hass.services.async_register(
-            DOMAIN, SERVICE_RECALCULATE, handle_recalculate, schema=SERVICE_RECALCULATE_SCHEMA
+        async_register_admin_service(
+            hass, DOMAIN, SERVICE_RECALCULATE, handle_recalculate, schema=SERVICE_RECALCULATE_SCHEMA
         )
 
     async def handle_refresh_names(call: ServiceCall) -> None:
@@ -215,8 +236,8 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             mgr.schedule_trip_name_refresh(force=force)
 
     if not hass.services.has_service(DOMAIN, SERVICE_REFRESH_NAMES):
-        hass.services.async_register(
-            DOMAIN, SERVICE_REFRESH_NAMES, handle_refresh_names, schema=SERVICE_REFRESH_NAMES_SCHEMA
+        async_register_admin_service(
+            hass, DOMAIN, SERVICE_REFRESH_NAMES, handle_refresh_names, schema=SERVICE_REFRESH_NAMES_SCHEMA
         )
 
     async def handle_winter_tires_retro(call: ServiceCall) -> None:
@@ -233,8 +254,8 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             _LOGGER.info("EV Cockpit set_winter_tires_retroactive (%s): %s", mgr.vehicle_name, res)
 
     if not hass.services.has_service(DOMAIN, SERVICE_WINTER_TIRES_RETRO):
-        hass.services.async_register(
-            DOMAIN, SERVICE_WINTER_TIRES_RETRO, handle_winter_tires_retro, schema=SERVICE_WINTER_TIRES_RETRO_SCHEMA
+        async_register_admin_service(
+            hass, DOMAIN, SERVICE_WINTER_TIRES_RETRO, handle_winter_tires_retro, schema=SERVICE_WINTER_TIRES_RETRO_SCHEMA
         )
 
     async def handle_backfill_weather(call: ServiceCall) -> None:
@@ -249,8 +270,8 @@ async def _async_register_services(hass: HomeAssistant) -> None:
             _LOGGER.info("EV Cockpit backfill_trip_weather (%s): %s", mgr.vehicle_name, res)
 
     if not hass.services.has_service(DOMAIN, SERVICE_BACKFILL_WEATHER):
-        hass.services.async_register(
-            DOMAIN, SERVICE_BACKFILL_WEATHER, handle_backfill_weather, schema=SERVICE_BACKFILL_WEATHER_SCHEMA
+        async_register_admin_service(
+            hass, DOMAIN, SERVICE_BACKFILL_WEATHER, handle_backfill_weather, schema=SERVICE_BACKFILL_WEATHER_SCHEMA
         )
 
 

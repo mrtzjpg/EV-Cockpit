@@ -101,4 +101,8 @@ class EvCockpitTime(TimeEntity):
 
     async def async_set_value(self, value: time) -> None:
         await self._mgr.storage.async_set_setting(self._desc.setting_key, value.strftime("%H:%M:%S"))
+        if self._desc.key == "charge_departure_time":
+            self._mgr.reset_charge_planner_runtime("departure_time_changed")
+        elif self._desc.key == "climate_departure_time":
+            self._mgr.reset_climate_timer_runtime()
         self._mgr.notify_listeners()

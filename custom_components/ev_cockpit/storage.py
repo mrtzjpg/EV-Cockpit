@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import DOMAIN, STORAGE_VERSION
+from .logic.charging_math import compute_measured_loss_pct
 
 MAX_TRIPS = 2000
 MAX_CHARGES = 1000
@@ -30,6 +31,15 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "abrp_enabled": False,
     "charge_timer_active": False,
     "charge_timer_time": "07:00:00",
+    "charge_plan_min_soc": 0,
+    "charge_plan_repeat": "once",
+    "charge_plan_pause_mode": "auto",
+    "charge_plan_public_idle_limit_h": 4.0,
+    "charge_plan_pre_full_alert_min": 15,
+    "charge_plan_ac_efficiency": 0.90,
+    "charge_plan_auto_reduce_ac": False,
+    "charge_plan_sync_climate": False,
+    "charge_planner_log": [],
     "ha_charge_limit_active": False,
     "ha_charge_limit": 80,
     "last_charge_kw": 11.0,
@@ -60,6 +70,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "migrated_version": "",
     "data_schema_version": 0,
     "calc_engine_version": 0,
+    "trip_naming_version": 0,
+    "charge_naming_version": 0,
     "last_battery_capacity_kwh": 0.0,
     "geo_cache": {},
     "cpo_cache": {},
@@ -176,6 +188,7 @@ class EvCockpitStorage:
         self,
         charge_id: str,
         cost: float | None = None,
+        gross_kwh: float | None = None,
         location: str | None = None,
         green_power: bool | None = None,
         tags: list[str] | None = None,
@@ -183,6 +196,21 @@ class EvCockpitStorage:
     ) -> bool:
         for item in self.data["charges"]:
             if str(item.get("id") or item.get("ts") or "") == str(charge_id):
+                if gross_kwh is not None:
+                    clean_gross = round(float(gross_kwh), 2)
+                    if clean_gross > 0.0:
+                        if item.get("netKwh") is None and item.get("kwh") is not None:
+                            item["netKwh"] = round(float(item.get("kwh") or 0.0), 2)
+                        item["kwh"] = clean_gross
+                        item["grossKwhManual"] = True
+                        item["kwhEstimatedLoss"] = False
+                        loss_pct = compute_measured_loss_pct(
+                            clean_gross, float(item.get("netKwh") or 0.0)
+                        )
+                        if loss_pct is not None:
+                            item["chargingLossPct"] = loss_pct
+                        else:
+                            item.pop("chargingLossPct", None)
                 if cost is not None:
                     item["cost"] = round(float(cost), 2)
                     item["costManual"] = True
@@ -621,3 +649,27 @@ class EvCockpitStorage:
         settings["friends"] = remaining
         await self.async_save()
         return True
+
+    async def async_append_charge_planner_log(
+        self,
+        entry: dict[str, Any],
+        max_entries: int = 250,
+        save: bool = True,
+    ) -> None:
+        """Append a diagnostic entry to the overnight charge planner log."""
+        settings = self.data.setdefault("settings", dict(DEFAULT_SETTINGS))
+        log = settings.get("charge_planner_log")
+        if not isinstance(log, list):
+            log = []
+        log.append(dict(entry))
+        if len(log) > max_entries:
+            log = log[-max_entries:]
+        settings["charge_planner_log"] = log
+        if save:
+            await self.async_save()
+
+    async def async_clear_charge_planner_log(self) -> None:
+        """Clear persisted charge planner diagnostic log."""
+        settings = self.data.setdefault("settings", dict(DEFAULT_SETTINGS))
+        settings["charge_planner_log"] = []
+        await self.async_save()

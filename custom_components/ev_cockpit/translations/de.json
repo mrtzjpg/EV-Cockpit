@@ -32,6 +32,7 @@
           "charge_limit_entity": "Fahrzeug-Ladelimit (optional – sonst HA-Ladelimit)",
           "charge_switch_entity": "Laden Start / Schalter",
           "charge_pause_entity": "Laden Pause / Stopp (Button)",
+          "charge_reduced_entity": "Reduzierter AC-Ladestrom (5,5 kW, optional)",
           "climate_entity": "Klima-Steuerung",
           "climate_temp_entity": "Zieltemperatur",
           "defrost_front_entity": "Frontscheibenheizung",
@@ -157,6 +158,8 @@
           "evening_prompt_time": "Uhrzeit der Abend-Nachfrage",
           "frost_temp_threshold": "Scheibenheizung automatisch ab Temperatur ≤",
           "climate_lead_minutes": "Vorheiz-Vorlaufzeit vor Abfahrt",
+          "low_battery_climate_guard": "Klima/Sitzheizung bei niedrigem Akkustand automatisch abschalten (Opt-in)",
+          "low_battery_climate_guard_soc": "Abschalt-Schwelle für niedrigen Akkustand",
           "notification_url": "Dashboard-Link beim Tippen auf Push (optional, z. B. /dashboard-auto/0)"
         },
         "data_description": {
@@ -179,14 +182,17 @@
           "ac_power_drop_alert": "AC-Leistungsabfall-Alarm (Load-Sharing an Doppelsäulen)",
           "ac_power_drop_pct": "AC-Alarm ab Leistungsabfall von ≥",
           "dc_corridor_alert": "DC-Ladekurven-Korridor-Alarm (Abweichung von Sollkurve)",
-          "dc_corridor_pct": "DC-Alarm ab Unterschreitung des Soll-Korridors um ≥"
+          "dc_corridor_pct": "DC-Alarm ab Unterschreitung des Soll-Korridors um ≥",
+          "unlocked_alert": "Warnung wenn Auto bei Zündung aus aufgeschlossen bleibt",
+          "unlocked_alert_minutes": "Erinnerung wenn unverschlossen nach (Minuten)"
         },
         "data_description": {
           "notify_service": "Wird mit dem Abend-Wettercheck geteilt. Für Live-Updates die HA Companion App wählen.",
           "live_charge_notify": "Nutzt Android Live Updates / Fortschrittsbalken inkl. 80-%-Marker & stillen Hintergrund-Updates.",
           "charge_notify_target_soc": "Wird verwendet, falls kein Fahrzeug-, EVCC- oder HA-Ladelimit aktiv ist. Lädst du darüber hinaus, wechselt das Ziel automatisch auf 100 %.",
           "ac_power_drop_pct": "Standard: 25 %. Automatisch pausiert bei EVCC-PV-Laden und ab 88 % SoC.",
-          "dc_corridor_pct": "Standard: 20 % unterhalb deiner gelernten DC-Ladekurve (zwischen 5 % und 85 % SoC)."
+          "dc_corridor_pct": "Standard: 20 % unterhalb deiner gelernten DC-Ladekurve (zwischen 5 % und 85 % SoC).",
+          "unlocked_alert_minutes": "Standard: 5 Minuten. Erfordert einen verknüpften Türverriegelungs-Sensor (Schloss)."
         }
       },
       "efficiency_profile": {
@@ -238,6 +244,8 @@
           "name": "Anzeigename",
           "battery_capacity_kwh": "Nutzbare Akkukapazität",
           "avg_price_per_kwh": "Standard-Strompreis",
+          "ac_charging_loss_pct": "AC-Ladeverlust (falls kein Wallbox-/EVCC-Zähler vorhanden, 0 = aus)",
+          "dc_charging_loss_pct": "DC-Ladeverlust (falls kein Säulen-Zähler vorhanden, 0 = aus)",
           "monthly_abo_cost": "Lade-Abo Fixkosten (monatlich)",
           "dynamic_charge_polling": "Dynamisches Ladekurven-Polling (AC/DC)",
           "dc_poll_interval": "DC-Abfrageintervall (Schnellladen)",
@@ -262,6 +270,7 @@
           "charge_limit_entity": "Fahrzeug-Ladelimit (optional – sonst HA-Ladelimit)",
           "charge_switch_entity": "Laden Start / Schalter",
           "charge_pause_entity": "Laden Pause / Stopp (Button)",
+          "charge_reduced_entity": "Reduzierter AC-Ladestrom (5,5 kW, optional)",
           "climate_entity": "Klima-Steuerung",
           "climate_temp_entity": "Zieltemperatur",
           "defrost_front_entity": "Frontscheibenheizung",
@@ -367,6 +376,8 @@
           "evening_prompt_time": "Uhrzeit der Abend-Nachfrage",
           "frost_temp_threshold": "Scheibenheizung automatisch ab Temperatur ≤",
           "climate_lead_minutes": "Vorheiz-Vorlaufzeit vor Abfahrt",
+          "low_battery_climate_guard": "Klima/Sitzheizung bei niedrigem Akkustand automatisch abschalten (Opt-in)",
+          "low_battery_climate_guard_soc": "Abschalt-Schwelle für niedrigen Akkustand",
           "notification_url": "Dashboard-Link beim Tippen auf Push (optional, z. B. /dashboard-auto/0)"
         },
         "data_description": {
@@ -390,7 +401,9 @@
           "ac_power_drop_alert": "AC-Leistungsabfall-Alarm (Load-Sharing an Doppelsäulen)",
           "ac_power_drop_pct": "AC-Alarm ab Leistungsabfall von ≥",
           "dc_corridor_alert": "DC-Ladekurven-Korridor-Alarm (Abweichung von Sollkurve)",
-          "dc_corridor_pct": "DC-Alarm ab Unterschreitung des Soll-Korridors um ≥"
+          "dc_corridor_pct": "DC-Alarm ab Unterschreitung des Soll-Korridors um ≥",
+          "unlocked_alert": "Warnung wenn Auto bei Zündung aus aufgeschlossen bleibt",
+          "unlocked_alert_minutes": "Erinnerung wenn unverschlossen nach (Minuten)"
         },
         "data_description": {
           "notify_service": "Wird mit dem Abend-Wettercheck geteilt. Für Live-Updates die HA Companion App wählen.",
@@ -398,7 +411,8 @@
           "live_climate_notify": "Zeigt aktive Vorklimatisierung (Zieltemperatur, Laufzeit, kWh) sowie den Camping-Modus (Akkustand mit Schutzgrenzen-Marker & Neustart-Intervall) inkl. Stoppen-Button als Live-Update an.",
           "charge_notify_target_soc": "Wird verwendet, falls kein Fahrzeug-, EVCC- oder HA-Ladelimit aktiv ist. Lädst du darüber hinaus, wechselt das Ziel automatisch auf 100 %.",
           "ac_power_drop_pct": "Standard: 25 %. Automatisch pausiert bei EVCC-PV-Laden und ab 88 % SoC.",
-          "dc_corridor_pct": "Standard: 20 % unterhalb deiner gelernten DC-Ladekurve (zwischen 5 % und 85 % SoC)."
+          "dc_corridor_pct": "Standard: 20 % unterhalb deiner gelernten DC-Ladekurve (zwischen 5 % und 85 % SoC).",
+          "unlocked_alert_minutes": "Standard: 5 Minuten. Erfordert einen verknüpften Türverriegelungs-Sensor (Schloss)."
         }
       },
       "efficiency_profile": {

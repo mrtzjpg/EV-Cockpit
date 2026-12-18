@@ -4,15 +4,22 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.12.2"
+VERSION = "0.13.0"
 DATA_SCHEMA_VERSION = 5
-CALC_ENGINE_VERSION = 19
-FRONTEND_CACHE_BUST = "0.12.2"
+# Bump CALC_ENGINE_VERSION, TRIP_NAMING_VERSION, or CHARGE_NAMING_VERSION whenever
+# an update changes calculation or naming logic so existing history updates once automatically on startup.
+CALC_ENGINE_VERSION = 20
+TRIP_NAMING_VERSION = 2
+CHARGE_NAMING_VERSION = 8
+FRONTEND_CACHE_BUST = "0.13.0-r11"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
 FRONTEND_JS_FILENAME = "ev-hero-card.js"
 FRONTEND_JS_URL = f"{FRONTEND_URL_BASE}/{FRONTEND_JS_FILENAME}"
+FRONTEND_ADMIN_JS_FILENAME = "ev-admin-card.js"
+FRONTEND_ADMIN_JS_URL = f"{FRONTEND_URL_BASE}/{FRONTEND_ADMIN_JS_FILENAME}"
+FRONTEND_VENDOR_URL = f"{FRONTEND_URL_BASE}/vendor"
 
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
@@ -41,6 +48,10 @@ CONF_ABRP_ENABLED = "abrp_enabled"
 CONF_ABRP_TOKEN = "abrp_token"
 CONF_ABRP_API_KEY = "abrp_api_key"
 CONF_ABRP_INTERVAL = "abrp_interval"
+CONF_AC_CHARGING_LOSS_PCT = "ac_charging_loss_pct"
+CONF_DC_CHARGING_LOSS_PCT = "dc_charging_loss_pct"
+CONF_LOW_BATTERY_GUARD = "low_battery_climate_guard"
+CONF_LOW_BATTERY_GUARD_SOC = "low_battery_climate_guard_soc"
 
 # Optional Evening Weather Check & Morning Preconditioning keys
 CONF_EVENING_PROMPT_ENABLED = "evening_prompt_enabled"
@@ -60,6 +71,8 @@ CONF_AC_POWER_DROP_ALERT = "ac_power_drop_alert"
 CONF_AC_POWER_DROP_PCT = "ac_power_drop_pct"
 CONF_DC_CORRIDOR_ALERT = "dc_corridor_alert"
 CONF_DC_CORRIDOR_PCT = "dc_corridor_pct"
+CONF_UNLOCKED_ALERT = "unlocked_alert"
+CONF_UNLOCKED_ALERT_MINUTES = "unlocked_alert_minutes"
 
 # Optional Vehicle Profile, 1-100 Efficiency Score & Winter Tire Calibration keys
 CONF_VEHICLE_PROFILE = "vehicle_profile_id"
@@ -139,6 +152,10 @@ DEFAULT_EVENING_PROMPT_ENABLED = False
 DEFAULT_EVENING_PROMPT_TIME = "20:30:00"
 DEFAULT_FROST_THRESHOLD = 3.0
 DEFAULT_CLIMATE_LEAD_MINUTES = 30
+DEFAULT_LOW_BATTERY_GUARD = False
+DEFAULT_LOW_BATTERY_GUARD_SOC = 11
+DEFAULT_AC_CHARGING_LOSS_PCT = 10.0
+DEFAULT_DC_CHARGING_LOSS_PCT = 5.0
 DEFAULT_NOTIFICATION_URL = ""
 
 DEFAULT_LIVE_CHARGE_NOTIFY = False
@@ -149,6 +166,8 @@ DEFAULT_AC_POWER_DROP_ALERT = False
 DEFAULT_AC_POWER_DROP_PCT = 25
 DEFAULT_DC_CORRIDOR_ALERT = False
 DEFAULT_DC_CORRIDOR_PCT = 20
+DEFAULT_UNLOCKED_ALERT = True
+DEFAULT_UNLOCKED_ALERT_MINUTES = 5
 
 DEFAULT_VEHICLE_PROFILE = "custom"
 DEFAULT_VEHICLE_HAS_HEAT_PUMP = True
@@ -250,6 +269,7 @@ SENSOR_CHARGE_LOG = "charge_log_entity"
 SENSOR_CHARGE_LIMIT = "charge_limit_entity"
 SENSOR_CHARGE_SWITCH = "charge_switch_entity"
 SENSOR_CHARGE_PAUSE = "charge_pause_entity"
+SENSOR_CHARGE_REDUCED = "charge_reduced_entity"
 SENSOR_CLIMATE = "climate_entity"
 SENSOR_CLIMATE_TEMP = "climate_temp_entity"
 SENSOR_DEFROST_FRONT = "defrost_front_entity"
@@ -288,6 +308,7 @@ SENSOR_KEYS: tuple[str, ...] = (
     SENSOR_CHARGE_LIMIT,
     SENSOR_CHARGE_SWITCH,
     SENSOR_CHARGE_PAUSE,
+    SENSOR_CHARGE_REDUCED,
     SENSOR_CLIMATE,
     SENSOR_CLIMATE_TEMP,
     SENSOR_DEFROST_FRONT,
@@ -390,6 +411,13 @@ SENSOR_META: dict[str, dict] = {
         "domains": ["button", "switch", "script"],
         "effect_de": "Laden pausieren & automatisches HA-Ladelimit",
         "effect_en": "Pause charging & automatic HA charge limit",
+    },
+    SENSOR_CHARGE_REDUCED: {
+        "label_de": "Reduzierter AC-Ladestrom (5,5 kW)",
+        "label_en": "Reduced AC Charging Current (5.5 kW)",
+        "domains": ["switch", "select", "number"],
+        "effect_de": "AC-Ladeleistung auf ~5,5 kW drosseln (Standzeit an öffentlicher Säule strecken)",
+        "effect_en": "Throttle AC charging to ~5.5 kW (stretch public AC session duration)",
     },
     SENSOR_CLIMATE: {
         "label_de": "Klima-Steuerung",
@@ -522,6 +550,8 @@ IGNITION_OFF_STATES = {
 CLIMATE_ACTIVE_STATES = {
     "on", "heat", "cool", "heat_cool", "auto", "fan_only",
     "dry", "active", "running", "true", "1",
+    "heating", "cooling", "ventilation", "preconditioning",
+    "manual", "comfort", "auxiliary_heating", "remote_start",
 }
 
 CLIMATE_OFF_STATES = {

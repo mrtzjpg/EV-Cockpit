@@ -58,6 +58,12 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_sync_friends)
     websocket_api.async_register_command(hass, ws_import_friend_packet)
     websocket_api.async_register_command(hass, ws_delete_friend)
+    websocket_api.async_register_command(hass, ws_update_charge_planner)
+    websocket_api.async_register_command(hass, ws_clear_charge_planner_log)
+    websocket_api.async_register_command(hass, ws_toggle_reduced_ac)
+    websocket_api.async_register_command(hass, ws_resume_charging)
+    websocket_api.async_register_command(hass, ws_set_dashboard_url)
+    websocket_api.async_register_command(hass, ws_admin_action)
     domain_data["ws_registered"] = True
 
 
@@ -98,7 +104,11 @@ def ws_get_data(
         vol.Optional("entry_id", default=""): str,
         vol.Required("charge_id"): str,
         vol.Optional("cost"): vol.Coerce(float),
+        vol.Optional("gross_kwh"): vol.Coerce(float),
+        vol.Optional("cpo"): str,
         vol.Optional("location"): str,
+        vol.Optional("station_address"): str,
+        vol.Optional("auto_resolve_address", default=False): bool,
         vol.Optional("green_power"): bool,
         vol.Optional("tags"): [str],
         vol.Optional("excluded_tags"): [str],
@@ -114,16 +124,33 @@ async def ws_update_charge(
     if not mgr:
         connection.send_error(msg["id"], "not_found", "Entry not found")
         return
-    ok = await mgr.storage.async_update_charge(
-        msg["charge_id"],
-        cost=msg.get("cost"),
-        location=msg.get("location"),
-        green_power=msg.get("green_power"),
-        tags=msg.get("tags"),
-        excluded_tags=msg.get("excluded_tags"),
-    )
-    if ok:
-        await mgr.async_recompute_cost_ledger()
+    ok = False
+    has_addr_edit = "station_address" in msg or "cpo" in msg or bool(msg.get("auto_resolve_address"))
+    if has_addr_edit:
+        ok = await mgr.async_update_charge_address(
+            msg["charge_id"],
+            str(msg.get("station_address") or ""),
+            auto_resolve=bool(msg.get("auto_resolve_address", False)),
+            explicit_cpo=msg.get("cpo"),
+            explicit_location=msg.get("location"),
+        )
+    has_meta_fields = any(
+        k in msg
+        for k in ("cost", "gross_kwh", "green_power", "tags", "excluded_tags")
+    ) or (not has_addr_edit and "location" in msg)
+    if has_meta_fields:
+        ok_meta = await mgr.storage.async_update_charge(
+            msg["charge_id"],
+            cost=msg.get("cost"),
+            gross_kwh=msg.get("gross_kwh"),
+            location=None if has_addr_edit else msg.get("location"),
+            green_power=msg.get("green_power"),
+            tags=msg.get("tags"),
+            excluded_tags=msg.get("excluded_tags"),
+        )
+        ok = ok or ok_meta
+        if ok_meta:
+            await mgr.async_recompute_cost_ledger()
     connection.send_result(msg["id"], {"updated": ok, "charges": mgr.storage.charges, "trips": mgr.storage.trips})
 
 
@@ -416,6 +443,8 @@ async def ws_unmerge_charge(
         vol.Required("type"): "ev_cockpit/refresh_trip_names",
         vol.Optional("entry_id", default=""): str,
         vol.Optional("force", default=True): bool,
+        vol.Optional("clear_cpo_cache", default=False): bool,
+        vol.Optional("include_manual", default=False): bool,
     }
 )
 @websocket_api.async_response
@@ -429,15 +458,22 @@ async def ws_refresh_trip_names(
         connection.send_error(msg["id"], "not_found", "Entry not found")
         return
     force = bool(msg.get("force", True))
+    is_admin = bool(getattr(connection.user, "is_admin", False))
+    clear_cpo_cache = bool(msg.get("clear_cpo_cache", False)) and is_admin
+    include_manual = bool(msg.get("include_manual", False)) and is_admin
     cache = mgr._get_geo_cache()
     changed_now = 0
     for t in mgr.storage.trips:
-        if mgr._apply_geo_to_trip_dict(t, cache, force=force):
+        if mgr._apply_geo_to_trip_dict(t, cache, force=force, include_manual=include_manual):
             changed_now += 1
     if changed_now:
         await mgr.storage.async_save()
         mgr.notify_listeners()
-    started = mgr.schedule_trip_name_refresh(force=force)
+    started = mgr.schedule_trip_name_refresh(
+        force=force,
+        clear_cpo_cache=clear_cpo_cache,
+        include_manual=include_manual,
+    )
     connection.send_result(
         msg["id"],
         {
@@ -445,6 +481,7 @@ async def ws_refresh_trip_names(
             "running": bool(mgr._geo_running or started),
             "updated_cached": changed_now,
             "trips": mgr.storage.trips,
+            "charges": mgr.storage.charges,
         },
     )
 
@@ -805,3 +842,157 @@ async def ws_delete_friend(
         return
     res = await mgr.async_delete_friend(str(msg.get("sender_id") or ""))
     connection.send_result(msg["id"], res)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/update_charge_planner",
+        vol.Optional("entry_id", default=""): str,
+        vol.Optional("charge_plan_min_soc"): vol.All(vol.Coerce(int), vol.Range(min=0, max=80)),
+        vol.Optional("charge_plan_repeat"): vol.In(["once", "weekdays", "daily"]),
+        vol.Optional("charge_plan_pause_mode"): vol.In(["off", "auto", "public_stay"]),
+        vol.Optional("charge_plan_public_idle_limit_h"): vol.All(vol.Coerce(float), vol.Range(min=1.0, max=24.0)),
+        vol.Optional("charge_plan_pre_full_alert_min"): vol.All(vol.Coerce(int), vol.Range(min=0, max=60)),
+        vol.Optional("charge_plan_auto_reduce_ac"): bool,
+        vol.Optional("charge_plan_sync_climate"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_update_charge_planner(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    for key in (
+        "charge_plan_min_soc",
+        "charge_plan_repeat",
+        "charge_plan_pause_mode",
+        "charge_plan_public_idle_limit_h",
+        "charge_plan_pre_full_alert_min",
+        "charge_plan_auto_reduce_ac",
+        "charge_plan_sync_climate",
+    ):
+        if key in msg:
+            mgr.storage.settings[key] = msg[key]
+    await mgr.storage.async_save()
+    mgr.reset_charge_planner_runtime("planner_settings_updated")
+    mgr.notify_listeners()
+    connection.send_result(msg["id"], mgr.to_full_payload())
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/clear_charge_planner_log",
+        vol.Optional("entry_id", default=""): str,
+    }
+)
+@websocket_api.async_response
+async def ws_clear_charge_planner_log(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    await mgr.storage.async_clear_charge_planner_log()
+    mgr.notify_listeners()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/toggle_reduced_ac",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("enabled"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_toggle_reduced_ac(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    ok = await mgr.async_set_reduced_ac(bool(msg["enabled"]), reason="manual_card")
+    connection.send_result(msg["id"], {"ok": ok, "reduced_ac": mgr.is_reduced_ac_active()})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/resume_charging",
+        vol.Optional("entry_id", default=""): str,
+    }
+)
+@websocket_api.async_response
+async def ws_resume_charging(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    res = await mgr.async_manual_resume_charging()
+    connection.send_result(msg["id"], res)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/set_dashboard_url",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("path"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_set_dashboard_url(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    saved = await mgr.async_set_last_dashboard_url(str(msg["path"]))
+    connection.send_result(msg["id"], {"ok": True, "saved": saved})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/admin_action",
+        vol.Optional("entry_id", default=""): str,
+        vol.Required("action"): vol.In(["recalculate_history", "clear_caches", "diagnostics"]),
+        vol.Optional("days", default=10): vol.All(vol.Coerce(int), vol.Range(min=1, max=90)),
+    }
+)
+@websocket_api.async_response
+async def ws_admin_action(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    mgr = _resolve_manager(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "Entry not found")
+        return
+    action = str(msg["action"])
+    if action == "recalculate_history":
+        res = await mgr.async_run_migrations(force=True, history_days=int(msg.get("days", 10)))
+        connection.send_result(msg["id"], {"ok": True, "action": action, "result": res, "diagnostics": mgr.build_admin_diagnostics()})
+        return
+    if action == "clear_caches":
+        res = await mgr.async_admin_clear_caches()
+        connection.send_result(msg["id"], {"ok": True, "action": action, "result": res, "diagnostics": mgr.build_admin_diagnostics()})
+        return
+    connection.send_result(msg["id"], {"ok": True, "action": action, "diagnostics": mgr.build_admin_diagnostics()})

@@ -11,6 +11,7 @@ from .const import (
     SENSOR_CHARGE_LIMIT,
     SENSOR_CHARGE_LOG,
     SENSOR_CHARGE_PAUSE,
+    SENSOR_CHARGE_REDUCED,
     SENSOR_CHARGE_SWITCH,
     SENSOR_CHARGING,
     SENSOR_CLIMATE,
@@ -300,6 +301,15 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
             return 10
         return 0
 
+    def _score_charge_reduced(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("switch", "select", "number"):
+            return 0
+        if re.search(r"(climate|klima|seat|sitz|defrost|lock|verriegel|target_?soc|limit_?soc|charge_?limit|ladelimit|dc|v2l|v2x|schedule|timer|logentry)", i["text"]):
+            return 0
+        if re.search(r"(reduced.*?(ac|charg|current)|reduziert.*?(lade|strom)|low_?current|ac_?current|charge_?current|charging_?current|ladestrom|max_?current)", i["text"]):
+            return 11 if i["domain"] == "switch" else 9
+        return 0
+
 
     def _score_v2x_status(i: dict[str, Any]) -> int:
         if re.search(r"(power|kw|energy|kwh|limit|time)", i["text"]):
@@ -372,6 +382,7 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
         SENSOR_CHARGE_LIMIT: (items, _score_charge_limit),
         SENSOR_CHARGE_SWITCH: (items, _score_charge_switch),
         SENSOR_CHARGE_PAUSE: (items, _score_charge_pause),
+        SENSOR_CHARGE_REDUCED: (items, _score_charge_reduced),
         SENSOR_CLIMATE: (items, _score_climate),
         SENSOR_CLIMATE_TEMP: (items, _score_climate_temp),
         SENSOR_DEFROST_FRONT: (items, _score_defrost_front),
@@ -606,6 +617,7 @@ def compute_capabilities(sensors: dict[str, str], hass: HomeAssistant | None = N
             SENSOR_CHARGE_LIMIT,
             SENSOR_CHARGE_SWITCH,
             SENSOR_CHARGE_PAUSE,
+            SENSOR_CHARGE_REDUCED,
             SENSOR_SOC,
         )
     )
@@ -629,6 +641,7 @@ def compute_capabilities(sensors: dict[str, str], hass: HomeAssistant | None = N
         "charge_log": has(SENSOR_CHARGE_LOG),
         "charge_control": has(SENSOR_CHARGE_SWITCH) or has(SENSOR_CHARGE_PAUSE),
         "charge_pause": has_charge_pause,
+        "charge_reduced": has(SENSOR_CHARGE_REDUCED),
         "charge_limit": has(SENSOR_CHARGE_LIMIT),
         "ha_charge_limit": has_charge_pause and has(SENSOR_SOC),
         "location": has(SENSOR_LOCATION),

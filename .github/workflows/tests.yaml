@@ -1,0 +1,23 @@
+name: Unit Tests & Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test and lint dependencies
+        run: python -m pip install --upgrade pip pytest ruff
+      - name: Run ruff lint check (strict rules)
+        run: ruff check custom_components/ev_cockpit/logic custom_components/ev_cockpit/costs tests
+      - name: Run ruff undefined/unused check across integration
+        run: ruff check custom_components/ev_cockpit --select F
+      - name: Run unit tests
+        run: pytest -q

@@ -27,6 +27,7 @@
           "charge_limit_entity": "Limite de charge native du véhicule (optionnel)",
           "charge_switch_entity": "Démarrer la charge / Interrupteur",
           "charge_pause_entity": "Pause / Arrêt de charge (Bouton)",
+          "charge_reduced_entity": "Courant AC réduit (5,5 kW, optionnel)",
           "climate_entity": "Climatisation",
           "climate_temp_entity": "Température cible",
           "defrost_front_entity": "Dégivrage pare-brise",
@@ -127,6 +128,8 @@
           "evening_prompt_time": "Heure de la notification du soir",
           "frost_temp_threshold": "Activer le dégivrage si température ≤",
           "climate_lead_minutes": "Temps de préchauffage avant le départ",
+          "low_battery_climate_guard": "Couper clim/sièges automatiquement si batterie faible (opt-in)",
+          "low_battery_climate_guard_soc": "Seuil de coupure batterie faible",
           "notification_url": "URL du tableau de bord au clic (optionnel)"
         },
         "data_description": {
@@ -146,7 +149,9 @@
           "ac_power_drop_alert": "Alerte baisse de puissance AC (partage de borne)",
           "ac_power_drop_pct": "Seuil d'alerte AC (baisse ≥)",
           "dc_corridor_alert": "Alerte corridor courbe DC (charge rapide)",
-          "dc_corridor_pct": "Seuil d'alerte DC (sous la courbe attendue ≥)"
+          "dc_corridor_pct": "Seuil d'alerte DC (sous la courbe attendue ≥)",
+          "unlocked_alert": "Alerte si le véhicule reste déverrouillé contact coupé",
+          "unlocked_alert_minutes": "Délai alerte déverrouillage (minutes)"
         }
       },
       "efficiency_profile": {
@@ -193,6 +198,8 @@
           "name": "Nom d'affichage",
           "battery_capacity_kwh": "Capacité utile de la batterie",
           "avg_price_per_kwh": "Tarif d'électricité par défaut",
+          "ac_charging_loss_pct": "Perte de charge AC (sans compteur Wallbox/EVCC, 0 = désactivé)",
+          "dc_charging_loss_pct": "Perte de charge DC (sans compteur de borne, 0 = désactivé)",
           "monthly_abo_cost": "Abonnement de recharge mensuel",
           "dynamic_charge_polling": "Interrogation dynamique AC/DC des courbes de charge",
           "dc_poll_interval": "Intervalle DC (charge rapide)",
@@ -217,6 +224,7 @@
           "charge_limit_entity": "Limite de charge native du véhicule (optionnel)",
           "charge_switch_entity": "Démarrer la charge / Interrupteur",
           "charge_pause_entity": "Pause / Arrêt de charge (Bouton)",
+          "charge_reduced_entity": "Courant AC réduit (5,5 kW, optionnel)",
           "climate_entity": "Climatisation",
           "climate_temp_entity": "Température cible",
           "defrost_front_entity": "Dégivrage pare-brise",
@@ -305,6 +313,8 @@
           "evening_prompt_time": "Heure de la notification du soir",
           "frost_temp_threshold": "Activer le dégivrage si température ≤",
           "climate_lead_minutes": "Temps de préchauffage avant le départ",
+          "low_battery_climate_guard": "Couper clim/sièges automatiquement si batterie faible (opt-in)",
+          "low_battery_climate_guard_soc": "Seuil de coupure batterie faible",
           "notification_url": "URL du tableau de bord au clic (optionnel)"
         },
         "data_description": {
@@ -325,7 +335,9 @@
           "ac_power_drop_alert": "Alerte baisse de puissance AC (partage de borne)",
           "ac_power_drop_pct": "Seuil d'alerte AC (baisse ≥)",
           "dc_corridor_alert": "Alerte corridor courbe DC (charge rapide)",
-          "dc_corridor_pct": "Seuil d'alerte DC (sous la courbe attendue ≥)"
+          "dc_corridor_pct": "Seuil d'alerte DC (sous la courbe attendue ≥)",
+          "unlocked_alert": "Alerte si le véhicule reste déverrouillé contact coupé",
+          "unlocked_alert_minutes": "Délai alerte déverrouillage (minutes)"
         }
       },
       "efficiency_profile": {

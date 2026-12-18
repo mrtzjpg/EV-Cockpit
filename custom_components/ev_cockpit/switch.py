@@ -137,7 +137,11 @@ class EvCockpitSwitch(SwitchEntity):
             await self._mgr.async_set_winter_tires(True)
         else:
             await self._mgr.storage.async_set_setting(self._desc.setting_key, True)
-            if self._desc.key == "abrp_enabled":
+            if self._desc.key == "charge_timer":
+                self._mgr.reset_charge_planner_runtime("timer_switch_on")
+            elif self._desc.key == "climate_timer":
+                self._mgr.reset_climate_timer_runtime()
+            elif self._desc.key == "abrp_enabled":
                 self._mgr.hass.async_create_task(self._mgr.async_send_abrp_telemetry(force=True))
             self._mgr.notify_listeners()
 

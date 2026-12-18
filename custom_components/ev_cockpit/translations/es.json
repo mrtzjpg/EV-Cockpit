@@ -27,6 +27,7 @@
           "charge_limit_entity": "Límite de carga nativo del vehículo (opcional)",
           "charge_switch_entity": "Iniciar carga / Interruptor",
           "charge_pause_entity": "Pausar / Detener carga (Botón)",
+          "charge_reduced_entity": "Corriente AC reducida (5,5 kW, opcional)",
           "climate_entity": "Climatización",
           "climate_temp_entity": "Temperatura objetivo",
           "defrost_front_entity": "Desempañador delantero",
@@ -127,6 +128,8 @@
           "evening_prompt_time": "Hora del aviso nocturno",
           "frost_temp_threshold": "Activar desempañador si temperatura ≤",
           "climate_lead_minutes": "Antelación del preacondicionamiento",
+          "low_battery_climate_guard": "Apagar clima/asientos automáticamente con batería baja (opcional)",
+          "low_battery_climate_guard_soc": "Umbral de batería baja",
           "notification_url": "URL del panel al pulsar la notificación (opcional)"
         },
         "data_description": {
@@ -146,7 +149,9 @@
           "ac_power_drop_alert": "Alerta de caída de potencia AC (carga compartida)",
           "ac_power_drop_pct": "Umbral de alerta AC (caída ≥)",
           "dc_corridor_alert": "Alerta de corredor curva DC (carga rápida)",
-          "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)"
+          "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)",
+          "unlocked_alert": "Aviso si el coche sigue abierto con contacto apagado",
+          "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)"
         }
       },
       "efficiency_profile": {
@@ -193,6 +198,8 @@
           "name": "Nombre visible",
           "battery_capacity_kwh": "Capacidad útil de la batería",
           "avg_price_per_kwh": "Precio predeterminado de electricidad",
+          "ac_charging_loss_pct": "Pérdida de carga AC (sin contador Wallbox/EVCC, 0 = desactivado)",
+          "dc_charging_loss_pct": "Pérdida de carga DC (sin contador de cargador, 0 = desactivado)",
           "monthly_abo_cost": "Suscripción mensual de carga",
           "dynamic_charge_polling": "Sondeo dinámico AC/DC para curvas de carga",
           "dc_poll_interval": "Intervalo DC (carga rápida)",
@@ -217,6 +224,7 @@
           "charge_limit_entity": "Límite de carga nativo del vehículo (opcional)",
           "charge_switch_entity": "Iniciar carga / Interruptor",
           "charge_pause_entity": "Pausar / Detener carga (Botón)",
+          "charge_reduced_entity": "Corriente AC reducida (5,5 kW, opcional)",
           "climate_entity": "Climatización",
           "climate_temp_entity": "Temperatura objetivo",
           "defrost_front_entity": "Desempañador delantero",
@@ -305,6 +313,8 @@
           "evening_prompt_time": "Hora del aviso nocturno",
           "frost_temp_threshold": "Activar desempañador si temperatura ≤",
           "climate_lead_minutes": "Antelación del preacondicionamiento",
+          "low_battery_climate_guard": "Apagar clima/asientos automáticamente con batería baja (opcional)",
+          "low_battery_climate_guard_soc": "Umbral de batería baja",
           "notification_url": "URL del panel al pulsar la notificación (opcional)"
         },
         "data_description": {
@@ -325,7 +335,9 @@
           "ac_power_drop_alert": "Alerta de caída de potencia AC (carga compartida)",
           "ac_power_drop_pct": "Umbral de alerta AC (caída ≥)",
           "dc_corridor_alert": "Alerta de corredor curva DC (carga rápida)",
-          "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)"
+          "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)",
+          "unlocked_alert": "Aviso si el coche sigue abierto con contacto apagado",
+          "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)"
         }
       },
       "efficiency_profile": {
