@@ -41,8 +41,8 @@ function collectVendorOutputs() {
   const leafDist = path.join(nm, "leaflet", "dist");
   const fontFiles = path.join(nm, "@fontsource", "kodchasan", "files");
   const out = new Map();
-  out.set(path.join(vendorDir, "leaflet.js"), fs.readFileSync(path.join(leafDist, "leaflet.js")));
-  out.set(path.join(vendorDir, "leaflet.css"), fs.readFileSync(path.join(leafDist, "leaflet.css")));
+  out.set(path.join(vendorDir, "leaflet.js"), Buffer.from(fs.readFileSync(path.join(leafDist, "leaflet.js"), "utf8").replace(/\r\n/g, "\n"), "utf8"));
+  out.set(path.join(vendorDir, "leaflet.css"), Buffer.from(fs.readFileSync(path.join(leafDist, "leaflet.css"), "utf8").replace(/\r\n/g, "\n"), "utf8"));
   for (const img of ["marker-icon.png", "marker-icon-2x.png", "marker-shadow.png", "layers.png", "layers-2x.png"]) {
     out.set(path.join(vendorDir, "images", img), fs.readFileSync(path.join(leafDist, "images", img)));
   }
@@ -84,7 +84,13 @@ if (isCheck) {
   }
   for (const [targetPath, expectedBuf] of vendorOutputs.entries()) {
     const diskBuf = fs.existsSync(targetPath) ? fs.readFileSync(targetPath) : null;
-    if (!diskBuf || !diskBuf.equals(expectedBuf)) {
+    const isText = targetPath.endsWith(".css") || targetPath.endsWith(".js");
+    const matches = diskBuf && (
+      isText
+        ? diskBuf.toString("utf8").replace(/\r\n/g, "\n") === expectedBuf.toString("utf8").replace(/\r\n/g, "\n")
+        : diskBuf.equals(expectedBuf)
+    );
+    if (!matches) {
       console.error(`Vendor asset out of date: ${path.relative(repoRoot, targetPath)}. Run "npm run build".`);
       process.exit(1);
     }
