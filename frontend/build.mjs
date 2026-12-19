@@ -57,6 +57,7 @@ function collectVendorOutputs() {
 }
 
 const result = await esbuild.build({
+  absWorkingDir: repoRoot,
   entryPoints: [entryPoint],
   outfile,
   bundle: true,
