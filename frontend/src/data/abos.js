@@ -63,7 +63,7 @@ export const AbosMixin = (Base) => class extends Base {
 
     return {
       id: String(a?.id || `abo_${idx}`),
-      name: String(a?.name || (billingType === "once" ? "Einmal-Abo" : "Lade-Abo")).trim() || "Lade-Abo",
+      name: String(a?.name || (billingType === "once" ? this._t("abo_type_once") : this._t("abo_type_monthly"))).trim() || this._t("abo_type_monthly"),
       amount,
       monthly: amount, // Abwärtskompatibilität
       billingType,
@@ -150,7 +150,7 @@ export const AbosMixin = (Base) => class extends Base {
     const initVal = cfgVal > 0 ? cfgVal : intVal;
     this._abos =
       initVal > 0
-        ? [this._normalizeAbo({ id: "abo_default", name: "Lade-Abo", amount: initVal, billingType: "recurring" }, 0)]
+        ? [this._normalizeAbo({ id: "abo_default", name: this._t("abo_type_monthly"), amount: initVal, billingType: "recurring" }, 0)]
         : [];
     return this._abos;
   }
@@ -303,7 +303,7 @@ export const AbosMixin = (Base) => class extends Base {
     const norm = this._normalizeAbo(
       {
         id: `abo_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-        name: String(name || "").trim() || (billingType === "once" ? "Einmal-Abo" : "Lade-Abo"),
+        name: String(name || "").trim() || (billingType === "once" ? this._t("abo_type_once") : this._t("abo_type_monthly")),
         amount: val,
         billingType: billingType === "once" ? "once" : "recurring",
         startDate: startDate || todayIso,

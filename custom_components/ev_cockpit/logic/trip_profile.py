@@ -111,6 +111,7 @@ def build_trip_profile_from_nodes(
     trip_cons: float | None = None,
     elevation_profile: list[dict[str, Any]] | None = None,
     format_hhmm: Callable[[float], str] | None = None,
+    is_imperial: bool = False,
 ) -> list[dict[str, Any]]:
     """Build a high-resolution, elevation-coupled, energy-conserving consumption profile (incl. regen)."""
     has_elev = isinstance(elevation_profile, list) and len(elevation_profile) >= 2
@@ -307,10 +308,14 @@ def build_trip_profile_from_nodes(
         if idx == len(raw_segs) - 1:
             cur_soc = eff_end_soc
         km_m = round(span_km if idx == len(raw_segs) - 1 else s["km_mark"], 1)
+        d_val = (km_m / 1.609344) if is_imperial else km_m
+        d_unit = "mi" if is_imperial else "km"
+        spd_val = (s["spd"] / 1.609344) if is_imperial else s["spd"]
+        spd_unit = "mph" if is_imperial else "km/h"
         profile.append(
             {
-                "label": f"{km_m:.0f} km" if km_m >= 10 else f"{km_m:.1f} km",
-                "detail": f"{fmt(s['ts'])} · ~{round(s['spd'])} km/h",
+                "label": f"{d_val:.0f} {d_unit}" if d_val >= 10 else f"{d_val:.1f} {d_unit}",
+                "detail": f"{fmt(s['ts'])} · ~{round(spd_val)} {spd_unit}",
                 "ts": int(s["ts"] * 1000),
                 "kmMark": km_m,
                 "socSub": round(cur_soc, 1),
@@ -322,7 +327,7 @@ def build_trip_profile_from_nodes(
     profile.insert(
         0,
         {
-            "label": "0 km",
+            "label": "0 mi" if is_imperial else "0 km",
             "detail": f"{fmt(start_ts)} · Start",
             "ts": int(start_ts * 1000),
             "kmMark": 0.0,

@@ -208,7 +208,7 @@ export const TripScoreSheetMixin = (Base) => class extends Base {
     if (reason === "too_short_no_obd") {
       return isDe
         ? `Zu kurz für Einzel-Score: ${distStr} bei 1-%-SoC-Auflösung (${unc ? `±${unc} ${cUnit} Unschärfe, ` : ""}Gelb ab 20 km, Grün ab 45 km). Fließt gebündelt im Entlade-Block in den Gesamt-Score ein.`
-        : `Too short for single score: ${distStr} with 1% SoC steps (${unc ? `±${unc} ${cUnit} noise, ` : ""}Yellow ≥ 20 km, Green ≥ 45 km). Bundled into a discharge block for the overall score.`;
+        : `Too short for single score: ${distStr} with 1% SoC steps (${unc ? `±${unc} ${cUnit} noise, ` : ""}Yellow ≥ ${this._fmtDist(20, 0)}, Green ≥ ${this._fmtDist(45, 0)}). Bundled into a discharge block for the overall score.`;
     }
     if (reason === "no_soc_drop") {
       return isDe
@@ -337,9 +337,9 @@ export const TripScoreSheetMixin = (Base) => class extends Base {
           tips.push({
             kind: "speed_ok",
             titleDe: `Was-wäre-wenn (> 120 km/h): Kurzspitze ${Math.round(t.maxSpeedKmh)} km/h`,
-            titleEn: `What-if (> 120 km/h): brief peak ${Math.round(t.maxSpeedKmh)} km/h`,
+            titleEn: `What-if (> ${this._isImperialDist() ? "75 mph" : "120 km/h"}): brief peak ${Math.round(this._convDist(t.maxSpeedKmh))} ${this._speedUnit()}`,
             detailDe: `Nur kurze Spitze bis ${Math.round(t.maxSpeedKmh)} km/h, aber keine längeren Abschnitte > 120 km/h im Profil – ein 120-km/h-Limit hätte kaum Energie gespart.`,
-            detailEn: `Only a brief peak of ${Math.round(t.maxSpeedKmh)} km/h with no sustained > 120 km/h segments — capping at 120 km/h would have saved negligible energy.`,
+            detailEn: `Only a brief peak of ${Math.round(this._convDist(t.maxSpeedKmh))} ${this._speedUnit()} with no sustained > ${this._isImperialDist() ? "75 mph" : "120 km/h"} segments — capping at ${this._isImperialDist() ? "75 mph" : "120 km/h"} would have saved negligible energy.`,
           });
         }
         if (Number.isFinite(actCVal) && Number.isFinite(expCVal) && expCVal > 1 && actCVal > expCVal * 1.03 && tKm >= 5) {
@@ -359,7 +359,7 @@ export const TripScoreSheetMixin = (Base) => class extends Base {
           tips.push({
             kind: "great_efficiency",
             titleDe: sc >= 85 ? "Sehr effiziente Fahrweise" : "Effizient im Soll (≤ 120 km/h)",
-            titleEn: sc >= 85 ? "Very efficient driving" : "On target (≤ 120 km/h)",
+            titleEn: sc >= 85 ? "Very efficient driving" : `On target (≤ ${this._isImperialDist() ? "75 mph" : "120 km/h"})`,
             detailDe: "Kaum Einsparpotenzial – alle Abschnitte lagen im effizienten Bereich.",
             detailEn: "Minimal savings left — all segments were driven efficiently.",
           });
@@ -386,8 +386,8 @@ export const TripScoreSheetMixin = (Base) => class extends Base {
               : kind === "consumption_gap"
               ? this._ico("mdi:trending-down", "tone-warn")
               : this._ico("mdi:lightbulb-outline", "tone-warn");
-          const title = isDe ? (tip.titleDe || tip.titleEn || "") : (tip.titleEn || tip.titleDe || "");
-          const detail = isDe ? (tip.detailDe || tip.detailEn || "") : (tip.detailEn || tip.detailDe || "");
+          const title = this._localizeMetricText(isDe ? (tip.titleDe || tip.titleEn || "") : (tip.titleEn || tip.titleDe || ""));
+          const detail = this._localizeMetricText(isDe ? (tip.detailDe || tip.detailEn || "") : (tip.detailEn || tip.detailDe || ""));
           return `
             <div class="eff-tip-item kind-${kind}">
               <div class="eff-tip-title">${ico} ${title}</div>
@@ -445,7 +445,7 @@ export const TripScoreSheetMixin = (Base) => class extends Base {
         const speedTip = (tipsList || []).find((x) => x.kind === "speed_cap" || x.kind === "time_balance");
         const gapTip = (tipsList || []).find((x) => x.kind === "consumption_gap");
         const okTip = (tipsList || []).find((x) => x.kind === "great_efficiency");
-        const rawSpeedTxt = speedTip ? (isDe ? (speedTip.detailDe || speedTip.titleDe || "") : (speedTip.detailEn || speedTip.titleEn || "")) : "";
+        const rawSpeedTxt = speedTip ? this._localizeMetricText(isDe ? (speedTip.detailDe || speedTip.titleDe || "") : (speedTip.detailEn || speedTip.titleEn || "")) : "";
         const kwhMatch = rawSpeedTxt.match(/(-?\d+[.,]\d+)\s*kWh/i);
         const eurMatch = rawSpeedTxt.match(/\(([^)]*[€$£][^)]*)\)/);
 
@@ -539,9 +539,9 @@ export const TripScoreSheetMixin = (Base) => class extends Base {
 
     const pillsHtml = [...this._buildTripWeatherPills(t, det, isDe), buildTirePill()];
     if (det.motorwayZone === "optimal_corridor" && det.vCapKmh) {
-      pillsHtml.push(`<span class="eff-ctx-pill">${this._ico("mdi:highway", "tone-muted")}${isDe ? `Reisetempo ≤ ${det.vCapKmh} km/h (straffrei)` : `Cruise ≤ ${det.vCapKmh} km/h (no penalty)`}</span>`);
+      pillsHtml.push(`<span class="eff-ctx-pill">${this._ico("mdi:highway", "tone-muted")}${isDe ? `Reisetempo ≤ ${det.vCapKmh} km/h (straffrei)` : this._t("cruise_no_penalty", { v: `${Math.round(this._convDist(Number(det.vCapKmh)))} ${this._speedUnit()}` })}</span>`);
     } else if (det.motorwayZone === "above_v_opt" && det.vCapKmh) {
-      pillsHtml.push(`<span class="eff-ctx-pill">${this._ico("mdi:lightning-bolt", "tone-warn")}${isDe ? `> Ideal-Tempo (${det.vCapKmh} km/h)` : `> Optimal speed (${det.vCapKmh} km/h)`}</span>`);
+      pillsHtml.push(`<span class="eff-ctx-pill">${this._ico("mdi:lightning-bolt", "tone-warn")}${isDe ? `> Ideal-Tempo (${det.vCapKmh} km/h)` : this._t("above_opt_speed", { v: `${Math.round(this._convDist(Number(det.vCapKmh)))} ${this._speedUnit()}` })}</span>`);
     }
     if (Number.isFinite(det.styleScore)) {
       pillsHtml.push(`<span class="eff-ctx-pill">${this._ico("mdi:target", "tone-accent")}${isDe ? `Fahrstil ${det.styleScore}/100` : `Style ${det.styleScore}/100`}</span>`);
@@ -695,7 +695,7 @@ export const TripScoreSheetMixin = (Base) => class extends Base {
           showYLabels: true,
           formatPill: (ip) => {
             const nr = ip.nearest || pts[Math.floor(pts.length / 2)];
-            return `${nr.detail} · ${fmtNum(nr.value, cDigits)} ${cUnit}`;
+            return `${this._localizeMetricText(nr.detail)} · ${fmtNum(nr.value, cDigits)} ${cUnit}`;
           },
         }
       );
@@ -736,7 +736,7 @@ export const TripScoreSheetMixin = (Base) => class extends Base {
     // 6. Long-distance discrete-stop simulation (100% start SoC, 10% reserve, 10->80% stops, 8 min stop overhead)
     const distKm = Number(this._optTripDistKm) || 500;
     root.querySelectorAll("#st-opt-dist-toggle .mini-pill").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.optDist) === distKm);
+      btn.classList.toggle("active", Number(btn.dataset.optDist) === distKm); btn.textContent = this._fmtDist(Number(btn.dataset.optDist), 0);
     });
 
     const startUsableKwh = cap * 0.90; // 100% -> 10% arrival reserve

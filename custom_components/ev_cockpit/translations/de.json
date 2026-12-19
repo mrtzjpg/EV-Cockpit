@@ -34,6 +34,8 @@
           "charge_pause_entity": "Laden Pause / Stopp (Button)",
           "charge_reduced_entity": "Reduzierter AC-Ladestrom (5,5 kW, optional)",
           "climate_entity": "Klima-Steuerung",
+          "climate_status_entity": "Klima-Status-Sensor (optional, z. B. Fernstart / Standklima-Status)",
+          "climate_remaining_entity": "Klima-Restzeit-Sensor (optional, z. B. Fernstart-Countdown)",
           "climate_temp_entity": "Zieltemperatur",
           "defrost_front_entity": "Frontscheibenheizung",
           "defrost_rear_entity": "Heckscheibenheizung",
@@ -272,6 +274,8 @@
           "charge_pause_entity": "Laden Pause / Stopp (Button)",
           "charge_reduced_entity": "Reduzierter AC-Ladestrom (5,5 kW, optional)",
           "climate_entity": "Klima-Steuerung",
+          "climate_status_entity": "Klima-Status-Sensor (optional, z. B. Fernstart / Standklima-Status)",
+          "climate_remaining_entity": "Klima-Restzeit-Sensor (optional, z. B. Fernstart-Countdown)",
           "climate_temp_entity": "Zieltemperatur",
           "defrost_front_entity": "Frontscheibenheizung",
           "defrost_rear_entity": "Heckscheibenheizung",
@@ -546,6 +550,9 @@
       },
       "camping_min_soc": {
         "name": "Camping Akku-Schutz"
+      },
+      "camping_duration": {
+        "name": "Camping Maximaldauer"
       },
       "climate_timer_temp": {
         "name": "Klima Timer Zieltemperatur"

@@ -65,6 +65,7 @@ class TripProfileMixin:
             parse_iso_dt=_parse_iso_to_dt,
             extract_cpo_name=self._extract_cpo_name,
             iso3_to_iso2=ISO3_TO_ISO2,
+            lang=str(getattr(self.hass.config, "language", "de") or "de"),
         )
 
     # ------------------------------------------------------------------
@@ -238,6 +239,7 @@ class TripProfileMixin:
             trip_cons=trip_cons,
             elevation_profile=elevation_profile,
             format_hhmm=lambda ts_s: dt_util.as_local(dt_util.utc_from_timestamp(ts_s)).strftime("%H:%M"),
+            is_imperial=self.is_imperial_distance,
         )
 
     def _recompute_trip_profile_with_elevation(self, trip: dict[str, Any]) -> bool:

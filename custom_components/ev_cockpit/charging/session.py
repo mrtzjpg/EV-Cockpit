@@ -377,10 +377,16 @@ class ChargeSessionMixin:
         if gps_now and self._is_coords_near_home(gps_now[0], gps_now[1]) and (energy_source in ("evcc", "wallbox") or via_evcc):
             is_home = True
 
+        is_de = str(getattr(self.hass.config, "language", "de") or "de").strip().lower().startswith("de")
+        generic_charge_label = (
+            ("DC Schnellladung" if ctype == "DC" else "AC Ladevorgang")
+            if is_de
+            else ("DC Fast Charge" if ctype == "DC" else "AC Charge")
+        )
         default_loc = (
             self._home_location_label(via_evcc=via_evcc)
             if (is_home and ctype == "AC")
-            else ("DC Schnellladung" if ctype == "DC" else "AC Ladevorgang")
+            else generic_charge_label
         )
 
         # Exclude prolonged PV pause times from pure charging duration if pauses were recorded
@@ -516,7 +522,7 @@ class ChargeSessionMixin:
                 ctype = "DC"
 
             # Prefer exact address from vehicle charge log (unless generic or home wallbox label)
-            generic_locs = {"", "DC Schnellladung", "AC Ladevorgang", "Ladestation"}
+            generic_locs = {"", "DC Schnellladung", "AC Ladevorgang", "DC Fast Charge", "AC Charge", "Ladestation", "Charging station"}
             log_loc = str(entry.get("location") or "").strip()
             existing_loc = next(
                 (str(m.get("location") or "").strip() for m in matched if str(m.get("location") or "").strip() not in generic_locs),
@@ -540,7 +546,12 @@ class ChargeSessionMixin:
             elif existing_loc:
                 location = existing_loc
             else:
-                location = "DC Schnellladung" if ctype == "DC" else "AC Ladevorgang"
+                is_de = str(getattr(self.hass.config, "language", "de") or "de").strip().lower().startswith("de")
+                location = (
+                    ("DC Schnellladung" if ctype == "DC" else "AC Ladevorgang")
+                    if is_de
+                    else ("DC Fast Charge" if ctype == "DC" else "AC Charge")
+                )
 
             manual_parts = [m for m in matched if m.get("costManual")]
             dyn_parts = [

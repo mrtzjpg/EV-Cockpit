@@ -51,6 +51,17 @@ NUMBER_DESCRIPTIONS: tuple[EvNumberDesc, ...] = (
         cap_keys=("camping_mode", "battery"),
     ),
     EvNumberDesc(
+        key="camping_duration",
+        setting_key="camping_duration_hours",
+        role_key="camp_duration_entity",
+        icon="mdi:timer-sand",
+        min_val=0,
+        max_val=24,
+        step=1,
+        unit=UnitOfTime.HOURS,
+        cap_keys=("camping_mode",),
+    ),
+    EvNumberDesc(
         key="climate_timer_temp",
         setting_key="climate_timer_temp",
         role_key="climate_timer_temp",
@@ -138,5 +149,8 @@ class EvCockpitNumber(NumberEntity):
         if self._desc.key == "climate_timer_temp" and self._mgr.is_fahrenheit:
             # Store internally in °C
             val_to_store = round((value - 32.0) * 5.0 / 9.0, 1)
+        if self._desc.key == "camping_duration":
+            await self._mgr.async_sync_camping_duration(val_to_store)
+            return
         await self._mgr.storage.async_set_setting(self._desc.setting_key, val_to_store)
         self._mgr.notify_listeners()

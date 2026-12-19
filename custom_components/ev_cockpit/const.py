@@ -4,14 +4,14 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.13.0"
+VERSION = "0.13.1"
 DATA_SCHEMA_VERSION = 5
 # Bump CALC_ENGINE_VERSION, TRIP_NAMING_VERSION, or CHARGE_NAMING_VERSION whenever
 # an update changes calculation or naming logic so existing history updates once automatically on startup.
-CALC_ENGINE_VERSION = 20
+CALC_ENGINE_VERSION = 22
 TRIP_NAMING_VERSION = 2
 CHARGE_NAMING_VERSION = 8
-FRONTEND_CACHE_BUST = "0.13.0-r11"
+FRONTEND_CACHE_BUST = "0.13.1-r1"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
@@ -271,6 +271,8 @@ SENSOR_CHARGE_SWITCH = "charge_switch_entity"
 SENSOR_CHARGE_PAUSE = "charge_pause_entity"
 SENSOR_CHARGE_REDUCED = "charge_reduced_entity"
 SENSOR_CLIMATE = "climate_entity"
+SENSOR_CLIMATE_STATUS = "climate_status_entity"
+SENSOR_CLIMATE_REMAINING = "climate_remaining_entity"
 SENSOR_CLIMATE_TEMP = "climate_temp_entity"
 SENSOR_DEFROST_FRONT = "defrost_front_entity"
 SENSOR_DEFROST_REAR = "defrost_rear_entity"
@@ -310,6 +312,8 @@ SENSOR_KEYS: tuple[str, ...] = (
     SENSOR_CHARGE_PAUSE,
     SENSOR_CHARGE_REDUCED,
     SENSOR_CLIMATE,
+    SENSOR_CLIMATE_STATUS,
+    SENSOR_CLIMATE_REMAINING,
     SENSOR_CLIMATE_TEMP,
     SENSOR_DEFROST_FRONT,
     SENSOR_DEFROST_REAR,
@@ -425,6 +429,20 @@ SENSOR_META: dict[str, dict] = {
         "domains": ["climate", "switch", "button", "input_boolean", "script"],
         "effect_de": "Klima-Kachel, Abfahrts-Timer & Camping-Modus",
         "effect_en": "Climate tile, departure timer & Camping Mode",
+    },
+    SENSOR_CLIMATE_STATUS: {
+        "label_de": "Klima-Status-Sensor (optional)",
+        "label_en": "Climate Status Sensor (optional)",
+        "domains": ["sensor", "binary_sensor"],
+        "effect_de": "Exakte Erkennung aktiver Standklima-/Fernstart-Vorgänge (live & rückwirkend)",
+        "effect_en": "Exact active preconditioning/remote-start detection (live & retroactive)",
+    },
+    SENSOR_CLIMATE_REMAINING: {
+        "label_de": "Klima-Restzeit-Sensor (optional)",
+        "label_en": "Climate Remaining Time Sensor (optional)",
+        "domains": ["sensor"],
+        "effect_de": "Zeigt Restlaufzeit & steuert automatischen Neustart im Camping-/Laufzeit-Modus",
+        "effect_en": "Shows remaining runtime & drives smart auto-restart in Camping/Runtime mode",
     },
     SENSOR_CLIMATE_TEMP: {
         "label_de": "Zieltemperatur",

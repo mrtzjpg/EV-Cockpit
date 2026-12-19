@@ -360,11 +360,28 @@ def build_trip_suggestions(
     expected_cons: float | None = None,
     max_speed_kmh: float | None = None,
     has_temp: bool = True,
+    is_imperial: bool = False,
 ) -> list[dict[str, Any]]:
     """Build actionable, quantified improvement tips & what-if insights (kWh, cost & travel-time impact)."""
     tips: list[dict[str, Any]] = []
     sym = currency_symbol
     speed_saved_kwh = 0.0
+    km_per_mi = 1.609344
+
+    def _en_dist(km_val: float) -> str:
+        val = (km_val / km_per_mi) if is_imperial else km_val
+        unit = "mi" if is_imperial else "km"
+        return f"{val:.0f} {unit}" if val >= 10.0 else f"{val:.1f} {unit}"
+
+    def _en_spd(kmh_val: float) -> str:
+        val = (kmh_val / km_per_mi) if is_imperial else kmh_val
+        unit = "mph" if is_imperial else "km/h"
+        return f"{val:.0f} {unit}"
+
+    def _en_cons(kwh_100: float) -> str:
+        if is_imperial:
+            return f"{(100.0 / max(0.1, kwh_100)) / km_per_mi:.2f} mi/kWh"
+        return f"{kwh_100:.1f} kWh/100 km"
 
     if isinstance(what_if, dict) and float(what_if.get("fastKm") or 0.0) >= 0.8 and float(what_if.get("savedKwh") or 0.0) >= 0.12:
         cap_v = int(what_if["capKmh"])
@@ -387,15 +404,15 @@ def build_trip_suggestions(
                 "extraDriveMin": d_min, "netTimeDiffMin": n_min, "fastKm": f_km,
                 "fastAvgSpeedKmh": f_spd, "capKmh": cap_v,
                 "titleDe": f"Reisezeit-Balance (Segmente > {cap_v} km/h)",
-                "titleEn": f"Travel-time balance (segments > {cap_v} km/h)",
+                "titleEn": f"Travel-time balance (segments > {_en_spd(cap_v)})",
                 "detailDe": (
                     f"Auf {f_km_str} km mit Ø {f_spd:.0f} km/h verbrauchtest du ~{s_kwh:.2f} kWh "
                     f"({s_cost:.2f} {sym}) mehr als bei max. {cap_v} km/h – spart inkl. DC-Nachladen "
                     f"aber ~{n_min:.0f} Min netto (Fahrzeit -{d_min_str} Min, Laden +{c_min:.0f} Min)."
                 ),
                 "detailEn": (
-                    f"Over {f_km_str} km at avg {f_spd:.0f} km/h you used ~{s_kwh:.2f} kWh "
-                    f"({s_cost:.2f} {sym}) more than capping at {cap_v} km/h, but saved "
+                    f"Over {_en_dist(f_km)} at avg {_en_spd(f_spd)} you used ~{s_kwh:.2f} kWh "
+                    f"({s_cost:.2f} {sym}) more than capping at {_en_spd(cap_v)}, but saved "
                     f"~{n_min:.0f} min net incl. DC charging (-{d_min_str} min driving, +{c_min:.0f} min charging)."
                 ),
             })
@@ -403,19 +420,19 @@ def build_trip_suggestions(
             dc_note_de = f" (inkl. DC-Ladezeit netto +{max(0.0, n_min):.0f} Min)" if dc_rel and c_min >= 0.8 else ""
             dc_note_en = f" (net +{max(0.0, n_min):.0f} min incl. DC charging)" if dc_rel and c_min >= 0.8 else ""
             over_vopt_de = f" · über Optimal-Tempo {v_cap} km/h" if f_spd > float(v_cap) + 2.0 else ""
-            over_vopt_en = f" · above optimal {v_cap} km/h" if f_spd > float(v_cap) + 2.0 else ""
+            over_vopt_en = f" · above optimal {_en_spd(v_cap)}" if f_spd > float(v_cap) + 2.0 else ""
             tips.append({
                 "kind": "speed_cap", "savedKwh": s_kwh, "savedCost": s_cost,
                 "extraDriveMin": d_min, "netTimeDiffMin": n_min, "fastKm": f_km,
                 "fastAvgSpeedKmh": f_spd, "capKmh": cap_v,
                 "titleDe": f"Was-wäre-wenn: Segmente > {cap_v} km/h{over_vopt_de}",
-                "titleEn": f"What-if: segments > {cap_v} km/h{over_vopt_en}",
+                "titleEn": f"What-if: segments > {_en_spd(cap_v)}{over_vopt_en}",
                 "detailDe": (
                     f"{f_km_str} km mit Ø {f_spd:.0f} km/h auf max. {cap_v} km/h gedeckelt: "
                     f"spart ~{s_kwh:.2f} kWh ({s_cost:.2f} {sym}) bei +{d_min_str} Min Fahrzeit{dc_note_de}."
                 ),
                 "detailEn": (
-                    f"Capping {f_km_str} km (avg {f_spd:.0f} km/h) to {cap_v} km/h saves "
+                    f"Capping {_en_dist(f_km)} (avg {_en_spd(f_spd)}) to {_en_spd(cap_v)} saves "
                     f"~{s_kwh:.2f} kWh ({s_cost:.2f} {sym}) and adds +{d_min_str} min driving{dc_note_en}."
                 ),
             })
@@ -423,14 +440,14 @@ def build_trip_suggestions(
         tips.append({
             "kind": "speed_ok", "savedKwh": 0.0, "savedCost": 0.0, "extraDriveMin": 0.0,
             "titleDe": f"Was-wäre-wenn (> 120 km/h): Kurzspitze {max_speed_kmh:.0f} km/h",
-            "titleEn": f"What-if (> 120 km/h): brief peak {max_speed_kmh:.0f} km/h",
+            "titleEn": f"What-if (> {_en_spd(120)}): brief peak {_en_spd(max_speed_kmh)}",
             "detailDe": (
                 f"Nur kurze Spitze bis {max_speed_kmh:.0f} km/h, aber keine längeren Abschnitte > 120 km/h im Fahrtprofil "
                 f"– ein 120-km/h-Limit hätte auf dieser Strecke kaum Energie gespart."
             ),
             "detailEn": (
-                f"Only a brief peak of {max_speed_kmh:.0f} km/h with no sustained > 120 km/h segments "
-                f"— a 120 km/h cap would have saved negligible energy here."
+                f"Only a brief peak of {_en_spd(max_speed_kmh)} with no sustained > {_en_spd(120)} segments "
+                f"— a {_en_spd(120)} cap would have saved negligible energy here."
             ),
         })
 
@@ -461,7 +478,7 @@ def build_trip_suggestions(
             no_temp_de = " (Tipp: Wetterdaten per „Wetter nachladen“ rückwirkend abrufen, falls Temperatur/Wind noch fehlen.)" if not has_temp else ""
             no_temp_en = " (Tip: fetch historical weather to factor in temp, wind & rain.)" if not has_temp else ""
             sprint_de = f"kurze Tempospitzen (bis {max_speed_kmh:.0f} km/h) vermeiden, " if (max_speed_kmh is not None and max_speed_kmh >= 115.0) else ""
-            sprint_en = f"avoiding brief high-speed sprints (up to {max_speed_kmh:.0f} km/h), " if (max_speed_kmh is not None and max_speed_kmh >= 115.0) else ""
+            sprint_en = f"avoiding brief high-speed sprints (up to {_en_spd(max_speed_kmh)}), " if (max_speed_kmh is not None and max_speed_kmh >= 115.0) else ""
             tips.append({
                 "kind": "consumption_gap", "savedKwh": excess_kwh, "savedCost": excess_cost, "extraDriveMin": 0.0,
                 "titleDe": f"Einsparpotenzial: +{diff_pct} % über Soll-Verbrauch",
@@ -472,7 +489,7 @@ def build_trip_suggestions(
                     f"{sprint_de}sanfteres Beschleunigen, längeres Ausrollen/Rekuperieren oder moderatere Heizung.{no_temp_de}"
                 ),
                 "detailEn": (
-                    f"Reaching expected consumption ({expected_cons:.1f} kWh/100 km) would have saved "
+                    f"Reaching expected consumption ({_en_cons(expected_cons)}) would have saved "
                     f"~{excess_kwh:.2f} kWh ({excess_cost:.2f} {sym}) with +0 min delay, e.g. by "
                     f"{sprint_en}gentler acceleration, longer coasting/regen, or lower HVAC load.{no_temp_en}"
                 ),
@@ -485,7 +502,7 @@ def build_trip_suggestions(
                 "titleDe": "Sehr effiziente Fahrweise",
                 "titleEn": "Very efficient driving",
                 "detailDe": "Kaum Einsparpotenzial – alle Segmente lagen im effizienten Bereich (≤ 120 km/h bzw. im Soll).",
-                "detailEn": "Minimal savings left — all segments were driven efficiently (≤ 120 km/h / on target).",
+                "detailEn": f"Minimal savings left — all segments were driven efficiently (≤ {_en_spd(120)} / on target).",
             })
         elif final_score >= 70 and km >= 10.0 and kwh > 0.5:
             eco_kwh = round(kwh * 0.05, 2)
@@ -493,9 +510,9 @@ def build_trip_suggestions(
             tips.append({
                 "kind": "great_efficiency", "savedKwh": eco_kwh, "savedCost": eco_cost, "extraDriveMin": 0.0,
                 "titleDe": "Effizient im Soll (≤ 120 km/h)",
-                "titleEn": "On target (≤ 120 km/h)",
+                "titleEn": f"On target (≤ {_en_spd(120)})",
                 "detailDe": f"Kein Tempo-Einsparpotenzial > 120 km/h. Mit noch ruhigerem Ausrollen/Rekuperieren wären ca. ~{eco_kwh:.2f} kWh ({eco_cost:.2f} {sym}) zusätzlich drin (+0 Min).",
-                "detailEn": f"No speed savings above 120 km/h. Extra-smooth coasting/regen could save another ~{eco_kwh:.2f} kWh ({eco_cost:.2f} {sym}) (+0 min).",
+                "detailEn": f"No speed savings above {_en_spd(120)}. Extra-smooth coasting/regen could save another ~{eco_kwh:.2f} kWh ({eco_cost:.2f} {sym}) (+0 min).",
             })
 
     return tips
@@ -522,6 +539,7 @@ def score_single_trip_or_leg(
     v_cap: int | None = None,
     v_opt: int | None = None,
     compute_wind_components: Callable[[Any, float, float, dict[str, float]], tuple[float, float]] | None = None,
+    is_imperial: bool = False,
 ) -> dict[str, Any]:
     """Compute cross-brand 1-100 efficiency score incl. weather, wind, road class & what-if suggestions."""
     km = max(0.0, float(trip.get("km") or 0.0))
@@ -659,6 +677,7 @@ def score_single_trip_or_leg(
         expected_cons=e_soll,
         max_speed_kmh=safe_float(trip.get("maxSpeedKmh")),
         has_temp=has_temp,
+        is_imperial=is_imperial,
     )
 
     return {

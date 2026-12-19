@@ -39,6 +39,25 @@ export const CardActionsMixin = (Base) => class extends Base {
     return ACTIVE_STATES.has(String(obj.state ?? "").trim().toLowerCase());
   }
 
+  _isClimateActive() {
+    return Boolean(
+      this._isActive(this._eff("climate_status_entity")) ||
+      this._isActive(this._eff("climate_entity")) ||
+      this._integrationEntry?.climate_stats?.active_session
+    );
+  }
+
+  _toggleClimate() {
+    const entityId = this._eff("climate_entity");
+    if (!entityId) return;
+    const domain = entityId.split(".")[0];
+    if (domain === "switch" || domain === "input_boolean" || domain === "climate") {
+      this._callService(domain, this._isClimateActive() ? "turn_off" : "turn_on", { entity_id: entityId });
+    } else {
+      this._toggleEntity(entityId);
+    }
+  }
+
   _isCharging() {
     const c = this._config;
     const power = this._getPowerKw();

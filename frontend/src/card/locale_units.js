@@ -83,6 +83,83 @@ export const LocaleUnitsMixin = (Base) => class extends Base {
     return `${fmtNum(val, this._isFahrenheit() ? 0 : 1)} ${this._tempUnit()}`;
   }
 
+  _fmtTempC(tempC) {
+    if (!Number.isFinite(tempC)) return `– ${this._tempUnit()}`;
+    return this._fmtTemp(this._isFahrenheit() ? (tempC * 9) / 5 + 32 : tempC);
+  }
+
+  _dispName(raw) {
+    const s = String(raw ?? "").trim();
+    if (!s) return "";
+    const low = s.toLowerCase();
+    if (low === "ac ladevorgang" || low === "ac charge") return this._t("generic_ac_charge");
+    if (low === "dc schnellladung" || low === "dc fast charge") return this._t("generic_dc_charge");
+    if (low === "ladestation" || low === "charging station") return this._t("generic_charge_station");
+    const tripM = s.match(/^(?:Fahrt|Trip)\s*\(([\d.,]+)\s*(km|mi)\)$/i);
+    if (tripM) {
+      const val = parseFloat(tripM[1].replace(",", "."));
+      if (Number.isFinite(val)) {
+        const km = tripM[2].toLowerCase() === "mi" ? val * KM_PER_MILE : val;
+        return this._t("trip_fallback", { dist: this._fmtDist(km, km >= 100 ? 0 : 1) });
+      }
+    }
+    const longM = s.match(/^(?:Langstrecke|Long-distance)\s*\(([\d.,]+)\s*(km|mi)\)$/i);
+    if (longM) {
+      const val = parseFloat(longM[1].replace(",", "."));
+      if (Number.isFinite(val)) {
+        const km = longM[2].toLowerCase() === "mi" ? val * KM_PER_MILE : val;
+        return this._t("long_trip_fallback", { dist: this._fmtDist(km, km >= 100 ? 0 : 1) });
+      }
+    }
+    return s;
+  }
+
+  _localizeMetricText(raw) {
+    let s = String(raw ?? "");
+    if (!s) return s;
+    const isImp = this._isImperialDist();
+    const isF = this._isFahrenheit();
+    if (isImp) {
+      s = s.replace(/([\d.,]+)\s*kWh\s*\/\s*100\s*km/gi, (_, n) => {
+        const v = parseFloat(n.replace(",", "."));
+        return Number.isFinite(v) && v > 0
+          ? `${fmtNum(this._convConsumption(v), this._consumptionDigits())} ${this._consumptionUnitLabel()}`
+          : _;
+      });
+      s = s.replace(/([\d.,]+)\s*km\/h/gi, (_, n) => {
+        const v = parseFloat(n.replace(",", "."));
+        return Number.isFinite(v) ? `${Math.round(v / KM_PER_MILE)} mph` : _;
+      });
+      s = s.replace(/([\d.,]+)\s*km(?![a-zA-Z/])/gi, (_, n) => {
+        const v = parseFloat(n.replace(",", "."));
+        if (!Number.isFinite(v)) return _;
+        const mi = v / KM_PER_MILE;
+        return `${fmtNum(mi, mi >= 10 ? 0 : 1)} mi`;
+      });
+    }
+    if (isF) {
+      s = s.replace(/(-?[\d.,]+)\s*°C/g, (_, n) => {
+        const v = parseFloat(n.replace(",", "."));
+        return Number.isFinite(v) ? `${Math.round((v * 9) / 5 + 32)} °F` : _;
+      });
+    }
+    return s;
+  }
+
+  _fmtProfileLabel(pt) {
+    if (pt && Number.isFinite(Number(pt.kmMark))) {
+      const km = Number(pt.kmMark);
+      if (km <= 0.01) return `0 ${this._distUnit()}`;
+      return this._fmtDist(km, this._convDist(km) >= 10 ? 0 : 1);
+    }
+    return this._localizeMetricText(pt?.label || "");
+  }
+
+  _fmtProfileDetail(pt) {
+    if (pt?.detail) return this._localizeMetricText(pt.detail);
+    return this._fmtProfileLabel(pt);
+  }
+
   _fmtMoney(val, digits = 2) {
     if (!Number.isFinite(val)) return "–";
     const cur = this._currency();

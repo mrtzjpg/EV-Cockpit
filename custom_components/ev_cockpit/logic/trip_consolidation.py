@@ -108,6 +108,8 @@ def build_consolidated_trip(
     format_hhmm: Callable[[float], str] | None = None,
     compute_elevation_metrics: Callable[..., dict[str, Any] | None] | None = None,
     aggregate_leg_weather: Callable[[dict[str, Any], list[dict[str, Any]]], None] | None = None,
+    lang: str = "de",
+    is_imperial: bool = False,
 ) -> dict[str, Any] | None:
     """Merge multiple sequential legs into a single long-distance trip with stop/charge timeline."""
     flat_legs: list[dict[str, Any]] = []
@@ -168,7 +170,11 @@ def build_consolidated_trip(
             pause_min_total += p_dur
             c0, c_last = charges_in_gap[0], charges_in_gap[-1]
             c_loc_name = str(c0.get("location") or "").strip()
-            disp_loc = stop_loc or (c_loc_name if c_loc_name not in ("DC Schnellladung", "AC Ladevorgang", "Ladestation") else "")
+            disp_loc = stop_loc or (
+                c_loc_name
+                if c_loc_name not in ("DC Schnellladung", "AC Ladevorgang", "DC Fast Charge", "AC Charge", "Ladestation", "Charging station")
+                else ""
+            )
             stop_rec.update(
                 {
                     "type": "charge",
@@ -236,8 +242,11 @@ def build_consolidated_trip(
 
     from_name = str(first.get("from") or "").strip()
     to_name = str(last.get("to") or "").strip()
-    if to_name.startswith("Fahrt ("):
-        to_name = f"Langstrecke ({total_km:.1f} km)"
+    if to_name.startswith(("Fahrt (", "Trip (")):
+        is_de = str(lang or "de").strip().lower().startswith("de")
+        disp_d = (total_km / 1.609344) if is_imperial else total_km
+        d_u = "mi" if is_imperial else "km"
+        to_name = f"Langstrecke ({disp_d:.1f} {d_u})" if is_de else f"Long-distance ({disp_d:.1f} {d_u})"
 
     merged_tags = _dedupe_str_list(raw_trips, "tags")
     merged_excluded_tags = _dedupe_str_list(raw_trips, "excludedTags", {t.lower() for t in merged_tags})

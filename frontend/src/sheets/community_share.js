@@ -184,10 +184,10 @@ export const CommunityShareMixin = (Base) => class extends Base {
     const cUnit = this._consumptionUnitLabel();
     const sUnit = this._speedUnit();
 
-    const vehName = this._integrationEntry?.title || this._vehicleTitle() || "EV Cockpit";
+    const vehName = this._integrationEntry?.title || this._resolveTitle() || "EV Cockpit";
     const privOn = Boolean(this._sharePrivacyBlur);
     const fromName = this._sanitizeSharePlaceName(trip.from, privOn, "Start");
-    const toName = this._sanitizeSharePlaceName(trip.to, privOn, "Ziel");
+    const toName = this._sanitizeSharePlaceName(trip.to, privOn, this._t("share_dest_fallback"));
     const routeTitle = fromName && toName && fromName !== toName ? `${fromName} → ${toName}` : toName || "Trip";
 
     const isLongTrip = Array.isArray(trip.legs) && trip.legs.length >= 2;
@@ -360,7 +360,7 @@ export const CommunityShareMixin = (Base) => class extends Base {
     const effP = this._getActiveEfficiencyPeriod() || {};
     const cUnit = this._consumptionUnitLabel();
     const dUnit = this._distUnit();
-    const vehName = this._integrationEntry?.title || this._vehicleTitle() || "EV Cockpit";
+    const vehName = this._integrationEntry?.title || this._resolveTitle() || "EV Cockpit";
 
     const kpdV = Number(effP.km_per_day) > 0 ? this._convDist(Number(effP.km_per_day)) : 0;
     const langP = this._lang();
@@ -428,7 +428,7 @@ export const CommunityShareMixin = (Base) => class extends Base {
     );
 
     const tripWord = pStats.tripCount === 1 ? this._t("trip_one") : this._t("trip_many");
-    const tempSub = Number.isFinite(Number(effP.avg_temp_c)) ? ` · Ø ${fmtNum(Number(effP.avg_temp_c), 1)} °C` : "";
+    const tempSub = Number.isFinite(Number(effP.avg_temp_c)) ? ` · Ø ${this._fmtTempC(Number(effP.avg_temp_c))}` : "";
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
       <defs>

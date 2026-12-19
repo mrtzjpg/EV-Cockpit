@@ -100,13 +100,27 @@ class ClimateNotificationMixin:
             parts: list[str] = []
             if soc_int is not None:
                 parts.append({"de": f"{soc_int} % Akku", "en": f"{soc_int}% battery", "fr": f"{soc_int} % batterie", "es": f"{soc_int} % batería", "pt": f"{soc_int} % bateria"}[lang])
-            parts.append({
-                "de": f"Neustart alle {interval_min} Min · Schutz < {min_soc} %",
-                "en": f"Restart every {interval_min} min · Guard < {min_soc}%",
-                "fr": f"Relance toutes les {interval_min} min · Seuil < {min_soc} %",
-                "es": f"Reinicio cada {interval_min} min · Límite < {min_soc} %",
-                "pt": f"Reinício a cada {interval_min} min · Proteção < {min_soc} %",
-            }[lang])
+            parts.append(
+                {
+                    "de": f"Auto-Neustart · Schutz < {min_soc} %",
+                    "en": f"Auto-restart · Guard < {min_soc}%",
+                    "fr": f"Relance auto · Seuil < {min_soc} %",
+                    "es": f"Reinicio auto · Límite < {min_soc} %",
+                    "pt": f"Reinício auto · Proteção < {min_soc} %",
+                }[lang]
+                if (self.sensors.get("climate_status_entity") or self.sensors.get("climate_remaining_entity"))
+                else {
+                    "de": f"Neustart alle {interval_min} Min · Schutz < {min_soc} %",
+                    "en": f"Restart every {interval_min} min · Guard < {min_soc}%",
+                    "fr": f"Relance toutes les {interval_min} min · Seuil < {min_soc} %",
+                    "es": f"Reinicio cada {interval_min} min · Límite < {min_soc} %",
+                    "pt": f"Reinício a cada {interval_min} min · Proteção < {min_soc} %",
+                }[lang]
+            )
+            camp_end_ts = float(self.storage.settings.get("camping_end_ts") or 0.0)
+            if camp_end_ts > now_ts:
+                end_hhmm = dt_util.as_local(dt_util.utc_from_timestamp(camp_end_ts)).strftime("%H:%M")
+                parts.append({"de": f"bis {end_hhmm}", "en": f"until {end_hhmm}", "fr": f"jusqu'à {end_hhmm}", "es": f"hasta {end_hhmm}", "pt": f"até {end_hhmm}"}[lang])
             message = " · ".join(parts)
             notify_data: dict[str, Any] = {
                 "tag": tag,
@@ -167,6 +181,14 @@ class ClimateNotificationMixin:
             parts = []
             if target_temp is not None:
                 parts.append({"de": f"Ziel {fmt_t(target_temp)}", "en": f"Target {fmt_t(target_temp)}", "fr": f"Cible {fmt_t(target_temp)}", "es": f"Objetivo {fmt_t(target_temp)}", "pt": f"Alvo {fmt_t(target_temp)}"}[lang])
+            run_until_ts = float(self.storage.settings.get("climate_run_until_ts") or 0.0)
+            veh_rem_min = self.get_climate_remaining_min()
+            if run_until_ts > now_ts:
+                until_hhmm = dt_util.as_local(dt_util.utc_from_timestamp(run_until_ts)).strftime("%H:%M")
+                parts.append({"de": f"bis {until_hhmm}", "en": f"until {until_hhmm}", "fr": f"jusqu'à {until_hhmm}", "es": f"hasta {until_hhmm}", "pt": f"até {until_hhmm}"}[lang])
+            elif veh_rem_min is not None and veh_rem_min >= 1.0:
+                rm_i = int(round(veh_rem_min))
+                parts.append({"de": f"noch {rm_i} Min.", "en": f"{rm_i} min left", "fr": f"{rm_i} min rest.", "es": f"quedan {rm_i} min", "pt": f"faltam {rm_i} min"}[lang])
             if cabin_temp is not None:
                 parts.append({"de": f"Innen {fmt_t(cabin_temp)}", "en": f"Cabin {fmt_t(cabin_temp)}", "fr": f"Habitacle {fmt_t(cabin_temp)}", "es": f"Interior {fmt_t(cabin_temp)}", "pt": f"Interior {fmt_t(cabin_temp)}"}[lang])
             if grid_powered:

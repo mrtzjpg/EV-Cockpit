@@ -29,6 +29,8 @@
           "charge_pause_entity": "Pausar / Detener carga (Botón)",
           "charge_reduced_entity": "Corriente AC reducida (5,5 kW, opcional)",
           "climate_entity": "Climatización",
+          "climate_status_entity": "Sensor de estado del clima (opcional, p. ej. arranque remoto)",
+          "climate_remaining_entity": "Sensor de tiempo restante del clima (opcional, cuenta atrás)",
           "climate_temp_entity": "Temperatura objetivo",
           "defrost_front_entity": "Desempañador delantero",
           "defrost_rear_entity": "Desempañador trasero",
@@ -226,6 +228,8 @@
           "charge_pause_entity": "Pausar / Detener carga (Botón)",
           "charge_reduced_entity": "Corriente AC reducida (5,5 kW, opcional)",
           "climate_entity": "Climatización",
+          "climate_status_entity": "Sensor de estado del clima (opcional, p. ej. arranque remoto)",
+          "climate_remaining_entity": "Sensor de tiempo restante del clima (opcional, cuenta atrás)",
           "climate_temp_entity": "Temperatura objetivo",
           "defrost_front_entity": "Desempañador delantero",
           "defrost_rear_entity": "Desempañador trasero",
@@ -466,6 +470,9 @@
       },
       "camping_min_soc": {
         "name": "Protección de batería Camping"
+      },
+      "camping_duration": {
+        "name": "Duración máxima Camping"
       },
       "climate_timer_temp": {
         "name": "Temperatura objetivo programada"

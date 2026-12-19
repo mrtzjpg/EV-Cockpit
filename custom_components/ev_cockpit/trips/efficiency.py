@@ -168,6 +168,7 @@ class TripEfficiencyMixin:
             expected_cons=expected_cons,
             max_speed_kmh=max_speed_kmh,
             has_temp=has_temp,
+            is_imperial=self.is_imperial_distance,
         )
 
     def _score_single_trip_or_leg(
@@ -202,6 +203,7 @@ class TripEfficiencyMixin:
             v_cap=v_cap,
             v_opt=v_opt,
             compute_wind_components=self._compute_trip_wind_components,
+            is_imperial=self.is_imperial_distance,
         )
 
     def _compute_winter_tire_analysis(self) -> dict[str, Any]:

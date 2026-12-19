@@ -65,6 +65,8 @@ class TripConsolidationMixin:
             format_hhmm=lambda ts_s: datetime.fromtimestamp(ts_s, tz=dt_util.DEFAULT_TIME_ZONE).strftime("%H:%M"),
             compute_elevation_metrics=self._compute_elevation_metrics,
             aggregate_leg_weather=self._aggregate_leg_weather_onto_parent,
+            lang=str(getattr(self.hass.config, "language", "de") or "de"),
+            is_imperial=self.is_imperial_distance,
         )
 
     def _should_auto_merge_pair(self, prev_trip: dict[str, Any], next_trip: dict[str, Any]) -> bool:

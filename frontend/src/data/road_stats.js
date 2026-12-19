@@ -69,10 +69,10 @@ export const RoadStatsMixin = (Base) => class extends Base {
         const [lat2, lon2] = track[track.length - 1];
         const dEndKm = this._haversineMeters([lat1, lon1], [lat2, lon2]) / 1000;
         if (dEndKm <= 3.5) {
-          return buildResult([{ cat: "urban", dKm: km }], "short", this._t("road_short_urban_note"));
+          return buildResult([{ cat: "urban", dKm: km }], "short", this._t("road_short_urban_note", { d: this._fmtDist(5, 0) }));
         }
       } else {
-        return buildResult([{ cat: "urban", dKm: km }], "short", this._t("road_short_urban_note"));
+        return buildResult([{ cat: "urban", dKm: km }], "short", this._t("road_short_urban_note", { d: this._fmtDist(5, 0) }));
       }
     }
 
@@ -120,7 +120,7 @@ export const RoadStatsMixin = (Base) => class extends Base {
           if (r > 0.05) segs.push({ cat: "rural", dKm: r });
           if (m > 0.05) segs.push({ cat: "motorway", dKm: m });
         }
-        const note = km < 5 && r < 0.05 && m < 0.05 ? this._t("road_short_urban_note") : "";
+        const note = km < 5 && r < 0.05 && m < 0.05 ? this._t("road_short_urban_note", { d: this._fmtDist(5, 0) }) : "";
         return buildResult(segs, "stored", note);
       }
     }

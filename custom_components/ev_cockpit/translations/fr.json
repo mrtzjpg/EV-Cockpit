@@ -29,6 +29,8 @@
           "charge_pause_entity": "Pause / Arrêt de charge (Bouton)",
           "charge_reduced_entity": "Courant AC réduit (5,5 kW, optionnel)",
           "climate_entity": "Climatisation",
+          "climate_status_entity": "Capteur d'état de climatisation (optionnel, ex. démarrage à distance)",
+          "climate_remaining_entity": "Capteur temps restant climatisation (optionnel, compte à rebours)",
           "climate_temp_entity": "Température cible",
           "defrost_front_entity": "Dégivrage pare-brise",
           "defrost_rear_entity": "Dégivrage lunette arrière",
@@ -226,6 +228,8 @@
           "charge_pause_entity": "Pause / Arrêt de charge (Bouton)",
           "charge_reduced_entity": "Courant AC réduit (5,5 kW, optionnel)",
           "climate_entity": "Climatisation",
+          "climate_status_entity": "Capteur d'état de climatisation (optionnel, ex. démarrage à distance)",
+          "climate_remaining_entity": "Capteur temps restant climatisation (optionnel, compte à rebours)",
           "climate_temp_entity": "Température cible",
           "defrost_front_entity": "Dégivrage pare-brise",
           "defrost_rear_entity": "Dégivrage lunette arrière",
@@ -466,6 +470,9 @@
       },
       "camping_min_soc": {
         "name": "Protection batterie Camping"
+      },
+      "camping_duration": {
+        "name": "Durée maximale Camping"
       },
       "climate_timer_temp": {
         "name": "Température cible programmée"

@@ -1,11 +1,11 @@
 export const TILE_DEFS = [
-  { id: "hero", labelKey: "tile_hero", label: "Fahrzeug & Status", icon: "mdi:car-electric", defaultSize: "4x2", defaultVisible: true, missingKey: "", missingHint: "" },
-  { id: "battery", labelKey: "tile_battery", label: "Akku & Reichweite", icon: "mdi:battery-charging", defaultSize: "2x2", defaultVisible: true, missingKey: "miss_battery", missingHint: "Kein SoC-Sensor" },
-  { id: "consumption", labelKey: "tile_consumption", label: "Verbrauch", icon: "mdi:chart-areaspline", defaultSize: "2x1", defaultVisible: true, missingKey: "miss_consumption", missingHint: "Kein SoC- / km-Sensor" },
-  { id: "trips", labelKey: "tile_trips", label: "Fahrtenbuch", icon: "mdi:road-variant", defaultSize: "2x1", defaultVisible: true, missingKey: "miss_trips", missingHint: "Kein Kilometerstand" },
-  { id: "climate", labelKey: "tile_climate", label: "Klima", icon: "mdi:fan", defaultSize: "2x1", defaultVisible: true, missingKey: "miss_climate", missingHint: "Keine Klima-Entität" },
-  { id: "charge", labelKey: "tile_charge", label: "Laden", icon: "mdi:calendar-clock", defaultSize: "2x1", defaultVisible: true, missingKey: "miss_charge", missingHint: "Kein Lade-Sensor" },
-  { id: "location", labelKey: "tile_location", label: "Standort", icon: "mdi:map-marker-outline", defaultSize: "4x1", defaultVisible: true, missingKey: "miss_location", missingHint: "Kein GPS-Tracker" },
+  { id: "hero", labelKey: "tile_hero", label: "Vehicle & Status", icon: "mdi:car-electric", defaultSize: "4x2", defaultVisible: true, missingKey: "", missingHint: "" },
+  { id: "battery", labelKey: "tile_battery", label: "Battery & Range", icon: "mdi:battery-charging", defaultSize: "2x2", defaultVisible: true, missingKey: "miss_battery", missingHint: "No SoC sensor" },
+  { id: "consumption", labelKey: "tile_consumption", label: "Consumption", icon: "mdi:chart-areaspline", defaultSize: "2x1", defaultVisible: true, missingKey: "miss_consumption", missingHint: "No SoC / odometer sensor" },
+  { id: "trips", labelKey: "tile_trips", label: "Trip Log", icon: "mdi:road-variant", defaultSize: "2x1", defaultVisible: true, missingKey: "miss_trips", missingHint: "No odometer" },
+  { id: "climate", labelKey: "tile_climate", label: "Climate", icon: "mdi:fan", defaultSize: "2x1", defaultVisible: true, missingKey: "miss_climate", missingHint: "No climate entity" },
+  { id: "charge", labelKey: "tile_charge", label: "Charging", icon: "mdi:calendar-clock", defaultSize: "2x1", defaultVisible: true, missingKey: "miss_charge", missingHint: "No charging sensor" },
+  { id: "location", labelKey: "tile_location", label: "Location", icon: "mdi:map-marker-outline", defaultSize: "4x1", defaultVisible: true, missingKey: "miss_location", missingHint: "No GPS tracker" },
 ];
 
 export const TILE_DEF_MAP = Object.fromEntries(TILE_DEFS.map((d) => [d.id, d]));

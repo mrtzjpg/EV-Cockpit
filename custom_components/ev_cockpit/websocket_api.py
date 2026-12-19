@@ -11,12 +11,11 @@ from homeassistant.core import HomeAssistant, callback
 
 from .const import DOMAIN
 from .coordinator import EvCockpitManager
+from .ws_climate import ws_set_camping_duration, ws_set_climate_runtime
 
 
 def _get_managers(hass: HomeAssistant) -> dict[str, EvCockpitManager]:
     return hass.data.get(DOMAIN, {}).get("managers", {})
-
-
 def _resolve_manager(hass: HomeAssistant, entry_id: str | None) -> EvCockpitManager | None:
     managers = _get_managers(hass)
     if entry_id and entry_id in managers:
@@ -24,8 +23,6 @@ def _resolve_manager(hass: HomeAssistant, entry_id: str | None) -> EvCockpitMana
     if len(managers) == 1:
         return next(iter(managers.values()))
     return None
-
-
 @callback
 def async_register_websocket_commands(hass: HomeAssistant) -> None:
     """Register all EV Cockpit WebSocket commands once."""
@@ -64,6 +61,8 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_resume_charging)
     websocket_api.async_register_command(hass, ws_set_dashboard_url)
     websocket_api.async_register_command(hass, ws_admin_action)
+    websocket_api.async_register_command(hass, ws_set_climate_runtime)
+    websocket_api.async_register_command(hass, ws_set_camping_duration)
     domain_data["ws_registered"] = True
 
 

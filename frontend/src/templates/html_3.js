@@ -16,14 +16,14 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <button class="sheet-close" id="st-share-btn" type="button" aria-label="Share" title="Share Card">
                     <ha-icon icon="mdi:share-variant-outline"></ha-icon>
                   </button>
-                  <button class="sheet-close" id="close-stats" type="button" aria-label="Schließen">
+                  <button class="sheet-close" id="close-stats" type="button" aria-label="Schließen" data-i18n-aria="close">
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
               </div>
 
               <div class="seg-tabs" id="stats-tabs">
-                <button class="seg-tab active" data-tab="usage" type="button" data-i18n="tab_usage">Verbrauch</button>
+                <button class="seg-tab active" data-tab="usage" type="button" data-i18n="tab_usage" data-i18n="tile_consumption">Verbrauch</button>
                 <button class="seg-tab" data-tab="trips" type="button" data-i18n="tab_trips">Fahrtenbuch</button>
                 <button class="seg-tab" data-tab="costs" type="button" data-i18n="tab_costs">Kosten</button>
               </div>
@@ -42,17 +42,17 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                     </div>
                   </div>
                   <div class="cal-head" id="st-period-nav">
-                    <button class="cal-nav" id="st-period-prev" type="button" aria-label="Vorheriger Zeitraum">
+                    <button class="cal-nav" id="st-period-prev" type="button" aria-label="Vorheriger Zeitraum" data-i18n-aria="prev_period">
                       <ha-icon icon="mdi:chevron-left"></ha-icon>
                     </button>
                     <div class="cal-month-title" id="st-period-label">November 2026</div>
-                    <button class="cal-nav" id="st-period-next" type="button" aria-label="Nächster Zeitraum">
+                    <button class="cal-nav" id="st-period-next" type="button" aria-label="Nächster Zeitraum" data-i18n-aria="next_period">
                       <ha-icon icon="mdi:chevron-right"></ha-icon>
                     </button>
                   </div>
                   <div class="st-trend-wrap">
                     <div class="sheet-row">
-                      <span class="sheet-sub" id="st-cons-trend-title" style="font-weight:700;">Verbrauch</span>
+                      <span class="sheet-sub" id="st-cons-trend-title" style="font-weight:700;" data-i18n="tile_consumption">Verbrauch</span>
                       <span class="sheet-sub" id="st-cons-trend-sub">–</span>
                     </div>
                     <div id="st-cons-trend-chart"></div>
@@ -64,7 +64,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <!-- 1. Ø Verbrauch + Effizienz-Score (1×1, klickbar für Score-Details) -->
                   <button type="button" class="st-bento-tile st-bento-btn clickable" id="st-tile-cons" aria-expanded="false">
                     <div class="sheet-row" style="gap:4px;width:100%;">
-                      <span class="sheet-kicker" data-i18n="avg_cons_lbl">Ø Verbrauch</span>
+                      <span class="sheet-kicker" data-i18n="avg_cons_lbl" data-i18n="avg_cons_lbl">Ø Verbrauch</span>
                       <span class="st-mini-score-pill hidden" id="st-cons-score-badge">–</span>
                     </div>
                     <span class="sheet-mini-val"><span id="st-avg-cons">–</span> <span class="kpi-unit" id="st-avg-cons-unit">kWh/100 km</span></span>
@@ -80,7 +80,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                       <span class="st-mini-kpd-pill hidden" id="st-dist-kpd-pill"></span>
                     </div>
                     <span class="sheet-mini-val" id="st-period-km">– km</span>
-                    <span class="sheet-mini-sub" id="st-period-km-sub">– Fahrten</span>
+                    <span class="sheet-mini-sub" id="st-period-km-sub" data-i18n="trips_dash">– Fahrten</span>
                     <span class="st-mini-trend hidden" id="st-dist-mobility-sub"></span>
                     <span class="sheet-mini-sub" id="st-period-proj-sub" style="color:var(--ev-accent-fg);font-weight:700;"></span>
                   </div>
@@ -88,7 +88,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <!-- 3. Verbrauch & Score nach Straßenart (gleiche Breite wie kleine Kacheln, ~1,5–2× Höhe) -->
                   <div class="st-bento-tile st-bento-roads" id="st-road-class-card">
                     <div class="sheet-row" style="gap:4px;width:100%;">
-                      <span class="sheet-kicker" id="st-rc-title">Straßenarten</span>
+                      <span class="sheet-kicker" id="st-rc-title" data-i18n="road_types_lbl">Straßenarten</span>
                       <span class="sheet-sub" id="st-rc-unit" style="font-size:9.5px;white-space:nowrap;">kWh/100 km</span>
                     </div>
                     <div id="st-road-class-list" style="display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-around;"></div>
@@ -110,7 +110,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <!-- 5. Kompakte Score-Faktoren & Reifen-Kachel (1×1, Details/Winterreifen/Wetter per Klick) -->
                   <button type="button" class="st-bento-tile st-bento-btn clickable hidden" id="st-eff-expand-btn" aria-expanded="false">
                     <div class="sheet-row" style="gap:4px;width:100%;">
-                      <span class="sheet-kicker" id="st-eff-tile-kicker">Faktoren &amp; Reifen</span>
+                      <span class="sheet-kicker" id="st-eff-tile-kicker" data-i18n="factors_tires_lbl">Faktoren &amp; Reifen</span>
                       <ha-icon class="row-chev" id="st-eff-expand-chev" icon="mdi:chevron-down" style="--mdc-icon-size:16px;"></ha-icon>
                     </div>
                     <span class="sheet-mini-val" id="st-eff-compact-main" style="font-size:13.5px;line-height:1.2;">–</span>
@@ -149,7 +149,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                       <span class="sheet-kicker" id="st-community-bar-title">Community</span>
                       <ha-icon class="row-chev" icon="mdi:share-variant-outline" style="--mdc-icon-size:15px;"></ha-icon>
                     </div>
-                    <span class="sheet-sub" id="st-community-bar-sub" style="margin:0;font-size:10.5px;">Export &amp; Freunde</span>
+                    <span class="sheet-sub" id="st-community-bar-sub" style="margin:0;font-size:10.5px;" data-i18n="export_friends_short">Export &amp; Freunde</span>
                   </button>
                 </div>
               </div>
@@ -182,7 +182,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                     <button class="merge-toggle-btn" id="trip-merge-cancel" type="button" data-i18n="merge_cancel_btn">Abbrechen</button>
                     <button class="merge-confirm-btn" id="trip-merge-confirm" type="button" disabled>
                       <ha-icon icon="mdi:check" style="--mdc-icon-size:15px;"></ha-icon>
-                      <span id="trip-merge-confirm-lbl">2 Fahrten verbinden</span>
+                      <span id="trip-merge-confirm-lbl" data-i18n="merge_2_trips">2 Fahrten verbinden</span>
                     </button>
                   </div>
                 </div>
@@ -222,7 +222,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <div class="sheet-mini-kpi">
                     <span class="sheet-kicker" id="st-cost-100-kicker">Kosten / 100 km</span>
                     <span class="sheet-mini-val" id="st-cost-100">– €</span>
-                    <span class="sheet-mini-sub" id="st-cost-100-sub">Effektiv</span>
+                    <span class="sheet-mini-sub" id="st-cost-100-sub" data-i18n="effective_lbl">Effektiv</span>
                   </div>
                   <div class="sheet-mini-kpi">
                     <span class="sheet-kicker" data-i18n="avg_elec_price">Ø Strompreis</span>
@@ -253,12 +253,12 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                       <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
                     </div>
                     <span class="sheet-mini-val" id="st-abo-tile-val">0,00 €</span>
-                    <span class="sheet-mini-sub" id="st-abo-tile-sub">Verwalten &amp; hinzufügen</span>
+                    <span class="sheet-mini-sub" id="st-abo-tile-sub" data-i18n="manage_add_lbl">Verwalten &amp; hinzufügen</span>
                   </button>
 
                   <button type="button" class="st-bento-tile st-bento-btn st-bento-span2 clickable" id="st-open-charge-history-btn">
                     <div class="sheet-row" style="gap:6px;width:100%;">
-                      <span class="sheet-kicker" style="display:inline-flex;align-items:center;gap:5px;"><ha-icon icon="mdi:ev-station" style="--mdc-icon-size:14px;color:var(--ev-accent-fg);"></ha-icon>Lade-Verlauf</span>
+                      <span class="sheet-kicker" style="display:inline-flex;align-items:center;gap:5px;"><ha-icon icon="mdi:ev-station" style="--mdc-icon-size:14px;color:var(--ev-accent-fg);"></ha-icon><span data-i18n="charge_history_short">Lade-Verlauf</span></span>
                       <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:16px;"></ha-icon>
                     </div>
                     <span class="sheet-mini-sub" data-i18n="open_charges_history_link">Alle Ladevorgänge in Laden → Verlauf bearbeiten</span>
@@ -279,7 +279,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                     <div class="sheet-sub"><span class="speed-qual-pill low" id="st-speed-quality"></span></div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-speed-opt" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-speed-opt" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -316,7 +316,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                 </div>
                 <div class="opt-bars" id="st-opt-bars"></div>
                 <div class="sheet-row" style="margin-top:4px;font-size:10.5px;color:var(--ev-muted);justify-content:flex-end;gap:12px;">
-                  <span style="display:inline-flex;align-items:center;gap:4px;"><span class="td-road-dot" style="background:var(--ev-accent);"></span><span data-i18n="opt_drive_lbl">Fahrzeit</span></span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;"><span class="td-road-dot" style="background:var(--ev-accent);"></span><span data-i18n="opt_drive_lbl" data-i18n="drive_time_lbl">Fahrzeit</span></span>
                   <span style="display:inline-flex;align-items:center;gap:4px;"><span class="td-road-dot" style="background:#f59e0b;"></span><span data-i18n="opt_charge_lbl">Ladezeit</span></span>
                 </div>
               </div>
@@ -334,7 +334,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                     <div class="sheet-sub" id="st-eff-sub">–</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-eff-details" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-eff-details" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -361,18 +361,18 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                 <div class="eff-wt-retro-box hidden" id="st-winter-retro-panel">
                   <div class="eff-wt-retro-row">
                     <div class="eff-wt-retro-field" style="min-width:120px;">
-                      <label class="eff-wt-retro-lbl" for="st-winter-retro-mode">Reifen-Status</label>
+                      <label class="eff-wt-retro-lbl" for="st-winter-retro-mode" data-i18n="tire_status_lbl">Reifen-Status</label>
                       <select class="ev-num-input" id="st-winter-retro-mode" style="padding:5px 8px;font-size:11.5px;">
-                        <option value="winter">Winterreifen</option>
-                        <option value="summer">Sommerreifen</option>
+                        <option value="winter" data-i18n="winter_tires_lbl">Winterreifen</option>
+                        <option value="summer" data-i18n="summer_tires_lbl">Sommerreifen</option>
                       </select>
                     </div>
                     <div class="eff-wt-retro-field">
-                      <label class="eff-wt-retro-lbl" for="st-winter-retro-since">Ab Datum</label>
+                      <label class="eff-wt-retro-lbl" for="st-winter-retro-since" data-i18n="from_date_lbl">Ab Datum</label>
                       <input type="date" class="ev-num-input" id="st-winter-retro-since" style="padding:5px 8px;font-size:11.5px;" />
                     </div>
                     <div class="eff-wt-retro-field">
-                      <label class="eff-wt-retro-lbl" for="st-winter-retro-until">Bis (optional)</label>
+                      <label class="eff-wt-retro-lbl" for="st-winter-retro-until" data-i18n="until_opt_lbl">Bis (optional)</label>
                       <input type="date" class="ev-num-input" id="st-winter-retro-until" style="padding:5px 8px;font-size:11.5px;" />
                     </div>
                   </div>
@@ -380,7 +380,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                     <span class="sheet-sub hidden" id="st-winter-retro-feedback" style="font-size:10.5px;flex:1;"></span>
                     <button type="button" class="subtle-toggle-btn active clickable" id="st-winter-retro-apply" style="margin-left:auto;">
                       <ha-icon icon="mdi:check" style="--mdc-icon-size:14px;"></ha-icon>
-                      <span>Rückwirkend anwenden</span>
+                      <span data-i18n="apply_retro_lbl">Rückwirkend anwenden</span>
                     </button>
                   </div>
                 </div>
@@ -403,10 +403,10 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <span class="sheet-badge"><ha-icon icon="mdi:tune"></ha-icon></span>
                   <div>
                     <div class="sheet-title" data-i18n="cons_cal_title">Bordcomputer-Kalibrierung</div>
-                    <div class="sheet-sub" id="st-cons-cal-popup-sub">Langzeit-Strecke &amp; Ø Verbrauch abgleichen</div>
+                    <div class="sheet-sub" id="st-cons-cal-popup-sub" data-i18n="cal_align_sub">Langzeit-Strecke &amp; Ø Verbrauch abgleichen</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-cons-cal" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-cons-cal" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -436,25 +436,25 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                     <div class="sheet-sub" id="tag-sum-times">–</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-tag-summary" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-tag-summary" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
               <div class="sheet-kpi-grid cols-3">
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker">Strecke</span>
+                  <span class="sheet-kicker" data-i18n="distance_short">Strecke</span>
                   <span class="sheet-mini-val" id="tag-sum-km">–</span>
                   <span class="sheet-mini-sub" id="tag-sum-kwh">– kWh</span>
                 </div>
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker">Ø Verbrauch</span>
+                  <span class="sheet-kicker" data-i18n="avg_cons_lbl">Ø Verbrauch</span>
                   <span class="sheet-mini-val" id="tag-sum-cons">–</span>
                   <span class="sheet-mini-sub" id="tag-sum-cons-u">kWh/100 km</span>
                 </div>
                 <div class="sheet-mini-kpi">
                   <span class="sheet-kicker">Ø Tempo</span>
                   <span class="sheet-mini-val" id="tag-sum-spd">–</span>
-                  <span class="sheet-mini-sub" id="tag-sum-drive">Fahrzeit</span>
+                  <span class="sheet-mini-sub" id="tag-sum-drive" data-i18n="drive_time_lbl">Fahrzeit</span>
                 </div>
               </div>
               <button type="button" class="sheet-cta primary clickable" id="tag-open-costs-btn" data-i18n="open_costs_split">Kosten &amp; Split öffnen →</button>
@@ -472,7 +472,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                     <div class="sheet-sub"><span class="ice-ref-pill" id="st-ice-ref-badge">Benzin · 7,5 L/100 km</span></div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-cost-ice" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-cost-ice" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -483,7 +483,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <span class="sheet-mini-sub" id="st-ice-fuel-sub">–</span>
                 </div>
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" id="st-ice-money-kicker">Ersparnis vs. Benzin</span>
+                  <span class="sheet-kicker" id="st-ice-money-kicker" data-i18n="savings_vs_fuel">Ersparnis vs. Benzin</span>
                   <span class="sheet-mini-val ice-kpi-val" id="st-ice-money-val">0,00 €</span>
                   <span class="sheet-mini-sub" id="st-ice-money-sub">–</span>
                 </div>
@@ -509,7 +509,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                 </div>
                 <div style="display:inline-flex;align-items:center;gap:6px;">
                   <button type="button" class="subtle-toggle-btn" id="st-abo-form-toggle" data-i18n="abo_add_toggle">+ Abo hinzufügen</button>
-                  <button class="sheet-close" id="close-popup-cost-abos" type="button" aria-label="Schließen">
+                  <button class="sheet-close" id="close-popup-cost-abos" type="button" aria-label="Schließen" data-i18n-aria="close">
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -546,18 +546,18 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   </div>
                 </div>
                 <div class="abo-date-field" style="margin-top:6px;">
-                  <span class="abo-date-lbl">Tags für gezielte Zuordnung (optional, z. B. Schweden 26/27)</span>
+                  <span class="abo-date-lbl" data-i18n="abo_tags_lbl">Tags für gezielte Zuordnung (optional)</span>
                   <input type="text" class="ev-text-input" id="st-abo-tags-input" style="margin-top:3px;" placeholder="z. B. Schweden 26/27" />
                 </div>
                 <div class="abo-date-field hidden" id="st-abo-charge-wrap" style="margin-top:6px;">
-                  <span class="abo-date-lbl">Direkt einer bestimmten Ladung zuordnen (optional)</span>
+                  <span class="abo-date-lbl" data-i18n="abo_charge_assign_lbl">Direkt einer bestimmten Ladung zuordnen (optional)</span>
                   <select class="ev-select" id="st-abo-charge-select" style="width:100%;margin-top:3px;padding:6px 8px;border-radius:10px;border:1px solid var(--ev-tile-border);background:var(--ev-bg);color:var(--ev-text);font-size:12px;">
-                    <option value="">Automatisch im 1-Monats-Zeitraum (DC / Anbieter)</option>
+                    <option value="" data-i18n="abo_auto_charge_opt">Automatisch im 1-Monats-Zeitraum (DC / Anbieter)</option>
                   </select>
                 </div>
                 <div class="abo-preview hidden" id="st-abo-preview"></div>
                 <div class="abo-note" data-i18n-html="abo_note_html">
-                  Jeder Abrechnungszeitraum läuft ab dem Starttag genau 1 Monat. <b>Kündigen</b> beendet zum Ende des laufenden Zeitraums, bisherige Beiträge bleiben erhalten.
+                  <span data-i18n-html="abo_billing_note_html">Jeder Abrechnungszeitraum läuft ab dem Starttag genau 1 Monat. <b>Kündigen</b> beendet zum Ende des laufenden Zeitraums, bisherige Beiträge bleiben erhalten.</span>
                 </div>
               </div>
             </div>

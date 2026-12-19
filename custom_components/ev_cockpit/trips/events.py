@@ -8,11 +8,15 @@ from homeassistant.core import Event, callback
 from homeassistant.util import dt as dt_util
 
 from ..const import (
+    CLIMATE_ACTIVE_STATES,
+    CLIMATE_OFF_STATES,
     IGNITION_OFF_STATES,
     IGNITION_ON_STATES,
     SENSOR_CHARGE_LOG,
     SENSOR_CHARGING,
     SENSOR_CLIMATE,
+    SENSOR_CLIMATE_STATUS,
+    SENSOR_CLIMATE_REMAINING,
     SENSOR_DEFROST_FRONT,
     SENSOR_DEFROST_REAR,
     SENSOR_IGNITION,
@@ -27,6 +31,7 @@ from ..const import (
 from ..logic.climate_guard import (
     should_trigger_low_battery_guard,
 )
+from ..logic.climate_scheduler import is_climate_state_active
 
 from ..util import _safe_float
 
@@ -75,8 +80,23 @@ class TripEventsMixin:
                 self._accumulate_active_charge_cost()
         elif self.has_evcc_config and entity_id in self.evcc_entities.values():
             self._on_charge_or_soc_change()
-        elif entity_id == self.sensors.get(SENSOR_CLIMATE):
+        elif entity_id in (
+            self.sensors.get(SENSOR_CLIMATE),
+            self.sensors.get(SENSOR_CLIMATE_STATUS),
+            self.sensors.get(SENSOR_CLIMATE_REMAINING),
+        ) and entity_id:
+            if entity_id == self.sensors.get(SENSOR_CLIMATE_STATUS):
+                old_st = event.data.get("old_state")
+                new_low = str(new_state.state or "").strip().lower()
+                if (
+                    old_st is not None
+                    and is_climate_state_active(old_st.state, dict(old_st.attributes or {}), CLIMATE_ACTIVE_STATES)
+                    and new_low in CLIMATE_OFF_STATES
+                ):
+                    self._climate_cmd_started_ts = 0.0
             self._on_climate_change()
+            if self.storage.settings.get("camping_mode") or float(self.storage.settings.get("climate_run_until_ts") or 0.0) > 0.0:
+                self.hass.async_create_task(self.async_on_climate_control_event())
         elif entity_id in (
             self.sensors.get(SENSOR_DEFROST_FRONT),
             self.sensors.get(SENSOR_DEFROST_REAR),
@@ -119,6 +139,8 @@ class TripEventsMixin:
                     climate_timer_active=bool(self.storage.settings.get("climate_timer_active")),
                 ):
                     self.hass.async_create_task(self._enforce_low_battery_climate_guard())
+                elif self.storage.settings.get("camping_mode") or float(self.storage.settings.get("climate_run_until_ts") or 0.0) > 0.0:
+                    self.hass.async_create_task(self.async_on_climate_control_event())
                 if self.has_abrp_config and self.storage.settings.get("abrp_enabled"):
                     self.hass.async_create_task(self.async_send_abrp_telemetry(force=False))
 
@@ -130,6 +152,8 @@ class TripEventsMixin:
             self._trip_close_task = None
             if self._active_trip is None:
                 self._start_trip()
+            if self.storage.settings.get("camping_mode") or float(self.storage.settings.get("climate_run_until_ts") or 0.0) > 0.0:
+                self.hass.async_create_task(self.async_handle_ignition_started_climate_modes())
         elif state_low in IGNITION_OFF_STATES and self._active_trip is not None:
             self._cancel_task(self._trip_close_task)
             self._trip_close_task = self.hass.async_create_task(self._delayed_finish_trip(30))
@@ -156,6 +180,8 @@ class TripEventsMixin:
                 self._cancel_task(self._climate_close_task)
                 self._climate_close_task = None
                 self.hass.async_create_task(self._finish_climate_session(use_stationary_soc=True))
+                if self.storage.settings.get("camping_mode") or float(self.storage.settings.get("climate_run_until_ts") or 0.0) > 0.0:
+                    self.hass.async_create_task(self.async_handle_ignition_started_climate_modes())
         if self._active_standby is not None:
             sb_start_odo = _safe_float(self._active_standby.get("start_odo"))
             if sb_start_odo is not None and (odo_km - sb_start_odo) >= 0.3:

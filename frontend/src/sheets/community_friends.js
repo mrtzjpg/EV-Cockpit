@@ -77,7 +77,7 @@ export const CommunityFriendsMixin = (Base) => class extends Base {
 
   _buildCatalogDcCurveSvg(curve5) {
     if (!Array.isArray(curve5) || curve5.length < 2) {
-      return `<div class="sheet-sub" style="text-align:center;padding:8px 0;">Keine DC-Ladekurve im Speicher</div>`;
+      return `<div class="sheet-sub" style="text-align:center;padding:8px 0;">${this._escXml(this._t("no_dc_curve_stored"))}</div>`;
     }
     const w = 380;
     const h = 92;

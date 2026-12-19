@@ -11,10 +11,10 @@ export function loadLeaflet() {
     const script = document.createElement("script");
     script.src = LEAFLET_JS_URL;
     script.async = true;
-    script.onload = () => (window.L ? resolve(window.L) : reject(new Error("Leaflet nicht geladen")));
+    script.onload = () => (window.L ? resolve(window.L) : reject(new Error("Leaflet not loaded")));
     script.onerror = () => {
       leafletLoadPromise = null;
-      reject(new Error("Leaflet Ladefehler"));
+      reject(new Error("Leaflet load error"));
     };
     document.head.appendChild(script);
   });

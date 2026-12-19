@@ -16,6 +16,8 @@ from ..const import (
     PLUGGED_STATES,
     SENSOR_CHARGING,
     SENSOR_CLIMATE,
+    SENSOR_CLIMATE_STATUS,
+    SENSOR_CLIMATE_REMAINING,
     SENSOR_IGNITION,
     SENSOR_LOCATION,
     SENSOR_LOCK,
@@ -24,6 +26,7 @@ from ..const import (
     SENSOR_POWER,
     SENSOR_SOC,
 )
+from ..logic.climate_control import parse_remaining_minutes
 from ..logic.climate_scheduler import is_climate_state_active
 from ..logic.notifications_math import (
     parse_lock_status,
@@ -221,14 +224,73 @@ class VehicleReaderMixin:
             return None
         return parse_lock_status(lock_eid, st.state, st.attributes or {})
 
+    def auto_fill_discovered_sensors(self) -> list[str]:
+        """Auto-fill newly introduced optional sensors (climate status & remaining time) without reconfiguration."""
+        if not self.vehicle_device_id:
+            return []
+        missing_keys = [k for k in (SENSOR_CLIMATE_STATUS, SENSOR_CLIMATE_REMAINING) if not self.sensors.get(k)]
+        if not missing_keys:
+            return []
+        from ..discovery import compute_capabilities, discover_vehicle_entities
+
+        detected = discover_vehicle_entities(self.hass, self.vehicle_device_id)
+        added: list[str] = []
+        for key in missing_keys:
+            cand = detected.get(key)
+            if not cand or cand == self.sensors.get(SENSOR_CLIMATE):
+                continue
+            self.sensors[key] = cand
+            added.append(key)
+            _LOGGER.info("EV Cockpit (%s): auto-discovered %s -> %s", self.vehicle_name, key, cand)
+        if added:
+            self.capabilities = compute_capabilities(self.sensors, hass=self.hass)
+            self.capabilities["home_tariff"] = bool(self.home_tariff_entity)
+            self.capabilities["evcc"] = bool(self.evcc_entities)
+            self.capabilities["ice_comparison"] = bool(self.ice_comparison_enabled and self.capabilities.get("charge"))
+            self.capabilities["co2_savings"] = bool(
+                self.ice_comparison_enabled and self.show_co2_savings and self.capabilities.get("charge")
+            )
+        return added
+
+    def get_climate_remaining_min(self) -> float | None:
+        """Return vehicle-reported remaining climate/remote-start runtime in minutes, if available."""
+        now_ts = dt_util.now().timestamp()
+        for key in (SENSOR_CLIMATE_REMAINING, SENSOR_CLIMATE_STATUS, SENSOR_CLIMATE):
+            eid = self.sensors.get(key)
+            if not eid:
+                continue
+            st = self.hass.states.get(eid)
+            if not st:
+                continue
+            attrs = dict(st.attributes or {})
+            unit = str(attrs.get("unit_of_measurement") or "")
+            val = (
+                parse_remaining_minutes(st.state, unit=unit, attrs=attrs, now_ts=now_ts)
+                if key == SENSOR_CLIMATE_REMAINING
+                else parse_remaining_minutes(None, unit=unit, attrs=attrs, now_ts=now_ts)
+            )
+            if val is not None:
+                return val
+        return None
+
     def is_climate_active(self) -> bool:
+        status_eid = self.sensors.get(SENSOR_CLIMATE_STATUS)
+        if status_eid:
+            st_status = self.hass.states.get(status_eid)
+            if st_status and is_climate_state_active(
+                st_status.state, dict(st_status.attributes or {}), CLIMATE_ACTIVE_STATES
+            ):
+                return True
         clim_eid = self.sensors.get(SENSOR_CLIMATE)
-        if not clim_eid:
-            return False
-        st = self.hass.states.get(clim_eid)
-        if st and is_climate_state_active(st.state, dict(st.attributes or {}), CLIMATE_ACTIVE_STATES):
-            return True
-        if self._climate_cmd_started_ts > 0 and (dt_util.now().timestamp() - self._climate_cmd_started_ts) <= 150.0:
+        if clim_eid:
+            st = self.hass.states.get(clim_eid)
+            if st and is_climate_state_active(st.state, dict(st.attributes or {}), CLIMATE_ACTIVE_STATES):
+                return True
+        if (
+            (clim_eid or status_eid)
+            and self._climate_cmd_started_ts > 0
+            and (dt_util.now().timestamp() - self._climate_cmd_started_ts) <= 150.0
+        ):
             return True
         return False
 

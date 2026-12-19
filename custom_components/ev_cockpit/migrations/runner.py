@@ -12,6 +12,7 @@ from ..const import (
     KM_PER_MILE,
     SENSOR_CHARGING,
     SENSOR_CLIMATE,
+    SENSOR_CLIMATE_STATUS,
     SENSOR_IGNITION,
     SENSOR_LOCATION,
     SENSOR_ODOMETER,
@@ -21,6 +22,10 @@ from ..const import (
     VERSION,
 )
 
+from ..logic.climate_scheduler import (
+    compute_overlapping_climate_drain,
+    merge_extracted_climate_sessions,
+)
 from ..logic.late_trip import trips_are_duplicate_or_overlapping
 from ..util import _parse_iso_to_dt, _safe_float
 
@@ -402,18 +407,25 @@ class MigrationRunnerMixin:
                     self.storage.settings["sub_soc_last_raw"] = raw_now
                 self.storage.settings["sub_soc_last_soc_ts"] = latest["ts"]
 
-        # 5b. Backfill recent stationary climate/preconditioning sessions from Recorder history
+        # 5b. Backfill & upgrade recent stationary climate/preconditioning sessions from Recorder history
+        clim_status_eid = self.sensors.get(SENSOR_CLIMATE_STATUS, "")
         clim_eid = self.sensors.get(SENSOR_CLIMATE, "")
         chg_eid_hist = self.sensors.get(SENSOR_CHARGING, "")
         backfilled_climate = 0
-        if clim_eid and soc_pts:
-            clim_pts: list[dict[str, Any]] = []
-            for st in states_map.get(clim_eid, []) or []:
-                ts = _state_ts(st)
-                s_val = _state_val(st).strip()
-                if ts is not None and s_val:
-                    clim_pts.append({"ts": ts, "state": s_val})
-            clim_pts.sort(key=lambda x: x["ts"])
+        upgraded_climate = 0
+        if (clim_status_eid or clim_eid) and soc_pts:
+            def _collect_clim_pts(eid: str) -> list[dict[str, Any]]:
+                pts: list[dict[str, Any]] = []
+                if not eid:
+                    return pts
+                for st in states_map.get(eid, []) or []:
+                    ts = _state_ts(st)
+                    s_val = _state_val(st).strip()
+                    if ts is not None and s_val:
+                        pts.append({"ts": ts, "state": s_val, "attrs": _state_attrs(st)})
+                pts.sort(key=lambda x: x["ts"])
+                return pts
+
             chg_pts: list[dict[str, Any]] = []
             for st in states_map.get(chg_eid_hist, []) or []:
                 ts = _state_ts(st)
@@ -422,14 +434,43 @@ class MigrationRunnerMixin:
                     chg_pts.append({"ts": ts, "state": s_val})
             chg_pts.sort(key=lambda x: x["ts"])
 
-            hist_clim = self._extract_climate_sessions_from_history(clim_pts, soc_pts, odo_pts, chg_pts)
+            primary_clim = (
+                self._extract_climate_sessions_from_history(
+                    _collect_clim_pts(clim_status_eid), soc_pts, odo_pts, chg_pts, ign_pts=ign_pts
+                )
+                if clim_status_eid
+                else []
+            )
+            secondary_clim = (
+                self._extract_climate_sessions_from_history(
+                    _collect_clim_pts(clim_eid), soc_pts, odo_pts, chg_pts, ign_pts=ign_pts
+                )
+                if clim_eid and clim_eid != clim_status_eid
+                else []
+            )
+            hist_clim = merge_extracted_climate_sessions(primary_clim, secondary_clim)
             for hc in hist_clim:
                 h_ts = int(hc.get("ts") or 0)
-                dup = any(abs(int(ex.get("ts") or 0) - h_ts) <= 5 * 60000 for ex in self.storage.climate_sessions)
-                if not dup:
+                matched_idx = next(
+                    (
+                        idx
+                        for idx, ex in enumerate(self.storage.climate_sessions)
+                        if abs(int(ex.get("ts") or 0) - h_ts) <= 5 * 60000
+                    ),
+                    None,
+                )
+                if matched_idx is None:
                     self.storage.data["climate_sessions"].append(hc)
                     backfilled_climate += 1
-            if backfilled_climate > 0:
+                else:
+                    ex = self.storage.data["climate_sessions"][matched_idx]
+                    if not hc.get("estimated") and (
+                        ex.get("estimated")
+                        or float(hc.get("socDrop") or 0.0) > float(ex.get("socDrop") or 0.0) + 0.1
+                    ):
+                        self.storage.data["climate_sessions"][matched_idx] = hc
+                        upgraded_climate += 1
+            if backfilled_climate > 0 or upgraded_climate > 0:
                 self.storage.data["climate_sessions"].sort(key=lambda x: x.get("ts", 0), reverse=True)
                 self.storage.data["climate_sessions"] = self.storage.data["climate_sessions"][:500]
 
@@ -480,7 +521,14 @@ class MigrationRunnerMixin:
                     self._active_standby["time"] = inf_dt.strftime("%H:%M")
                     if inf_soc is not None:
                         self._active_standby["start_soc"] = inf_soc
-                    self.storage.settings["active_standby"] = dict(self._active_standby)
+                c_drop, c_kwh = compute_overlapping_climate_drain(
+                    self.storage.climate_sessions,
+                    float(self._active_standby.get("start_ts") or 0.0),
+                    dt_util.now().timestamp(),
+                )
+                self._active_standby["climate_soc_drop"] = c_drop
+                self._active_standby["climate_kwh"] = c_kwh
+                self.storage.settings["active_standby"] = dict(self._active_standby)
 
         # 5d. Repair any stored trips whose start SoC missed the pre-ignition parked value
         repaired_soc_trips = self._repair_stored_trip_soc_continuity()
@@ -507,5 +555,8 @@ class MigrationRunnerMixin:
             "backfilled_trips": backfilled_trips,
             "upgraded_charges": upgraded_charges,
             "upgraded_v2x": upgraded_v2x,
+            "backfilled_climate": backfilled_climate,
+            "upgraded_climate": upgraded_climate,
+            "backfilled_standby": backfilled_standby,
             "calc_engine_version": CALC_ENGINE_VERSION,
         }

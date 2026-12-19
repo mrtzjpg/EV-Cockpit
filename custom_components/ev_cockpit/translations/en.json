@@ -34,6 +34,8 @@
           "charge_pause_entity": "Charge Pause / Stop (Button)",
           "charge_reduced_entity": "Reduced AC Charging Current (5.5 kW, optional)",
           "climate_entity": "Climate Control",
+          "climate_status_entity": "Climate Status Sensor (optional, e.g. Remote Start / HVAC Status)",
+          "climate_remaining_entity": "Climate Remaining Time Sensor (optional, e.g. Remote Start Countdown)",
           "climate_temp_entity": "Target Temperature",
           "defrost_front_entity": "Front Defrost",
           "defrost_rear_entity": "Rear Defrost",
@@ -272,6 +274,8 @@
           "charge_pause_entity": "Charge Pause / Stop (Button)",
           "charge_reduced_entity": "Reduced AC Charging Current (5.5 kW, optional)",
           "climate_entity": "Climate Control",
+          "climate_status_entity": "Climate Status Sensor (optional, e.g. Remote Start / HVAC Status)",
+          "climate_remaining_entity": "Climate Remaining Time Sensor (optional, e.g. Remote Start Countdown)",
           "climate_temp_entity": "Target Temperature",
           "defrost_front_entity": "Front Defrost",
           "defrost_rear_entity": "Rear Defrost",
@@ -546,6 +550,9 @@
       },
       "camping_min_soc": {
         "name": "Camping Battery Protection"
+      },
+      "camping_duration": {
+        "name": "Camping Max Duration"
       },
       "climate_timer_temp": {
         "name": "Climate Timer Target Temperature"

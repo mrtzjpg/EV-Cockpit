@@ -15,6 +15,8 @@ from .const import (
     SENSOR_CHARGE_SWITCH,
     SENSOR_CHARGING,
     SENSOR_CLIMATE,
+    SENSOR_CLIMATE_STATUS,
+    SENSOR_CLIMATE_REMAINING,
     SENSOR_CLIMATE_TEMP,
     SENSOR_DEFROST_FRONT,
     SENSOR_DEFROST_REAR,
@@ -39,6 +41,8 @@ from .const import (
     SENSOR_OUTDOOR_TEMP,
     SENSOR_SOC,
 )
+from .logic.climate_control import score_climate_remaining_candidate
+from .logic.climate_scheduler import score_climate_status_candidate
 
 
 def _pick_best(candidates: list[dict[str, Any]], scorer) -> str:
@@ -217,6 +221,12 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
                 return 7
         return 0
 
+    def _score_climate_status(i: dict[str, Any]) -> int:
+        return score_climate_status_candidate(i["domain"], i["text"])
+
+    def _score_climate_remaining(i: dict[str, Any]) -> int:
+        return score_climate_remaining_candidate(i["domain"], i["text"], i["unit"])
+
     def _score_climate_temp(i: dict[str, Any]) -> int:
         if i["domain"] != "number":
             return 0
@@ -384,6 +394,8 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
         SENSOR_CHARGE_PAUSE: (items, _score_charge_pause),
         SENSOR_CHARGE_REDUCED: (items, _score_charge_reduced),
         SENSOR_CLIMATE: (items, _score_climate),
+        SENSOR_CLIMATE_STATUS: (sensors_and_bin, _score_climate_status),
+        SENSOR_CLIMATE_REMAINING: (sensors, _score_climate_remaining),
         SENSOR_CLIMATE_TEMP: (items, _score_climate_temp),
         SENSOR_DEFROST_FRONT: (items, _score_defrost_front),
         SENSOR_DEFROST_REAR: (items, _score_defrost_rear),
@@ -600,6 +612,7 @@ def compute_capabilities(sensors: dict[str, str], hass: HomeAssistant | None = N
         has(k)
         for k in (
             SENSOR_CLIMATE,
+            SENSOR_CLIMATE_STATUS,
             SENSOR_CLIMATE_TEMP,
             SENSOR_DEFROST_FRONT,
             SENSOR_DEFROST_REAR,
@@ -630,6 +643,8 @@ def compute_capabilities(sensors: dict[str, str], hass: HomeAssistant | None = N
         "consumption": has(SENSOR_ODOMETER) and has(SENSOR_SOC),
         "climate": has_climate_any,
         "climate_control": has(SENSOR_CLIMATE),
+        "climate_status": has(SENSOR_CLIMATE_STATUS),
+        "climate_remaining": has(SENSOR_CLIMATE_REMAINING),
         "climate_temp": has(SENSOR_CLIMATE_TEMP) or clim_id.startswith("climate."),
         "defrost_front": has(SENSOR_DEFROST_FRONT),
         "defrost_rear": has(SENSOR_DEFROST_REAR),
@@ -737,6 +752,12 @@ def build_discovery_summary(
         if key == SENSOR_CHARGE_LIMIT and caps.get("ha_charge_limit"):
             pause_src = detected.get(SENSOR_CHARGE_PAUSE) or detected.get(SENSOR_CHARGE_SWITCH)
             auto_lines.append(strings["limit"].format(src=pause_src))
+            continue
+
+        if key == SENSOR_CLIMATE_STATUS and detected.get(SENSOR_CLIMATE, "").startswith("climate."):
+            continue
+
+        if key == SENSOR_CLIMATE_REMAINING:
             continue
 
         missing_lines.append(f"• {label} ({effect})")

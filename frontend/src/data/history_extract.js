@@ -438,8 +438,8 @@ export const HistoryExtractMixin = (Base) => class extends Base {
       if (idx === segs.length - 1) curSoc = socEnd;
       const kmM = Math.round((idx === segs.length - 1 ? spanKm : s.kmMark) * 10) / 10;
       return {
-        label: `${fmtNum(kmM, kmM >= 10 ? 0 : 1)} km`,
-        detail: `${toHHMM(s.ts)} · ~${Math.round(s.spd)} km/h`,
+        label: this._fmtDist(kmM, kmM >= 10 ? 0 : 1),
+        detail: `${toHHMM(s.ts)} · ~${Math.round(this._convDist(s.spd))} ${this._speedUnit()}`,
         ts: s.ts,
         kmMark: kmM,
         socSub: Math.round(curSoc * 10) / 10,
@@ -449,7 +449,7 @@ export const HistoryExtractMixin = (Base) => class extends Base {
     });
 
     profile.unshift({
-      label: "0 km",
+      label: `0 ${this._distUnit()}`,
       detail: `${toHHMM(startTs)} · Start`,
       ts: startTs,
       kmMark: 0,

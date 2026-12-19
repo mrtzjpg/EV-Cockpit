@@ -6,7 +6,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
             <div class="tiles-grid" id="tiles-grid">
               <!-- KACHEL: HERO -->
               <div class="tile-slot" id="slot-hero" data-tile="hero" data-size="4x2">
-                <button class="hero-only-btn clickable" id="hero-only-btn" type="button" title="Fahrzeug & Akku öffnen">
+                <button class="hero-only-btn clickable" id="hero-only-btn" type="button" title="Fahrzeug & Akku öffnen" data-i18n-title="aria_open_hero">
                   <span class="icon-badge"><ha-icon id="hero-only-icon" icon="mdi:car-electric"></ha-icon></span>
                 </button>
                 <div class="tile-hero-inner">
@@ -19,15 +19,15 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                       <button class="lock-badge clickable hidden" id="lock-badge" type="button" title="Verriegelungsstatus" aria-label="Verriegelungsstatus">
                         <ha-icon id="lock-badge-icon" icon="mdi:lock"></ha-icon>
                       </button>
-                      <button class="status-pill pill-idle clickable" id="status-pill" type="button" title="Tippen zum Aktualisieren">
+                      <button class="status-pill pill-idle clickable" id="status-pill" type="button" title="Tippen zum Aktualisieren" data-i18n-title="aria_refresh">
                         <ha-icon id="pill-icon" icon="mdi:refresh"></ha-icon>
-                        <span id="pill-text">Aktualisieren</span>
+                        <span id="pill-text" data-i18n="refresh">Aktualisieren</span>
                       </button>
                     </div>
                   </div>
 
                   <div class="odo-center-wrap hidden" id="odo-above">
-                    <button class="odo-pill clickable" id="odo-above-btn" type="button" title="Fahrtenbuch öffnen">
+                    <button class="odo-pill clickable" id="odo-above-btn" type="button" title="Fahrtenbuch öffnen" data-i18n-title="aria_open_trips">
                       <ha-icon icon="mdi:speedometer"></ha-icon>
                       <span class="odo-val">– km</span>
                     </button>
@@ -35,8 +35,8 @@ export const DomHtml1Mixin = (Base) => class extends Base {
 
                   <div class="car-stage" id="car-stage">
                     <div class="car-aura"></div>
-                    <button class="car-btn" id="car-btn" type="button" title="Akku & Reichweite öffnen">
-                      <img class="hero-car" id="car-img" alt="Fahrzeug" />
+                    <button class="car-btn" id="car-btn" type="button" title="Akku & Reichweite öffnen" data-i18n-title="aria_open_battery">
+                      <img class="hero-car" id="car-img" alt="Fahrzeug" data-i18n-alt="alt_vehicle" />
                     </button>
                   </div>
                 </div>
@@ -44,7 +44,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
 
               <!-- KACHEL: AKKU -->
               <div class="tile-slot" id="slot-battery" data-tile="battery" data-size="2x2">
-                <button class="tile-battery clickable" id="tile-battery" type="button" title="Akku, Verbrauch & Ladelimit">
+                <button class="tile-battery clickable" id="tile-battery" type="button" title="Akku, Verbrauch & Ladelimit" data-i18n-title="aria_open_battery">
                   <span class="tile-only-icon" id="bat-only-badge"><ha-icon id="bat-only-icon" icon="mdi:battery-charging"></ha-icon></span>
                   <div class="bat-comet-body">
                     <div class="bat-metrics-col">
@@ -70,7 +70,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   </div>
 
                   <div class="battery-foot">
-                    <span id="foot-left">Fahrbereit</span>
+                    <span id="foot-left" data-i18n="ready">Fahrbereit</span>
                     <b id="foot-right"></b>
                   </div>
                 </button>
@@ -78,11 +78,11 @@ export const DomHtml1Mixin = (Base) => class extends Base {
 
               <!-- KACHEL: VERBRAUCH -->
               <div class="tile-slot" id="slot-consumption" data-tile="consumption" data-size="2x1">
-                <button class="kpi-tile clickable" id="tile-consumption" type="button" title="Verbrauch & Kosten öffnen">
+                <button class="kpi-tile clickable" id="tile-consumption" type="button" title="Verbrauch & Kosten öffnen" data-i18n-title="aria_open_cons">
                   <div class="kpi-head">
                     <div class="tile-label-wrap">
                       <span class="icon-badge"><ha-icon icon="mdi:chart-areaspline"></ha-icon></span>
-                      <span data-i18n="tile_consumption">Verbrauch</span>
+                      <span data-i18n="tile_consumption" data-i18n="tile_consumption">Verbrauch</span>
                     </div>
                     <span class="kpi-pill-tag hidden" id="kpi-cons-trend"></span>
                   </div>
@@ -98,7 +98,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
 
               <!-- KACHEL: FAHRTENBUCH -->
               <div class="tile-slot" id="slot-trips" data-tile="trips" data-size="2x1">
-                <button class="kpi-tile clickable" id="tile-trips" type="button" title="Fahrtenbuch öffnen">
+                <button class="kpi-tile clickable" id="tile-trips" type="button" title="Fahrtenbuch öffnen" data-i18n-title="aria_open_trips">
                   <div class="kpi-head">
                     <div class="tile-label-wrap">
                       <span class="icon-badge"><ha-icon icon="mdi:road-variant"></ha-icon></span>
@@ -109,7 +109,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   <div class="kpi-body">
                     <div class="kpi-metrics">
                       <div class="kpi-value"><span id="kpi-week-val">–</span><span class="kpi-unit" id="kpi-week-unit">km</span></div>
-                      <div class="kpi-sub" id="kpi-trips-sub">Letzte 7 Tage</div>
+                      <div class="kpi-sub" id="kpi-trips-sub" data-i18n="last_7_days">Letzte 7 Tage</div>
                     </div>
                     <div class="kpi-viz kpi-bars-viz" id="mini-trips-bars"></div>
                   </div>
@@ -123,7 +123,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                     <span class="icon-badge"><ha-icon class="climate-fan" icon="mdi:fan"></ha-icon></span>
                     <div class="action-text">
                       <span class="action-title" data-i18n="tile_climate">Klima</span>
-                      <span class="action-sub" id="climate-sub">Steuern</span>
+                      <span class="action-sub" id="climate-sub" data-i18n="ctl_short">Steuern</span>
                     </div>
                   </div>
                   <ha-icon class="action-chevron" icon="mdi:chevron-right"></ha-icon>
@@ -137,7 +137,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                     <span class="icon-badge"><ha-icon icon="mdi:calendar-clock"></ha-icon></span>
                     <div class="action-text">
                       <span class="action-title" data-i18n="tile_charge">Laden</span>
-                      <span class="action-sub" id="charge-sub">Planen & Verlauf</span>
+                      <span class="action-sub" id="charge-sub" data-i18n="plan_history">Planen & Verlauf</span>
                     </div>
                   </div>
                   <ha-icon class="action-chevron" icon="mdi:chevron-right"></ha-icon>
@@ -158,7 +158,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                     <span class="icon-badge"><ha-icon icon="mdi:map-marker-outline"></ha-icon></span>
                     <div class="loc-text-col">
                       <span class="loc-kicker" data-i18n="tile_location">Standort</span>
-                      <span class="loc-name" id="loc-text">Standort unbekannt</span>
+                      <span class="loc-name" id="loc-text" data-i18n="loc_unknown">Standort unbekannt</span>
                     </div>
                   </div>
                   <div class="route-pill">
@@ -180,10 +180,10 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   <span class="sheet-badge"><ha-icon icon="mdi:battery-charging"></ha-icon></span>
                   <div>
                     <div class="sheet-title" data-i18n="tile_battery">Akku &amp; Reichweite</div>
-                    <div class="sheet-sub" id="sh-bat-status">Fahrbereit</div>
+                    <div class="sheet-sub" id="sh-bat-status" data-i18n="ready">Fahrbereit</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-battery" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-battery" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -222,13 +222,13 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                 <div class="st-usage-bento" id="sh-bat-bento">
                   <button type="button" class="st-bento-tile st-bento-btn clickable" id="sh-bat-range-open-btn">
                     <div class="sheet-row" style="gap:4px;width:100%;">
-                      <span class="sheet-kicker" id="sh-bat-range-tile-kicker">Reichweitenkarte</span>
+                      <span class="sheet-kicker" id="sh-bat-range-tile-kicker" data-i18n="range_map_title">Reichweitenkarte</span>
                       <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
                     </div>
                     <div class="st-bento-main-row" id="sh-bat-range-tile-main">
                       <span class="sheet-mini-val">–</span>
                     </div>
-                    <span class="sheet-mini-sub" id="sh-bat-range-tile-sub">Karte &amp; Real-Reichweite</span>
+                    <span class="sheet-mini-sub" id="sh-bat-range-tile-sub" data-i18n="range_map_sub">Karte &amp; Real-Reichweite</span>
                   </button>
 
                   <button type="button" class="st-bento-tile st-bento-btn clickable" id="sh-standby-open-btn">
@@ -242,7 +242,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
 
                   <button type="button" class="st-bento-tile st-bento-btn clickable" id="sh-cycles-open-btn">
                     <div class="sheet-row" style="gap:4px;width:100%;">
-                      <span class="sheet-kicker" id="sh-cycles-tile-kicker">Akkuzyklen</span>
+                      <span class="sheet-kicker" id="sh-cycles-tile-kicker" data-i18n="cycles_short">Akkuzyklen</span>
                       <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
                     </div>
                     <span class="sheet-mini-val" id="sh-cycles-val">0,0</span>
@@ -251,7 +251,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
 
                   <button type="button" class="st-bento-tile st-bento-btn clickable" id="sh-bat-more">
                     <div class="sheet-row" style="gap:4px;width:100%;">
-                      <span class="sheet-kicker">HA-Verlauf</span>
+                      <span class="sheet-kicker" data-i18n="ha_history_short">HA-Verlauf</span>
                       <ha-icon class="row-chev" icon="mdi:chart-line" style="--mdc-icon-size:15px;"></ha-icon>
                     </div>
                     <span class="sheet-mini-val" style="font-size:13.5px;line-height:1.25;">Sensor-Details</span>
@@ -265,7 +265,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   <div class="sheet-mini-kpi">
                     <span class="sheet-kicker" data-i18n="v2x_power">V2L / V2X Leistung</span>
                     <span class="sheet-mini-val" id="sh-v2x-kw">0,0 kW</span>
-                    <span class="sheet-mini-sub" id="sh-v2x-status-sub">Bereit / Inaktiv</span>
+                    <span class="sheet-mini-sub" id="sh-v2x-status-sub" data-i18n="ready_inactive">Bereit / Inaktiv</span>
                   </div>
                   <div class="sheet-mini-kpi">
                     <span class="sheet-kicker" data-i18n="v2x_discharged">Entladen (Gesamt)</span>
@@ -275,7 +275,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   <div class="sheet-mini-kpi">
                     <span class="sheet-kicker" data-i18n="v2x_savings">Ersparnis</span>
                     <span class="sheet-mini-val" id="sh-v2x-savings">0,00 €</span>
-                    <span class="sheet-mini-sub" id="sh-v2x-rem-sub">Restzeit –</span>
+                    <span class="sheet-mini-sub" id="sh-v2x-rem-sub" data-i18n="remaining_dash">Restzeit –</span>
                   </div>
                 </div>
 
@@ -298,19 +298,19 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                 <div class="sheet-title-wrap">
                   <span class="sheet-badge"><ha-icon icon="mdi:map-marker-distance"></ha-icon></span>
                   <div>
-                    <div class="sheet-title" data-i18n="range_map_title">Reichweitenkarte</div>
-                    <div class="sheet-sub" id="sh-bat-rm-basis-note">OSRM + Tempo &amp; Höhenprofil</div>
+                    <div class="sheet-title" data-i18n="range_map_title" data-i18n="range_map_title">Reichweitenkarte</div>
+                    <div class="sheet-sub" id="sh-bat-rm-basis-note" data-i18n="rm_osrm_note">OSRM + Tempo &amp; Höhenprofil</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-bat-range" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-bat-range" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
               <div class="bat-rm-wrap hidden" id="sh-bat-rm-wrap">
                 <div class="range-ctrl-row">
                   <div class="mini-toggle" id="sh-bat-rm-soc-toggle">
-                    <button class="mini-pill active" data-socmode="current" type="button">Aktuell</button>
-                    <button class="mini-pill" data-socmode="full" type="button">100 % Voll</button>
+                    <button class="mini-pill active" data-socmode="current" type="button" data-i18n="cur_short">Aktuell</button>
+                    <button class="mini-pill" data-socmode="full" type="button" data-i18n="full_100">100 % Voll</button>
                   </div>
                   <div style="display:flex;align-items:center;gap:5px;">
                     <div class="mini-toggle" id="sh-bat-rm-reserve-toggle">
@@ -318,7 +318,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                       <button class="mini-pill active" data-reserve="10" type="button">10 %</button>
                       <button class="mini-pill" data-reserve="20" type="button">20 %</button>
                     </div>
-                    <button class="range-refresh-btn clickable" id="sh-bat-rm-refresh-btn" type="button" title="Neu berechnen" aria-label="Neu berechnen">
+                    <button class="range-refresh-btn clickable" id="sh-bat-rm-refresh-btn" type="button" title="Neu berechnen" data-i18n-title="recalculate" aria-label="Neu berechnen">
                       <ha-icon icon="mdi:refresh"></ha-icon>
                     </button>
                   </div>
@@ -340,7 +340,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                     <span class="sheet-sub" id="sh-bat-rm-ow-sub" style="font-size:10px;">–</span>
                   </div>
                 </div>
-                <div class="range-provider-pill" id="sh-bat-rm-provider-note" style="margin-top:6px;"><ha-icon class="ev-ico-inline tone-muted" icon="mdi:map-outline"></ha-icon>OSRM + Tempo &amp; Höhenprofil</div>
+                <div class="range-provider-pill" id="sh-bat-rm-provider-note" style="margin-top:6px;"><ha-icon class="ev-ico-inline tone-muted" icon="mdi:map-outline"></ha-icon data-i18n="rm_osrm_note">OSRM + Tempo &amp; Höhenprofil</div>
               </div>
               <div class="bat-range-forecasts" id="sh-bat-range-forecasts" style="border-top:none;padding-top:0;">
                 <div class="sheet-kicker" data-i18n="cstats_range_title">Real-Reichweite pro Ladung</div>
@@ -357,10 +357,10 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   <span class="sheet-badge"><ha-icon icon="mdi:parking"></ha-icon></span>
                   <div>
                     <div class="sheet-title" data-i18n="standby_card_title">Standverbrauch &amp; Klimatisierung</div>
-                    <div class="sheet-sub" id="sh-sb-total-foot">Gesamt im Stand: 0,0 kWh (0 % Akku)</div>
+                    <div class="sheet-sub" id="sh-sb-total-foot" data-i18n="standby_total_zero">Gesamt im Stand: 0,0 kWh (0 % Akku)</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-bat-standby" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-bat-standby" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -371,13 +371,13 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                     <span class="sheet-kicker" data-i18n="standby_pure_lbl">Standverbrauch</span>
                     <span class="clim-usage-val" id="sh-sb-pure-kwh">0,0 kWh</span>
                     <span class="clim-usage-pct" style="color:var(--ev-accent-fg);" id="sh-sb-pure-rate">Ø 0,0 %/Tag</span>
-                    <span class="clim-usage-sub" id="sh-sb-pure-sub">Noch zu wenig Standzeit</span>
+                    <span class="clim-usage-sub" id="sh-sb-pure-sub" data-i18n="standby_too_little">Noch zu wenig Standzeit</span>
                   </div>
                   <div class="clim-usage-box">
                     <span class="sheet-kicker" data-i18n="standby_climate_lbl">Klimatisierung</span>
                     <span class="clim-usage-val" id="sh-sb-clim-kwh">0,0 kWh</span>
-                    <span class="clim-usage-pct" id="sh-sb-clim-pct">0 % Akku</span>
-                    <span class="clim-usage-sub" id="sh-sb-clim-sub">0 Vorgänge</span>
+                    <span class="clim-usage-pct" id="sh-sb-clim-pct" data-i18n="zero_bat_pct">0 % Akku</span>
+                    <span class="clim-usage-sub" id="sh-sb-clim-sub" data-i18n="zero_sessions">0 Vorgänge</span>
                   </div>
                 </div>
               </div>
@@ -395,7 +395,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                     <div class="sheet-sub" id="sh-cycles-formula-sub">Basis 0,0 + geladene kWh / 77 kWh</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-bat-cycles" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-bat-cycles" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -404,7 +404,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   <span class="sheet-kicker" data-i18n="cycles_unit">Zyklen</span>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <div class="limit-val" id="sh-cycles-val-popup">0,0</div>
-                    <button type="button" class="title-edit-btn" id="sh-cycles-edit-toggle" aria-label="Basis setzen" title="Zyklen-Basis anpassen">
+                    <button type="button" class="title-edit-btn" id="sh-cycles-edit-toggle" aria-label="Basis setzen" data-i18n-aria="cycles_save" title="Zyklen-Basis anpassen" data-i18n-title="cycles_base_adjust">
                       <ha-icon icon="mdi:pencil-outline" style="--mdc-icon-size:15px;"></ha-icon>
                     </button>
                   </div>

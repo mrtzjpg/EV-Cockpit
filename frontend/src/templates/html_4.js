@@ -9,8 +9,8 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                   <span class="sheet-badge"><ha-icon icon="mdi:map-marker-path"></ha-icon></span>
                   <div style="min-width:0;flex:1;">
                     <div class="title-edit-row">
-                      <div class="sheet-title" id="td-title" style="white-space:normal;line-height:1.22;overflow-wrap:break-word;">Fahrt</div>
-                      <button class="title-edit-btn" id="td-title-edit-btn" type="button" aria-label="Namen bearbeiten">
+                      <div class="sheet-title" id="td-title" style="white-space:normal;line-height:1.22;overflow-wrap:break-word;" data-i18n="trip_single_title">Fahrt</div>
+                      <button class="title-edit-btn" id="td-title-edit-btn" type="button" aria-label="Namen bearbeiten" data-i18n-aria="edit_name_title">
                         <ha-icon icon="mdi:pencil-outline" style="--mdc-icon-size:14px;"></ha-icon>
                       </button>
                     </div>
@@ -21,7 +21,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                   <button class="sheet-close" id="td-share-btn" type="button" aria-label="Share" title="Share Card">
                     <ha-icon icon="mdi:share-variant-outline"></ha-icon>
                   </button>
-                  <button class="sheet-close" id="close-trip-detail" type="button" aria-label="Schließen">
+                  <button class="sheet-close" id="close-trip-detail" type="button" aria-label="Schließen" data-i18n-aria="close">
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -29,7 +29,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
 
               <button type="button" class="td-leg-back-bar clickable hidden" id="td-leg-back-bar">
                 <ha-icon icon="mdi:arrow-left" style="--mdc-icon-size:16px;flex-shrink:0;"></ha-icon>
-                <span id="td-leg-back-lbl">Zurück zur Langstrecke</span>
+                <span id="td-leg-back-lbl" data-i18n="back_to_long_trip">Zurück zur Langstrecke</span>
               </button>
 
               <div class="title-edit-box hidden" id="td-title-edit-box" style="flex-wrap:wrap;">
@@ -39,19 +39,19 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                   <input type="number" id="td-soc-start-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Start-SoC %" style="flex:1;min-width:85px;" />
                   <span style="font-size:11px;color:var(--ev-muted);font-weight:700;">→</span>
                   <input type="number" id="td-soc-end-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Ende-SoC %" style="flex:1;min-width:85px;" />
-                  <button type="button" class="cost-save-btn clickable" id="td-title-save" style="padding:7px 12px;" data-i18n="save">Speichern</button>
+                  <button type="button" class="cost-save-btn clickable" id="td-title-save" style="padding:7px 12px;" data-i18n="save" data-i18n="save_btn">Speichern</button>
                   <button type="button" class="mini-pill" id="td-title-cancel" style="padding:7px 10px;">✕</button>
                 </div>
               </div>
 
               <div class="sheet-kpi-grid cols-4">
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" data-i18n="trip_route_lbl">Strecke</span>
+                  <span class="sheet-kicker" data-i18n="trip_route_lbl" data-i18n="distance_short">Strecke</span>
                   <span class="sheet-mini-val" id="td-km">– km</span>
                   <span class="sheet-mini-sub" data-i18n="trip_dist_sub">Distanz</span>
                 </div>
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" data-i18n="tile_consumption">Verbrauch</span>
+                  <span class="sheet-kicker" data-i18n="tile_consumption" data-i18n="tile_consumption">Verbrauch</span>
                   <span class="sheet-mini-val" id="td-cons">–</span>
                   <span class="sheet-mini-sub" id="td-cons-unit">kWh/100 km</span>
                   <span class="cons-equiv-gag hidden" id="td-cons-equiv"></span>
@@ -82,7 +82,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
 
                 <button type="button" class="st-bento-tile st-bento-btn clickable hidden" id="td-meta-open-btn">
                   <div class="sheet-row" style="gap:4px;width:100%;">
-                    <span class="sheet-kicker" id="td-meta-tile-kicker">Tags &amp; Kosten</span>
+                    <span class="sheet-kicker" id="td-meta-tile-kicker" data-i18n="tags_costs_lbl">Tags &amp; Kosten</span>
                     <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
                   </div>
                   <span class="sheet-mini-val" id="td-meta-tile-val" style="font-size:13px;line-height:1.25;">+ Tag</span>
@@ -92,7 +92,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
 
               <div class="sheet-card hidden" id="td-longtrip-card">
                 <div class="sheet-row">
-                  <span class="sheet-kicker" id="td-longtrip-kicker">Langstrecken-Übersicht</span>
+                  <span class="sheet-kicker" id="td-longtrip-kicker" data-i18n="long_trip_overview">Langstrecken-Übersicht</span>
                   <span class="lt-badge" id="td-longtrip-badge"></span>
                 </div>
                 <div class="sheet-kpi-grid cols-4" style="margin-top:4px;">
@@ -101,7 +101,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <span class="sheet-mini-val" id="td-lt-total">–</span>
                   </div>
                   <div class="sheet-mini-kpi">
-                    <span class="sheet-kicker" data-i18n="lt_drive_time">Fahrzeit</span>
+                    <span class="sheet-kicker" data-i18n="lt_drive_time" data-i18n="drive_time_lbl">Fahrzeit</span>
                     <span class="sheet-mini-val" id="td-lt-drive">–</span>
                   </div>
                   <div class="sheet-mini-kpi">
@@ -119,7 +119,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
 
               <div class="sheet-card hidden" id="td-profile-card">
                 <div class="sheet-row">
-                  <span class="sheet-kicker" id="td-profile-title">Verbrauchsverlauf der Fahrt</span>
+                  <span class="sheet-kicker" id="td-profile-title" data-i18n="trip_profile_title">Verbrauchsverlauf der Fahrt</span>
                   <span class="sheet-sub" id="td-profile-soc-span"></span>
                 </div>
                 <div id="td-profile-chart"></div>
@@ -164,7 +164,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <div class="sheet-sub" id="td-score-sub">–</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-trip-score" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-trip-score" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -183,16 +183,16 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                   <span class="sheet-badge"><ha-icon icon="mdi:tag-multiple-outline"></ha-icon></span>
                   <div>
                     <div class="sheet-title">Tags &amp; Zusatzkosten</div>
-                    <div class="sheet-sub">Zuordnung &amp; Maut / Parken / Fähre</div>
+                    <div class="sheet-sub" data-i18n="extra_costs_sub">Zuordnung &amp; Maut / Parken / Fähre</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-trip-meta" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-trip-meta" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
               <div class="sheet-card hidden" id="td-meta-card">
                 <div class="sheet-row" style="gap:6px;flex-wrap:wrap;">
-                  <span class="sheet-kicker">Bearbeiten</span>
+                  <span class="sheet-kicker" data-i18n="edit_short">Bearbeiten</span>
                   <div class="detail-edit-bar">
                     <button type="button" class="subtle-toggle-btn" id="td-tag-edit-toggle">+ Tag</button>
                     <button type="button" class="subtle-toggle-btn" id="td-ec-edit-toggle">+ Zusatzkosten</button>
@@ -202,14 +202,14 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                 <div class="hidden" id="td-tag-editor-wrap" style="margin-top:6px;">
                   <div class="tag-chip-row hidden" id="td-tags-suggest"></div>
                   <div class="meta-input-row">
-                    <input type="text" id="td-tag-input" placeholder="Tag hinzufügen (z. B. Schweden 26/27)" />
+                    <input type="text" id="td-tag-input" placeholder="Tag hinzufügen" data-i18n-ph="tag_add_ph" />
                     <button type="button" class="meta-add-btn" id="td-tag-add-btn">+ Tag</button>
                   </div>
                 </div>
                 <div class="ec-list hidden" id="td-ec-list"></div>
                 <div class="hidden" id="td-ec-editor-wrap" style="margin-top:6px;">
                   <div class="meta-input-row">
-                    <input type="text" id="td-ec-label" placeholder="z. B. Maut / Fähre" />
+                    <input type="text" id="td-ec-label" placeholder="z. B. Maut / Fähre" data-i18n-ph="extra_cost_ph" />
                     <input type="number" class="amt" id="td-ec-amount" min="0" step="0.01" inputmode="decimal" placeholder="0,00 €" />
                     <button type="button" class="meta-add-btn" id="td-ec-add-btn">+</button>
                   </div>
@@ -229,14 +229,14 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                   </span>
                   <div>
                     <div class="sheet-title" data-i18n="climate_title">Klimatisierung</div>
-                    <div class="sheet-sub" id="sh-climate-status">Bereit</div>
+                    <div class="sheet-sub" id="sh-climate-status" data-i18n="ex_ready">Bereit</div>
                   </div>
                 </div>
                 <div class="sheet-header-actions">
-                  <button class="sheet-head-ico-btn hidden" id="sh-climate-more" type="button" title="Home-Assistant-Details öffnen" aria-label="Home-Assistant-Details öffnen">
+                  <button class="sheet-head-ico-btn hidden" id="sh-climate-more" type="button" title="Home-Assistant-Details öffnen" data-i18n-title="open_ha_details" aria-label="Home-Assistant-Details öffnen">
                     <ha-icon icon="mdi:chart-line"></ha-icon>
                   </button>
-                  <button class="sheet-close" id="close-climate" type="button" aria-label="Schließen">
+                  <button class="sheet-close" id="close-climate" type="button" aria-label="Schließen" data-i18n-aria="close">
                     <ha-icon icon="mdi:close"></ha-icon>
                   </button>
                 </div>
@@ -244,17 +244,41 @@ export const DomHtml4Mixin = (Base) => class extends Base {
 
               <button class="sheet-cta clickable hidden" id="sh-climate-toggle" type="button">
                 <ha-icon icon="mdi:power"></ha-icon>
-                <span id="sh-climate-toggle-text">Klimatisierung starten</span>
+                <span id="sh-climate-toggle-text" data-i18n="climate_start">Klimatisierung starten</span>
               </button>
+
+              <div class="sheet-card hidden" id="sh-climate-runtime-card">
+                <div class="sheet-row">
+                  <span class="sheet-kicker" data-i18n="clim_rt_title">Laufzeit &amp; Zielzeit</span>
+                  <span style="font-size:12px;font-weight:700;" id="sh-clim-rem-val" data-i18n="clim_rt_none">Standard</span>
+                </div>
+                <div class="chip-row" id="sh-clim-dur-chips">
+                  <button class="chip-btn clickable" data-clim-dur="15" type="button">15 min</button>
+                  <button class="chip-btn clickable" data-clim-dur="30" type="button">30 min</button>
+                  <button class="chip-btn clickable" data-clim-dur="45" type="button">45 min</button>
+                  <button class="chip-btn clickable" data-clim-dur="60" type="button">60 min</button>
+                </div>
+                <div class="sheet-row" style="margin-top:8px;gap:8px;">
+                  <span style="font-size:12.5px;font-weight:600;" data-i18n="clim_until_lbl">Bis Uhrzeit</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <input type="time" class="ev-time" id="sh-clim-until-input" />
+                    <button class="mini-pill clickable hidden" id="sh-clim-until-clear" type="button" data-i18n="clim_rt_clear">Aus</button>
+                  </div>
+                </div>
+                <div class="chip-row" style="margin-top:8px;">
+                  <button class="chip-btn clickable" id="sh-clim-extend-15" type="button">+15 min</button>
+                  <button class="chip-btn clickable" id="sh-clim-extend-30" type="button">+30 min</button>
+                </div>
+              </div>
 
               <div class="sheet-card hidden" id="sh-temp-card">
                 <div class="sheet-kicker" data-i18n="target_temp">Zieltemperatur</div>
                 <div class="temp-stepper">
-                  <button class="step-btn clickable" id="sh-temp-minus" type="button" aria-label="Kälter">
+                  <button class="step-btn clickable" id="sh-temp-minus" type="button" aria-label="Kälter" data-i18n-aria="cooler_aria">
                     <ha-icon icon="mdi:minus"></ha-icon>
                   </button>
                   <div class="temp-display" id="sh-temp-val">21,0 °C</div>
-                  <button class="step-btn clickable" id="sh-temp-plus" type="button" aria-label="Wärmer">
+                  <button class="step-btn clickable" id="sh-temp-plus" type="button" aria-label="Wärmer" data-i18n-aria="warmer_aria">
                     <ha-icon icon="mdi:plus"></ha-icon>
                   </button>
                 </div>
@@ -273,7 +297,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-front"></ha-icon></span>
                     <span class="comfort-info">
                       <span class="comfort-lbl" data-i18n="front_defrost">Frontscheibe</span>
-                      <span class="comfort-sub" id="sh-defrost-front-sub">Aus</span>
+                      <span class="comfort-sub" id="sh-defrost-front-sub" data-i18n="off">Aus</span>
                     </span>
                   </button>
 
@@ -281,7 +305,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-rear"></ha-icon></span>
                     <span class="comfort-info">
                       <span class="comfort-lbl" data-i18n="rear_defrost">Heckscheibe</span>
-                      <span class="comfort-sub" id="sh-defrost-rear-sub">Aus</span>
+                      <span class="comfort-sub" id="sh-defrost-rear-sub" data-i18n="off">Aus</span>
                     </span>
                   </button>
 
@@ -289,7 +313,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
                     <span class="comfort-info">
                       <span class="comfort-lbl" data-i18n="seat_left">Sitz links</span>
-                      <span class="comfort-sub" id="sh-seat-left-sub">Aus</span>
+                      <span class="comfort-sub" id="sh-seat-left-sub" data-i18n="off">Aus</span>
                       <span class="comfort-bars" id="sh-seat-left-bars">
                         <span class="comfort-bar"></span>
                         <span class="comfort-bar"></span>
@@ -302,7 +326,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
                     <span class="comfort-info">
                       <span class="comfort-lbl" data-i18n="seat_right">Sitz rechts</span>
-                      <span class="comfort-sub" id="sh-seat-right-sub">Aus</span>
+                      <span class="comfort-sub" id="sh-seat-right-sub" data-i18n="off">Aus</span>
                       <span class="comfort-bars" id="sh-seat-right-bars">
                         <span class="comfort-bar"></span>
                         <span class="comfort-bar"></span>
@@ -317,11 +341,11 @@ export const DomHtml4Mixin = (Base) => class extends Base {
               <div class="st-usage-bento">
                 <button type="button" class="st-bento-tile st-bento-btn clickable hidden" id="sh-climate-usage-card">
                   <div class="sheet-row" style="gap:4px;width:100%;">
-                    <span class="sheet-kicker" id="sh-clim-tile-kicker">Klima-Verbrauch</span>
+                    <span class="sheet-kicker" id="sh-clim-tile-kicker" data-i18n="climate_cons_short">Klima-Verbrauch</span>
                     <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
                   </div>
                   <span class="sheet-mini-val" id="sh-clim-tile-val">0,0 kWh</span>
-                  <span class="sheet-mini-sub" id="sh-clim-tile-sub">0 Vorgänge</span>
+                  <span class="sheet-mini-sub" id="sh-clim-tile-sub" data-i18n="zero_sessions">0 Vorgänge</span>
                 </button>
 
                 <button type="button" class="st-bento-tile st-bento-btn clickable hidden" id="sh-clim-extras-open-btn">
@@ -329,13 +353,13 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <span class="sheet-kicker" id="sh-clim-extras-kicker">Timer &amp; Camping</span>
                     <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
                   </div>
-                  <span class="sheet-mini-val" id="sh-clim-extras-val" style="font-size:13.5px;line-height:1.2;">Bereit</span>
-                  <span class="sheet-mini-sub" id="sh-clim-extras-sub">Abfahrts-Timer &amp; Camping</span>
+                  <span class="sheet-mini-val" id="sh-clim-extras-val" style="font-size:13.5px;line-height:1.2;" data-i18n="ex_ready">Bereit</span>
+                  <span class="sheet-mini-sub" id="sh-clim-extras-sub" data-i18n="timer_camping_title">Abfahrts-Timer &amp; Camping</span>
                 </button>
               </div>
 
               <div class="sheet-hint hidden" id="sh-climate-hint" data-i18n-html="climate_hint_html">
-                Noch keine Klima-Entität gefunden. Wähle oben dein <b>Fahrzeug-Gerät</b> oder unter <b>Klima &amp; Timer</b> eine Entität aus.
+                <span data-i18n-html="climate_missing_html">Noch keine Klima-Entität gefunden. Wähle oben dein <b>Fahrzeug-Gerät</b> oder unter <b>Klima &amp; Timer</b> eine Entität aus.</span>
               </div>
 
 
@@ -350,10 +374,10 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                   <span class="sheet-badge climate-accent"><ha-icon icon="mdi:snowflake-thermometer"></ha-icon></span>
                   <div>
                     <div class="sheet-title" data-i18n="clim_usage_title">Akkuverbrauch (Klimatisierung)</div>
-                    <div class="sheet-sub" id="sh-clim-popup-sub">Vorklimatisierung &amp; Standverbrauch</div>
+                    <div class="sheet-sub" id="sh-clim-popup-sub" data-i18n="clim_usage_sub">Vorklimatisierung &amp; Standverbrauch</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-climate-usage" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-climate-usage" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -362,14 +386,14 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                 <div class="clim-usage-box">
                   <span class="sheet-kicker" data-i18n="clim_usage_total">Gesamt</span>
                   <span class="clim-usage-val" id="sh-clim-total-kwh">0,0 kWh</span>
-                  <span class="clim-usage-pct" id="sh-clim-total-pct">0 % Akku</span>
-                  <span class="clim-usage-sub" id="sh-clim-total-sub">0 Vorgänge</span>
+                  <span class="clim-usage-pct" id="sh-clim-total-pct" data-i18n="zero_bat_pct">0 % Akku</span>
+                  <span class="clim-usage-sub" id="sh-clim-total-sub" data-i18n="zero_sessions">0 Vorgänge</span>
                 </div>
                 <div class="clim-usage-box">
                   <span class="sheet-kicker" data-i18n="clim_usage_last">Letzte</span>
                   <span class="clim-usage-val" id="sh-clim-last-kwh">–</span>
                   <span class="clim-usage-pct" id="sh-clim-last-pct"></span>
-                  <span class="clim-usage-sub" id="sh-clim-last-sub">Noch nicht erfasst</span>
+                  <span class="clim-usage-sub" id="sh-clim-last-sub" data-i18n="not_recorded_yet">Noch nicht erfasst</span>
                 </div>
               </div>
               <div class="standby-foot-row hidden" id="sh-clim-standby-row">
@@ -390,7 +414,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <div class="sheet-sub" data-i18n="auto_precond">Automatisch vorklimatisieren</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-climate-extras" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-climate-extras" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -415,14 +439,29 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <span class="icon-badge" id="sh-camp-badge"><ha-icon icon="mdi:tent"></ha-icon></span>
                     <div style="min-width:0;">
                       <div style="font-size:13.5px;font-weight:700;" data-i18n="camp_mode">Camping-Modus</div>
-                      <div class="sheet-sub" id="sh-camp-sub">Startet Klima automatisch neu</div>
+                      <div class="sheet-sub" id="sh-camp-sub" data-i18n="camp_restart_sub">Startet Klima automatisch neu</div>
                     </div>
                   </div>
-                  <button class="switch-pill" id="sh-camp-sw" type="button" aria-label="Camping-Modus"></button>
+                  <button class="switch-pill" id="sh-camp-sw" type="button" aria-label="Camping-Modus" data-i18n-aria="camp_mode_lbl"></button>
                 </div>
 
                 <div class="camp-warn hidden" id="sh-camp-low-warn" data-i18n="camp_low_warn">
                   Akkustand liegt unter der Schutzgrenze – automatischer Neustart pausiert.
+                </div>
+
+                <div class="camp-sub-section hidden" id="sh-camp-duration-wrap">
+                  <div class="sheet-row">
+                    <span class="sheet-kicker" data-i18n="camp_dur_title">Maximaldauer</span>
+                    <span style="font-size:12.5px;font-weight:700;" id="sh-camp-dur-val" data-i18n="camp_dur_unlimited">Unbegrenzt</span>
+                  </div>
+                  <div class="chip-row" id="sh-camp-dur-chips">
+                    <button class="chip-btn clickable" data-camp-dur="0" type="button" data-i18n="camp_dur_off_chip">∞</button>
+                    <button class="chip-btn clickable" data-camp-dur="2" type="button">2 h</button>
+                    <button class="chip-btn clickable" data-camp-dur="4" type="button">4 h</button>
+                    <button class="chip-btn clickable" data-camp-dur="6" type="button">6 h</button>
+                    <button class="chip-btn clickable" data-camp-dur="8" type="button">8 h</button>
+                    <button class="chip-btn clickable" data-camp-dur="12" type="button">12 h</button>
+                  </div>
                 </div>
 
                 <div class="camp-sub-section hidden" id="sh-camp-interval-wrap">
@@ -453,7 +492,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
               </div>
 
               <div class="sheet-hint hidden" id="sh-camp-setup-hint" data-i18n-html="camp_setup_hint_html">
-                <b>Camping-Modus:</b> Hinterlege unter <b>Klima &amp; Timer</b> deinen <b>Camping-Modus Schalter</b> (<code>input_boolean</code> + HA-Automation), damit die Klimatisierung dauerhaft neu gestartet wird.
+                <span data-i18n-html="camp_missing_html"><b>Camping-Modus:</b> Hinterlege unter <b>Klima &amp; Timer</b> deinen <b>Camping-Modus Schalter</b> (<code>input_boolean</code> + HA-Automation), damit die Klimatisierung dauerhaft neu gestartet wird.</span>
               </div>
             </div>
           </dialog>
@@ -466,11 +505,11 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                 <div class="sheet-title-wrap">
                   <span class="sheet-badge"><ha-icon icon="mdi:palette-outline"></ha-icon></span>
                   <div>
-                    <div class="sheet-title">Tag-Farbe wählen</div>
+                    <div class="sheet-title" data-i18n="tag_color_choose">Tag-Farbe wählen</div>
                     <div class="sheet-sub" id="cw-tag-name">#Tag</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-tag-color" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-tag-color" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -493,7 +532,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                   <div class="cw-hex-row">
                     <input type="text" id="cw-hex-input" maxlength="7" placeholder="#34E887" />
                     <button type="button" class="mini-pill" id="cw-reset-btn" style="padding:8px 10px;">Standard</button>
-                    <button type="button" class="cost-save-btn clickable" id="cw-save-btn" style="padding:8px 12px;">Speichern</button>
+                    <button type="button" class="cost-save-btn clickable" id="cw-save-btn" style="padding:8px 12px;" data-i18n="save_btn">Speichern</button>
                   </div>
                 </div>
               </div>
@@ -511,7 +550,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <div class="sheet-sub" data-i18n="share_card_sub">Als PNG oder SVG herunterladen · 100 % lokal</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-share-card" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-share-card" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -562,7 +601,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <div class="sheet-sub" data-i18n="cat_exp_sub">Anonymisierte 20-°C-Referenzen &amp; 10–80-%-DC-Kurve</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-catalog-export" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-catalog-export" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>
@@ -601,7 +640,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <div class="sheet-sub" data-i18n="friends_sub">Peer-to-Peer via Webhook / MQTT · ohne GPS</div>
                   </div>
                 </div>
-                <button class="sheet-close" id="close-popup-friends" type="button" aria-label="Schließen">
+                <button class="sheet-close" id="close-popup-friends" type="button" aria-label="Schließen" data-i18n-aria="close">
                   <ha-icon icon="mdi:close"></ha-icon>
                 </button>
               </div>

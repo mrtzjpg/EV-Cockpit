@@ -170,7 +170,7 @@ export const SvgChartsMixin = (Base) => class extends Base {
       const x = Number.isFinite(xRaw) && series.xMax > series.xMin ? Math.max(padX + 16, Math.min(W - padX - 16, xRaw)) : W / 2;
       const y = topPad + plotH * 0.45;
       const dVal = this._convDist(p.km);
-      const valText = `${p.detail} · ${fmtNum(dVal, dVal >= 100 ? 0 : 1)} ${this._distUnit()} · ${fmtNum(p.value, digits)} ${unit}`;
+      const valText = `${this._fmtProfileDetail(p)} · ${fmtNum(dVal, dVal >= 100 ? 0 : 1)} ${this._distUnit()} · ${fmtNum(p.value, digits)} ${unit}`;
       const pillW = Math.min(W - 8, Math.max(96, valText.length * 6.0 + 18));
       const pillX = Math.min(W - pillW - 4, Math.max(4, x - pillW / 2));
 
@@ -223,7 +223,7 @@ export const SvgChartsMixin = (Base) => class extends Base {
           const nr = ip.nearest || pts[pts.length - 1];
           const dVal = Number.isFinite(nr.km) ? this._convDist(nr.km) : NaN;
           const kmStr = Number.isFinite(dVal) ? `${fmtNum(dVal, dVal >= 100 ? 0 : 1)} ${this._distUnit()}` : "";
-          return [nr.detail || nr.label, kmStr, `${fmtNum(nr.value, digits)} ${unit}`].filter(Boolean).join(" · ");
+          return [this._fmtProfileDetail(nr), kmStr, `${fmtNum(nr.value, digits)} ${unit}`].filter(Boolean).join(" · ");
         },
       }
     );

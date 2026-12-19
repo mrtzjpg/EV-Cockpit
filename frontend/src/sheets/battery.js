@@ -317,7 +317,7 @@ export const BatterySheetMixin = (Base) => class extends Base {
         if (sbTileSub) {
           sbTileSub.textContent = sbHours >= 2
             ? this._t("standby_per_day", { pct: fmtNum(sbPctDay, 1) })
-            : `${fmtNum(totParkedPct, 1)} % Akku`;
+            : this._t("bat_pct_short", { pct: fmtNum(totParkedPct, 1) });
         }
       }
     }
@@ -505,7 +505,7 @@ export const BatterySheetMixin = (Base) => class extends Base {
         return `
           <div class="cstats-range-col">
             <div class="cstats-range-head"><ha-icon icon="${icon}" style="--mdc-icon-size:15px;"></ha-icon><span>${title}</span></div>
-            <div class="sheet-sub" style="font-size:11px;margin-top:6px;">Noch zu wenige Fahrten</div>
+            <div class="sheet-sub" style="font-size:11px;margin-top:6px;">${this._escXml(this._t("too_few_trips"))}</div>
           </div>`;
       }
       return `
@@ -513,8 +513,8 @@ export const BatterySheetMixin = (Base) => class extends Base {
           <div class="cstats-range-head"><ha-icon icon="${icon}" style="--mdc-icon-size:15px;"></ha-icon><span>${title}</span></div>
           <div class="cstats-range-main">${fmtR(grp.fullKm)} <span class="cstats-range-tag">100 %</span></div>
           <div class="cstats-range-line"><span>80 % Limit</span><b>${fmtR(grp.km80)}</b></div>
-          <div class="cstats-range-line"><span>10→80 % Hub</span><b>${fmtR(grp.km1080)}</b></div>
-          <div class="sheet-sub" style="font-size:10.5px;margin-top:4px;">Ø ${this._fmtConsumptionVal(grp.cons)} ${cUnit} · ${grp.tripsCount} Fahrten</div>
+          <div class="cstats-range-line"><span>${this._escXml(this._t("range_hub_10_80"))}</span><b>${fmtR(grp.km1080)}</b></div>
+          <div class="sheet-sub" style="font-size:10.5px;margin-top:4px;">Ø ${this._fmtConsumptionVal(grp.cons)} ${cUnit} · ${this._escXml(this._t("trips_count_lbl", { n: grp.tripsCount }))}</div>
         </div>`;
     };
 
@@ -527,8 +527,8 @@ export const BatterySheetMixin = (Base) => class extends Base {
       const cls = diffFull >= 0 ? "is-pos" : "is-neg";
       const explain =
         diffFull < 0
-          ? "Auf Langstrecke sinkt die Reichweite durch das höhere Autobahntempo."
-          : "Auf Langstrecke ist die Reichweite höher (weniger Kurzstrecken-Heiz-/Kühlverluste).";
+          ? this._t("long_range_drop_note")
+          : this._t("long_range_rise_note");
       deltaHtml = `
         <div class="cstats-range-delta ${cls}">
           <div style="font-weight:700;font-size:12px;">
@@ -546,7 +546,7 @@ export const BatterySheetMixin = (Base) => class extends Base {
       </div>
       <div class="cstats-range-grid">
         ${renderBox(this._t("cstats_range_daily"), "mdi:city-variant-outline", rangeDaily, false)}
-        ${renderBox(this._t("cstats_range_long"), "mdi:highway", rangeLong, true)}
+        ${renderBox(this._t("cstats_range_long", { d: this._fmtDist(80, 0) }), "mdi:highway", rangeLong, true)}
       </div>
       ${deltaHtml}
     `;

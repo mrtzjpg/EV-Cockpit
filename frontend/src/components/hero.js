@@ -73,6 +73,21 @@ export const HeroComponentMixin = (Base) => class extends Base {
     root.querySelectorAll("[data-i18n-ph]").forEach((el) => {
       el.placeholder = this._t(el.dataset.i18nPh);
     });
+    root.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      el.title = this._t(el.dataset.i18nTitle);
+    });
+    root.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      el.setAttribute("aria-label", this._t(el.dataset.i18nAria));
+    });
+    root.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+      el.alt = this._t(el.dataset.i18nAlt);
+    });
+    root.querySelectorAll("[data-opt-dist]").forEach((btn) => {
+      const km = Number(btn.dataset.optDist);
+      if (Number.isFinite(km) && km > 0) btn.textContent = this._fmtDist(km, 0);
+    });
+    const catExpSub = root.querySelector('[data-i18n="cat_exp_sub"]');
+    if (catExpSub) catExpSub.textContent = this._t("cat_exp_sub", { temp: this._fmtTempC(20) });
     root.querySelectorAll("[data-currency-sym]").forEach((el) => {
       el.textContent = cur.sym;
     });
@@ -119,6 +134,7 @@ export const HeroComponentMixin = (Base) => class extends Base {
     const odoId = this._eff("odometer_entity");
     const locId = this._eff("location_entity");
     const climateId = this._eff("climate_entity");
+    const climateStatusId = this._eff("climate_status_entity");
     const climateTempId = this._eff("climate_temp_entity");
     const climateTimerSwId = this._eff("climate_timer_switch");
     const climateTimerTimeId = this._eff("climate_timer_time");
@@ -393,7 +409,7 @@ export const HeroComponentMixin = (Base) => class extends Base {
     }
 
     const climateObj = this._getStateObj(climateId);
-    const climateOn = this._isActive(climateId);
+    const climateOn = this._isClimateActive();
     const climateTemp = this._getClimateTemperature();
     const climateTimerOn = this._isActive(climateTimerSwId);
     const campOn = this._isActive(campModeId);
@@ -596,7 +612,7 @@ export const HeroComponentMixin = (Base) => class extends Base {
       if (isCharging && (chargePauseId || (chargeSwId && domain !== "button" && domain !== "script"))) {
         root.getElementById("sh-charge-toggle-text").textContent = this._t("pause_charge");
       } else if (isPausedResume && chargeSwId) {
-        root.getElementById("sh-charge-toggle-text").textContent = "Laden fortsetzen";
+        root.getElementById("sh-charge-toggle-text").textContent = this._t("resume_charge");
       } else if (domain === "button" || domain === "script") {
         root.getElementById("sh-charge-toggle-text").textContent = chargeSwId ? this._t("start_charge") : this._t("pause_charge");
       } else {
@@ -636,7 +652,7 @@ export const HeroComponentMixin = (Base) => class extends Base {
 
     const climUsageCard = root.getElementById("sh-climate-usage-card");
     const climStats = this._integrationEntry?.climate_stats || null;
-    const showClimUsage = Boolean(climateId && (this._integrationEntry || climStats));
+    const showClimUsage = Boolean((climateId || climateStatusId) && (this._integrationEntry || climStats));
     if (climUsageCard) {
       climUsageCard.classList.toggle("hidden", !showClimUsage);
       if (showClimUsage) {
@@ -838,15 +854,15 @@ export const HeroComponentMixin = (Base) => class extends Base {
         const exSub = root.getElementById("sh-clim-extras-sub");
         const tStr = hasClimateTimer && climateTimerTimeId ? this._extractTimeHHMM(climateTimerTimeId) : "";
         if (exVal) {
-          if (campOn) exVal.innerHTML = `${this._ico("mdi:tent", "tone-accent")}Camping AN`;
+          if (campOn) exVal.innerHTML = `${this._ico("mdi:tent", "tone-accent")}${this._escXml(this._t("ex_camp_on"))}`;
           else if (climateTimerOn && tStr) exVal.innerHTML = `${this._ico("mdi:clock-outline", "tone-climate")}${this._escXml(tStr)}`;
           else if (tStr) exVal.textContent = `Timer ${tStr}`;
-          else exVal.textContent = "Bereit";
+          else exVal.textContent = this._t("ex_ready");
         }
         if (exSub) {
           const bits = [];
-          if (hasClimateTimer) bits.push(climateTimerOn ? "Timer AN" : "Timer Aus");
-          if (hasCampMode) bits.push(campOn ? "Camping AN" : "Camping Aus");
+          if (hasClimateTimer) bits.push(climateTimerOn ? this._t("ex_timer_on") : this._t("ex_timer_off"));
+          if (hasCampMode) bits.push(campOn ? this._t("ex_camp_on") : this._t("ex_camp_off"));
           exSub.textContent = bits.join(" · ");
         }
       }
@@ -859,5 +875,6 @@ export const HeroComponentMixin = (Base) => class extends Base {
     const hasAnyClimate = Boolean(climateId || hasTemp || hasClimateTimer || hasComfort || hasCampMode);
     root.getElementById("sh-climate-hint").classList.toggle("hidden", hasAnyClimate);
     root.getElementById("sh-climate-more").classList.toggle("hidden", !climateId);
+    if (typeof this._renderClimateRuntimeAndCamping === "function") this._renderClimateRuntimeAndCamping();
   }
 };

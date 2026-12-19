@@ -140,7 +140,7 @@ export const RouteMapMixin = (Base) => class extends Base {
           lineCoords = stitched;
         }
         const totalBridged = Math.max(frontBridgedCount, Number(trip?.bridgedGaps) || 0);
-        const srcBadge = trip?.gpsSource === "phone_hybrid" ? `${this._ico("mdi:cellphone", "tone-muted")}Handy-GPS · ` : "";
+        const srcBadge = trip?.gpsSource === "phone_hybrid" ? `${this._ico("mdi:cellphone", "tone-muted")}${this._escXml(this._t("phone_gps_short"))} · ` : "";
         if (isMapMatched) {
           noteEl.innerHTML = `${srcBadge}${this._escXml(this._t("route_map_matched", { n: rawTrack.length }))}`;
         } else {

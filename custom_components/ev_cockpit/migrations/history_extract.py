@@ -17,12 +17,17 @@ from ..const import (
     IGNITION_ON_STATES,
     SENSOR_CHARGING,
     SENSOR_CLIMATE,
+    SENSOR_CLIMATE_STATUS,
     SENSOR_IGNITION,
     SENSOR_LOCATION,
     SENSOR_ODOMETER,
     SENSOR_SOC,
     CALC_ENGINE_VERSION,
     VERSION,
+)
+from ..logic.climate_scheduler import (
+    compute_overlapping_climate_drain,
+    extract_climate_sessions_from_history_points,
 )
 
 
@@ -97,6 +102,7 @@ class HistoryExtractMixin:
                 self.sensors.get(SENSOR_IGNITION),
                 self.sensors.get(SENSOR_LOCATION),
                 self.sensors.get(SENSOR_CLIMATE),
+                self.sensors.get(SENSOR_CLIMATE_STATUS),
                 self.sensors.get(SENSOR_CHARGING),
             )
             if eid
@@ -465,131 +471,26 @@ class HistoryExtractMixin:
         soc_pts: list[dict[str, float]],
         odo_pts: list[dict[str, float]],
         chg_pts: list[dict[str, Any]],
+        ign_pts: list[dict[str, Any]] | None = None,
     ) -> list[dict[str, Any]]:
         """Extract stationary preconditioning sessions and battery consumption from HA Recorder history."""
-        if not clim_pts or not soc_pts:
-            return []
-        cap = max(10.0, float(self.battery_capacity_kwh or 77.0))
+        def _fmt_local(ts: float) -> tuple[str, str]:
+            local_dt = dt_util.as_local(dt_util.utc_from_timestamp(ts))
+            return (local_dt.strftime("%Y-%m-%d"), local_dt.strftime("%H:%M"))
 
-        # Build ON -> OFF intervals (merging tiny <= 60s off glitches, e.g. Camping Mode restarts)
-        intervals: list[tuple[float, float]] = []
-        cur_on: float | None = None
-        for p in sorted(clim_pts, key=lambda x: x["ts"]):
-            st = str(p.get("state") or "").strip().lower()
-            if not st or st in ("unknown", "unavailable"):
-                continue
-            if st in CLIMATE_ACTIVE_STATES:
-                if cur_on is None:
-                    if intervals and (p["ts"] - intervals[-1][1]) <= 60.0:
-                        cur_on = intervals.pop()[0]
-                    else:
-                        cur_on = p["ts"]
-            elif st in CLIMATE_OFF_STATES:
-                if cur_on is not None:
-                    if p["ts"] > cur_on:
-                        intervals.append((cur_on, p["ts"]))
-                    cur_on = None
-
-        out: list[dict[str, Any]] = []
-        for t_on, t_off in intervals:
-            dur_s = t_off - t_on
-            if dur_s < 60.0 or dur_s > 12 * 3600.0:
-                continue
-
-            # Check if the car drove during this interval -> clip end time before odometer moved
-            eff_end = t_off
-            odo_start: float | None = None
-            for op in odo_pts:
-                if op["ts"] <= t_on + 30.0:
-                    odo_start = op["val"]
-                elif op["ts"] <= t_off + 30.0:
-                    if odo_start is not None and (op["val"] - odo_start) >= 0.3:
-                        eff_end = min(eff_end, op["ts"] - 5.0)
-                        break
-            if eff_end - t_on < 60.0:
-                continue
-
-            # Check if car was charging during this interval
-            was_charging = False
-            last_chg_state = ""
-            for cp in chg_pts:
-                if cp["ts"] <= t_on:
-                    last_chg_state = str(cp.get("state") or "").strip().lower()
-                elif cp["ts"] <= eff_end:
-                    if str(cp.get("state") or "").strip().lower() in CHARGING_STATES:
-                        was_charging = True
-                        break
-            if last_chg_state in CHARGING_STATES:
-                was_charging = True
-
-            # Start SoC (last reading <= t_on + 30s) and End SoC (reading at eff_end + 90s settle window)
-            s_start: float | None = None
-            for sp in soc_pts:
-                if sp["ts"] <= t_on + 30.0:
-                    s_start = sp["val"]
-                else:
-                    break
-            if s_start is None:
-                continue
-
-            s_end: float | None = None
-            s_min: float = s_start
-            for sp in soc_pts:
-                if sp["ts"] <= eff_end + 90.0:
-                    s_end = sp["val"]
-                    if t_on <= sp["ts"] <= eff_end + 90.0 and sp["val"] < s_min:
-                        s_min = sp["val"]
-                else:
-                    break
-            if s_end is None:
-                s_end = s_start
-
-            dur_min = max(1, round((eff_end - t_on) / 60.0))
-            if s_end > s_start + 0.5:
-                was_charging = True
-
-            soc_drop = 0.0 if was_charging else max(0.0, s_start - min(s_end, s_min))
-            estimated = False
-            grid_powered = bool(was_charging)
-            if was_charging:
-                kwh = 0.0
-                soc_drop = 0.0
-            elif soc_drop >= 0.1:
-                kwh = round((soc_drop / 100.0) * cap, 2)
-                # Guard against bogus wake-up jumps (> 14 kW average over > 5 min)
-                max_plaus_kwh = max(cap * 0.02, (dur_min / 60.0) * 10.0)
-                if kwh > max_plaus_kwh and dur_min >= 5:
-                    kwh = round(max_plaus_kwh, 2)
-                    soc_drop = round((kwh / cap) * 100.0, 1)
-                    estimated = True
-            elif dur_min >= 2:
-                est_kwh = min(cap * 0.009, (dur_min / 60.0) * 2.5)
-                kwh = round(est_kwh, 2)
-                soc_drop = round((est_kwh / cap) * 100.0, 1)
-                estimated = True
-            else:
-                continue
-
-            start_dt = dt_util.as_local(dt_util.utc_from_timestamp(t_on))
-            end_dt = dt_util.as_local(dt_util.utc_from_timestamp(eff_end))
-            out.append(
-                {
-                    "id": str(int(t_on * 1000)),
-                    "date": start_dt.strftime("%Y-%m-%d"),
-                    "time": start_dt.strftime("%H:%M"),
-                    "endTime": end_dt.strftime("%H:%M"),
-                    "ts": int(t_on * 1000),
-                    "endTs": int(eff_end * 1000),
-                    "duration": dur_min,
-                    "socStart": round(s_start, 1),
-                    "socEnd": round(s_end, 1),
-                    "socDrop": round(soc_drop, 1),
-                    "kwh": round(kwh, 2),
-                    "estimated": estimated,
-                    "gridPowered": grid_powered,
-                }
-            )
-        return out
+        return extract_climate_sessions_from_history_points(
+            clim_pts,
+            soc_pts,
+            odo_pts,
+            chg_pts,
+            ign_pts=ign_pts,
+            battery_capacity_kwh=float(self.battery_capacity_kwh or 77.0),
+            format_local_dt=_fmt_local,
+            active_states=CLIMATE_ACTIVE_STATES,
+            off_states=CLIMATE_OFF_STATES,
+            charging_states=CHARGING_STATES,
+            ignition_on_states=IGNITION_ON_STATES,
+        )
 
     def _extract_standby_sessions_from_history(
         self,
@@ -726,16 +627,7 @@ class HistoryExtractMixin:
             total_drop = max(0.0, start_soc - end_soc)
 
             # Subtract any non-grid-powered climate sessions overlapping [w_s, w_e]
-            clim_drop = 0.0
-            clim_kwh = 0.0
-            for cs in clim_sessions:
-                if cs.get("gridPowered"):
-                    continue
-                c_start = float(cs.get("ts") or 0) / 1000.0
-                c_end = float(cs.get("endTs") or (c_start * 1000.0 + float(cs.get("duration") or 1) * 60000.0)) / 1000.0
-                if c_start >= w_s - 180.0 and c_end <= w_e + 180.0:
-                    clim_drop += float(cs.get("socDrop") or 0.0)
-                    clim_kwh += float(cs.get("kwh") or 0.0)
+            clim_drop, clim_kwh = compute_overlapping_climate_drain(clim_sessions, w_s, w_e)
 
             pure_drop = max(0.0, total_drop - clim_drop)
             pure_kwh = round((pure_drop / 100.0) * cap, 2)

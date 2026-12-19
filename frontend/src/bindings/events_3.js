@@ -396,7 +396,7 @@ export const DomEvents3Mixin = (Base) => class extends Base {
   root.getElementById("td-open-nav").addEventListener("click", () => this._openTripInMaps());
 
   root.getElementById("sh-climate-toggle").addEventListener("click", () => {
-    this._toggleEntity(this._eff("climate_entity"));
+    this._toggleClimate();
   });
   root.getElementById("sh-temp-minus").addEventListener("click", () => {
     const step = this._isFahrenheit() ? 1 : 0.5;
@@ -431,6 +431,30 @@ export const DomEvents3Mixin = (Base) => class extends Base {
   });
   root.getElementById("sh-camp-sw").addEventListener("click", () => {
     this._toggleEntity(this._eff("camp_mode_entity"));
+  });
+  root.querySelectorAll("#sh-clim-dur-chips .chip-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      this._setClimateRuntime({ duration_min: Number(btn.dataset.climDur) });
+    });
+  });
+  const climUntilInp = root.getElementById("sh-clim-until-input");
+  if (climUntilInp) {
+    climUntilInp.addEventListener("change", (e) => {
+      if (e.target.value) this._setClimateRuntime({ target_time: e.target.value });
+    });
+  }
+  const climUntilClear = root.getElementById("sh-clim-until-clear");
+  if (climUntilClear) {
+    climUntilClear.addEventListener("click", () => this._setClimateRuntime({ clear: true }));
+  }
+  const climExt15 = root.getElementById("sh-clim-extend-15");
+  if (climExt15) climExt15.addEventListener("click", () => this._setClimateRuntime({ extend_min: 15 }));
+  const climExt30 = root.getElementById("sh-clim-extend-30");
+  if (climExt30) climExt30.addEventListener("click", () => this._setClimateRuntime({ extend_min: 30 }));
+  root.querySelectorAll("#sh-camp-dur-chips .chip-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      this._setCampingDuration(Number(btn.dataset.campDur));
+    });
   });
   root.querySelectorAll("#sh-camp-interval-chips .chip-btn").forEach((btn) => {
     btn.addEventListener("click", () => {

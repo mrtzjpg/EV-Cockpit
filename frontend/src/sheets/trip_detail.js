@@ -304,7 +304,7 @@ export const TripDetailSheetMixin = (Base) => class extends Base {
             const dValDisp = this._fmtConsumptionVal(Math.abs(delta100));
             const deltaTxt =
               this._effectiveConsumptionUnit() === "mi_kwh"
-                ? `${delta100 > 0 ? "Steigung" : "Gefälle"}`
+                ? `${delta100 > 0 ? this._t("uphill_lbl") : this._t("downhill_lbl")}`
                 : `${sign}${dValDisp} ${cUnit}`;
             adjEl.textContent = this._t("elev_adjusted_line", {
               adj: `${this._fmtConsumptionVal(adjCons)} ${cUnit}`,

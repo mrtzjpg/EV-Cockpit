@@ -19,6 +19,7 @@ def parse_charge_log_entry(
     parse_iso_dt: Callable[[Any], datetime | None],
     extract_cpo_name: Callable[[str], str],
     iso3_to_iso2: dict[str, str],
+    lang: str = "de",
 ) -> dict[str, Any] | None:
     """Parse vehicle charge-log sensor state & attributes into a normalized EV Cockpit charge record."""
     if not isinstance(attrs, dict):
@@ -75,7 +76,9 @@ def parse_charge_log_entry(
     station_addr = f"{a1_tmp}, {city_tmp}" if (a1_tmp and city_tmp) else (city_tmp or a1_tmp)
     raw_loc_name = str(loc_obj.get("name") or "").strip()
     detected_cpo = extract_cpo_name(raw_loc_name) or extract_cpo_name(station_addr)
-    loc_name = detected_cpo or station_addr or raw_loc_name or ("DC Schnellladung" if ctype == "DC" else "AC Ladevorgang")
+    is_de = str(lang or "de").strip().lower().startswith("de")
+    generic_loc = ("DC Schnellladung" if ctype == "DC" else "AC Ladevorgang") if is_de else ("DC Fast Charge" if ctype == "DC" else "AC Charge")
+    loc_name = detected_cpo or station_addr or raw_loc_name or generic_loc
 
     raw_cc = str(addr_obj.get("country") or "").strip().upper()
     loc_cc = iso3_to_iso2.get(raw_cc, raw_cc[:2] if len(raw_cc) == 2 else "")

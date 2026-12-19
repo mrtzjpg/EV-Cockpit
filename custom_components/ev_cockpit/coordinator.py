@@ -173,6 +173,8 @@ from .const import (
     SENSOR_CHARGE_LOG,
     SENSOR_CHARGING,
     SENSOR_CLIMATE,
+    SENSOR_CLIMATE_STATUS,
+    SENSOR_CLIMATE_REMAINING,
     SENSOR_DEFROST_FRONT,
     SENSOR_DEFROST_REAR,
     SENSOR_IGNITION,
@@ -734,6 +736,7 @@ class EvCockpitManager(
             if init_key and init_key != self._last_charge_log_key:
                 await self._reconcile_charge_log_entry(init_log)
 
+        self.auto_fill_discovered_sensors()
         watched = [
             eid
             for eid in (
@@ -747,6 +750,8 @@ class EvCockpitManager(
                 self.sensors.get(SENSOR_CHARGE_LOG),
                 self.sensors.get(SENSOR_LOCATION),
                 self.sensors.get(SENSOR_CLIMATE),
+                self.sensors.get(SENSOR_CLIMATE_STATUS),
+                self.sensors.get(SENSOR_CLIMATE_REMAINING),
                 self.sensors.get(SENSOR_DEFROST_FRONT),
                 self.sensors.get(SENSOR_DEFROST_REAR),
                 self.sensors.get(SENSOR_SEAT_LEFT),

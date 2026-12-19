@@ -30,6 +30,7 @@ import { StatsRenderMixin } from "./sheets/stats_render.js";
 import { HeroComponentMixin } from "./components/hero.js";
 import { CommunityShareMixin } from "./sheets/community_share.js";
 import { CommunityFriendsMixin } from "./sheets/community_friends.js";
+import { ClimateControlsMixin } from "./sheets/climate_controls.js";
 import { DomStyles1Mixin } from "./templates/styles_1.js";
 import { DomStyles2Mixin } from "./templates/styles_2.js";
 import { DomStyles3Mixin } from "./templates/styles_3.js";
@@ -75,6 +76,7 @@ class EvHeroCard extends composeMixins(
   TripListSheetMixin,
   StatsRenderMixin,
   HeroComponentMixin,
+  ClimateControlsMixin,
   CommunityShareMixin,
   CommunityFriendsMixin,
   DomStyles1Mixin,

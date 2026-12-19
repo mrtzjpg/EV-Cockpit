@@ -251,11 +251,11 @@ export const MetaMixin = (Base) => class extends Base {
     const curTags = this._getChargeEffectiveTags(c);
     const chipsHtml = [
       ...expTags.map((tg) => `<span class="tag-chip"${this._tagStyleAttr(tg)}>${this._tagDotHtml(tg)}#${this._escXml(tg)}<button type="button" data-rm-ctag="${this._escXml(tg)}">×</button></span>`),
-      ...autoTags.map((tg) => `<span class="tag-chip suggest"${this._tagStyleAttr(tg, false, true)} title="Automatisch aus Reise-Zeitraum">${this._tagDotHtml(tg)}#${this._escXml(tg)} · auto<button type="button" data-rm-ctag="${this._escXml(tg)}">×</button></span>`),
+      ...autoTags.map((tg) => `<span class="tag-chip suggest"${this._tagStyleAttr(tg, false, true)} title="${this._escXml(this._t("abo_auto_period"))}">${this._tagDotHtml(tg)}#${this._escXml(tg)} · auto<button type="button" data-rm-ctag="${this._escXml(tg)}">×</button></span>`),
     ];
     tagsEl.innerHTML = chipsHtml.length
       ? chipsHtml.join("")
-      : `<span class="sheet-sub" style="font-size:11px;">Noch keine Tags</span>`;
+      : `<span class="sheet-sub" style="font-size:11px;">${this._escXml(this._t("abo_no_tags"))}</span>`;
     tagsEl.querySelectorAll("[data-rm-ctag]").forEach((btn) => {
       btn.addEventListener("click", () => this._removeTagFromSelectedCharge(btn.dataset.rmCtag));
     });

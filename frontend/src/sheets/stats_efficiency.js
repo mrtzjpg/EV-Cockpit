@@ -77,11 +77,11 @@ export const StatsEfficiencyMixin = (Base) => class extends Base {
         parts.push(
           isDe
             ? `Sammelt Daten für ${periodLbl} (${this._fmtDist(curKm, 0)} / ab 20 km)`
-            : `Collecting data for ${periodLbl} (${this._fmtDist(curKm, 0)} / ≥ 20 km)`
+            : `Collecting data for ${periodLbl} (${this._fmtDist(curKm, 0)} / ≥ ${this._fmtDist(20, 0)})`
         );
       }
       if (eff.v_cap_kmh) {
-        parts.push(isDe ? `BAB-Korridor bis ${eff.v_cap_kmh} km/h` : `Motorway cap ${eff.v_cap_kmh} km/h`);
+        parts.push(isDe ? `BAB-Korridor bis ${eff.v_cap_kmh} km/h` : this._t("motorway_cap_lbl", { v: `${Math.round(this._convDist(Number(eff.v_cap_kmh)))} ${this._speedUnit()}` }));
       }
       subEl.textContent = parts.join(" · ");
     }
@@ -349,8 +349,8 @@ export const StatsEfficiencyMixin = (Base) => class extends Base {
         const sKm = Math.round(Number(wt.summer_km || 0));
         const req = Number(wt.min_km_required || 150);
         wtSub.textContent = isDe
-          ? `Fixwert +${fmtNum(wt.fixed_pct ?? 6, 1)} % · Wechsel-Abgleich ab je ${req} km (Sommer ${sKm} km / Winter ${wKm} km)`
-          : `Fixed +${fmtNum(wt.fixed_pct ?? 6, 1)}% · Swap check at ${req} km each (Summer ${sKm} km / Winter ${wKm} km)`;
+          ? `Fixwert +${fmtNum(wt.fixed_pct ?? 6, 1)} % · Wechsel-Abgleich ab je ${this._fmtDist(req, 0)} (Sommer ${this._fmtDist(sKm, 0)} / Winter ${this._fmtDist(wKm, 0)})`
+          : `Fixed +${fmtNum(wt.fixed_pct ?? 6, 1)}% · ${this._t("tire_swap_check_lbl", { req: this._fmtDist(req, 0), s: this._fmtDist(sKm, 0), w: this._fmtDist(wKm, 0) })}`;
       }
     }
 
@@ -402,7 +402,7 @@ export const StatsEfficiencyMixin = (Base) => class extends Base {
     const pauseMin = Number(t.pauseDuration || 0);
     const totalMin = Number(t.totalDuration || (driveMin + chargeMin + pauseMin));
 
-    root.getElementById("td-title").textContent = t.from ? `${t.from} → ${t.to}` : t.to;
+    root.getElementById("td-title").textContent = t.from ? `${this._dispName(t.from)} → ${this._dispName(t.to)}` : this._dispName(t.to);
     root.getElementById("td-sub").textContent = isLongTrip
       ? `${formatDeDate(t.date)}${t.time ? ` · ${this._t("time_oclock", { t: t.time })}` : ""} · ${this._t("lt_drive_time")} ${this._formatDuration(driveMin)} · ${this._t("lt_total_time")} ${this._formatDuration(totalMin)}`
       : `${formatDeDate(t.date)}${t.time ? ` · ${this._t("time_oclock", { t: t.time })}` : ""}${
@@ -547,7 +547,7 @@ export const StatsEfficiencyMixin = (Base) => class extends Base {
         const batP = this._fmtSubUnitPrice(t.batteryPricePerKwh, 1);
         tdCostSub.textContent = t.extraCostsTotal > 0
           ? `Ø ${batP} + ${this._fmtMoney(t.extraCostsTotal, 2)}`
-          : `Ø ${batP} im Akku`;
+          : this._t("avg_in_battery", { p: batP });
       } else {
         tdCostSub.textContent = this._t("estimated");
       }

@@ -256,17 +256,17 @@ export const ChargeHistorySheetMixin = (Base) => class extends Base {
     // 4 KPIs (pure charging facts, no costs)
     root.getElementById("sh-cs-kwh").textContent = `${fmtNum(cs.total.kwh, 1)} kWh`;
     root.getElementById("sh-cs-kwh-sub").textContent =
-      cs.total.count > 0 ? `Ø ${fmtNum(cs.total.avgKwh, 1)} kWh / Ladung` : cs.periodLabel;
+      cs.total.count > 0 ? `Ø ${fmtNum(cs.total.avgKwh, 1)} kWh / ${this._t("abo_charge_fallback").toLowerCase()}` : cs.periodLabel;
 
     root.getElementById("sh-cs-count").textContent = `${cs.total.count}×`;
     root.getElementById("sh-cs-count-sub").textContent =
       cs.total.count > 0
-        ? `Ø ${fmtNum(cs.perWeek, 1)} / Woche · DC ${cs.dc.count}× · AC ${cs.ac.count}×`
-        : "Keine Ladungen";
+        ? `Ø ${fmtNum(cs.perWeek, 1)} ${this._t("per_week_dc")} ${cs.dc.count}× · AC ${cs.ac.count}×`
+        : this._t("no_charges_lbl");
 
     root.getElementById("sh-cs-dur").textContent = cs.total.durMin > 0 ? this._formatDuration(cs.total.durMin) : "–";
     root.getElementById("sh-cs-dur-sub").textContent =
-      cs.total.count > 0 && cs.total.avgDurMin > 0 ? `Ø ${this._formatDuration(cs.total.avgDurMin)} / Ladung` : "–";
+      cs.total.count > 0 && cs.total.avgDurMin > 0 ? `Ø ${this._formatDuration(cs.total.avgDurMin)} ${this._t("per_charge_slash")}` : "–";
 
     root.getElementById("sh-cs-kw").textContent = cs.total.avgKw > 0 ? `Ø ${fmtNum(cs.total.avgKw, 1)} kW` : "–";
     const hubPart =
@@ -309,8 +309,8 @@ export const ChargeHistorySheetMixin = (Base) => class extends Base {
             <b>${title}</b>
             <span style="margin-left:auto;font-size:11px;color:var(--ev-muted);font-weight:700;">${b.count}×</span>
           </div>
-          <div class="cstats-range-line"><span>Dauer</span><b>${b.durMin > 0 ? this._formatDuration(b.durMin) : "–"}</b></div>
-          <div class="cstats-range-line"><span>Ø / Ladung</span><b>${b.avgDurMin > 0 ? this._formatDuration(b.avgDurMin) : "–"}</b></div>
+          <div class="cstats-range-line"><span>${this._escXml(this._t("duration_lbl"))}</span><b>${b.durMin > 0 ? this._formatDuration(b.durMin) : "–"}</b></div>
+          <div class="cstats-range-line"><span>${this._escXml(this._t("avg_per_charge"))}</span><b>${b.avgDurMin > 0 ? this._formatDuration(b.avgDurMin) : "–"}</b></div>
           <div class="cstats-range-line"><span>Ø / Peak</span><b>${b.avgKw > 0 ? `${fmtNum(b.avgKw, 1)}` : "–"}${b.peakKw > 0 ? ` / ${fmtNum(b.peakKw, 0)} kW` : ""}</b></div>
         </div>`;
       const solarLine =
@@ -417,7 +417,7 @@ export const ChargeHistorySheetMixin = (Base) => class extends Base {
                   : String(c.location || "").length <= 34 ? 12
                   : String(c.location || "").length <= 46 ? 11.2
                   : 10.4
-                }px;">${this._escXml(c.location)}${mergedBadge}</div>
+                }px;">${this._escXml(this._dispName(c.location))}${mergedBadge}</div>
                 ${
                   String(c.stationAddress || "").trim() &&
                   String(c.stationAddress || "").trim().toLowerCase() !== String(c.location || "").trim().toLowerCase()
@@ -536,9 +536,9 @@ export const ChargeHistorySheetMixin = (Base) => class extends Base {
       console.warn("[ev-hero-card] merge_charges failed:", err);
       const code = String(err?.code || "");
       if (code === "unknown_command") {
-        this._chargeMergeError = "Home Assistant bitte nach dem Update einmal neu starten, damit das Verbinden aktiv ist.";
+        this._chargeMergeError = this._t("merge_restart_hint");
       } else {
-        this._chargeMergeError = `Verbinden fehlgeschlagen${err?.message ? `: ${err.message}` : ""}.`;
+        this._chargeMergeError = `${this._t("merge_failed_lbl")}${err?.message ? `: ${err.message}` : ""}.`;
       }
       this._renderChargeSheet();
     }
@@ -613,7 +613,7 @@ export const ChargeHistorySheetMixin = (Base) => class extends Base {
     const c = this._selectedCharge;
     if (!c) return;
 
-    root.getElementById("cc-title").textContent = c.location || this._t("charge_curve");
+    root.getElementById("cc-title").textContent = this._dispName(c.location) || this._t("charge_curve");
     const addrBtn = root.getElementById("cc-addr-btn");
     const addrTxtEl = root.getElementById("cc-addr-txt");
     const stAddr = String(c.stationAddress || "").trim();

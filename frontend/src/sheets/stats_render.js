@@ -405,7 +405,7 @@ export const StatsRenderMixin = (Base) => class extends Base {
         } else {
           costTagBar.classList.remove("hidden");
           costTagBar.innerHTML = [
-            `<button type="button" class="tag-pill ${!this._selectedCostTag ? "active" : ""}" data-cost-tag-filter="">Alle</button>`,
+            `<button type="button" class="tag-pill ${!this._selectedCostTag ? "active" : ""}" data-cost-tag-filter="">${this._escXml(this._t("filter_all"))}</button>`,
             ...allTags.map((tg) => {
               const isAct = this._selectedCostTag.toLowerCase() === tg.toLowerCase();
               const eTg = this._escXml(tg);
@@ -477,7 +477,7 @@ export const StatsRenderMixin = (Base) => class extends Base {
           if (tagExtraCost > 0) costParts.push(`${this._ico("mdi:highway", "tone-muted")}Zusatz: <b>${this._fmtMoney(tagExtraCost, 2)}</b>`);
           costTagSumCard.innerHTML = `
             <div class="sheet-row">
-              <span class="sheet-kicker" style="display:inline-flex;align-items:center;gap:6px;">${this._tagDotHtml(this._selectedCostTag)}#${this._escXml(this._selectedCostTag)} · Kosten &amp; Split</span>
+              <span class="sheet-kicker" style="display:inline-flex;align-items:center;gap:6px;">${this._tagDotHtml(this._selectedCostTag)}#${this._escXml(this._selectedCostTag)} · ${this._escXml(this._t("costs_and_split"))}</span>
               <b style="font-size:15px;color:var(--ev-accent-fg);">${this._fmtMoney(tagGrandTotal, 2)}</b>
             </div>
             <div class="sheet-sub" style="margin-top:4px;line-height:1.5;">
@@ -664,10 +664,10 @@ export const StatsRenderMixin = (Base) => class extends Base {
       if (chgSel && isOnceForm) {
         const curVal = chgSel.value || "";
         const opts = [
-          `<option value="">Automatisch im 1-Monats-Zeitraum (DC / Anbieter)</option>`,
+          `<option value="">${this._escXml(this._t("abo_auto_charge_opt"))}</option>`,
           ...(this._charges || []).slice(0, 40).map((c, i) => {
             const cid = String(c.id || c.ts || i);
-            const lbl = `${formatDeDate(c.date)}${c.time ? ` ${c.time}` : ""} · ${c.location || "Ladung"} (${c.type}, +${fmtNum(c.kwh, 1)} kWh)`;
+            const lbl = `${formatDeDate(c.date)}${c.time ? ` ${c.time}` : ""} · ${this._dispName(c.location) || this._t("abo_charge_fallback")} (${c.type}, +${fmtNum(c.kwh, 1)} kWh)`;
             return `<option value="${this._escXml(cid)}">${this._escXml(lbl)}</option>`;
           }),
         ];
@@ -689,10 +689,10 @@ export const StatsRenderMixin = (Base) => class extends Base {
       root.getElementById("st-abo-total").textContent = aboSumStr;
       const aboTileVal = root.getElementById("st-abo-tile-val");
       const aboTileSub = root.getElementById("st-abo-tile-sub");
-      if (aboTileVal) aboTileVal.textContent = `${this._fmtMoney(sum.aboActiveMonthly, 2)} / Mon.`;
+      if (aboTileVal) aboTileVal.textContent = `${this._fmtMoney(sum.aboActiveMonthly, 2)} / ${this._t("per_month_short")}`;
       if (aboTileSub) {
         aboTileSub.textContent = abos.length
-          ? `${abos.length} ${abos.length === 1 ? "Pass" : "Pässe"} · ${this._fmtMoney(aboTotal, 2)}`
+          ? `${abos.length} ${abos.length === 1 ? this._t("pass_one") : this._t("pass_many")} · ${this._fmtMoney(aboTotal, 2)}`
           : this._t("no_subs");
       }
       const aboListEl = root.getElementById("st-abo-list");
@@ -826,8 +826,8 @@ export const StatsRenderMixin = (Base) => class extends Base {
             const aboObj = abos.find((x) => x.id === aid);
             const curLow = new Set((aboObj?.tags || []).map((x) => x.toLowerCase()));
             const avail = existing.filter((x) => !curLow.has(x.toLowerCase()));
-            const hint = avail.length ? ` (z. B. ${avail.slice(0, 3).join(", ")})` : "";
-            const val = window.prompt(`Tag für "${aboObj?.name || "Abo"}" hinzufügen${hint}:`, avail[0] || "");
+            const hint = avail.length ? ` (${this._t("eg_short")} ${avail.slice(0, 3).join(", ")})` : "";
+            const val = window.prompt(this._t("add_tag_for_abo", { name: aboObj?.name || this._t("abo_type_monthly"), hint }), avail[0] || "");
             if (val) this._addTagToAbo(aid, val);
           });
         });

@@ -170,12 +170,12 @@ export const TripListSheetMixin = (Base) => class extends Base {
       }),
       ...autoTags.map((tg) => {
         const eTg = this._escXml(tg);
-        return `<span class="tag-chip suggest"${this._tagStyleAttr(tg, false, true)} title="Automatisch zwischen Start- und Endfahrt">${this._tagDotHtml(tg)}#${eTg} · auto<button type="button" data-rm-tag="${eTg}">×</button></span>`;
+        return `<span class="tag-chip suggest"${this._tagStyleAttr(tg, false, true)} title="${this._escXml(this._t("abo_auto_trips"))}">${this._tagDotHtml(tg)}#${eTg} · auto<button type="button" data-rm-tag="${eTg}">×</button></span>`;
       }),
     ];
     tagsEl.innerHTML = chipsHtml.length
       ? chipsHtml.join("")
-      : `<span class="sheet-sub" style="font-size:11px;">Noch keine Tags</span>`;
+      : `<span class="sheet-sub" style="font-size:11px;">${this._escXml(this._t("abo_no_tags"))}</span>`;
     tagsEl.querySelectorAll("[data-rm-tag]").forEach((btn) => {
       btn.addEventListener("click", () => this._removeTagFromSelectedTrip(btn.dataset.rmTag));
     });
@@ -208,7 +208,7 @@ export const TripListSheetMixin = (Base) => class extends Base {
     ecEl.classList.toggle("hidden", !curEc.length && !this._tdEcEditOpen);
     ecEl.innerHTML = curEc.length
       ? curEc.map((ec) => `<div class="ec-row"><span>${this._escXml(ec.label)}</span><span style="display:inline-flex;align-items:center;gap:6px;"><b>${this._escXml(this._fmtMoney(ec.amount, 2))}</b><button type="button" class="ec-del" data-rm-ec="${this._escXml(ec.id)}">×</button></span></div>`).join("")
-      : `<span class="sheet-sub" style="font-size:11px;">Keine Zusatzkosten eingetragen</span>`;
+      : `<span class="sheet-sub" style="font-size:11px;">${this._escXml(this._t("no_extra_costs"))}</span>`;
     ecEl.querySelectorAll("[data-rm-ec]").forEach((btn) => {
       btn.addEventListener("click", () => this._removeExtraCostFromSelectedTrip(btn.dataset.rmEc));
     });
@@ -268,7 +268,7 @@ export const TripListSheetMixin = (Base) => class extends Base {
 
     bar.classList.remove("hidden");
     bar.innerHTML = [
-      `<button type="button" class="tag-pill ${!this._selectedTripTag ? "active" : ""}" data-tag-filter="">Alle</button>`,
+      `<button type="button" class="tag-pill ${!this._selectedTripTag ? "active" : ""}" data-tag-filter="">${this._escXml(this._t("filter_all"))}</button>`,
       ...allTags.map((tg) => {
         const isAct = this._selectedTripTag.toLowerCase() === tg.toLowerCase();
         const eTg = this._escXml(tg);
@@ -368,12 +368,12 @@ export const TripListSheetMixin = (Base) => class extends Base {
     root.getElementById("tag-sum-cons").textContent = avgCons > 0 ? this._fmtConsumptionVal(avgCons) : "–";
     root.getElementById("tag-sum-cons-u").textContent = this._consumptionUnitLabel();
     root.getElementById("tag-sum-spd").textContent = avgSpd > 0 ? `${fmtNum(this._convDist(avgSpd), 1)} ${this._speedUnit()}` : "–";
-    root.getElementById("tag-sum-drive").textContent = `Fahrzeit ${this._formatDuration(totDrive)}`;
+    root.getElementById("tag-sum-drive").textContent = `${this._t("drive_time_lbl")} ${this._formatDuration(totDrive)}`;
 
-    const timeParts = [`Reisezeit: ${this._formatDuration(totTotal)}`];
-    if (totChgMin > 0) timeParts.push(`Ladezeit: ${this._formatDuration(totChgMin)}`);
-    if (totPauseMin > 0) timeParts.push(`Pausen: ${this._formatDuration(totPauseMin)}`);
-    if (chgCount > 0) timeParts.push(`Ladestopps: ${chgCount}× (+${fmtNum(chgKwh, 1)} kWh)`);
+    const timeParts = [`${this._t("travel_time_lbl")}: ${this._formatDuration(totTotal)}`];
+    if (totChgMin > 0) timeParts.push(`${this._t("charge_time_lbl")}: ${this._formatDuration(totChgMin)}`);
+    if (totPauseMin > 0) timeParts.push(`${this._t("breaks_lbl")}: ${this._formatDuration(totPauseMin)}`);
+    if (chgCount > 0) timeParts.push(`${this._t("charge_stops_lbl")}: ${chgCount}× (+${fmtNum(chgKwh, 1)} kWh)`);
     root.getElementById("tag-sum-times").textContent = timeParts.join(" · ");
   }
 
@@ -465,7 +465,7 @@ export const TripListSheetMixin = (Base) => class extends Base {
           : t.duration > 0
           ? this._formatDuration(t.duration)
           : "";
-        const rawTitleText = t.from ? `${t.from} → ${t.to}` : String(t.to || "");
+        const rawTitleText = t.from ? `${this._dispName(t.from)} → ${this._dispName(t.to)}` : this._dispName(String(t.to || ""));
         const titleLen = rawTitleText.length;
         const titleFsPx = titleLen <= 24 ? 13 : titleLen <= 34 ? 12 : titleLen <= 46 ? 11.2 : 10.4;
         return `

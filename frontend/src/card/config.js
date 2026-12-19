@@ -105,6 +105,8 @@ export const CardConfigMixin = (Base) => class extends Base {
       charge_navigation_path: "Externer Pfad (z. B. #laden)",
       climate_tap_action: "Klick-Aktion (Klima-Button)",
       climate_entity: "Klima-Steuerung",
+      climate_status_entity: "Klima-Status-Sensor (optional)",
+      climate_remaining_entity: "Klima-Restzeit-Sensor (optional)",
       climate_temp_entity: "Zieltemperatur-Helfer",
       climate_timer_switch: "Klima-Timer Aktiv-Schalter",
       climate_timer_time: "Klima-Timer Uhrzeit",
@@ -115,6 +117,7 @@ export const CardConfigMixin = (Base) => class extends Base {
       camp_mode_entity: "Camping-Modus Schalter (input_boolean / switch)",
       camp_interval_entity: "Camping-Neustart-Intervall (Minuten, optional)",
       camp_min_soc_entity: "Camping-Akku-Schutzgrenze (%, optional)",
+      camp_duration_entity: "Camping-Maximaldauer (Stunden, optional)",
       climate_navigation_path: "Externer Pfad (z. B. #klima)",
       image_entity: "HA Bild-Entität",
       image_normal: "Bild-Pfad Normal",
@@ -186,6 +189,8 @@ export const CardConfigMixin = (Base) => class extends Base {
       charge_navigation_path: "External Path (e.g. #charging)",
       climate_tap_action: "Tap Action (Climate Tile)",
       climate_entity: "Climate Control",
+      climate_status_entity: "Climate Status Sensor (optional)",
+      climate_remaining_entity: "Climate Remaining Time Sensor (optional)",
       climate_temp_entity: "Target Temperature Entity",
       climate_timer_switch: "Climate Timer Switch",
       climate_timer_time: "Climate Timer Time",
@@ -239,10 +244,10 @@ export const CardConfigMixin = (Base) => class extends Base {
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "auto", label: "Dynamisch (HA & System)" },
-                    { value: "system", label: "Nur System (OS Light/Dark)" },
-                    { value: "dark", label: "Immer Dark (Comet)" },
-                    { value: "light", label: "Immer Light (ParkVolt)" },
+                    { value: "auto", label: isDe ? "Dynamisch (HA & System)" : "Dynamic (HA & system)" },
+                    { value: "system", label: isDe ? "Nur System (OS Light/Dark)" : "System only (OS light/dark)" },
+                    { value: "dark", label: isDe ? "Immer Dark (Comet)" : "Always dark (Comet)" },
+                    { value: "light", label: isDe ? "Immer Light (ParkVolt)" : "Always light (ParkVolt)" },
                   ],
                 },
               },
@@ -323,7 +328,7 @@ export const CardConfigMixin = (Base) => class extends Base {
         {
           type: "expandable",
           flatten: true,
-          title: "Statistik, Fahrtenbuch & Kosten",
+          title: isDe ? "Statistik, Fahrtenbuch & Kosten" : "Statistics, Trip Log & Costs",
           icon: "mdi:chart-areaspline",
           expanded: false,
           schema: [
@@ -349,7 +354,7 @@ export const CardConfigMixin = (Base) => class extends Base {
         {
           type: "expandable",
           flatten: true,
-          title: "Laden, Limit & Timer",
+          title: isDe ? "Laden, Limit & Timer" : "Charging, Limit & Timer",
           icon: "mdi:ev-station",
           expanded: false,
           schema: [
@@ -359,9 +364,9 @@ export const CardConfigMixin = (Base) => class extends Base {
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "popup", label: "Eingebautes Laden- & Historie-Sheet" },
-                    { value: "navigate", label: "Externer Pfad (#laden)" },
-                    { value: "more-info", label: "Home-Assistant-Details" },
+                    { value: "popup", label: isDe ? "Eingebautes Laden- & Historie-Sheet" : "Built-in charging & history sheet" },
+                    { value: "navigate", label: isDe ? "Externer Pfad (#laden)" : "External path (#charging)" },
+                    { value: "more-info", label: isDe ? "Home-Assistant-Details" : "Home Assistant details" },
                   ],
                 },
               },
@@ -379,7 +384,7 @@ export const CardConfigMixin = (Base) => class extends Base {
         {
           type: "expandable",
           flatten: true,
-          title: "Klima & Timer",
+          title: isDe ? "Klima & Timer" : "Climate & Timer",
           icon: "mdi:fan",
           expanded: false,
           schema: [
@@ -389,10 +394,10 @@ export const CardConfigMixin = (Base) => class extends Base {
                 select: {
                   mode: "dropdown",
                   options: [
-                    { value: "popup", label: "Eingebautes Klima-Sheet" },
-                    { value: "toggle", label: "Direkt schalten (Toggle / Press)" },
-                    { value: "navigate", label: "Externer Pfad (#klima)" },
-                    { value: "more-info", label: "Home-Assistant-Details" },
+                    { value: "popup", label: isDe ? "Eingebautes Klima-Sheet" : "Built-in climate sheet" },
+                    { value: "toggle", label: isDe ? "Direkt schalten (Toggle / Press)" : "Switch directly (toggle / press)" },
+                    { value: "navigate", label: isDe ? "Externer Pfad (#klima)" : "External path (#climate)" },
+                    { value: "more-info", label: isDe ? "Home-Assistant-Details" : "Home Assistant details" },
                   ],
                 },
               },
@@ -402,6 +407,22 @@ export const CardConfigMixin = (Base) => class extends Base {
               selector: {
                 entity: {
                   domain: ["climate", "switch", "input_boolean", "button", "script", "sensor", "binary_sensor"],
+                },
+              },
+            },
+            {
+              name: "climate_status_entity",
+              selector: {
+                entity: {
+                  domain: ["sensor", "binary_sensor"],
+                },
+              },
+            },
+            {
+              name: "climate_remaining_entity",
+              selector: {
+                entity: {
+                  domain: ["sensor"],
                 },
               },
             },
@@ -415,13 +436,14 @@ export const CardConfigMixin = (Base) => class extends Base {
             { name: "camp_mode_entity", selector: { entity: { domain: ["input_boolean", "switch"] } } },
             { name: "camp_interval_entity", selector: { entity: { domain: ["input_number", "number"] } } },
             { name: "camp_min_soc_entity", selector: { entity: { domain: ["input_number", "number"] } } },
+            { name: "camp_duration_entity", selector: { entity: { domain: ["input_number", "number"] } } },
             { name: "climate_navigation_path", selector: { text: {} } },
           ],
         },
         {
           type: "expandable",
           flatten: true,
-          title: "Sensoren manuell überschreiben",
+          title: isDe ? "Sensoren manuell überschreiben" : "Override sensors manually",
           icon: "mdi:car-cog",
           expanded: false,
           schema: [
@@ -443,7 +465,7 @@ export const CardConfigMixin = (Base) => class extends Base {
         {
           type: "expandable",
           flatten: true,
-          title: "Layout, Bilder & Navigation",
+          title: isDe ? "Layout, Bilder & Navigation" : "Layout, Images & Navigation",
           icon: "mdi:palette-outline",
           expanded: false,
           schema: [
@@ -457,9 +479,9 @@ export const CardConfigMixin = (Base) => class extends Base {
                     select: {
                       mode: "dropdown",
                       options: [
-                        { value: "auto", label: "Automatisch (Hoch/Quer)" },
-                        { value: "vertical", label: "Immer Hochkant" },
-                        { value: "horizontal", label: "Immer Querformat" },
+                        { value: "auto", label: isDe ? "Automatisch (Hoch/Quer)" : "Automatic (portrait/landscape)" },
+                        { value: "vertical", label: isDe ? "Immer Hochkant" : "Always portrait" },
+                        { value: "horizontal", label: isDe ? "Immer Querformat" : "Always landscape" },
                       ],
                     },
                   },
@@ -470,9 +492,9 @@ export const CardConfigMixin = (Base) => class extends Base {
                     select: {
                       mode: "dropdown",
                       options: [
-                        { value: "left", label: "Auto links (Quer)" },
-                        { value: "right", label: "Auto rechts (Quer)" },
-                        { value: "inline", label: "Frei im Kachel-Raster" },
+                        { value: "left", label: isDe ? "Auto links (Quer)" : "Car on the left (landscape)" },
+                        { value: "right", label: isDe ? "Auto rechts (Quer)" : "Car on the right (landscape)" },
+                        { value: "inline", label: isDe ? "Frei im Kachel-Raster" : "Free in the tile grid" },
                       ],
                     },
                   },
@@ -483,8 +505,8 @@ export const CardConfigMixin = (Base) => class extends Base {
                     select: {
                       mode: "dropdown",
                       options: [
-                        { value: "above_car", label: "km-Pill über dem Auto" },
-                        { value: "hidden", label: "Ausgeblendet" },
+                        { value: "above_car", label: isDe ? "km-Pill über dem Auto" : "Odometer pill above the car" },
+                        { value: "hidden", label: isDe ? "Ausgeblendet" : "Hidden" },
                       ],
                     },
                   },
@@ -495,10 +517,10 @@ export const CardConfigMixin = (Base) => class extends Base {
                     select: {
                       mode: "dropdown",
                       options: [
-                        { value: "auto", label: "Automatisch (Android geo: / iOS / PC)" },
-                        { value: "geo", label: "Immer App-Auswahl (geo:)" },
-                        { value: "google", label: "Immer Google Maps" },
-                        { value: "apple", label: "Immer Apple Maps" },
+                        { value: "auto", label: isDe ? "Automatisch (Android geo: / iOS / PC)" : "Automatic (Android geo: / iOS / PC)" },
+                        { value: "geo", label: isDe ? "Immer App-Auswahl (geo:)" : "Always app picker (geo:)" },
+                        { value: "google", label: isDe ? "Immer Google Maps" : "Always Google Maps" },
+                        { value: "apple", label: isDe ? "Immer Apple Maps" : "Always Apple Maps" },
                       ],
                     },
                   },

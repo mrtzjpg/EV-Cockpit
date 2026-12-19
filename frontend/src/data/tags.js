@@ -80,7 +80,7 @@ export const TagsMixin = (Base) => class extends Base {
     if (!clickable) {
       return `<span class="tag-color-dot static" style="background:${bg};"></span>`;
     }
-    return `<button type="button" class="tag-color-dot" data-tag-color-pick="${escHtml(tagStr)}" title="Tag-Farbe wählen" aria-label="Tag-Farbe wählen" style="background:${bg} !important;"></button>`;
+    return `<button type="button" class="tag-color-dot" data-tag-color-pick="${escHtml(tagStr)}" title="${this._escXml(this._t("tag_color_choose"))}" aria-label="${this._escXml(this._t("tag_color_choose"))}" style="background:${bg} !important;"></button>`;
   }
 
   _extractCpoTagCandidate(rawText) {
@@ -184,18 +184,18 @@ export const TagsMixin = (Base) => class extends Base {
       for (const tg of allExisting) {
         const tgLow = tg.toLowerCase();
         if (tgLow === cpoLow || tgLow.includes(cpoLow) || (cpoFirstToken.length >= 4 && tgLow.includes(cpoFirstToken))) {
-          addCand(tg, 120, `Passend zum CPO (${detectedCpo})`, false);
+          addCand(tg, 120, this._t("tag_match_cpo", { cpo: detectedCpo }), false);
           matchedExistingCpo = true;
         }
       }
       if (!matchedExistingCpo) {
-        addCand(detectedCpo, 96, `Neuer CPO-Tag (${detectedCpo})`, true);
+        addCand(detectedCpo, 96, this._t("tag_new_cpo", { cpo: detectedCpo }), true);
       }
     } else if (charge.isHome) {
       const homeLbl = this._t("home");
       const exHome = allExisting.find((tg) => tg.toLowerCase() === homeLbl.toLowerCase() || tg.toLowerCase() === "home" || tg.toLowerCase() === "zuhause");
-      if (exHome) addCand(exHome, 105, "Heimladung erkannt", false);
-      else addCand(homeLbl, 82, "Neuer Tag für Heimladung", true);
+      if (exHome) addCand(exHome, 105, this._t("tag_home_detected"), false);
+      else addCand(homeLbl, 82, this._t("tag_new_home"), true);
     }
 
     // 2. Existing tags on active Abos covering this charge's date or matching CPO
@@ -207,7 +207,7 @@ export const TagsMixin = (Base) => class extends Base {
       if ((detectedCpo && aboCpo === detectedCpo) || dateInWin) {
         const boost = detectedCpo && aboCpo === detectedCpo ? 115 : 88;
         for (const tg of abo.tags) {
-          addCand(tg, boost, `Aus aktivem Abo (${abo.name})`, false);
+          addCand(tg, boost, this._t("tag_from_abo", { name: abo.name }), false);
         }
       }
     }
@@ -219,7 +219,7 @@ export const TagsMixin = (Base) => class extends Base {
         const dtH = Math.abs((Number(tr.ts) || 0) - chTs) / 3600000;
         if (dtH <= 24) {
           for (const tg of this._getTripEffectiveTags(tr)) {
-            addCand(tg, 110 - Math.min(20, dtH), "Fahrt im selben Zeitraum (±24 h)", false);
+            addCand(tg, 110 - Math.min(20, dtH), this._t("tag_same_period_trip"), false);
           }
           // If near a long-distance trip without a tag yet, suggest "<DestinationCity> <YY>"
           if ((tr.mergedTrip || Number(tr.km) >= 65) && !this._getTripEffectiveTags(tr).length) {
@@ -228,7 +228,7 @@ export const TagsMixin = (Base) => class extends Base {
             if (city && yr) {
               const cand = `${city} ${yr}`;
               if (!allExisting.some((x) => x.toLowerCase() === cand.toLowerCase())) {
-                addCand(cand, 76, "Neuer Reise-Tag aus Langstrecke", true);
+                addCand(cand, 76, this._t("tag_new_travel"), true);
               }
             }
           }
@@ -239,7 +239,7 @@ export const TagsMixin = (Base) => class extends Base {
         const dtH = Math.abs((Number(other.ts) || 0) - chTs) / 3600000;
         if (dtH <= 24) {
           for (const tg of this._getChargeEffectiveTags(other)) {
-            addCand(tg, 100 - Math.min(20, dtH), "Ladung im selben Zeitraum", false);
+            addCand(tg, 100 - Math.min(20, dtH), this._t("tag_same_period_chg"), false);
           }
         }
         // Same station / normalized location
@@ -250,7 +250,7 @@ export const TagsMixin = (Base) => class extends Base {
           charge.location.toLowerCase() === other.location.toLowerCase();
         if (sameLoc) {
           for (const tg of this._getChargeEffectiveTags(other)) {
-            addCand(tg, 92, `Gleicher Ladeort (${charge.location})`, false);
+            addCand(tg, 92, this._t("tag_same_loc", { loc: this._dispName(charge.location) }), false);
           }
         }
       }
@@ -306,7 +306,7 @@ export const TagsMixin = (Base) => class extends Base {
         const dtH = Math.abs(oTs - trTs) / 3600000;
         if (dtH <= 24) {
           for (const tg of this._getTripEffectiveTags(other)) {
-            addCand(tg, 115 - Math.min(20, dtH), "Fahrt im selben Zeitraum (±24 h)", false);
+            addCand(tg, 115 - Math.min(20, dtH), this._t("tag_same_period_trip"), false);
           }
         }
       }
@@ -337,13 +337,13 @@ export const TagsMixin = (Base) => class extends Base {
         }
       } else if (gpsSameEnd && toLow && !["zuhause", "home"].includes(toLow)) {
         for (const tg of this._getTripEffectiveTags(other)) {
-          addCand(tg, 86, "Gleiches Ziel wie frühere Fahrt", false);
+          addCand(tg, 86, this._t("tag_same_dest"), false);
         }
       }
     }
 
     for (const rec of routeTagCounts.values()) {
-      addCand(rec.tag, 95 + Math.min(18, rec.cnt * 3), `Gleiche Strecke (${rec.cnt}× verwendet)`, false);
+      addCand(rec.tag, 95 + Math.min(18, rec.cnt * 3), this._t("tag_same_route", { n: rec.cnt }), false);
     }
 
     // 2. Charges within +/- 24h + CPO of charging stops on this trip
@@ -359,7 +359,7 @@ export const TagsMixin = (Base) => class extends Base {
         const dtH = Math.abs((Number(ch.ts) || 0) - trTs) / 3600000;
         if (dtH <= 24) {
           for (const tg of this._getChargeEffectiveTags(ch)) {
-            addCand(tg, 108 - Math.min(18, dtH), "Ladung im selben Zeitraum", false);
+            addCand(tg, 108 - Math.min(18, dtH), this._t("tag_same_period_chg"), false);
           }
           if (dtH <= 3) {
             const cpo = this._extractCpoTagCandidate(`${ch.cpo || ""} ${ch.location || ""}`);
@@ -375,8 +375,8 @@ export const TagsMixin = (Base) => class extends Base {
         const l = tg.toLowerCase();
         return l === cLow || l.includes(cLow) || (cTok.length >= 4 && l.includes(cTok));
       });
-      if (exCpo) addCand(exCpo, 102, `Ladestopp bei ${cpo}`, false);
-      else addCand(cpo, 78, `Neuer CPO-Tag (${cpo})`, true);
+      if (exCpo) addCand(exCpo, 102, this._t("tag_stop_cpo", { cpo }), false);
+      else addCand(cpo, 78, this._t("tag_new_cpo", { cpo }), true);
     }
 
     // 3. New smart trip tags: Long-distance destination + year, Commute, Weekend trip
@@ -388,7 +388,7 @@ export const TagsMixin = (Base) => class extends Base {
         const cand = `${city} ${yr}`;
         const ex = allExisting.find((tg) => tg.toLowerCase().includes(city.toLowerCase()));
         if (ex) addCand(ex, 104, `Zielort passt zu #${ex}`, false);
-        else addCand(cand, 90, `Neuer Reise-Tag (${city})`, true);
+        else addCand(cand, 90, this._t("tag_new_city", { city }), true);
       }
     }
 
@@ -398,13 +398,13 @@ export const TagsMixin = (Base) => class extends Base {
       const commLbl = this._t("tag_commute");
       const exComm = allExisting.find((tg) => ["pendeln", "arbeit", "commute", "work", "büro"].includes(tg.toLowerCase()));
       if (exComm) addCand(exComm, 94, "Wiederkehrende Werktagsstrecke", false);
-      else addCand(commLbl, 84, "Neuer Tag: wiederkehrende Werktagsstrecke", true);
+      else addCand(commLbl, 84, this._t("tag_new_commute"), true);
     }
     if ((trDow === 0 || trDow === 6) && Number(trip.km) >= 50) {
       const wkLbl = this._t("tag_weekend");
       const exWk = allExisting.find((tg) => tg.toLowerCase() === wkLbl.toLowerCase());
-      if (exWk) addCand(exWk, 80, "Längere Wochenendfahrt", false);
-      else addCand(wkLbl, 72, "Neuer Tag: Wochenendfahrt", true);
+      if (exWk) addCand(exWk, 80, this._t("tag_weekend_long"), false);
+      else addCand(wkLbl, 72, this._t("tag_new_weekend"), true);
     }
 
     // 4. Remaining existing tags

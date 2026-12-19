@@ -95,11 +95,17 @@ class ClimateSessionMixin:
         service = str(data.get("service") or "").strip().lower()
         if service in ("turn_off",):
             self._climate_cmd_started_ts = 0.0
+            if float(self.storage.settings.get("climate_run_until_ts") or 0.0) > 0.0:
+                self.hass.async_create_task(self.storage.async_set_setting("climate_run_until_ts", 0.0))
+                self._climate_runtime_last_cmd_ts = 0.0
             return
         if service == "set_hvac_mode":
             mode = str(svc_data.get("hvac_mode") or "").strip().lower()
             if mode == "off":
                 self._climate_cmd_started_ts = 0.0
+                if float(self.storage.settings.get("climate_run_until_ts") or 0.0) > 0.0:
+                    self.hass.async_create_task(self.storage.async_set_setting("climate_run_until_ts", 0.0))
+                    self._climate_runtime_last_cmd_ts = 0.0
             elif mode:
                 self._on_climate_command_started()
             return
@@ -381,6 +387,23 @@ class ClimateSessionMixin:
                 "gridPowered": was_charging,
             }
 
+        now_ts = dt_util.now().timestamp()
+        veh_rem = self.get_climate_remaining_min()
+        run_until = float(self.storage.settings.get("climate_run_until_ts") or 0.0)
+        if run_until > 0.0 and run_until <= now_ts:
+            run_until = 0.0
+        camp_active = bool(self.storage.settings.get("camping_mode"))
+        camp_end = float(self.storage.settings.get("camping_end_ts") or 0.0)
+        if not camp_active or camp_end <= now_ts:
+            camp_end = 0.0
+        eff_rem: float | None = None
+        if run_until > now_ts:
+            eff_rem = round((run_until - now_ts) / 60.0, 1)
+        elif veh_rem is not None:
+            eff_rem = round(veh_rem, 1)
+        run_until_hhmm = dt_util.as_local(dt_util.utc_from_timestamp(run_until)).strftime("%H:%M") if run_until > now_ts else ""
+        camp_end_hhmm = dt_util.as_local(dt_util.utc_from_timestamp(camp_end)).strftime("%H:%M") if camp_end > now_ts else ""
+
         return {
             "total_kwh": total_kwh,
             "total_soc_pct": total_soc_pct,
@@ -388,6 +411,21 @@ class ClimateSessionMixin:
             "total_duration_min": total_dur_min,
             "last_session": last_session,
             "active_session": active_payload,
+            "runtime": {
+                "active": bool(self.is_climate_active()),
+                "vehicle_remaining_min": round(veh_rem, 1) if veh_rem is not None else None,
+                "run_until_ts": int(run_until * 1000) if run_until > now_ts else 0,
+                "run_until_hhmm": run_until_hhmm,
+                "effective_remaining_min": eff_rem,
+                "has_status_sensor": bool(self.sensors.get("climate_status_entity")),
+                "has_remaining_sensor": bool(self.sensors.get("climate_remaining_entity")),
+                "camping_active": camp_active,
+                "camping_duration_hours": float(self.storage.settings.get("camping_duration_hours", 0) or 0),
+                "camping_end_ts": int(camp_end * 1000) if camp_end > now_ts else 0,
+                "camping_end_hhmm": camp_end_hhmm,
+                "camping_remaining_min": round((camp_end - now_ts) / 60.0, 1) if camp_end > now_ts else None,
+                "camping_restarts": int(getattr(self, "_camping_restarts", 0) or 0),
+            },
         }
 
     def _infer_last_park_start(self) -> tuple[float, float | None] | None:

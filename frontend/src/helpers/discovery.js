@@ -130,6 +130,24 @@ export function discoverDeviceEntities(hass, deviceId) {
     return 0;
   });
 
+  discovered.climate_status_entity = pick(sensorsAndBin, (i) => {
+    if (/(temp|timer|schedule|seat|sitz|defrost|window|fenster|wheel|lenkrad|duration|countdown|remaining|restzeit|error|fehler|fan_?speed|battery|akku|12v|charging|laden|plug|lock|verriegel|odometer|range|speed|power|kw|energy|kwh)/.test(i.text)) return 0;
+    let s = 0;
+    if (/(remote_?start_?status|remotestartstatus|remote_?start|fernstart|climatisation_?stat|climate_?stat|hvac_?stat|precondition.*stat|standklima.*stat|ac_?status|air_?conditioning_?stat)/.test(i.text)) s = 12;
+    else if (/(climatisation|precondition|standklima|remote_?climate|cabin_?climate|air_?condition)/.test(i.text)) s = 8;
+    if (!s) return 0;
+    if (i.domain === "binary_sensor" || /(status|state|active|running|fernstart)/.test(i.text)) s += 2;
+    return s;
+  });
+
+  discovered.climate_remaining_entity = pick(sensors, (i) => {
+    if (/(temp|seat|sitz|defrost|window|fenster|wheel|lenkrad|charging|laden|charge|plug|lock|verriegel|odometer|range|reichweite|trip|speed|power|kw|energy|kwh|battery|akku|12v|service|oil|pressure|tire|reifen|schedule|timer_?time|error|fehler)/.test(i.text)) return 0;
+    if (!/(remotestart.*countdown|remote_?start.*(?:countdown|remain|left|time|min|duration)|fernstart.*(?:countdown|rest|zeit|dauer|min)|(?:climatisation|climate|hvac|precondition|standklima).*(?:remain|left|countdown|restzeit))/.test(i.text)) return 0;
+    let s = 12;
+    if (["min", "mins", "minute", "minutes", "m", "s", "sec", "secs", "second", "seconds", "h", "hr", "hrs", "hour", "hours"].includes(i.unit) || /countdown/.test(i.text)) s += 2;
+    return s;
+  });
+
   discovered.climate_temp_entity = pick(items, (i) => {
     if (i.domain !== "number") return 0;
     if (/(outside|ambient|battery|akku|aussen|außen)/.test(i.text)) return 0;
