@@ -35,13 +35,15 @@ class ElevationMixin:
         total_km: float,
         actual_cons_kwh_100: float | None,
         vehicle_weight_kg: float = DEFAULT_VEHICLE_WEIGHT_KG,
+        avg_speed_kmh: float | None = None,
     ) -> dict[str, Any] | None:
-        """Compute +hm / -hm with 2.5 m DEM jitter hysteresis and physics-based elevation-adjusted consumption."""
+        """Compute +hm / -hm with tunnel suppression and coasting-vs-regen physics."""
         return compute_elevation_metrics(
             elev_samples,
             total_km,
             actual_cons_kwh_100,
             vehicle_weight_kg=vehicle_weight_kg,
+            avg_speed_kmh=avg_speed_kmh,
         )
 
     async def _async_fetch_elevation_profile(
@@ -49,6 +51,7 @@ class ElevationMixin:
         track: list[list[float]],
         total_km: float,
         actual_cons_kwh_100: float | None = None,
+        avg_speed_kmh: float | None = None,
     ) -> dict[str, Any] | None:
         """Query free Open-Meteo Elevation API along a GPS track (<= 36 evenly spaced points)."""
         if not isinstance(track, list) or len(track) < 2:
@@ -111,6 +114,7 @@ class ElevationMixin:
             eff_total_km,
             actual_cons_kwh_100,
             vehicle_weight_kg=self.vehicle_weight_kg,
+            avg_speed_kmh=avg_speed_kmh,
         )
 
     def _distribute_parent_elevation_and_roads_to_legs(self, trip: dict[str, Any]) -> bool:

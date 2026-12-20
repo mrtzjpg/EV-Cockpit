@@ -80,6 +80,9 @@ export const CommunityShareMixin = (Base) => class extends Base {
     root.querySelectorAll("#share-theme-toggle .mini-pill").forEach((b) => {
       b.classList.toggle("active", b.dataset.sthe === this._shareTheme);
     });
+    if (typeof this._syncSlidePills === "function") {
+      this._syncSlidePills(root.getElementById("popup-share-card"));
+    }
     const privBtn = root.getElementById("share-privacy-btn");
     if (privBtn) {
       privBtn.classList.toggle("hidden", !isTrip);
@@ -428,7 +431,7 @@ export const CommunityShareMixin = (Base) => class extends Base {
     );
 
     const tripWord = pStats.tripCount === 1 ? this._t("trip_one") : this._t("trip_many");
-    const tempSub = Number.isFinite(Number(effP.avg_temp_c)) ? ` · Ø ${this._fmtTempC(Number(effP.avg_temp_c))}` : "";
+    const tempSub = Number.isFinite(Number(effP.avg_temp_c)) ? ` · ${this._avgMark()} ${this._fmtTempC(Number(effP.avg_temp_c))}` : "";
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
       <defs>

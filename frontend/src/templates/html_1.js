@@ -1,11 +1,11 @@
 export const DomHtml1Mixin = (Base) => class extends Base {
   _domHtmlPart1({ layoutClass, posClass, accent, fontStack }) {
     return `
-        <div class="ev-root" id="ev-root">
-          <div class="card ${layoutClass} ${posClass}" id="ev-card-frame">
-            <div class="tiles-grid" id="tiles-grid">
+        <div class="ev-root" id="ev-root" part="root">
+          <div class="card ${layoutClass} ${posClass}" id="ev-card-frame" part="card">
+            <div class="tiles-grid" id="tiles-grid" part="grid">
               <!-- KACHEL: HERO -->
-              <div class="tile-slot" id="slot-hero" data-tile="hero" data-size="4x2">
+              <div class="tile-slot" id="slot-hero" data-tile="hero" data-size="4x2" part="tile-hero">
                 <button class="hero-only-btn clickable" id="hero-only-btn" type="button" title="Fahrzeug & Akku öffnen" data-i18n-title="aria_open_hero">
                   <span class="icon-badge"><ha-icon id="hero-only-icon" icon="mdi:car-electric"></ha-icon></span>
                 </button>
@@ -16,10 +16,13 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                       <div class="car-subtitle" id="subtitle"></div>
                     </div>
                     <div class="hero-top-actions">
+                      <button class="settings-badge clickable hidden" id="settings-btn" type="button" title="Einstellungen" data-i18n-title="set_sheet_title" aria-label="Einstellungen" data-i18n-aria="set_sheet_title">
+                        <ha-icon icon="mdi:cog-outline"></ha-icon>
+                      </button>
                       <button class="lock-badge clickable hidden" id="lock-badge" type="button" title="Verriegelungsstatus" aria-label="Verriegelungsstatus">
                         <ha-icon id="lock-badge-icon" icon="mdi:lock"></ha-icon>
                       </button>
-                      <button class="status-pill pill-idle clickable" id="status-pill" type="button" title="Tippen zum Aktualisieren" data-i18n-title="aria_refresh">
+                      <button class="status-pill pill-idle clickable" id="status-pill" part="status-pill" type="button" title="Tippen zum Aktualisieren" data-i18n-title="aria_refresh">
                         <ha-icon id="pill-icon" icon="mdi:refresh"></ha-icon>
                         <span id="pill-text" data-i18n="refresh">Aktualisieren</span>
                       </button>
@@ -27,13 +30,13 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   </div>
 
                   <div class="odo-center-wrap hidden" id="odo-above">
-                    <button class="odo-pill clickable" id="odo-above-btn" type="button" title="Fahrtenbuch öffnen" data-i18n-title="aria_open_trips">
+                    <button class="odo-pill clickable" id="odo-above-btn" part="odo-pill" type="button" title="Fahrtenbuch öffnen" data-i18n-title="aria_open_trips">
                       <ha-icon icon="mdi:speedometer"></ha-icon>
                       <span class="odo-val">– km</span>
                     </button>
                   </div>
 
-                  <div class="car-stage" id="car-stage">
+                  <div class="car-stage" id="car-stage" part="car-stage">
                     <div class="car-aura"></div>
                     <button class="car-btn" id="car-btn" type="button" title="Akku & Reichweite öffnen" data-i18n-title="aria_open_battery">
                       <img class="hero-car" id="car-img" alt="Fahrzeug" data-i18n-alt="alt_vehicle" />
@@ -43,7 +46,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
               </div>
 
               <!-- KACHEL: AKKU -->
-              <div class="tile-slot" id="slot-battery" data-tile="battery" data-size="2x2">
+              <div class="tile-slot" id="slot-battery" data-tile="battery" data-size="2x2" part="tile-battery">
                 <button class="tile-battery clickable" id="tile-battery" type="button" title="Akku, Verbrauch & Ladelimit" data-i18n-title="aria_open_battery">
                   <span class="tile-only-icon" id="bat-only-badge"><ha-icon id="bat-only-icon" icon="mdi:battery-charging"></ha-icon></span>
                   <div class="bat-comet-body">
@@ -77,7 +80,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
               </div>
 
               <!-- KACHEL: VERBRAUCH -->
-              <div class="tile-slot" id="slot-consumption" data-tile="consumption" data-size="2x1">
+              <div class="tile-slot" id="slot-consumption" data-tile="consumption" data-size="2x1" part="tile-consumption">
                 <button class="kpi-tile clickable" id="tile-consumption" type="button" title="Verbrauch & Kosten öffnen" data-i18n-title="aria_open_cons">
                   <div class="kpi-head">
                     <div class="tile-label-wrap">
@@ -97,7 +100,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
               </div>
 
               <!-- KACHEL: FAHRTENBUCH -->
-              <div class="tile-slot" id="slot-trips" data-tile="trips" data-size="2x1">
+              <div class="tile-slot" id="slot-trips" data-tile="trips" data-size="2x1" part="tile-trips">
                 <button class="kpi-tile clickable" id="tile-trips" type="button" title="Fahrtenbuch öffnen" data-i18n-title="aria_open_trips">
                   <div class="kpi-head">
                     <div class="tile-label-wrap">
@@ -117,7 +120,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
               </div>
 
               <!-- KACHEL: KLIMA -->
-              <div class="tile-slot" id="slot-climate" data-tile="climate" data-size="2x1">
+              <div class="tile-slot" id="slot-climate" data-tile="climate" data-size="2x1" part="tile-climate">
                 <button class="action-btn clickable" id="btn-climate" type="button">
                   <div class="action-left">
                     <span class="icon-badge"><ha-icon class="climate-fan" icon="mdi:fan"></ha-icon></span>
@@ -131,7 +134,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
               </div>
 
               <!-- KACHEL: LADEN -->
-              <div class="tile-slot" id="slot-charge" data-tile="charge" data-size="2x1">
+              <div class="tile-slot" id="slot-charge" data-tile="charge" data-size="2x1" part="tile-charge">
                 <button class="action-btn clickable" id="btn-charge" type="button">
                   <div class="action-left">
                     <span class="icon-badge"><ha-icon icon="mdi:calendar-clock"></ha-icon></span>
@@ -145,15 +148,21 @@ export const DomHtml1Mixin = (Base) => class extends Base {
               </div>
 
               <!-- KACHEL: STANDORT -->
-              <div class="tile-slot" id="slot-location" data-tile="location" data-size="4x1">
+              <div class="tile-slot" id="slot-location" data-tile="location" data-size="4x1" part="tile-location">
                 <button class="loc-card clickable" id="loc-btn" type="button">
-                  <svg class="loc-map-bg" viewBox="0 0 200 80" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg class="loc-map-bg" id="loc-map-bg" viewBox="0 0 200 80" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M10 15 L75 30 L140 10 L195 25"/>
                     <path d="M0 55 L60 45 L125 65 L200 50"/>
                     <path d="M55 0 L75 30 L60 80"/>
                     <path d="M135 0 L125 65 L150 80"/>
                     <circle cx="125" cy="40" r="14" stroke-dasharray="3 3"/>
                   </svg>
+                  <div class="loc-real-map hidden" id="loc-real-map" aria-hidden="true">
+                    <div class="loc-real-mask">
+                      <div class="loc-real-tiles" id="loc-real-tiles"></div>
+                    </div>
+                    <span class="loc-map-pin" id="loc-map-pin"></span>
+                  </div>
                   <div class="loc-left">
                     <span class="icon-badge"><ha-icon icon="mdi:map-marker-outline"></ha-icon></span>
                     <div class="loc-text-col">

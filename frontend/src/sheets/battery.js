@@ -514,7 +514,7 @@ export const BatterySheetMixin = (Base) => class extends Base {
           <div class="cstats-range-main">${fmtR(grp.fullKm)} <span class="cstats-range-tag">100 %</span></div>
           <div class="cstats-range-line"><span>80 % Limit</span><b>${fmtR(grp.km80)}</b></div>
           <div class="cstats-range-line"><span>${this._escXml(this._t("range_hub_10_80"))}</span><b>${fmtR(grp.km1080)}</b></div>
-          <div class="sheet-sub" style="font-size:10.5px;margin-top:4px;">Ø ${this._fmtConsumptionVal(grp.cons)} ${cUnit} · ${this._escXml(this._t("trips_count_lbl", { n: grp.tripsCount }))}</div>
+          <div class="sheet-sub" style="font-size:10.5px;margin-top:4px;">${this._avgMark()} ${this._fmtConsumptionVal(grp.cons)} ${cUnit} · ${this._escXml(this._t("trips_count_lbl", { n: grp.tripsCount }))}</div>
         </div>`;
     };
 

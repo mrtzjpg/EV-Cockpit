@@ -5,6 +5,38 @@ from typing import Any
 
 from . import safe_float as _safe_float
 
+LITERS_PER_US_GALLON = 3.785411784
+
+
+def default_fuel_price_per_liter(currency_code: str, is_imperial: bool = False) -> float:
+    """Return a sensible regional default fuel price in main currency per liter."""
+    code = str(currency_code or "EUR").strip().upper()
+    if code == "USD":
+        return round(3.40 / LITERS_PER_US_GALLON, 3)
+    if code == "GBP":
+        return 1.45
+    if code == "CAD":
+        return 1.55
+    if code == "CHF":
+        return 1.80
+    if code == "AUD":
+        return 1.85
+    if is_imperial and code != "EUR":
+        return round(3.40 / LITERS_PER_US_GALLON, 3)
+    return 1.75
+
+
+def fuel_price_to_display(price_per_liter: float, is_imperial: bool) -> float:
+    """Convert internal currency/L fuel price to currency/gal (imperial) or currency/L (metric)."""
+    val = float(price_per_liter)
+    return round(val * LITERS_PER_US_GALLON, 2) if is_imperial else round(val, 2)
+
+
+def fuel_price_from_display(display_price: float, is_imperial: bool) -> float:
+    """Convert entered currency/gal (imperial) or currency/L (metric) back to internal currency/L."""
+    val = float(display_price)
+    return round(val / LITERS_PER_US_GALLON, 3) if is_imperial else round(val, 3)
+
 
 def _normalize_country_code(raw: Any, iso3_to_iso2: dict[str, str] | None = None) -> str:
     code = str(raw or "").strip().upper()

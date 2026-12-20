@@ -276,10 +276,20 @@ class MigrationRunnerMixin:
                 and km >= 0.5
                 and isinstance(t.get("elevationProfile"), list)
                 and len(t["elevationProfile"]) >= 2
-                and not (isinstance(t.get("rawNodes"), list) and len(t["rawNodes"]) >= 2)
             ):
-                if self._recompute_trip_profile_with_elevation(t):
+                new_elev = self._compute_elevation_metrics(
+                    t["elevationProfile"],
+                    km,
+                    _safe_float(t.get("consumption")),
+                    vehicle_weight_kg=self.vehicle_weight_kg,
+                    avg_speed_kmh=_safe_float(t.get("avgSpeedKmh")),
+                )
+                if new_elev:
+                    t.update(new_elev)
                     changed = True
+                if not (isinstance(t.get("rawNodes"), list) and len(t["rawNodes"]) >= 2):
+                    if self._recompute_trip_profile_with_elevation(t):
+                        changed = True
 
             if km >= 0.5 and dur_min > 0:
                 calc_spd = round(km / (dur_min / 60.0), 1)

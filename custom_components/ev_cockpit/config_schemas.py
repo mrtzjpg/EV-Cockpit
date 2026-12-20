@@ -106,7 +106,6 @@ from .const import (
     DEFAULT_ICE_CONSUMPTION,
     DEFAULT_ICE_COUNTRY_CODE,
     DEFAULT_ICE_FUEL_PRICE_ENTITY,
-    DEFAULT_ICE_FUEL_PRICE_FALLBACK,
     DEFAULT_ICE_FUEL_TYPE,
     DEFAULT_AC_POWER_DROP_ALERT,
     DEFAULT_AC_POWER_DROP_PCT,
@@ -138,6 +137,11 @@ from .const import (
     get_currency_symbol,
 )
 from .ev_catalog import get_catalog_select_options, get_profile, suggest_profile_id
+from .logic.ice_math import (
+    default_fuel_price_per_liter,
+    fuel_price_from_display,
+    fuel_price_to_display,
+)
 
 
 CONF_SETUP_MAPS_GPS = "setup_maps_gps"
@@ -204,7 +208,6 @@ def _default_extras() -> dict[str, Any]:
         CONF_ICE_FUEL_TYPE: DEFAULT_ICE_FUEL_TYPE,
         CONF_ICE_CONSUMPTION: DEFAULT_ICE_CONSUMPTION,
         CONF_ICE_FUEL_PRICE_ENTITY: DEFAULT_ICE_FUEL_PRICE_ENTITY,
-        CONF_ICE_FUEL_PRICE_FALLBACK: DEFAULT_ICE_FUEL_PRICE_FALLBACK,
         CONF_ICE_COUNTRY_CODE: DEFAULT_ICE_COUNTRY_CODE,
         CONF_ICE_CO2_INTENSITY_ENTITY: DEFAULT_ICE_CO2_INTENSITY_ENTITY,
         CONF_HOME_GREEN_ELECTRICITY: DEFAULT_HOME_GREEN_ELECTRICITY,
@@ -411,6 +414,16 @@ def _extract_home_charging(user_input: dict[str, Any]) -> dict[str, Any]:
 
 def _build_ice_co2_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
     cur_sym = get_currency_symbol(hass.config.currency)
+    is_imp = str(hass.config.units.length_unit or "").strip().lower() in ("mi", "mile", "miles")
+    raw_fb = current.get(CONF_ICE_FUEL_PRICE_FALLBACK)
+    base_per_liter = (
+        float(raw_fb)
+        if raw_fb not in (None, "")
+        else default_fuel_price_per_liter(hass.config.currency, is_imp)
+    )
+    fb_default = fuel_price_to_display(base_per_liter, is_imp)
+    fb_unit = f"{cur_sym}/gal" if is_imp else f"{cur_sym}/L"
+    fb_min, fb_max = (1.0, 20.0) if is_imp else (0.3, 6.0)
     return vol.Schema(
         {
             vol.Optional(
@@ -438,9 +451,9 @@ def _build_ice_co2_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.S
             ),
             vol.Optional(
                 CONF_ICE_FUEL_PRICE_FALLBACK,
-                default=float(current.get(CONF_ICE_FUEL_PRICE_FALLBACK, DEFAULT_ICE_FUEL_PRICE_FALLBACK)),
+                default=fb_default,
             ): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=0.3, max=6.0, step=0.01, unit_of_measurement=f"{cur_sym}/L", mode=selector.NumberSelectorMode.BOX)
+                selector.NumberSelectorConfig(min=fb_min, max=fb_max, step=0.01, unit_of_measurement=fb_unit, mode=selector.NumberSelectorMode.BOX)
             ),
             vol.Optional(
                 CONF_ICE_COUNTRY_CODE,
@@ -465,7 +478,18 @@ def _build_ice_co2_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.S
     )
 
 
-def _extract_ice_co2(user_input: dict[str, Any]) -> dict[str, Any]:
+def _extract_ice_co2(
+    user_input: dict[str, Any],
+    *,
+    is_imperial: bool = False,
+    currency_code: str = "EUR",
+) -> dict[str, Any]:
+    raw_fb = user_input.get(CONF_ICE_FUEL_PRICE_FALLBACK)
+    fb_per_liter = (
+        fuel_price_from_display(float(raw_fb), is_imperial)
+        if raw_fb not in (None, "")
+        else default_fuel_price_per_liter(currency_code, is_imperial)
+    )
     return {
         CONF_ICE_COMPARISON_ENABLED: bool(user_input.get(CONF_ICE_COMPARISON_ENABLED, DEFAULT_ICE_COMPARISON_ENABLED)),
         CONF_SHOW_CO2_SAVINGS: bool(user_input.get(CONF_SHOW_CO2_SAVINGS, DEFAULT_SHOW_CO2_SAVINGS)),
@@ -473,7 +497,7 @@ def _extract_ice_co2(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_ICE_FUEL_TYPE: str(user_input.get(CONF_ICE_FUEL_TYPE) or DEFAULT_ICE_FUEL_TYPE).strip().lower(),
         CONF_ICE_CONSUMPTION: float(user_input.get(CONF_ICE_CONSUMPTION, DEFAULT_ICE_CONSUMPTION)),
         CONF_ICE_FUEL_PRICE_ENTITY: str(user_input.get(CONF_ICE_FUEL_PRICE_ENTITY) or DEFAULT_ICE_FUEL_PRICE_ENTITY).strip(),
-        CONF_ICE_FUEL_PRICE_FALLBACK: float(user_input.get(CONF_ICE_FUEL_PRICE_FALLBACK, DEFAULT_ICE_FUEL_PRICE_FALLBACK)),
+        CONF_ICE_FUEL_PRICE_FALLBACK: fb_per_liter,
         CONF_ICE_COUNTRY_CODE: str(user_input.get(CONF_ICE_COUNTRY_CODE) or DEFAULT_ICE_COUNTRY_CODE).strip().upper()[:2],
         CONF_ICE_CO2_INTENSITY_ENTITY: str(user_input.get(CONF_ICE_CO2_INTENSITY_ENTITY) or DEFAULT_ICE_CO2_INTENSITY_ENTITY).strip(),
         CONF_HOME_GREEN_ELECTRICITY: bool(user_input.get(CONF_HOME_GREEN_ELECTRICITY, DEFAULT_HOME_GREEN_ELECTRICITY)),
@@ -823,5 +847,66 @@ def _extract_efficiency(user_input: dict[str, Any], prev_merged: dict[str, Any])
         out[CONF_VEHICLE_WEIGHT_KG] = prof["weight_kg"]
         out[CONF_DC_BASE_AVG_KW] = prof["dc_avg_10_80_kw"]
     return out
+
+
+def _build_climate_alerts_schema(hass: HomeAssistant, current: dict[str, Any]) -> vol.Schema:
+    """Combined Options Flow schema for Climate/Preheating + Notifications/Alerts."""
+    clim_fields = dict(_build_abrp_weather_schema(hass, current).schema)
+    alert_fields = dict(_build_charge_alerts_schema(hass, current).schema)
+    abrp_only = {CONF_ABRP_ENABLED, CONF_ABRP_TOKEN, CONF_ABRP_API_KEY, CONF_ABRP_INTERVAL}
+    merged_fields: dict[Any, Any] = {}
+    seen: set[str] = set()
+    for src in (clim_fields, alert_fields):
+        for k, v in src.items():
+            name = getattr(k, "schema", str(k))
+            if name in abrp_only or name in seen:
+                continue
+            seen.add(name)
+            merged_fields[k] = v
+    return vol.Schema(merged_fields)
+
+
+def _extract_climate_alerts(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Extract combined Climate/Preheating + Notifications/Alerts options."""
+    out = _extract_charge_alerts(user_input)
+    out.update(
+        {
+            CONF_CLIMATE_LEAD_MINUTES: int(user_input.get(CONF_CLIMATE_LEAD_MINUTES, DEFAULT_CLIMATE_LEAD_MINUTES)),
+            CONF_EVENING_PROMPT_ENABLED: bool(user_input.get(CONF_EVENING_PROMPT_ENABLED, DEFAULT_EVENING_PROMPT_ENABLED)),
+            CONF_WEATHER_ENTITY: str(user_input.get(CONF_WEATHER_ENTITY) or "").strip(),
+            CONF_EVENING_PROMPT_TIME: str(user_input.get(CONF_EVENING_PROMPT_TIME) or DEFAULT_EVENING_PROMPT_TIME),
+            CONF_FROST_THRESHOLD: float(user_input.get(CONF_FROST_THRESHOLD, DEFAULT_FROST_THRESHOLD)),
+            CONF_LOW_BATTERY_GUARD: bool(user_input.get(CONF_LOW_BATTERY_GUARD, DEFAULT_LOW_BATTERY_GUARD)),
+            CONF_LOW_BATTERY_GUARD_SOC: int(user_input.get(CONF_LOW_BATTERY_GUARD_SOC, DEFAULT_LOW_BATTERY_GUARD_SOC)),
+        }
+    )
+    return out
+
+
+def _build_integrations_sync_schema(current: dict[str, Any]) -> vol.Schema:
+    """Combined Options Flow schema for ABRP telemetry + Friends/Community sync."""
+    return vol.Schema(
+        {
+            vol.Optional(
+                CONF_ABRP_ENABLED,
+                default=bool(current.get(CONF_ABRP_ENABLED, DEFAULT_ABRP_ENABLED)),
+            ): selector.BooleanSelector(),
+            vol.Optional(
+                CONF_ABRP_TOKEN,
+                default=str(current.get(CONF_ABRP_TOKEN) or ""),
+            ): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)),
+            vol.Optional(
+                CONF_ABRP_API_KEY,
+                default=str(current.get(CONF_ABRP_API_KEY) or DEFAULT_ABRP_API_KEY),
+            ): selector.TextSelector(),
+            vol.Optional(
+                CONF_ABRP_INTERVAL,
+                default=int(current.get(CONF_ABRP_INTERVAL, DEFAULT_ABRP_INTERVAL)),
+            ): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=30, max=900, step=30, unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)
+            ),
+        }
+    )
+
 
 

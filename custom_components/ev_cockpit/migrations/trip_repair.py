@@ -14,6 +14,7 @@ from ..const import (
     VERSION,
 )
 
+from ..logic.sub_soc import estimate_edge_to_edge_consumption
 from ..util import _safe_float
 
 _LOGGER = logging.getLogger(__name__)
@@ -213,6 +214,11 @@ class TripRepairMixin:
         else:
             trip["consumption"] = round(learned_cons, 1)
             trip["kwh"] = round((km * trip["consumption"]) / 100.0, 2)
+
+        if not self.storage.settings.get("sub_soc_has_native_decimals"):
+            e2e = estimate_edge_to_edge_consumption(raw_nodes, km, cap)
+            if e2e is not None:
+                trip["consumption"], trip["kwh"] = e2e
 
         elev_d100 = _safe_float(trip.get("elevDeltaKwh100"))
         if elev_d100 is not None and float(trip.get("consumption") or 0.0) > 0.0:

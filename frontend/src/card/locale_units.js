@@ -16,6 +16,10 @@ export const LocaleUnitsMixin = (Base) => class extends Base {
     return tr(this._lang(), key, vars);
   }
 
+  _avgMark() {
+    return this._t("avg_mark");
+  }
+
   _currency() {
     const code =
       (this._config.currency || "").trim() ||

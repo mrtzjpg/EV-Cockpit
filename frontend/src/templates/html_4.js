@@ -242,126 +242,241 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                 </div>
               </div>
 
-              <button class="sheet-cta clickable hidden" id="sh-climate-toggle" type="button">
-                <ha-icon icon="mdi:power"></ha-icon>
-                <span id="sh-climate-toggle-text" data-i18n="climate_start">Klimatisierung starten</span>
-              </button>
+              <div class="seg-tabs hidden" id="climate-tabs">
+                <button class="seg-tab active" data-climtab="control" type="button" data-i18n="clim_tab_now">Sofort</button>
+                <button class="seg-tab" data-climtab="plan" type="button">
+                  <span data-i18n="clim_tab_plan">Timer &amp; Camping</span>
+                  <span class="clim-tab-dot hidden" id="sh-clim-plan-dot"></span>
+                </button>
+              </div>
 
-              <div class="sheet-card hidden" id="sh-climate-runtime-card">
-                <div class="sheet-row">
-                  <span class="sheet-kicker" data-i18n="clim_rt_title">Laufzeit &amp; Zielzeit</span>
-                  <span style="font-size:12px;font-weight:700;" id="sh-clim-rem-val" data-i18n="clim_rt_none">Standard</span>
-                </div>
-                <div class="chip-row" id="sh-clim-dur-chips">
-                  <button class="chip-btn clickable" data-clim-dur="15" type="button">15 min</button>
-                  <button class="chip-btn clickable" data-clim-dur="30" type="button">30 min</button>
-                  <button class="chip-btn clickable" data-clim-dur="45" type="button">45 min</button>
-                  <button class="chip-btn clickable" data-clim-dur="60" type="button">60 min</button>
-                </div>
-                <div class="sheet-row" style="margin-top:8px;gap:8px;">
-                  <span style="font-size:12.5px;font-weight:600;" data-i18n="clim_until_lbl">Bis Uhrzeit</span>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <input type="time" class="ev-time" id="sh-clim-until-input" />
-                    <button class="mini-pill clickable hidden" id="sh-clim-until-clear" type="button" data-i18n="clim_rt_clear">Aus</button>
+              <div class="sheet-pane" id="climate-pane-control">
+                <div class="sheet-card clim-hero-card" id="sh-clim-hero-card">
+                  <button class="clim-camp-banner clickable hidden" id="sh-clim-camp-banner" type="button">
+                    <span class="clim-camp-banner-left">
+                      <ha-icon icon="mdi:tent"></ha-icon>
+                      <span id="sh-clim-camp-banner-text" data-i18n="clim_camp_banner">Camping-Modus aktiv</span>
+                    </span>
+                    <span class="clim-camp-banner-act">
+                      <span data-i18n="clim_manage">Verwalten</span>
+                      <ha-icon icon="mdi:chevron-right"></ha-icon>
+                    </span>
+                  </button>
+
+                  <div class="clim-live-banner hidden" id="sh-clim-live-banner">
+                    <span class="clim-live-main">
+                      <ha-icon icon="mdi:fan"></ha-icon>
+                      <span id="sh-clim-live-text" data-i18n="clim_live_running">Läuft</span>
+                    </span>
+                    <span class="clim-live-actions hidden" id="sh-clim-extend-row">
+                      <button class="clim-ext-btn clickable" id="sh-clim-extend-15" type="button">+15m</button>
+                      <button class="clim-ext-btn clickable" id="sh-clim-extend-30" type="button">+30m</button>
+                      <button class="clim-clear-btn clickable hidden" id="sh-clim-until-clear" type="button" aria-label="Aus" data-i18n-aria="clim_rt_clear" title="Aus" data-i18n-title="clim_rt_clear">
+                        <ha-icon icon="mdi:close"></ha-icon>
+                      </button>
+                    </span>
+                  </div>
+
+                  <div class="clim-temp-section hidden" id="sh-temp-card">
+                    <div class="temp-stepper">
+                      <button class="step-btn clickable" id="sh-temp-minus" type="button" aria-label="Kälter" data-i18n-aria="cooler_aria">
+                        <ha-icon icon="mdi:minus"></ha-icon>
+                      </button>
+                      <div class="temp-display" id="sh-temp-val">21,0 °C</div>
+                      <button class="step-btn clickable" id="sh-temp-plus" type="button" aria-label="Wärmer" data-i18n-aria="warmer_aria">
+                        <ha-icon icon="mdi:plus"></ha-icon>
+                      </button>
+                    </div>
+                    <div class="chip-row" id="sh-temp-chips">
+                      <button class="chip-btn clickable" data-temp="19" type="button">19 °C</button>
+                      <button class="chip-btn clickable" data-temp="21" type="button">21 °C</button>
+                      <button class="chip-btn clickable" data-temp="22" type="button">22 °C</button>
+                      <button class="chip-btn clickable" data-temp="24" type="button">24 °C</button>
+                    </div>
+                  </div>
+
+                  <button class="sheet-cta clickable hidden" id="sh-climate-toggle" type="button">
+                    <ha-icon icon="mdi:power"></ha-icon>
+                    <span id="sh-climate-toggle-text" data-i18n="climate_start">Klimatisierung starten</span>
+                  </button>
+
+                  <div class="clim-rt-section hidden" id="sh-climate-runtime-card">
+                    <div id="sh-clim-rt-off-wrap">
+                      <div class="sheet-row" style="margin-bottom:7px;">
+                        <span class="sheet-kicker" data-i18n="clim_start_for">Start mit Laufzeit</span>
+                        <button class="clim-until-toggle clickable" id="sh-clim-until-toggle" type="button">
+                          <ha-icon icon="mdi:clock-outline"></ha-icon>
+                          <span data-i18n="clim_until_btn">Bis Uhrzeit</span>
+                        </button>
+                      </div>
+                      <div class="chip-row" id="sh-clim-dur-chips">
+                        <button class="chip-btn clickable" data-clim-dur="15" type="button">15m</button>
+                        <button class="chip-btn clickable" data-clim-dur="30" type="button">30m</button>
+                        <button class="chip-btn clickable" data-clim-dur="45" type="button">45m</button>
+                        <button class="chip-btn clickable" data-clim-dur="60" type="button">60m</button>
+                      </div>
+                    </div>
+                    <div class="sheet-row hidden" id="sh-clim-until-row" style="gap:8px;">
+                      <span style="font-size:12.5px;font-weight:600;" data-i18n="clim_until_lbl">Bis Uhrzeit</span>
+                      <input type="time" class="ev-time" id="sh-clim-until-input" />
+                    </div>
                   </div>
                 </div>
-                <div class="chip-row" style="margin-top:8px;">
-                  <button class="chip-btn clickable" id="sh-clim-extend-15" type="button">+15 min</button>
-                  <button class="chip-btn clickable" id="sh-clim-extend-30" type="button">+30 min</button>
-                </div>
-              </div>
 
-              <div class="sheet-card hidden" id="sh-temp-card">
-                <div class="sheet-kicker" data-i18n="target_temp">Zieltemperatur</div>
-                <div class="temp-stepper">
-                  <button class="step-btn clickable" id="sh-temp-minus" type="button" aria-label="Kälter" data-i18n-aria="cooler_aria">
-                    <ha-icon icon="mdi:minus"></ha-icon>
-                  </button>
-                  <div class="temp-display" id="sh-temp-val">21,0 °C</div>
-                  <button class="step-btn clickable" id="sh-temp-plus" type="button" aria-label="Wärmer" data-i18n-aria="warmer_aria">
-                    <ha-icon icon="mdi:plus"></ha-icon>
-                  </button>
-                </div>
-                <div class="chip-row" id="sh-temp-chips">
-                  <button class="chip-btn clickable" data-temp="19" type="button">19 °C</button>
-                  <button class="chip-btn clickable" data-temp="21" type="button">21 °C</button>
-                  <button class="chip-btn clickable" data-temp="22" type="button">22 °C</button>
-                  <button class="chip-btn clickable" data-temp="24" type="button">24 °C</button>
-                </div>
-              </div>
-
-              <div class="sheet-card hidden" id="sh-comfort-card">
-                <div class="sheet-kicker" data-i18n="windows_seats">Scheiben &amp; Sitze</div>
-                <div class="comfort-grid">
-                  <button class="comfort-btn clickable hidden" id="sh-defrost-front-btn" type="button">
-                    <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-front"></ha-icon></span>
-                    <span class="comfort-info">
-                      <span class="comfort-lbl" data-i18n="front_defrost">Frontscheibe</span>
-                      <span class="comfort-sub" id="sh-defrost-front-sub" data-i18n="off">Aus</span>
-                    </span>
-                  </button>
-
-                  <button class="comfort-btn clickable hidden" id="sh-defrost-rear-btn" type="button">
-                    <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-rear"></ha-icon></span>
-                    <span class="comfort-info">
-                      <span class="comfort-lbl" data-i18n="rear_defrost">Heckscheibe</span>
-                      <span class="comfort-sub" id="sh-defrost-rear-sub" data-i18n="off">Aus</span>
-                    </span>
-                  </button>
-
-                  <button class="comfort-btn clickable hidden" id="sh-seat-left-btn" type="button">
-                    <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
-                    <span class="comfort-info">
-                      <span class="comfort-lbl" data-i18n="seat_left">Sitz links</span>
-                      <span class="comfort-sub" id="sh-seat-left-sub" data-i18n="off">Aus</span>
-                      <span class="comfort-bars" id="sh-seat-left-bars">
-                        <span class="comfort-bar"></span>
-                        <span class="comfort-bar"></span>
-                        <span class="comfort-bar"></span>
+                <div class="sheet-card hidden" id="sh-comfort-card">
+                  <div class="sheet-kicker" data-i18n="windows_seats">Scheiben &amp; Sitze</div>
+                  <div class="comfort-grid">
+                    <button class="comfort-btn clickable hidden" id="sh-defrost-front-btn" type="button">
+                      <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-front"></ha-icon></span>
+                      <span class="comfort-info">
+                        <span class="comfort-lbl" data-i18n="front_defrost">Frontscheibe</span>
+                        <span class="comfort-sub" id="sh-defrost-front-sub" data-i18n="off">Aus</span>
                       </span>
-                    </span>
-                  </button>
+                    </button>
 
-                  <button class="comfort-btn clickable hidden" id="sh-seat-right-btn" type="button">
-                    <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
-                    <span class="comfort-info">
-                      <span class="comfort-lbl" data-i18n="seat_right">Sitz rechts</span>
-                      <span class="comfort-sub" id="sh-seat-right-sub" data-i18n="off">Aus</span>
-                      <span class="comfort-bars" id="sh-seat-right-bars">
-                        <span class="comfort-bar"></span>
-                        <span class="comfort-bar"></span>
-                        <span class="comfort-bar"></span>
+                    <button class="comfort-btn clickable hidden" id="sh-defrost-rear-btn" type="button">
+                      <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-rear"></ha-icon></span>
+                      <span class="comfort-info">
+                        <span class="comfort-lbl" data-i18n="rear_defrost">Heckscheibe</span>
+                        <span class="comfort-sub" id="sh-defrost-rear-sub" data-i18n="off">Aus</span>
                       </span>
-                    </span>
-                  </button>
-                </div>
-              </div>
+                    </button>
 
-              <!-- Kompakte Bento-Kacheln für Verbrauch & Timer/Camping (Details öffnen als kleines Pop-up) -->
-              <div class="st-usage-bento">
-                <button type="button" class="st-bento-tile st-bento-btn clickable hidden" id="sh-climate-usage-card">
-                  <div class="sheet-row" style="gap:4px;width:100%;">
+                    <button class="comfort-btn clickable hidden" id="sh-seat-left-btn" type="button">
+                      <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
+                      <span class="comfort-info">
+                        <span class="comfort-lbl" data-i18n="seat_left">Sitz links</span>
+                        <span class="comfort-sub" id="sh-seat-left-sub" data-i18n="off">Aus</span>
+                        <span class="comfort-bars" id="sh-seat-left-bars">
+                          <span class="comfort-bar"></span>
+                          <span class="comfort-bar"></span>
+                          <span class="comfort-bar"></span>
+                        </span>
+                      </span>
+                    </button>
+
+                    <button class="comfort-btn clickable hidden" id="sh-seat-right-btn" type="button">
+                      <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
+                      <span class="comfort-info">
+                        <span class="comfort-lbl" data-i18n="seat_right">Sitz rechts</span>
+                        <span class="comfort-sub" id="sh-seat-right-sub" data-i18n="off">Aus</span>
+                        <span class="comfort-bars" id="sh-seat-right-bars">
+                          <span class="comfort-bar"></span>
+                          <span class="comfort-bar"></span>
+                          <span class="comfort-bar"></span>
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="button" class="st-compact-bar clim-usage-bar clickable hidden" id="sh-climate-usage-card">
+                  <span class="clim-usage-left">
+                    <ha-icon icon="mdi:snowflake-thermometer" class="ev-ico-inline tone-climate"></ha-icon>
                     <span class="sheet-kicker" id="sh-clim-tile-kicker" data-i18n="climate_cons_short">Klima-Verbrauch</span>
+                  </span>
+                  <span class="clim-usage-right">
+                    <span class="clim-usage-bar-val" id="sh-clim-tile-val">0,0 kWh</span>
+                    <span class="sheet-mini-sub" id="sh-clim-tile-sub" data-i18n="zero_sessions">0 Vorgänge</span>
                     <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
-                  </div>
-                  <span class="sheet-mini-val" id="sh-clim-tile-val">0,0 kWh</span>
-                  <span class="sheet-mini-sub" id="sh-clim-tile-sub" data-i18n="zero_sessions">0 Vorgänge</span>
+                  </span>
                 </button>
 
-                <button type="button" class="st-bento-tile st-bento-btn clickable hidden" id="sh-clim-extras-open-btn">
-                  <div class="sheet-row" style="gap:4px;width:100%;">
-                    <span class="sheet-kicker" id="sh-clim-extras-kicker">Timer &amp; Camping</span>
-                    <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
+                <div class="sheet-hint hidden" id="sh-climate-hint" data-i18n-html="climate_hint_html">
+                  <span data-i18n-html="climate_missing_html">Noch keine Klima-Entität gefunden. Wähle oben dein <b>Fahrzeug-Gerät</b> oder unter <b>Klima &amp; Timer</b> eine Entität aus.</span>
+                </div>
+              </div>
+
+              <div class="sheet-pane hidden" id="climate-pane-plan">
+                <div class="sheet-card hidden" id="sh-climate-timer-card">
+                  <div class="sheet-row">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                      <span class="icon-badge climate-accent"><ha-icon icon="mdi:clock-outline"></ha-icon></span>
+                      <div style="min-width:0;">
+                        <div style="font-size:13.5px;font-weight:700;" data-i18n="dep_timer">Abfahrts-Timer</div>
+                        <div class="sheet-sub" data-i18n="auto_precond">Automatisch vorklimatisieren</div>
+                      </div>
+                    </div>
+                    <button class="switch-pill hidden" id="sh-climate-timer-sw" type="button" aria-label="Timer"></button>
                   </div>
-                  <span class="sheet-mini-val" id="sh-clim-extras-val" style="font-size:13.5px;line-height:1.2;" data-i18n="ex_ready">Bereit</span>
-                  <span class="sheet-mini-sub" id="sh-clim-extras-sub" data-i18n="timer_camping_title">Abfahrts-Timer &amp; Camping</span>
-                </button>
-              </div>
+                  <div class="sheet-row hidden" id="sh-climate-timer-time-row">
+                    <span style="font-size:13px;font-weight:600;" data-i18n="time_lbl">Uhrzeit</span>
+                    <input type="time" class="ev-time" id="sh-climate-timer-input" />
+                  </div>
+                </div>
 
-              <div class="sheet-hint hidden" id="sh-climate-hint" data-i18n-html="climate_hint_html">
-                <span data-i18n-html="climate_missing_html">Noch keine Klima-Entität gefunden. Wähle oben dein <b>Fahrzeug-Gerät</b> oder unter <b>Klima &amp; Timer</b> eine Entität aus.</span>
-              </div>
+                <div class="sheet-card hidden" id="sh-camp-card">
+                  <div class="sheet-row">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                      <span class="icon-badge" id="sh-camp-badge"><ha-icon icon="mdi:tent"></ha-icon></span>
+                      <div style="min-width:0;">
+                        <div style="font-size:13.5px;font-weight:700;" data-i18n="camp_mode">Camping-Modus</div>
+                        <div class="sheet-sub" id="sh-camp-sub" data-i18n="camp_restart_sub">Startet Klima automatisch neu</div>
+                      </div>
+                    </div>
+                    <button class="switch-pill" id="sh-camp-sw" type="button" aria-label="Camping-Modus" data-i18n-aria="camp_mode_lbl"></button>
+                  </div>
 
+                  <div class="camp-warn hidden" id="sh-camp-low-warn" data-i18n="camp_low_warn">
+                    Akkustand liegt unter der Schutzgrenze – automatischer Neustart pausiert.
+                  </div>
+
+                  <div class="camp-sub-section hidden" id="sh-camp-duration-wrap">
+                    <div class="sheet-row">
+                      <span class="sheet-kicker" data-i18n="camp_dur_title">Maximaldauer</span>
+                      <span style="font-size:12.5px;font-weight:700;" id="sh-camp-dur-val" data-i18n="camp_dur_unlimited">Unbegrenzt</span>
+                    </div>
+                    <div class="chip-row cols-6" id="sh-camp-dur-chips">
+                      <button class="chip-btn clickable" data-camp-dur="0" type="button" data-i18n="camp_dur_off_chip">∞</button>
+                      <button class="chip-btn clickable" data-camp-dur="2" type="button">2 h</button>
+                      <button class="chip-btn clickable" data-camp-dur="4" type="button">4 h</button>
+                      <button class="chip-btn clickable" data-camp-dur="6" type="button">6 h</button>
+                      <button class="chip-btn clickable" data-camp-dur="8" type="button">8 h</button>
+                      <button class="chip-btn clickable" data-camp-dur="12" type="button">12 h</button>
+                    </div>
+                  </div>
+
+                  <div class="camp-sub-section hidden" id="sh-camp-soc-wrap">
+                    <div class="sheet-row">
+                      <span class="sheet-kicker" data-i18n="battery_guard">Akku-Schutz (Auto-Stopp)</span>
+                      <span style="font-size:12.5px;font-weight:700;" id="sh-camp-soc-val">20 %</span>
+                    </div>
+                    <div class="chip-row" id="sh-camp-soc-chips">
+                      <button class="chip-btn clickable" data-minsoc="15" type="button">15 %</button>
+                      <button class="chip-btn clickable" data-minsoc="20" type="button">20 %</button>
+                      <button class="chip-btn clickable" data-minsoc="25" type="button">25 %</button>
+                      <button class="chip-btn clickable" data-minsoc="30" type="button">30 %</button>
+                    </div>
+                  </div>
+
+                  <div class="camp-sub-section hidden" id="sh-camp-interval-wrap">
+                    <details class="clim-fallback-details" id="sh-camp-interval-details">
+                      <summary class="clim-fallback-summary" id="sh-camp-interval-summary">
+                        <span class="sheet-kicker" id="sh-camp-interval-lbl" data-i18n="restart_interval">Neustart-Intervall</span>
+                        <span class="clim-fallback-right">
+                          <span id="sh-camp-interval-val">15 Min</span>
+                          <ha-icon icon="mdi:chevron-down" class="clim-fallback-chev"></ha-icon>
+                        </span>
+                      </summary>
+                      <div class="chip-row" id="sh-camp-interval-chips" style="margin-top:8px;">
+                        <button class="chip-btn clickable" data-interval="10" type="button">10 Min</button>
+                        <button class="chip-btn clickable" data-interval="15" type="button">15 Min</button>
+                        <button class="chip-btn clickable" data-interval="20" type="button">20 Min</button>
+                        <button class="chip-btn clickable" data-interval="25" type="button">25 Min</button>
+                      </div>
+                    </details>
+                  </div>
+
+                  <div class="clim-ignition-note">
+                    <ha-icon icon="mdi:car-key"></ha-icon>
+                    <span data-i18n="clim_ignition_note">Stoppt automatisch beim Starten der Zündung.</span>
+                  </div>
+                </div>
+
+                <div class="sheet-hint hidden" id="sh-camp-setup-hint" data-i18n-html="camp_setup_hint_html">
+                  <span data-i18n-html="camp_missing_html"><b>Camping-Modus:</b> Hinterlege unter <b>Klima &amp; Timer</b> deinen <b>Camping-Modus Schalter</b> (<code>input_boolean</code> + HA-Automation), damit die Klimatisierung dauerhaft neu gestartet wird.</span>
+                </div>
+              </div>
 
             </div>
           </dialog>
@@ -399,100 +514,6 @@ export const DomHtml4Mixin = (Base) => class extends Base {
               <div class="standby-foot-row hidden" id="sh-clim-standby-row">
                 <span data-i18n="standby_row_lbl">Standverbrauch (ohne Klima)</span>
                 <b id="sh-clim-standby-val">0,0 kWh</b>
-              </div>
-            </div>
-          </dialog>
-
-          <!-- POPUP 4B: ABFAHRTS-TIMER & CAMPING-MODUS -->
-          <dialog class="ev-sheet is-popup" id="popup-climate-extras">
-            <div class="sheet-box">
-              <div class="sheet-header">
-                <div class="sheet-title-wrap">
-                  <span class="sheet-badge climate-accent"><ha-icon icon="mdi:clock-outline"></ha-icon></span>
-                  <div>
-                    <div class="sheet-title" id="sh-clim-extras-popup-title" data-i18n="timer_camp_title">Timer &amp; Camping-Modus</div>
-                    <div class="sheet-sub" data-i18n="auto_precond">Automatisch vorklimatisieren</div>
-                  </div>
-                </div>
-                <button class="sheet-close" id="close-popup-climate-extras" type="button" aria-label="Schließen" data-i18n-aria="close">
-                  <ha-icon icon="mdi:close"></ha-icon>
-                </button>
-              </div>
-
-              <div class="sheet-card hidden" id="sh-climate-timer-card">
-                <div class="sheet-row">
-                  <div>
-                    <div class="sheet-kicker" data-i18n="dep_timer">Abfahrts-Timer</div>
-                    <div class="sheet-sub" data-i18n="auto_precond">Automatisch vorklimatisieren</div>
-                  </div>
-                  <button class="switch-pill hidden" id="sh-climate-timer-sw" type="button" aria-label="Timer"></button>
-                </div>
-                <div class="sheet-row hidden" id="sh-climate-timer-time-row">
-                  <span style="font-size:13px;font-weight:600;" data-i18n="time_lbl">Uhrzeit</span>
-                  <input type="time" class="ev-time" id="sh-climate-timer-input" />
-                </div>
-              </div>
-
-              <div class="sheet-card hidden" id="sh-camp-card">
-                <div class="sheet-row">
-                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                    <span class="icon-badge" id="sh-camp-badge"><ha-icon icon="mdi:tent"></ha-icon></span>
-                    <div style="min-width:0;">
-                      <div style="font-size:13.5px;font-weight:700;" data-i18n="camp_mode">Camping-Modus</div>
-                      <div class="sheet-sub" id="sh-camp-sub" data-i18n="camp_restart_sub">Startet Klima automatisch neu</div>
-                    </div>
-                  </div>
-                  <button class="switch-pill" id="sh-camp-sw" type="button" aria-label="Camping-Modus" data-i18n-aria="camp_mode_lbl"></button>
-                </div>
-
-                <div class="camp-warn hidden" id="sh-camp-low-warn" data-i18n="camp_low_warn">
-                  Akkustand liegt unter der Schutzgrenze – automatischer Neustart pausiert.
-                </div>
-
-                <div class="camp-sub-section hidden" id="sh-camp-duration-wrap">
-                  <div class="sheet-row">
-                    <span class="sheet-kicker" data-i18n="camp_dur_title">Maximaldauer</span>
-                    <span style="font-size:12.5px;font-weight:700;" id="sh-camp-dur-val" data-i18n="camp_dur_unlimited">Unbegrenzt</span>
-                  </div>
-                  <div class="chip-row" id="sh-camp-dur-chips">
-                    <button class="chip-btn clickable" data-camp-dur="0" type="button" data-i18n="camp_dur_off_chip">∞</button>
-                    <button class="chip-btn clickable" data-camp-dur="2" type="button">2 h</button>
-                    <button class="chip-btn clickable" data-camp-dur="4" type="button">4 h</button>
-                    <button class="chip-btn clickable" data-camp-dur="6" type="button">6 h</button>
-                    <button class="chip-btn clickable" data-camp-dur="8" type="button">8 h</button>
-                    <button class="chip-btn clickable" data-camp-dur="12" type="button">12 h</button>
-                  </div>
-                </div>
-
-                <div class="camp-sub-section hidden" id="sh-camp-interval-wrap">
-                  <div class="sheet-row">
-                    <span class="sheet-kicker" data-i18n="restart_interval">Neustart-Intervall</span>
-                    <span style="font-size:12.5px;font-weight:700;" id="sh-camp-interval-val">15 Min</span>
-                  </div>
-                  <div class="chip-row" id="sh-camp-interval-chips">
-                    <button class="chip-btn clickable" data-interval="10" type="button">10 Min</button>
-                    <button class="chip-btn clickable" data-interval="15" type="button">15 Min</button>
-                    <button class="chip-btn clickable" data-interval="20" type="button">20 Min</button>
-                    <button class="chip-btn clickable" data-interval="25" type="button">25 Min</button>
-                  </div>
-                </div>
-
-                <div class="camp-sub-section hidden" id="sh-camp-soc-wrap">
-                  <div class="sheet-row">
-                    <span class="sheet-kicker" data-i18n="battery_guard">Akku-Schutz (Auto-Stopp)</span>
-                    <span style="font-size:12.5px;font-weight:700;" id="sh-camp-soc-val">20 %</span>
-                  </div>
-                  <div class="chip-row" id="sh-camp-soc-chips">
-                    <button class="chip-btn clickable" data-minsoc="15" type="button">15 %</button>
-                    <button class="chip-btn clickable" data-minsoc="20" type="button">20 %</button>
-                    <button class="chip-btn clickable" data-minsoc="25" type="button">25 %</button>
-                    <button class="chip-btn clickable" data-minsoc="30" type="button">30 %</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="sheet-hint hidden" id="sh-camp-setup-hint" data-i18n-html="camp_setup_hint_html">
-                <span data-i18n-html="camp_missing_html"><b>Camping-Modus:</b> Hinterlege unter <b>Klima &amp; Timer</b> deinen <b>Camping-Modus Schalter</b> (<code>input_boolean</code> + HA-Automation), damit die Klimatisierung dauerhaft neu gestartet wird.</span>
               </div>
             </div>
           </dialog>
@@ -681,7 +702,6 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                 </div>
               </div>
             </div>
-          </dialog>
-        </div>`;
+          </dialog>`;
   }
 };

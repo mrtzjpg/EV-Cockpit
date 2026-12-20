@@ -24,6 +24,7 @@ from ..const import (
     SENSOR_ODOMETER,
     SENSOR_PLUG,
     SENSOR_POWER,
+    SENSOR_RANGE,
     SENSOR_SOC,
 )
 from ..logic.climate_control import parse_remaining_minutes
@@ -84,6 +85,24 @@ class VehicleReaderMixin:
         unit = str(st.attributes.get("unit_of_measurement", "")).strip().lower()
         if unit in ("mi", "mile", "miles"):
             return val * KM_PER_MILE
+        return val
+
+    def get_range_km(self) -> float | None:
+        """Return vehicle-reported remaining range converted to km."""
+        eid = self.sensors.get(SENSOR_RANGE)
+        if not eid:
+            return None
+        st = self.hass.states.get(eid)
+        if not st:
+            return None
+        val = _safe_float(st.state)
+        if val is None or val <= 0.0:
+            return None
+        unit = str(st.attributes.get("unit_of_measurement", "")).strip().lower()
+        if unit in ("mi", "mile", "miles"):
+            return val * KM_PER_MILE
+        if unit == "m" and val > 5000.0:
+            return val / 1000.0
         return val
 
     def get_charge_power_kw(self) -> float:

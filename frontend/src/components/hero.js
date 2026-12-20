@@ -174,6 +174,12 @@ export const HeroComponentMixin = (Base) => class extends Base {
     const rangeNum = rangeInfo.value;
     const rangeUnit = rangeInfo.unit;
 
+    const setBtn = root.getElementById("settings-btn");
+    if (setBtn) {
+      const canAdmin = Boolean(this._hass?.user?.is_admin && this._integrationEntry?.entry_id);
+      setBtn.classList.toggle("hidden", !canAdmin);
+    }
+
     const lockBadge = root.getElementById("lock-badge");
     const lockBadgeIcon = root.getElementById("lock-badge-icon");
     if (lockBadge && lockBadgeIcon) {
@@ -367,7 +373,7 @@ export const HeroComponentMixin = (Base) => class extends Base {
       const isWorse = higherBetter ? diffDisp < 0 : diffKwh100 > 0;
       consTrendEl.classList.remove("hidden", "is-high", "is-neutral");
       if (Math.abs(diffKwh100) < 0.4) {
-        consTrendEl.textContent = "≈ Ø";
+        consTrendEl.textContent = `≈ ${this._avgMark()}`;
         consTrendEl.classList.add("is-neutral");
       } else if (diffDisp > 0) {
         consTrendEl.innerHTML = `<ha-icon class="ev-ico-inline" icon="mdi:trending-up"></ha-icon>+${fmtNum(Math.abs(diffDisp), dDigits)}`;
@@ -483,6 +489,9 @@ export const HeroComponentMixin = (Base) => class extends Base {
         }
       }
       root.getElementById("loc-text").textContent = locText;
+      if (typeof this._updateLocationMiniMap === "function") this._updateLocationMiniMap(lat, lon);
+    } else if (typeof this._updateLocationMiniMap === "function") {
+      this._updateLocationMiniMap(NaN, NaN);
     }
 
     this._applyTileLayout(Boolean(locObj));
@@ -567,7 +576,7 @@ export const HeroComponentMixin = (Base) => class extends Base {
 
     root.getElementById("sh-charge-kw").textContent = `${kwStr} kW`;
     if (liveChg) {
-      root.getElementById("sh-charge-eta").textContent = `Max ${fmtNum(liveChg.peakKw, 1)} · Ø ${fmtNum(liveChg.avgKw, 1)} kW`;
+      root.getElementById("sh-charge-eta").textContent = `Max ${fmtNum(liveChg.peakKw, 1)} · ${this._avgMark()} ${fmtNum(liveChg.avgKw, 1)} kW`;
       root.getElementById("sh-charge-right-kicker").textContent = this._t("expected_end");
       root.getElementById("sh-charge-limit-read").textContent = liveChg.etaTimeStr;
       const tapTag = liveChg.taperingApplied ? " (Tapering)" : "";
@@ -843,33 +852,6 @@ export const HeroComponentMixin = (Base) => class extends Base {
           btn.classList.toggle("active", ms === Number(btn.dataset.minsoc));
         });
       }
-    }
-
-    const extrasBtn = root.getElementById("sh-clim-extras-open-btn");
-    const showExtras = Boolean(hasClimateTimer || hasCampMode);
-    if (extrasBtn) {
-      extrasBtn.classList.toggle("hidden", !showExtras);
-      if (showExtras) {
-        const exVal = root.getElementById("sh-clim-extras-val");
-        const exSub = root.getElementById("sh-clim-extras-sub");
-        const tStr = hasClimateTimer && climateTimerTimeId ? this._extractTimeHHMM(climateTimerTimeId) : "";
-        if (exVal) {
-          if (campOn) exVal.innerHTML = `${this._ico("mdi:tent", "tone-accent")}${this._escXml(this._t("ex_camp_on"))}`;
-          else if (climateTimerOn && tStr) exVal.innerHTML = `${this._ico("mdi:clock-outline", "tone-climate")}${this._escXml(tStr)}`;
-          else if (tStr) exVal.textContent = `Timer ${tStr}`;
-          else exVal.textContent = this._t("ex_ready");
-        }
-        if (exSub) {
-          const bits = [];
-          if (hasClimateTimer) bits.push(climateTimerOn ? this._t("ex_timer_on") : this._t("ex_timer_off"));
-          if (hasCampMode) bits.push(campOn ? this._t("ex_camp_on") : this._t("ex_camp_off"));
-          exSub.textContent = bits.join(" · ");
-        }
-      }
-    }
-    if (climUsageCard && extrasBtn) {
-      climUsageCard.classList.toggle("st-bento-span2", showClimUsage && !showExtras);
-      extrasBtn.classList.toggle("st-bento-span2", showExtras && !showClimUsage);
     }
 
     const hasAnyClimate = Boolean(climateId || hasTemp || hasClimateTimer || hasComfort || hasCampMode);

@@ -361,7 +361,7 @@ export const TripListSheetMixin = (Base) => class extends Base {
     const tagCompLine = root.getElementById("tag-sum-compact-line");
     if (tagCompLine) {
       const avgTagC = totKm > 0.1 ? (totKwh / totKm) * 100 : sumAll.avgCons;
-      tagCompLine.textContent = `${this._fmtDist(totKm, 0)} · ${fmtNum(totKwh, 0)} kWh · Ø ${this._fmtConsumptionVal(avgTagC)} ${this._consumptionUnitLabel()}`;
+      tagCompLine.textContent = `${this._fmtDist(totKm, 0)} · ${fmtNum(totKwh, 0)} kWh · ${this._avgMark()} ${this._fmtConsumptionVal(avgTagC)} ${this._consumptionUnitLabel()}`;
     }
     root.getElementById("tag-sum-km").textContent = this._fmtDist(totKm, 1);
     root.getElementById("tag-sum-kwh").textContent = `${fmtNum(totKwh, 1)} kWh`;

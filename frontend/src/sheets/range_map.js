@@ -1,6 +1,7 @@
 import { CARTO_DARK_TILE_URL, CARTO_LIGHT_TILE_URL, KEYLESS_DEFAULT_TILE_URL } from "../constants.js";
 import { fmtNum } from "../helpers/format.js";
 import { loadLeaflet } from "../helpers/leaflet.js";
+import { buildMiniMapGrid } from "../helpers/mini_map.js";
 
 export const RangeMapSheetMixin = (Base) => class extends Base {
 
@@ -357,6 +358,9 @@ export const RangeMapSheetMixin = (Base) => class extends Base {
       btn.classList.toggle("active", m === this._rangeSocMode);
       btn.textContent = m === "full" ? fullLbl : curLbl;
     });
+    if (typeof this._syncSlidePills === "function") {
+      this._syncSlidePills(root.getElementById("popup-bat-range"));
+    }
   }
 
   async _loadAndRenderRangeMap(force = false) {
@@ -594,5 +598,66 @@ export const RangeMapSheetMixin = (Base) => class extends Base {
     if (this._batRangeTileLayer && typeof this._batRangeTileLayer.setUrl === "function") {
       this._batRangeTileLayer.setUrl(spec.url);
     }
+    if (this._lastLocCoords && Number.isFinite(this._lastLocCoords.lat) && Number.isFinite(this._lastLocCoords.lon)) {
+      this._updateLocationMiniMap(this._lastLocCoords.lat, this._lastLocCoords.lon);
+    }
+  }
+
+  _updateLocationMiniMap(lat, lon) {
+    const root = this.shadowRoot;
+    if (!root) return;
+    const realWrap = root.getElementById("loc-real-map");
+    const tilesEl = root.getElementById("loc-real-tiles");
+    const fallbackSvg = root.getElementById("loc-map-bg");
+    if (!realWrap || !tilesEl) return;
+
+    const ok = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+    if (!ok) {
+      this._lastLocCoords = null;
+      this._locMiniMapKey = "";
+      realWrap.classList.add("hidden");
+      if (fallbackSvg) fallbackSvg.classList.remove("hidden");
+      return;
+    }
+
+    this._lastLocCoords = { lat, lon };
+    const isDark = this._resolveIsDark();
+    const tileSpec = this._getMapTileSpec(isDark);
+    const key = `${tileSpec.url}|${isDark ? 1 : 0}|${lat.toFixed(4)}|${lon.toFixed(4)}`;
+    if (this._locMiniMapKey === key && tilesEl.childElementCount === 9) {
+      return;
+    }
+    this._locMiniMapKey = key;
+
+    const retina = Boolean(typeof window !== "undefined" && (window.devicePixelRatio || 1) > 1.25);
+    const grid = buildMiniMapGrid(lat, lon, tileSpec, { zoom: 15, retina });
+    realWrap.classList.toggle("is-carto-tile", tileSpec.isCarto);
+    tilesEl.style.transform = `translate(${-Math.round(grid.anchorX)}px, ${-Math.round(grid.anchorY)}px)`;
+
+    const frag = document.createDocumentFragment();
+    for (const t of grid.tiles) {
+      const img = document.createElement("img");
+      img.alt = "";
+      img.loading = "eager";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.draggable = false;
+      if (t.isCenter) {
+        img.onload = () => {
+          if (this._locMiniMapKey !== key) return;
+          realWrap.classList.remove("hidden");
+          if (fallbackSvg) fallbackSvg.classList.add("hidden");
+        };
+        img.onerror = () => {
+          if (this._locMiniMapKey !== key) return;
+          realWrap.classList.add("hidden");
+          if (fallbackSvg) fallbackSvg.classList.remove("hidden");
+        };
+      }
+      img.src = t.url;
+      frag.appendChild(img);
+    }
+    tilesEl.innerHTML = "";
+    tilesEl.appendChild(frag);
   }
 };

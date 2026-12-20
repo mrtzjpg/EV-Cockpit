@@ -496,7 +496,7 @@ export const LiveChargeChartsMixin = (Base) => class extends Base {
     const avgLineSvg =
       avgY !== null
         ? `<line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="var(--ev-climate)" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.85" />
-           <text x="${W - padR - 2}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-climate)">Ø ${fmtNum(live.avgKw, 1)} kW</text>`
+           <text x="${W - padR - 2}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-climate)">${this._avgMark()} ${fmtNum(live.avgKw, 1)} kW</text>`
         : "";
 
     let forecastSvg = "";

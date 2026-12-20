@@ -203,23 +203,66 @@ export const DomStyles2Mixin = (Base) => class extends Base {
           .action-btn.is-charge-on .action-sub { color: var(--ev-accent-fg); font-weight: 700; }
           .action-chevron { --mdc-icon-size: 17px; color: var(--ev-muted); opacity: 0.7; flex-shrink: 0; }
 
+          .tile-slot > button.loc-card,
           .loc-card {
             position: relative; width: 100%; display: flex; justify-content: space-between; align-items: center;
             gap: 12px; padding: 12px 14px; border-radius: var(--ev-tile-radius);
             background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border); overflow: hidden; box-sizing: border-box;
+            --loc-pin-x: 62%; --loc-pin-y: 50%;
           }
           .loc-card:hover { background: var(--ev-tile-hover); }
           .loc-map-bg {
-            position: absolute; right: 0; top: 0; bottom: 0; width: 46%; opacity: 0.14; pointer-events: none;
+            position: absolute; right: 0; top: 0; bottom: 0; width: 46%; height: 100%; display: block;
+            opacity: 0.14; pointer-events: none; z-index: 0;
             mask-image: linear-gradient(to left, black 40%, transparent 100%);
             -webkit-mask-image: linear-gradient(to left, black 40%, transparent 100%);
           }
-          .loc-left { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+          .loc-real-map {
+            position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
+            pointer-events: none; z-index: 0;
+          }
+          .loc-real-mask {
+            position: absolute; inset: 0; overflow: hidden;
+            mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.25) 56%, transparent 72%);
+            -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.25) 56%, transparent 72%);
+          }
+          .loc-real-tiles {
+            position: absolute; left: var(--loc-pin-x, 62%); top: var(--loc-pin-y, 50%);
+            width: 768px; height: 768px; display: grid;
+            grid-template-columns: repeat(3, 256px); grid-template-rows: repeat(3, 256px);
+            opacity: 0.48; will-change: transform;
+            filter: grayscale(68%) brightness(103%) contrast(98%);
+          }
+          .ev-root.is-dark .loc-real-tiles {
+            opacity: 0.42;
+            filter: invert(100%) hue-rotate(180deg) grayscale(75%) brightness(92%) contrast(94%);
+          }
+          .loc-real-map.is-carto-tile .loc-real-tiles {
+            opacity: 0.62;
+            filter: brightness(99%) contrast(103%);
+          }
+          .ev-root.is-dark .loc-real-map.is-carto-tile .loc-real-tiles {
+            opacity: 0.56;
+            filter: brightness(108%) contrast(104%);
+          }
+          .loc-real-tiles img {
+            width: 256px; height: 256px; display: block; border: 0;
+            user-select: none; -webkit-user-drag: none;
+          }
+          .loc-map-pin {
+            position: absolute; left: var(--loc-pin-x, 62%); top: var(--loc-pin-y, 50%);
+            transform: translate(-50%, -50%);
+            width: 11px; height: 11px; border-radius: 50%;
+            background: var(--ev-accent); border: 2.5px solid var(--ev-tile-bg);
+            box-shadow: 0 0 0 5px color-mix(in srgb, var(--ev-accent) 26%, transparent), 0 2px 6px rgba(0, 0, 0, 0.28);
+            z-index: 1;
+          }
+          .loc-left { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; min-width: 0; }
           .loc-text-col { display: flex; flex-direction: column; min-width: 0; }
           .loc-kicker { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ev-muted); }
           .loc-name { font-size: 13px; font-weight: 700; line-height: 1.22; white-space: normal; overflow-wrap: break-word; margin-top: 1px; }
           .route-pill {
-            position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px;
+            position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px;
             padding: 8px 13px; border-radius: 999px; background: var(--ev-accent); color: var(--ev-accent-text);
             font-size: 12px; font-weight: 700; flex-shrink: 0;
             box-shadow: 0 4px 12px color-mix(in srgb, var(--ev-accent) 28%, transparent);

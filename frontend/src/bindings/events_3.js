@@ -395,6 +395,31 @@ export const DomEvents3Mixin = (Base) => class extends Base {
   });
   root.getElementById("td-open-nav").addEventListener("click", () => this._openTripInMaps());
 
+  root.querySelectorAll("#climate-tabs .seg-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (typeof this._setClimateTab === "function") this._setClimateTab(btn.dataset.climtab);
+    });
+  });
+  const climCampBanner = root.getElementById("sh-clim-camp-banner");
+  if (climCampBanner) {
+    climCampBanner.addEventListener("click", () => {
+      if (typeof this._setClimateTab === "function") this._setClimateTab("plan");
+    });
+  }
+  const climUntilToggle = root.getElementById("sh-clim-until-toggle");
+  if (climUntilToggle) {
+    climUntilToggle.addEventListener("click", () => {
+      this._climUntilPickerOpen = !this._climUntilPickerOpen;
+      if (typeof this._renderClimateRuntimeAndCamping === "function") this._renderClimateRuntimeAndCamping();
+      if (this._climUntilPickerOpen) root.getElementById("sh-clim-until-input")?.focus();
+    });
+  }
+  const campIvDetails = root.getElementById("sh-camp-interval-details");
+  if (campIvDetails) {
+    campIvDetails.addEventListener("toggle", () => {
+      if (!campIvDetails.dataset.autoSyncing) campIvDetails.dataset.userToggled = "1";
+    });
+  }
   root.getElementById("sh-climate-toggle").addEventListener("click", () => {
     this._toggleClimate();
   });

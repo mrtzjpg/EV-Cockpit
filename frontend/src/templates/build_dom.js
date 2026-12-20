@@ -16,10 +16,12 @@ ${[
       this._domStylesPart2(),
       this._domStylesPart3(),
       this._domStylesPart4(),
+      `<style id="ev-design-theme-style"></style>`,
       this._domHtmlPart1({ layoutClass, posClass, accent, fontStack }),
       this._domHtmlPart2(),
       this._domHtmlPart3(),
       this._domHtmlPart4(),
+      this._domHtmlPart5(),
     ].join("\n")}
       `;
 
@@ -31,6 +33,7 @@ ${[
     this._currentImgSrc = "";
     this._built = true;
     this._syncThemeClass();
+    if (typeof this._applyDesignTheme === "function") this._applyDesignTheme();
     this._installEmojiIconObserver();
     if (!this._introPlayedOnce && this._animationsEnabled()) {
       this._introPlayedOnce = true;

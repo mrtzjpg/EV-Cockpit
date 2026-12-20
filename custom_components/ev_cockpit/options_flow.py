@@ -11,6 +11,8 @@ from homeassistant.helpers import selector
 from .const import (
     CONF_AC_CHARGING_LOSS_PCT,
     CONF_AC_POLL_INTERVAL,
+    CONF_ACTIVE_DRIVE_REFRESH,
+    CONF_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL,
     CONF_AVG_PRICE,
     CONF_BATTERY_CAPACITY,
     CONF_DC_CHARGING_LOSS_PCT,
@@ -31,6 +33,8 @@ from .const import (
     CONF_VEHICLE_NAME,
     DEFAULT_AC_CHARGING_LOSS_PCT,
     DEFAULT_AC_POLL_INTERVAL,
+    DEFAULT_ACTIVE_DRIVE_REFRESH,
+    DEFAULT_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL,
     DEFAULT_AVG_PRICE,
     DEFAULT_BATTERY_CAPACITY,
     DEFAULT_DC_CHARGING_LOSS_PCT,
@@ -49,15 +53,14 @@ from .const import (
 from .discovery import build_discovery_summary, discover_vehicle_entities
 
 from .config_schemas import (
-    _build_abrp_weather_schema,
-    _build_charge_alerts_schema,
+    _build_climate_alerts_schema,
     _build_efficiency_schema,
     _build_home_charging_schema,
     _build_ice_co2_schema,
+    _build_integrations_sync_schema,
     _build_maps_gps_schema,
     _build_sensor_schema,
-    _extract_abrp_weather,
-    _extract_charge_alerts,
+    _extract_climate_alerts,
     _extract_efficiency,
     _extract_home_charging,
     _extract_ice_co2,
@@ -89,19 +92,26 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
             step_id="init",
             menu_options=[
                 "vehicle",
-                "sensors",
-                "rescan_sensors",
-                "maps_gps",
+                "climate_alerts",
                 "home_charging",
                 "ice_co2",
-                "abrp_weather",
-                "charge_alerts",
+                "maps_gps",
                 "efficiency_profile",
-                "friends_community",
+                "integrations_sync",
+                "sensors_menu",
             ],
             description_placeholders={
                 "vehicle_name": self._merged().get(CONF_VEHICLE_NAME, self.config_entry.title),
             },
+        )
+
+    async def async_step_sensors_menu(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Submenu grouping manual sensor editing and automatic re-detection."""
+        return self.async_show_menu(
+            step_id="sensors_menu",
+            menu_options=["sensors", "rescan_sensors"],
         )
 
     async def async_step_vehicle(
@@ -123,6 +133,10 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
                     CONF_AC_POLL_INTERVAL: int(user_input.get(CONF_AC_POLL_INTERVAL, DEFAULT_AC_POLL_INTERVAL)),
                     CONF_DRIVING_POLLING: bool(user_input.get(CONF_DRIVING_POLLING, DEFAULT_DRIVING_POLLING)),
                     CONF_DRIVING_POLL_INTERVAL: int(user_input.get(CONF_DRIVING_POLL_INTERVAL, DEFAULT_DRIVING_POLL_INTERVAL)),
+                    CONF_ACTIVE_DRIVE_REFRESH: bool(user_input.get(CONF_ACTIVE_DRIVE_REFRESH, DEFAULT_ACTIVE_DRIVE_REFRESH)),
+                    CONF_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL: int(
+                        user_input.get(CONF_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL, DEFAULT_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL)
+                    ),
                 }
             )
 
@@ -188,6 +202,16 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
                     default=merged.get(CONF_DRIVING_POLL_INTERVAL, DEFAULT_DRIVING_POLL_INTERVAL),
                 ): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=60, max=900, step=30, unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)
+                ),
+                vol.Optional(
+                    CONF_ACTIVE_DRIVE_REFRESH,
+                    default=bool(merged.get(CONF_ACTIVE_DRIVE_REFRESH, DEFAULT_ACTIVE_DRIVE_REFRESH)),
+                ): selector.BooleanSelector(),
+                vol.Optional(
+                    CONF_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL,
+                    default=int(merged.get(CONF_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL, DEFAULT_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL)),
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=120, max=600, step=30, unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)
                 ),
             }
         )
@@ -323,7 +347,8 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
     ) -> config_entries.ConfigFlowResult:
         merged = self._merged()
         if user_input is not None:
-            return self._save_partial(_extract_ice_co2(user_input))
+            is_imp = str(self.hass.config.units.length_unit or "").strip().lower() in ("mi", "mile", "miles")
+            return self._save_partial(_extract_ice_co2(user_input, is_imperial=is_imp, currency_code=str(self.hass.config.currency or "EUR")))
         return self.async_show_form(
             step_id="ice_co2",
             data_schema=_build_ice_co2_schema(self.hass, merged),
@@ -332,29 +357,15 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
             },
         )
 
-    async def async_step_abrp_weather(
+    async def async_step_climate_alerts(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
         merged = self._merged()
         if user_input is not None:
-            return self._save_partial(_extract_abrp_weather(user_input))
+            return self._save_partial(_extract_climate_alerts(user_input))
         return self.async_show_form(
-            step_id="abrp_weather",
-            data_schema=_build_abrp_weather_schema(self.hass, merged),
-            description_placeholders={
-                "vehicle_name": merged.get(CONF_VEHICLE_NAME, self.config_entry.title),
-            },
-        )
-
-    async def async_step_charge_alerts(
-        self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.ConfigFlowResult:
-        merged = self._merged()
-        if user_input is not None:
-            return self._save_partial(_extract_charge_alerts(user_input))
-        return self.async_show_form(
-            step_id="charge_alerts",
-            data_schema=_build_charge_alerts_schema(self.hass, merged),
+            step_id="climate_alerts",
+            data_schema=_build_climate_alerts_schema(self.hass, merged),
             description_placeholders={
                 "vehicle_name": merged.get(CONF_VEHICLE_NAME, self.config_entry.title),
             },
@@ -373,14 +384,28 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
             description_placeholders={"vehicle_name": vname},
         )
 
-    async def async_step_friends_community(
+    async def async_step_integrations_sync(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
         merged = self._merged()
         vname = merged.get(CONF_VEHICLE_NAME, self.config_entry.title)
         if user_input is not None:
+            from .const import (
+                CONF_ABRP_API_KEY,
+                CONF_ABRP_ENABLED,
+                CONF_ABRP_INTERVAL,
+                CONF_ABRP_TOKEN,
+                DEFAULT_ABRP_API_KEY,
+                DEFAULT_ABRP_ENABLED,
+                DEFAULT_ABRP_INTERVAL,
+            )
             return self._save_partial(
                 {
+                    CONF_ABRP_ENABLED: bool(user_input.get(CONF_ABRP_ENABLED, DEFAULT_ABRP_ENABLED)),
+                    CONF_ABRP_TOKEN: str(user_input.get(CONF_ABRP_TOKEN) or "").strip(),
+                    CONF_ABRP_API_KEY: str(user_input.get(CONF_ABRP_API_KEY) or DEFAULT_ABRP_API_KEY).strip()
+                    or DEFAULT_ABRP_API_KEY,
+                    CONF_ABRP_INTERVAL: int(user_input.get(CONF_ABRP_INTERVAL, DEFAULT_ABRP_INTERVAL)),
                     CONF_FRIENDS_ENABLED: bool(user_input.get(CONF_FRIENDS_ENABLED, DEFAULT_FRIENDS_ENABLED)),
                     CONF_FRIEND_NICKNAME: str(user_input.get(CONF_FRIEND_NICKNAME) or "").strip()[:32],
                     CONF_FRIEND_VEHICLE_LABEL: str(user_input.get(CONF_FRIEND_VEHICLE_LABEL) or "").strip()[:48],
@@ -403,43 +428,42 @@ class EvCockpitOptionsFlow(config_entries.OptionsFlow):
             if wid:
                 webhook_path = f"/api/webhook/{wid}"
 
-        schema = vol.Schema(
-            {
-                vol.Optional(
-                    CONF_FRIENDS_ENABLED,
-                    default=bool(merged.get(CONF_FRIENDS_ENABLED, DEFAULT_FRIENDS_ENABLED)),
-                ): selector.BooleanSelector(),
-                vol.Optional(
-                    CONF_FRIEND_NICKNAME,
-                    default=str(merged.get(CONF_FRIEND_NICKNAME) or ""),
-                ): selector.TextSelector(),
-                vol.Optional(
-                    CONF_FRIEND_VEHICLE_LABEL,
-                    default=str(merged.get(CONF_FRIEND_VEHICLE_LABEL) or ""),
-                ): selector.TextSelector(),
-                vol.Optional(
-                    CONF_FRIEND_SHARE_SECRET,
-                    default=str(merged.get(CONF_FRIEND_SHARE_SECRET) or ""),
-                ): selector.TextSelector(
-                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-                ),
-                vol.Optional(
-                    CONF_FRIEND_WEBHOOK_URLS,
-                    default=str(merged.get(CONF_FRIEND_WEBHOOK_URLS) or ""),
-                ): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
-                vol.Optional(
-                    CONF_FRIEND_MQTT_ENABLED,
-                    default=bool(merged.get(CONF_FRIEND_MQTT_ENABLED, DEFAULT_FRIEND_MQTT_ENABLED)),
-                ): selector.BooleanSelector(),
-                vol.Optional(
-                    CONF_FRIEND_MQTT_TOPIC,
-                    default=str(merged.get(CONF_FRIEND_MQTT_TOPIC) or DEFAULT_FRIEND_MQTT_TOPIC),
-                ): selector.TextSelector(),
-            }
-        )
+        abrp_fields = dict(_build_integrations_sync_schema(merged).schema)
+        friend_fields = {
+            vol.Optional(
+                CONF_FRIENDS_ENABLED,
+                default=bool(merged.get(CONF_FRIENDS_ENABLED, DEFAULT_FRIENDS_ENABLED)),
+            ): selector.BooleanSelector(),
+            vol.Optional(
+                CONF_FRIEND_NICKNAME,
+                default=str(merged.get(CONF_FRIEND_NICKNAME) or ""),
+            ): selector.TextSelector(),
+            vol.Optional(
+                CONF_FRIEND_VEHICLE_LABEL,
+                default=str(merged.get(CONF_FRIEND_VEHICLE_LABEL) or ""),
+            ): selector.TextSelector(),
+            vol.Optional(
+                CONF_FRIEND_SHARE_SECRET,
+                default=str(merged.get(CONF_FRIEND_SHARE_SECRET) or ""),
+            ): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+            ),
+            vol.Optional(
+                CONF_FRIEND_WEBHOOK_URLS,
+                default=str(merged.get(CONF_FRIEND_WEBHOOK_URLS) or ""),
+            ): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
+            vol.Optional(
+                CONF_FRIEND_MQTT_ENABLED,
+                default=bool(merged.get(CONF_FRIEND_MQTT_ENABLED, DEFAULT_FRIEND_MQTT_ENABLED)),
+            ): selector.BooleanSelector(),
+            vol.Optional(
+                CONF_FRIEND_MQTT_TOPIC,
+                default=str(merged.get(CONF_FRIEND_MQTT_TOPIC) or DEFAULT_FRIEND_MQTT_TOPIC),
+            ): selector.TextSelector(),
+        }
         return self.async_show_form(
-            step_id="friends_community",
-            data_schema=schema,
+            step_id="integrations_sync",
+            data_schema=vol.Schema({**abrp_fields, **friend_fields}),
             description_placeholders={
                 "vehicle_name": vname,
                 "webhook_path": webhook_path,

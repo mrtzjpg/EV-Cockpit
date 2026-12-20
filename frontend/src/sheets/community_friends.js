@@ -114,7 +114,7 @@ export const CommunityFriendsMixin = (Base) => class extends Base {
       pillsEl.innerHTML = `
         <span class="cat-exp-pill is-privacy"><ha-icon icon="mdi:shield-check-outline" style="--mdc-icon-size:13px;"></ha-icon>${this._escXml(this._t("cat_exp_privacy_note"))}</span>
         <span class="cat-exp-pill">20 °C: ${fmtNum(Number(ref.urban || 0), 1)} / ${fmtNum(Number(ref.rural || 0), 1)} / ${fmtNum(Number(ref.motorway_130 || 0), 1)} kWh/100</span>
-        <span class="cat-exp-pill">DC: ${fmtNum(Number(dc.dc_avg_10_80_kw || 0), 0)} Ø · ${fmtNum(Number(dc.dc_peak_kw || 0), 0)} kW Peak</span>
+        <span class="cat-exp-pill">DC: ${fmtNum(Number(dc.dc_avg_10_80_kw || 0), 0)} ${this._avgMark()} · ${fmtNum(Number(dc.dc_peak_kw || 0), 0)} kW Peak</span>
         <span class="cat-exp-pill">${Number(ref.sample_trips || 0)} Trips · ${Number(dc.sample_dc_sessions || 0)} DC</span>
       `;
     }

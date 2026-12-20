@@ -393,6 +393,9 @@
       this._aboDeleteConfirmId = "";
       this._mediaQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
       this._onMediaChange = () => this._syncThemeClass();
+      this._onThemesChanged = () => {
+        if (typeof this._applyDesignTheme === "function") this._applyDesignTheme();
+      };
     }
     connectedCallback() {
       if (this._mediaQuery?.addEventListener) {
@@ -403,7 +406,9 @@
       window.addEventListener("popstate", this._onPopState, true);
       window.addEventListener("location-changed", this._onLocationChanged);
       window.addEventListener("hashchange", this._onLocationChanged);
+      window.addEventListener("ev-cockpit-themes-changed", this._onThemesChanged);
       this._syncThemeClass();
+      if (typeof this._applyDesignTheme === "function") this._applyDesignTheme();
       requestAnimationFrame(() => this._consumeDeepLink());
     }
     disconnectedCallback() {
@@ -415,6 +420,7 @@
       window.removeEventListener("popstate", this._onPopState, true);
       window.removeEventListener("location-changed", this._onLocationChanged);
       window.removeEventListener("hashchange", this._onLocationChanged);
+      window.removeEventListener("ev-cockpit-themes-changed", this._onThemesChanged);
       this._sheetStack = [];
       if (this._nameRefreshPollTimer) {
         clearInterval(this._nameRefreshPollTimer);
@@ -508,7 +514,20 @@
         }
         if (grp.classList.contains("hidden") || grp.offsetParent === null) return;
         const activeBtn = grp.querySelector(".seg-tab.active, .mini-pill.active");
-        if (!activeBtn) return;
+        if (!activeBtn) {
+          grp.classList.remove("has-slide-pill");
+          grp.querySelector(".ev-slide-pill")?.remove();
+          return;
+        }
+        const x = activeBtn.offsetLeft;
+        const y = activeBtn.offsetTop;
+        const w = activeBtn.offsetWidth;
+        const h = activeBtn.offsetHeight;
+        if (w <= 0 || h <= 0) {
+          grp.classList.remove("has-slide-pill");
+          grp.querySelector(".ev-slide-pill")?.remove();
+          return;
+        }
         grp.classList.add("has-slide-pill");
         let pill = grp.querySelector(".ev-slide-pill");
         const isFirst = !pill;
@@ -517,11 +536,6 @@
           pill.className = "ev-slide-pill";
           grp.prepend(pill);
         }
-        const x = activeBtn.offsetLeft;
-        const y = activeBtn.offsetTop;
-        const w = activeBtn.offsetWidth;
-        const h = activeBtn.offsetHeight;
-        if (w <= 0 || h <= 0) return;
         if (isFirst) pill.style.transition = "none";
         pill.style.width = `${w}px`;
         pill.style.height = `${h}px`;
@@ -724,6 +738,9 @@
         temperature_unit: "auto",
         currency: "",
         theme_style: "auto",
+        design_theme: "default",
+        custom_theme_url: "",
+        custom_theme: null,
         accent_color: "#34E887",
         layout: "auto",
         car_position: "left",
@@ -2139,7 +2156,40 @@
     camp_dur_unlimited: "Unbegrenzt",
     camp_dur_off_chip: "∞",
     camp_auto_smart: "Auto-Neustart aktiv",
-    camp_fallback_interval: "Fallback-Intervall"
+    camp_fallback_interval: "Fallback-Intervall",
+    clim_tab_now: "Sofort",
+    clim_tab_plan: "Timer & Camping",
+    clim_start_for: "Start mit Laufzeit",
+    clim_until_btn: "Bis Uhrzeit",
+    clim_live_running: "Läuft",
+    clim_camp_banner: "Camping-Modus aktiv",
+    clim_manage: "Verwalten",
+    clim_ignition_note: "Stoppt automatisch beim Starten der Zündung.",
+    clim_smart_fallback_lbl: "Fallback-Intervall (nur falls Sensor fehlt)",
+    expected_short: "Soll",
+    avg_mark: "Ø",
+    ed_themes_title: "Design-Theme",
+    ed_themes_sub: "Wähle ein Theme oder importiere eigene JSON-/CSS-Themes (100 % lokal).",
+    ed_theme_import_btn: "Import",
+    ed_theme_export_btn: "Export",
+    ed_theme_tpl_btn: "Vorlage",
+    ed_theme_tpl_copied: "Theme-Vorlage kopiert",
+    ed_theme_file_btn: "JSON / CSS Datei wählen",
+    ed_theme_paste_ph: "Theme-JSON (ev-cockpit-theme/v1) oder reines CSS hier einfügen…",
+    ed_theme_apply_btn: "Importieren & anwenden",
+    ed_theme_url_lbl: "Lokaler Dateipfad in Home Assistant",
+    ed_theme_url_ph: "/local/ev-cockpit-themes/mein-theme.css",
+    ed_theme_url_load: "Laden",
+    ed_theme_url_invalid: "Nur lokale Pfade unter /local/ oder /hacsfiles/ (.css / .json) erlaubt.",
+    ed_theme_import_ok: "Theme „{name}“ importiert & aktiviert.",
+    ed_theme_import_err: "Import fehlgeschlagen: {msg}",
+    ed_theme_badge_builtin: "Integriert",
+    ed_theme_badge_imported: "Importiert",
+    ed_theme_badge_plugin: "Plugin",
+    ed_theme_del_aria: "Theme löschen",
+    ed_theme_active_url: "Lokales Theme aktiv: {url}",
+    ed_theme_clear_url: "Entfernen",
+    ed_theme_hint: "Importierte Themes werden zusätzlich direkt in der Karten-Konfiguration gespeichert."
   };
 
   // frontend/src/i18n/en.js
@@ -2363,7 +2413,7 @@
     evcc_tag: " · EVCC",
     pv_solar_lbl: "Solar Share (Home)",
     ice_comp_title: "ICE Fuel Comparison",
-    ice_fuel_petrol: "Petrol",
+    ice_fuel_petrol: "Gas / Petrol",
     ice_fuel_diesel: "Diesel",
     ice_fuel_saved_lbl: "Fuel Saved",
     ice_money_saved_lbl: "Saved vs. {fuel}",
@@ -2929,7 +2979,40 @@
     camp_dur_unlimited: "Unlimited",
     camp_dur_off_chip: "∞",
     camp_auto_smart: "Smart auto-restart",
-    camp_fallback_interval: "Fallback interval"
+    camp_fallback_interval: "Fallback interval",
+    clim_tab_now: "Now",
+    clim_tab_plan: "Timer & Camp",
+    clim_start_for: "Start with timer",
+    clim_until_btn: "Until time",
+    clim_live_running: "Running",
+    clim_camp_banner: "Camping Mode active",
+    clim_manage: "Manage",
+    clim_ignition_note: "Stops automatically when ignition turns on.",
+    clim_smart_fallback_lbl: "Fallback interval (only if sensor missing)",
+    expected_short: "Exp.",
+    avg_mark: "avg",
+    ed_themes_title: "Design Theme",
+    ed_themes_sub: "Pick a built-in look or import custom JSON/CSS themes (100% local).",
+    ed_theme_import_btn: "Import",
+    ed_theme_export_btn: "Export",
+    ed_theme_tpl_btn: "Template",
+    ed_theme_tpl_copied: "Theme template copied",
+    ed_theme_file_btn: "Choose JSON / CSS file",
+    ed_theme_paste_ph: "Paste theme JSON (ev-cockpit-theme/v1) or raw CSS here…",
+    ed_theme_apply_btn: "Import & apply",
+    ed_theme_url_lbl: "Local file path in Home Assistant",
+    ed_theme_url_ph: "/local/ev-cockpit-themes/my-theme.css",
+    ed_theme_url_load: "Load",
+    ed_theme_url_invalid: "Only local paths under /local/ or /hacsfiles/ (.css / .json) are allowed.",
+    ed_theme_import_ok: 'Theme "{name}" imported & applied.',
+    ed_theme_import_err: "Import failed: {msg}",
+    ed_theme_badge_builtin: "Built-in",
+    ed_theme_badge_imported: "Imported",
+    ed_theme_badge_plugin: "Plugin",
+    ed_theme_del_aria: "Delete theme",
+    ed_theme_active_url: "Local theme active: {url}",
+    ed_theme_clear_url: "Remove",
+    ed_theme_hint: "Imported themes are also embedded directly in the card config so they sync across devices."
   };
 
   // frontend/src/i18n/fr.js
@@ -3713,7 +3796,40 @@
     camp_dur_unlimited: "Illimité",
     camp_dur_off_chip: "∞",
     camp_auto_smart: "Relance auto active",
-    camp_fallback_interval: "Intervalle de secours"
+    camp_fallback_interval: "Intervalle de secours",
+    clim_tab_now: "Direct",
+    clim_tab_plan: "Minuteur & Camp",
+    clim_start_for: "Démarrer pour",
+    clim_until_btn: "Jusqu’à",
+    clim_live_running: "En cours",
+    clim_camp_banner: "Mode Camping actif",
+    clim_manage: "Gérer",
+    clim_ignition_note: "S’arrête automatiquement au contact.",
+    clim_smart_fallback_lbl: "Intervalle de secours (sans capteur)",
+    expected_short: "Réf.",
+    avg_mark: "moy.",
+    ed_themes_title: "Thème visuel",
+    ed_themes_sub: "Choisissez un style ou importez vos thèmes JSON/CSS (100 % local).",
+    ed_theme_import_btn: "Importer",
+    ed_theme_export_btn: "Exporter",
+    ed_theme_tpl_btn: "Modèle",
+    ed_theme_tpl_copied: "Modèle de thème copié",
+    ed_theme_file_btn: "Choisir un fichier JSON / CSS",
+    ed_theme_paste_ph: "Collez un JSON (ev-cockpit-theme/v1) ou du CSS brut ici…",
+    ed_theme_apply_btn: "Importer et appliquer",
+    ed_theme_url_lbl: "Chemin local dans Home Assistant",
+    ed_theme_url_ph: "/local/ev-cockpit-themes/mon-theme.css",
+    ed_theme_url_load: "Charger",
+    ed_theme_url_invalid: "Seuls les chemins locaux /local/ ou /hacsfiles/ (.css / .json) sont autorisés.",
+    ed_theme_import_ok: "Thème « {name} » importé et appliqué.",
+    ed_theme_import_err: "Échec de l’import : {msg}",
+    ed_theme_badge_builtin: "Intégré",
+    ed_theme_badge_imported: "Importé",
+    ed_theme_badge_plugin: "Plugin",
+    ed_theme_del_aria: "Supprimer le thème",
+    ed_theme_active_url: "Thème local actif : {url}",
+    ed_theme_clear_url: "Retirer",
+    ed_theme_hint: "Les thèmes importés sont aussi enregistrés dans la config de la carte."
   };
 
   // frontend/src/i18n/es.js
@@ -4497,7 +4613,40 @@
     camp_dur_unlimited: "Ilimitado",
     camp_dur_off_chip: "∞",
     camp_auto_smart: "Reinicio auto activo",
-    camp_fallback_interval: "Intervalo de respaldo"
+    camp_fallback_interval: "Intervalo de respaldo",
+    clim_tab_now: "Ahora",
+    clim_tab_plan: "Timer y Camp",
+    clim_start_for: "Iniciar durante",
+    clim_until_btn: "Hasta hora",
+    clim_live_running: "Activo",
+    clim_camp_banner: "Modo Camping activo",
+    clim_manage: "Gestionar",
+    clim_ignition_note: "Se detiene automáticamente al encender el contacto.",
+    clim_smart_fallback_lbl: "Intervalo de respaldo (sin sensor)",
+    expected_short: "Esp.",
+    avg_mark: "prom.",
+    ed_themes_title: "Tema visual",
+    ed_themes_sub: "Elige un estilo o importa temas JSON/CSS propios (100 % local).",
+    ed_theme_import_btn: "Importar",
+    ed_theme_export_btn: "Exportar",
+    ed_theme_tpl_btn: "Plantilla",
+    ed_theme_tpl_copied: "Plantilla de tema copiada",
+    ed_theme_file_btn: "Elegir archivo JSON / CSS",
+    ed_theme_paste_ph: "Pega JSON (ev-cockpit-theme/v1) o CSS puro aquí…",
+    ed_theme_apply_btn: "Importar y aplicar",
+    ed_theme_url_lbl: "Ruta local en Home Assistant",
+    ed_theme_url_ph: "/local/ev-cockpit-themes/mi-tema.css",
+    ed_theme_url_load: "Cargar",
+    ed_theme_url_invalid: "Solo se permiten rutas locales /local/ o /hacsfiles/ (.css / .json).",
+    ed_theme_import_ok: "Tema «{name}» importado y aplicado.",
+    ed_theme_import_err: "Error al importar: {msg}",
+    ed_theme_badge_builtin: "Integrado",
+    ed_theme_badge_imported: "Importado",
+    ed_theme_badge_plugin: "Plugin",
+    ed_theme_del_aria: "Eliminar tema",
+    ed_theme_active_url: "Tema local activo: {url}",
+    ed_theme_clear_url: "Quitar",
+    ed_theme_hint: "Los temas importados también se guardan en la configuración de la tarjeta."
   };
 
   // frontend/src/i18n/pt.js
@@ -5287,11 +5436,245 @@
     camp_dur_unlimited: "Ilimitado",
     camp_dur_off_chip: "∞",
     camp_auto_smart: "Reinício auto ativo",
-    camp_fallback_interval: "Intervalo alternativo"
+    camp_fallback_interval: "Intervalo alternativo",
+    clim_tab_now: "Agora",
+    clim_tab_plan: "Timer e Camp",
+    clim_start_for: "Iniciar por",
+    clim_until_btn: "Até hora",
+    clim_live_running: "A funcionar",
+    clim_camp_banner: "Modo Camping ativo",
+    clim_manage: "Gerir",
+    clim_ignition_note: "Para automaticamente ao ligar a ignição.",
+    clim_smart_fallback_lbl: "Intervalo alternativo (sem sensor)",
+    expected_short: "Ref.",
+    avg_mark: "méd.",
+    ed_themes_title: "Tema visual",
+    ed_themes_sub: "Escolha um estilo ou importe temas JSON/CSS (100% local).",
+    ed_theme_import_btn: "Importar",
+    ed_theme_export_btn: "Exportar",
+    ed_theme_tpl_btn: "Modelo",
+    ed_theme_tpl_copied: "Modelo de tema copiado",
+    ed_theme_file_btn: "Escolher ficheiro JSON / CSS",
+    ed_theme_paste_ph: "Cole JSON (ev-cockpit-theme/v1) ou CSS puro aqui…",
+    ed_theme_apply_btn: "Importar e aplicar",
+    ed_theme_url_lbl: "Caminho local no Home Assistant",
+    ed_theme_url_ph: "/local/ev-cockpit-themes/meu-tema.css",
+    ed_theme_url_load: "Carregar",
+    ed_theme_url_invalid: "Apenas caminhos locais /local/ ou /hacsfiles/ (.css / .json) são permitidos.",
+    ed_theme_import_ok: 'Tema "{name}" importado e aplicado.',
+    ed_theme_import_err: "Falha ao importar: {msg}",
+    ed_theme_badge_builtin: "Integrado",
+    ed_theme_badge_imported: "Importado",
+    ed_theme_badge_plugin: "Plugin",
+    ed_theme_del_aria: "Eliminar tema",
+    ed_theme_active_url: "Tema local ativo: {url}",
+    ed_theme_clear_url: "Remover",
+    ed_theme_hint: "Os temas importados também ficam guardados na configuração do cartão."
   };
 
+  // frontend/src/i18n/settings_i18n.js
+  var D = {
+    // Header & chrome
+    set_sheet_title: ["Einstellungen", "Settings", "Paramètres", "Ajustes", "Definições"],
+    set_sheet_sub: ["Admin · Fahrzeug & Integration", "Admin · Vehicle & Integration", "Admin · Véhicule & Intégration", "Admin · Vehículo e Integración", "Admin · Veículo e Integração"],
+    set_search_ph: ["Einstellung suchen… (z. B. Vorlauf, Klima, ABRP)", "Search settings… (e.g. lead time, climate, ABRP)", "Rechercher… (ex. délai, clim, ABRP)", "Buscar ajuste… (ej. antelación, clima, ABRP)", "Pesquisar… (ex. antecedência, clima, ABRP)"],
+    set_search_empty: ["Keine passende Einstellung gefunden.", "No matching setting found.", "Aucun paramètre trouvé.", "No se encontraron ajustes.", "Nenhuma definição encontrada."],
+    set_back: ["Alle Bereiche", "All categories", "Toutes les catégories", "Todas las categorías", "Todas as categorias"],
+    set_loading: ["Einstellungen werden geladen…", "Loading settings…", "Chargement des paramètres…", "Cargando ajustes…", "A carregar definições…"],
+    set_load_err: ["Einstellungen konnten nicht geladen werden (nur Admins).", "Could not load settings (admins only).", "Impossible de charger (admins uniquement).", "No se pudieron cargar (solo admins).", "Não foi possível carregar (apenas admins)."],
+    set_dirty_n: ["{n} geändert", "{n} changed", "{n} modifié(s)", "{n} cambio(s)", "{n} alterado(s)"],
+    set_save: ["Speichern", "Save", "Enregistrer", "Guardar", "Guardar"],
+    set_discard: ["Verwerfen", "Discard", "Annuler", "Descartar", "Descartar"],
+    set_saving: ["Speichert…", "Saving…", "Enregistrement…", "Guardando…", "A guardar…"],
+    set_saved_reloading: ["Gespeichert – Integration lädt neu…", "Saved – reloading integration…", "Enregistré – rechargement…", "Guardado – recargando…", "Guardado – a recarregar…"],
+    set_save_err: ["Speichern fehlgeschlagen.", "Failed to save settings.", "Échec de l'enregistrement.", "Error al guardar.", "Falha ao guardar."],
+    set_open_ha: ["Sensoren & Entitäten in HA öffnen", "Open sensors & entities in HA", "Ouvrir capteurs & entités dans HA", "Abrir sensores y entidades en HA", "Abrir sensores e entidades no HA"],
+    set_ha_note: ["Entitäts-Auswahl (Wallbox, EVCC, Wetter, GPS) liegt in der HA-Integration.", "Entity pickers (wallbox, EVCC, weather, GPS) live in HA integration settings.", "Les sélecteurs d'entités sont dans les paramètres HA.", "Los selectores de entidades están en la integración de HA.", "Os seletores de entidades estão na integração do HA."],
+    set_sensors_title: ["Fahrzeug-Sensoren", "Vehicle Sensors", "Capteurs véhicule", "Sensores del vehículo", "Sensores do veículo"],
+    set_sensors_count: ["{n} von {t} aktiv zugeordnet", "{n} of {t} mapped", "{n} sur {t} associés", "{n} de {t} asignados", "{n} de {t} associados"],
+    set_rescan_btn: ["Neu erkennen", "Auto-rescan", "Redétecter", "Redetectar", "Redetetar"],
+    set_rescan_ok: ["{n} gefunden · {a} neu zugeordnet", "{n} found · {a} newly added", "{n} trouvés · {a} ajoutés", "{n} encontrados · {a} nuevos", "{n} encontrados · {a} novos"],
+    set_profile_autofill: ["Profilwechsel übernimmt Kapazität, Gewicht, DC-kW & Referenzen.", "Changing profile auto-fills capacity, weight, DC kW & refs.", "Changer de profil remplit capacité, poids, kW DC & réfs.", "Cambiar perfil rellena capacidad, peso, kW CC y refs.", "Mudar perfil preenche capacidade, peso, kW DC e refs."],
+    set_webhook_lbl: ["Eingehender Webhook-Pfad", "Incoming webhook path", "Chemin webhook entrant", "Ruta webhook entrante", "Caminho webhook"],
+    set_toggle_pw: ["Anzeigen / verbergen", "Show / hide", "Afficher / masquer", "Mostrar / ocultar", "Mostrar / ocultar"],
+    set_none_opt: ["— Keiner —", "— None —", "— Aucun —", "— Ninguno —", "— Nenhum —"],
+    set_fuel_petrol: ["Benzin", "Gas / Petrol", "Essence", "Gasolina", "Gasolina"],
+    set_fuel_diesel: ["Diesel", "Diesel", "Diesel", "Diésel", "Gasóleo"],
+    // 6 Categories
+    set_cat_vehicle: ["Fahrzeug & Akku", "Vehicle & Battery", "Véhicule & Batterie", "Vehículo y Batería", "Veículo e Bateria"],
+    set_cat_vehicle_sub: ["Name, kWh, Preis, Verluste & Polling", "Name, kWh, price, losses & polling", "Nom, kWh, prix, pertes & polling", "Nombre, kWh, precio, pérdidas y polling", "Nome, kWh, preço, perdas e polling"],
+    set_cat_climate: ["Klima & Vorheizen", "Climate & Preheating", "Climatisation & Préchauff.", "Clima y Precalent.", "Climatização"],
+    set_cat_climate_sub: ["Vorlaufzeit, Abendcheck & Frost", "Lead time, evening check & frost", "Délai, météo soir & gel", "Antelación, clima y heladas", "Antecedência, clima e geada"],
+    set_cat_alerts: ["Benachrichtigungen", "Notifications & Alerts", "Notifications & Alertes", "Notificaciones y Alertas", "Notificações e Alertas"],
+    set_cat_alerts_sub: ["Live-Updates, AC/DC & Schloss", "Live updates, AC/DC & lock", "Direct, AC/DC & verrou", "En vivo, AC/DC y cierre", "Ao vivo, AC/DC e trinco"],
+    set_cat_costs: ["Laden, Kosten & CO₂", "Charging, Costs & CO₂", "Charge, Coûts & CO₂", "Carga, Costes y CO₂", "Carga, Custos e CO₂"],
+    set_cat_costs_sub: ["Tarif, Verbrenner & Ökostrom", "Tariff, ICE compare & green", "Tarif, thermique & vert", "Tarifa, combustión y verde", "Tarifa, combustão e verde"],
+    set_cat_maps: ["Karten & Effizienz", "Maps & Efficiency", "Cartes & Efficacité", "Mapas y Eficiencia", "Mapas e Eficiência"],
+    set_cat_maps_sub: ["Keys, GPS, Profil & Reifen", "Keys, GPS, profile & tires", "Clés, GPS, profil & pneus", "Claves, GPS, perfil y ruedas", "Chaves, GPS, perfil e pneus"],
+    set_cat_sync: ["ABRP & Community", "ABRP & Community", "ABRP & Communauté", "ABRP y Comunidad", "ABRP e Comunidade"],
+    set_cat_sync_sub: ["Telemetrie, Freunde & Sensoren", "Telemetry, friends & sensors", "Télémétrie, amis & capteurs", "Telemetría, amigos y sensores", "Telemetria, amigos e sensores"],
+    // Fields: vehicle
+    sf_name: ["Anzeigename", "Display name", "Nom affiché", "Nombre mostrado", "Nome apresentado"],
+    sf_name_d: ["Titel auf Karte & Dashboard", "Card & dashboard title", "Titre sur la carte", "Título en la tarjeta", "Título no cartão"],
+    sf_cap: ["Nutzbare Akkukapazität", "Usable battery capacity", "Capacité batterie utile", "Capacidad útil batería", "Capacidade útil bateria"],
+    sf_cap_d: ["Netto-kWh für Verbrauch & SoC", "Net kWh for usage & SoC", "kWh nets pour conso & SoC", "kWh netos para consumo y SoC", "kWh líquidos para consumo"],
+    sf_price: ["Standard-Strompreis", "Default electricity price", "Prix électricité par défaut", "Precio eléctrico por defecto", "Preço eletricidade padrão"],
+    sf_price_d: ["Fallback ohne Tarif/Beleg", "Fallback without tariff/receipt", "Secours sans tarif", "Alternativa sin tarifa", "Alternativa sem tarifa"],
+    sf_ac_loss: ["AC-Ladeverlust", "AC charging loss", "Perte de charge AC", "Pérdida de carga AC", "Perda de carga AC"],
+    sf_ac_loss_d: ["Ohne Wallbox-Zähler (0 = aus)", "Without wallbox meter (0 = off)", "Sans compteur wallbox (0 = off)", "Sin medidor wallbox (0 = off)", "Sem medidor wallbox (0 = off)"],
+    sf_dc_loss: ["DC-Ladeverlust", "DC charging loss", "Perte de charge DC", "Pérdida de carga DC", "Perda de carga DC"],
+    sf_dc_loss_d: ["Ohne Säulen-Zähler (0 = aus)", "Without charger meter (0 = off)", "Sans compteur borne (0 = off)", "Sin medidor poste (0 = off)", "Sem medidor posto (0 = off)"],
+    sf_abo: ["Lade-Abo monatlich", "Monthly charging subscription", "Abonnement charge mensuel", "Suscripción carga mensual", "Subscrição carga mensal"],
+    sf_abo_d: ["Fixkosten pro Monat", "Fixed monthly cost", "Coût fixe mensuel", "Coste fijo mensual", "Custo fixo mensal"],
+    sf_dyn_poll: ["Dynamisches Lade-Polling", "Dynamic charging polling", "Polling de charge dynamique", "Polling carga dinámico", "Polling carga dinâmico"],
+    sf_dyn_poll_d: ["Höhere Rate während AC/DC", "Faster updates while charging", "Plus rapide en charge", "Más rápido al cargar", "Mais rápido ao carregar"],
+    sf_dc_poll: ["DC-Abfrageintervall", "DC poll interval", "Intervalle polling DC", "Intervalo polling DC", "Intervalo polling DC"],
+    sf_dc_poll_d: ["Sekunden beim Schnellladen", "Seconds during fast charging", "Secondes en charge rapide", "Segundos en carga rápida", "Segundos em carga rápida"],
+    sf_ac_poll: ["AC-Abfrageintervall", "AC poll interval", "Intervalle polling AC", "Intervalo polling AC", "Intervalo polling AC"],
+    sf_ac_poll_d: ["Sekunden beim Normalladen", "Seconds during AC charging", "Secondes en charge AC", "Segundos en carga AC", "Segundos em carga AC"],
+    sf_drv_mode: ["Fahrt-Polling", "Driving polling", "Polling en conduite", "Polling en conducción", "Polling em condução"],
+    sf_drv_mode_d: ["Basis = festes Intervall · Edge-Seeking = aktiver Refresh vor 1-%-Sprung", "Base = fixed interval · Edge-Seeking = active refresh before 1% drop", "Base = intervalle fixe · Edge-Seeking = rafraîchissement avant -1 %", "Base = intervalo fijo · Edge-Seeking = refresco antes de -1 %", "Base = intervalo fixo · Edge-Seeking = atualização antes de -1 %"],
+    sf_drv_off: ["Aus", "Off", "Arrêt", "No", "Off"],
+    sf_drv_base: ["Basis", "Base", "Base", "Base", "Base"],
+    sf_drv_edge: ["Edge-Seeking", "Edge-Seeking", "Edge-Seeking", "Edge-Seeking", "Edge-Seeking"],
+    sf_drv_poll: ["Fahrt-Polling aktiv", "Driving polling", "Polling pendant la conduite", "Polling en conducción", "Polling em condução"],
+    sf_drv_poll_d: ["GPS-Wegpunkte bei Zündung an", "GPS waypoints while driving", "Points GPS en roulant", "Puntos GPS al conducir", "Pontos GPS ao conduzir"],
+    sf_drv_int: ["Basis-Intervall", "Base interval", "Intervalle de base", "Intervalo base", "Intervalo base"],
+    sf_drv_int_d: ["Sekunden zwischen Abfragen", "Seconds between polls", "Secondes entre relevés", "Segundos entre consultas", "Segundos entre consultas"],
+    sf_edge_ref: ["Aktiver Edge-Seeking-Refresh", "Active edge-seeking refresh", "Rafraîchissement actif (opt-in)", "Refresco activo (opt-in)", "Atualização ativa (opt-in)"],
+    sf_edge_ref_d: ["Fordert vor 1-%-Sprung frische Daten an", "Requests fresh poll before 1% SoC drop", "Actualise avant baisse de 1 % SoC", "Actualiza antes de bajar 1 % SoC", "Atualiza antes de descer 1 % SoC"],
+    sf_edge_min: ["Mindestabstand Refresh", "Min refresh spacing", "Délai min. rafraîchissement", "Intervalo mín. refresco", "Intervalo mín. atualização"],
+    sf_edge_min_d: ["Rate-Limit-Schutz (Sekunden)", "Rate-limit guard (seconds)", "Protection limite API (s)", "Protección límite API (s)", "Proteção limite API (s)"],
+    // Fields: climate
+    sf_clim_lead: ["Vorheiz-Vorlaufzeit vor Abfahrt", "Preheating lead time before departure", "Délai préchauffage avant départ", "Antelación precalentamiento", "Antecedência pré-aquecimento"],
+    sf_clim_lead_d: ["Minuten vor Timer-Start (z. B. 15–30)", "Minutes before timer time (e.g. 15–30)", "Minutes avant l'heure (ex. 15–30)", "Minutos antes de salir (ej. 15–30)", "Minutos antes de partir (ex. 15–30)"],
+    sf_eve_en: ["Abend-Wettercheck", "Evening weather prompt", "Vérification météo du soir", "Aviso meteorológico nocturno", "Verificação meteorológica"],
+    sf_eve_en_d: ["Push-Frage bei Frost/Niederschlag", "Push prompt before frost/rain", "Notification si gel ou pluie", "Aviso si hay helada o lluvia", "Aviso se geada ou chuva"],
+    sf_eve_time: ["Uhrzeit Abend-Check", "Evening prompt time", "Heure du contrôle soir", "Hora del aviso nocturno", "Hora da verificação"],
+    sf_eve_time_d: ["Tägliche Prüfzeit", "Daily check time", "Heure quotidienne", "Hora diaria", "Hora diária"],
+    sf_frost: ["Frost-Schwelle", "Frost threshold", "Seuil de gel", "Umbral de helada", "Limite de geada"],
+    sf_frost_d: ["Scheibenheizung automatisch ab ≤", "Auto-defrost at or below", "Dégivrage auto à ≤", "Deshielo auto en ≤", "Descongelar auto em ≤"],
+    sf_low_guard: ["Akku-Schutz für Klima", "Low-battery climate guard", "Protection batterie clim", "Protección batería clima", "Proteção bateria clima"],
+    sf_low_guard_d: ["Schaltet Klima bei tiefem SoC ab", "Stops climate at low SoC", "Coupe la clim à faible SoC", "Detiene clima con SoC bajo", "Para clima com SoC baixo"],
+    sf_low_soc: ["Schutz-Schwelle SoC", "Low-battery SoC cutoff", "Seuil SoC protection", "Umbral SoC protección", "Limite SoC proteção"],
+    sf_low_soc_d: ["Abschaltgrenze in Prozent", "Shutoff threshold (%)", "Limite d'arrêt (%)", "Límite de corte (%)", "Limite de corte (%)"],
+    // Fields: alerts
+    sf_notify: ["Benachrichtigungsdienst", "Notification service", "Service de notification", "Servicio de notificación", "Serviço de notificação"],
+    sf_notify_d: ["z. B. notify.mobile_app_...", "e.g. notify.mobile_app_...", "ex. notify.mobile_app_...", "ej. notify.mobile_app_...", "ex. notify.mobile_app_..."],
+    sf_nurl: ["Dashboard-Link beim Tippen", "Notification tap URL", "Lien dashboard au clic", "URL al tocar aviso", "URL ao tocar aviso"],
+    sf_nurl_d: ["Optional, z. B. /dashboard-auto/0", "Optional, e.g. /dashboard-ev/0", "Optionnel, ex. /dashboard-ev/0", "Opcional, ej. /dashboard-ev/0", "Opcional, ex. /dashboard-ev/0"],
+    sf_live_chg: ["Live-Ladebenachrichtigung", "Live charging notification", "Notification charge en direct", "Aviso carga en directo", "Notificação carga ao vivo"],
+    sf_live_chg_d: ["Fortschritt auf Sperrbildschirm", "Progress on lock screen", "Suivi sur écran verrouillé", "Progreso en pantalla bloqueo", "Progresso no ecrã bloqueio"],
+    sf_live_clm: ["Live-Klima & Camping", "Live climate & camping", "Climatisation & camping en direct", "Clima y camping en directo", "Clima e camping ao vivo"],
+    sf_live_clm_d: ["Laufzeit & Stoppen-Button", "Runtime & stop action", "Durée & bouton arrêt", "Duración y botón parar", "Duração e botão parar"],
+    sf_chg_done: ["Abschlussmeldung Laden", "Charge complete notification", "Alerte fin de charge", "Aviso fin de carga", "Aviso fim de carga"],
+    sf_chg_done_d: ["kWh, SoC & Kosten am Ende", "kWh, SoC & cost summary", "Résumé kWh, SoC & coût", "Resumen kWh, SoC y coste", "Resumo kWh, SoC e custo"],
+    sf_chg_tgt: ["Standard-Ziel-SoC", "Default target SoC", "SoC cible par défaut", "SoC objetivo por defecto", "SoC alvo padrão"],
+    sf_chg_tgt_d: ["Für Endzeit-Anzeige", "Used for ETA if no limit set", "Utilisé pour l'heure de fin", "Usado para hora de fin", "Usado para hora de fim"],
+    sf_ac_drop: ["AC-Leistungsabfall-Alarm", "AC power-drop alert", "Alerte baisse puissance AC", "Alerta caída potencia AC", "Alerta queda potência AC"],
+    sf_ac_drop_d: ["Erkennt Load-Sharing", "Detects load sharing", "Détecte le partage de charge", "Detecta carga compartida", "Deteta partilha de carga"],
+    sf_ac_drop_p: ["AC-Alarm ab Abfall ≥", "AC drop threshold ≥", "Seuil baisse AC ≥", "Umbral caída AC ≥", "Limite queda AC ≥"],
+    sf_ac_drop_pd: ["Prozent unter Startleistung", "Percent below initial kW", "% sous la puissance initiale", "% bajo potencia inicial", "% abaixo potência inicial"],
+    sf_dc_cor: ["DC-Korridor-Alarm", "DC curve corridor alert", "Alerte courbe DC", "Alerta curva DC", "Alerta curva DC"],
+    sf_dc_cor_d: ["Warnt bei Coldgate/Drossel", "Warns on slow DC taper", "Alerte bridage / coldgate", "Avisa si carga lenta DC", "Avisa se carga lenta DC"],
+    sf_dc_cor_p: ["DC-Alarm ab Abweichung ≥", "DC deviation threshold ≥", "Écart courbe DC ≥", "Desviación curva DC ≥", "Desvio curva DC ≥"],
+    sf_dc_cor_pd: ["Prozent unter Sollkurve", "Percent below learned curve", "% sous la courbe apprise", "% bajo curva aprendida", "% abaixo curva aprendida"],
+    sf_unlock: ["Unverschlossen-Warnung", "Unlocked car alert", "Alerte véhicule déverrouillé", "Alerta coche abierto", "Alerta carro destrancado"],
+    sf_unlock_d: ["Bei Zündung aus & offen", "When ignition off & unlocked", "Contact coupé et non verrouillé", "Contacto apagado y abierto", "Ignição desligada e aberto"],
+    sf_unlock_m: ["Warnung nach Minuten", "Alert delay (minutes)", "Délai avant alerte (min)", "Retraso alerta (min)", "Atraso alerta (min)"],
+    sf_unlock_md: ["Standard: 5 Minuten", "Default: 5 minutes", "Défaut : 5 minutes", "Defecto: 5 minutos", "Padrão: 5 minutos"],
+    // Fields: costs
+    sf_sur: ["Tarif-Aufschlag", "Tariff surcharge", "Majoration tarifaire", "Recargo de tarifa", "Sobretaxa tarifa"],
+    sf_sur_d: ["Nur bei reinem Börsenpreis", "Only for raw spot price sensors", "Uniquement pour prix spot", "Solo para precio de mercado", "Apenas preço de mercado"],
+    sf_smart: ["Günstigstes Ladefenster", "Smart cheap charge window", "Plage horaire moins chère", "Franja más barata", "Janela mais barata"],
+    sf_smart_d: ["Bei dynamischem Tarif nutzen", "Use forecast with timer", "Utiliser la prévision tarifaire", "Usar previsión horaria", "Usar previsão horária"],
+    sf_ice_en: ["Verbrenner-Vergleich", "ICE fuel comparison", "Comparaison thermique", "Comparación combustión", "Comparação combustão"],
+    sf_ice_en_d: ["Ersparnis vs. Benziner/Diesel", "Savings vs. gas/diesel car", "Économies vs. thermique", "Ahorro vs. combustión", "Poupança vs. combustão"],
+    sf_ice_ft: ["Kraftstoff", "Fuel type", "Carburant", "Combustible", "Combustível"],
+    sf_ice_ft_d: ["Für Vergleichsrechnung", "Reference fuel type", "Type de carburant", "Tipo de combustible", "Tipo de combustível"],
+    sf_ice_con: ["Verbrenner-Verbrauch", "ICE consumption", "Consommation thermique", "Consumo combustión", "Consumo combustão"],
+    sf_ice_con_d: ["Referenzwert L/100 km", "Reference L/100 km", "Référence L/100 km", "Referencia L/100 km", "Referência L/100 km"],
+    sf_ice_fb: ["Fallback-Spritpreis", "Fallback fuel price", "Prix carburant secours", "Precio combustible alternativo", "Preço combustível fallback"],
+    sf_ice_fb_d: ["Außerhalb Eurozone oder offline", "Used outside EUR or offline", "Hors zone EUR ou hors ligne", "Fuera de EUR o sin conexión", "Fora da EUR ou offline"],
+    sf_ice_cc: ["Ländercode (2-stellig)", "Country code (2-letter)", "Code pays (2 lettres)", "Código país (2 letras)", "Código país (2 letras)"],
+    sf_ice_cc_d: ["z. B. DE, AT, FR (leer = HA)", "e.g. DE, AT, FR (blank = HA)", "ex. FR, BE (vide = HA)", "ej. ES (vacío = HA)", "ex. PT (vazio = HA)"],
+    sf_co2: ["CO₂-Ersparnis anzeigen", "Show CO₂ savings", "Afficher économies CO₂", "Mostrar ahorro CO₂", "Mostrar poupança CO₂"],
+    sf_co2_d: ["Anhand Landes-Strommix", "Based on grid carbon mix", "Selon mix électrique", "Según mix eléctrico", "Segundo mix elétrico"],
+    sf_eq: ["Energie-Äquivalent", "Energy equivalent", "Équivalent carburant", "Equivalente energía", "Equivalente energia"],
+    sf_eq_d: ["In Details anzeigen", "Show in detail views", "Afficher dans les détails", "Mostrar en detalles", "Mostrar nos detalhes"],
+    sf_green: ["Heim-Ladung 100 % Ökostrom", "Home charging 100% green", "Charge maison 100 % verte", "Carga en casa 100 % verde", "Carga casa 100 % verde"],
+    sf_green_d: ["0 g CO₂ zuhause", "Counts home charges as 0 g CO₂", "0 g CO₂ à domicile", "0 g CO₂ en casa", "0 g CO₂ em casa"],
+    // Fields: maps_eff
+    sf_carto: ["CARTO API-Key", "CARTO API key", "Clé API CARTO", "Clave API CARTO", "Chave API CARTO"],
+    sf_carto_d: ["Optional für Positron/Dark", "Optional for Positron/Dark", "Optionnel (Positron/Dark)", "Opcional (Positron/Dark)", "Opcional (Positron/Dark)"],
+    sf_here: ["HERE API-Key", "HERE API key", "Clé API HERE", "Clave API HERE", "Chave API HERE"],
+    sf_here_d: ["Optional für echte Isolinen", "Optional for EV isolines", "Optionnel pour isolignes EV", "Opcional para isolíneas EV", "Opcional para isolinhas EV"],
+    sf_here_lim: ["HERE Monatslimit", "HERE monthly limit", "Limite mensuelle HERE", "Límite mensual HERE", "Limite mensal HERE"],
+    sf_here_lim_d: ["Danach Auto-Fallback OSRM", "Auto-fallback to OSRM", "Retour auto vers OSRM", "Cambio auto a OSRM", "Retorno auto a OSRM"],
+    sf_bt: ["Auto-Bluetooth-Name", "Vehicle Bluetooth match", "Nom Bluetooth véhicule", "Nombre Bluetooth coche", "Nome Bluetooth carro"],
+    sf_bt_d: ["Optional (z. B. Ford / SYNC)", "Optional (e.g. Car / SYNC)", "Optionnel", "Opcional", "Opcional"],
+    sf_sub_odo: ["Sub-Kilometerstand", "Sub-odometer", "Compteur décimal (GPS)", "Odómetro decimal (GPS)", "Odómetro decimal (GPS)"],
+    sf_sub_odo_d: ["~100–250 m Genauigkeit", "~100–250 m precision", "Précision ~100–250 m", "Precisión ~100–250 m", "Precisão ~100–250 m"],
+    sf_osrm: ["OSRM Map-Matching", "OSRM map matching", "Recalage route OSRM", "Ajuste mapa OSRM", "Ajuste mapa OSRM"],
+    sf_osrm_d: ["GPS-Punkte auf Straßen ziehen", "Snap GPS track to roads", "Aligne le tracé GPS", "Ajusta GPS a carreteras", "Ajusta GPS às estradas"],
+    sf_weight: ["Fahrzeuggewicht", "Vehicle weight", "Poids du véhicule", "Peso del vehículo", "Peso do veículo"],
+    sf_weight_d: ["Inkl. Fahrer für Höhenprofil", "Incl. driver for elevation", "Avec conducteur (relief)", "Incl. conductor (altura)", "Incl. condutor (relevo)"],
+    sf_dc_avg: ["Basis-DC-Ladeleistung", "Base DC average power", "Puissance DC moyenne", "Potencia DC media", "Potência DC média"],
+    sf_dc_avg_d: ["10–80 % für Optimal-Tempo", "10–80% for optimal speed", "10–80 % pour vitesse opt.", "10–80 % para velocidad opt.", "10–80 % para veloc. opt."],
+    sf_prof: ["Fahrzeugprofil (Katalog)", "Vehicle profile (catalog)", "Profil véhicule", "Perfil vehículo", "Perfil veículo"],
+    sf_prof_d: ["Auto-Fill bei Wechsel", "Auto-fills specs on change", "Remplissage auto au choix", "Autorrelleno al cambiar", "Autopreenchimento"],
+    sf_hp: ["Wärmepumpe vorhanden", "Heat pump equipped", "Pompe à chaleur", "Bomba de calor", "Bomba de calor"],
+    sf_hp_d: ["Mildert Kälte-Faktor", "Reduces cold weather factor", "Réduit l'impact du froid", "Reduce impacto del frío", "Reduz impacto do frio"],
+    sf_ref_u: ["Referenz Innerorts (20 °C)", "Ref. Urban (20 °C)", "Réf. Urbain (20 °C)", "Ref. Urbano (20 °C)", "Ref. Urbano (20 °C)"],
+    sf_ref_r: ["Referenz Überland (20 °C)", "Ref. Rural (20 °C)", "Réf. Route (20 °C)", "Ref. Carretera (20 °C)", "Ref. Estrada (20 °C)"],
+    sf_ref_m: ["Referenz Autobahn 130 km/h", "Ref. Highway 130 km/h", "Réf. Autoroute 130 km/h", "Ref. Autopista 130 km/h", "Ref. Autoestrada 130 km/h"],
+    sf_ref_d: ["kWh/100 km ab Akku", "kWh/100 km from battery", "kWh/100 km batterie", "kWh/100 km de batería", "kWh/100 km da bateria"],
+    sf_wt_p: ["Winterreifen-Aufschlag", "Winter tire penalty", "Surconso pneus hiver", "Recargo neumáticos inv.", "Penalização pneus inv."],
+    sf_wt_pd: ["Fixwert in Prozent", "Fixed penalty (%)", "Fixe en %", "Fijo en %", "Fixo em %"],
+    sf_wt_auto: ["Winterreifen Auto-Kalibrierung", "Winter tire auto-calibration", "Auto-calibrage pneus hiver", "Auto-calibrado invierno", "Auto-calibração inverno"],
+    sf_wt_autod: ["Aus Vorher-/Nachher-Fahrten", "From before/after trips", "Via trajets avant/après", "Según viajes antes/después", "Por viagens antes/depois"],
+    sf_scal: ["Score-Kalibrierungsfaktor", "Score calibration factor", "Facteur calibrage score", "Factor calibración", "Fator calibração"],
+    sf_scal_d: ["1,00 = Serie", "1.00 = stock", "1,00 = série", "1,00 = serie", "1,00 = série"],
+    // Fields: sync
+    sf_abrp_en: ["ABRP Telemetrie aktiv", "ABRP telemetry enabled", "Télémétrie ABRP active", "Telemetría ABRP activa", "Telemetria ABRP ativa"],
+    sf_abrp_end: ["Live-Daten an ABRP senden", "Stream live data to ABRP", "Envoi direct vers ABRP", "Envío en vivo a ABRP", "Envio ao vivo para ABRP"],
+    sf_abrp_tok: ["ABRP User-Token", "ABRP user token", "Jeton utilisateur ABRP", "Token usuario ABRP", "Token utilizador ABRP"],
+    sf_abrp_tokd: ["Aus ABRP → Live-Daten → Generisch", "From ABRP → Live Data → Generic", "ABRP → Données direct", "ABRP → Datos en vivo", "ABRP → Dados ao vivo"],
+    sf_abrp_key: ["ABRP API-Key", "ABRP API key", "Clé API ABRP", "Clave API ABRP", "Chave API ABRP"],
+    sf_abrp_keyd: ["Standard belassen", "Keep default unless needed", "Laisser par défaut", "Dejar por defecto", "Manter padrão"],
+    sf_abrp_int: ["ABRP Sende-Intervall", "ABRP send interval", "Intervalle d'envoi ABRP", "Intervalo envío ABRP", "Intervalo envio ABRP"],
+    sf_abrp_intd: ["Sekunden zwischen Updates", "Seconds between pushes", "Secondes entre envois", "Segundos entre envíos", "Segundos entre envios"],
+    sf_fr_en: ["Freunde-Vergleich aktiv", "Friends sync enabled", "Comparaison amis active", "Comparativa amigos activa", "Comparação amigos ativa"],
+    sf_fr_end: ["Ohne GPS, nur Monatswerte", "No GPS, monthly summary only", "Sans GPS, résumé mensuel", "Sin GPS, resumen mensual", "Sem GPS, resumo mensal"],
+    sf_fr_nick: ["Dein Nickname", "Your nickname", "Votre pseudo", "Tu apodo", "A sua alcunha"],
+    sf_fr_nickd: ["Für Freunde sichtbar", "Visible to friends", "Visible par les amis", "Visible para amigos", "Visível para amigos"],
+    sf_fr_lbl: ["Fahrzeug-Label", "Vehicle label", "Nom du véhicule", "Etiqueta vehículo", "Etiqueta veículo"],
+    sf_fr_lbld: ["Optionales Modell", "Optional model text", "Modèle optionnel", "Modelo opcional", "Modelo opcional"],
+    sf_fr_sec: ["Geteiltes Secret", "Shared secret", "Secret partagé", "Secreto compartido", "Segredo partilhado"],
+    sf_fr_secd: ["Header X-EV-Cockpit-Secret", "X-EV-Cockpit-Secret header", "En-tête X-EV-Cockpit-Secret", "Cabecera X-EV-Cockpit-Secret", "Cabeçalho X-EV-Cockpit-Secret"],
+    sf_fr_urls: ["Freunde-Webhook-URLs", "Friend webhook URLs", "URLs webhook amis", "URLs webhook amigos", "URLs webhook amigos"],
+    sf_fr_urlsd: ["Eine URL pro Zeile", "One URL per line", "Une URL par ligne", "Una URL por línea", "Um URL por linha"],
+    sf_fr_mqtt: ["MQTT-Sync nutzen", "Enable MQTT sync", "Activer sync MQTT", "Activar sync MQTT", "Ativar sync MQTT"],
+    sf_fr_mqttd: ["Falls MQTT in HA aktiv", "If MQTT is configured in HA", "Si MQTT est actif dans HA", "Si MQTT está activo en HA", "Se MQTT ativo no HA"],
+    sf_fr_top: ["MQTT-Basis-Topic", "MQTT base topic", "Topic de base MQTT", "Tema base MQTT", "Tópico base MQTT"],
+    sf_fr_topd: ["Standard: ev_cockpit/friends", "Default: ev_cockpit/friends", "Défaut : ev_cockpit/friends", "Defecto: ev_cockpit/friends", "Padrão: ev_cockpit/friends"]
+  };
+  var LANGS = ["de", "en", "fr", "es", "pt"];
+  var SETTINGS_I18N = { de: {}, en: {}, fr: {}, es: {}, pt: {} };
+  for (const [k, vals] of Object.entries(D)) {
+    LANGS.forEach((l, i) => {
+      SETTINGS_I18N[l][k] = vals[i];
+    });
+  }
+
   // frontend/src/i18n/index.js
-  var I18N = { de: de_default, en: en_default, fr: fr_default, es: es_default, pt: pt_default };
+  var I18N = {
+    de: { ...de_default, ...SETTINGS_I18N.de },
+    en: { ...en_default, ...SETTINGS_I18N.en },
+    fr: { ...fr_default, ...SETTINGS_I18N.fr },
+    es: { ...es_default, ...SETTINGS_I18N.es },
+    pt: { ...pt_default, ...SETTINGS_I18N.pt }
+  };
   function tr(lang, key, vars = null) {
     const dict = I18N[lang] || I18N.en;
     let out = dict[key] ?? I18N.en[key] ?? I18N.de[key] ?? key;
@@ -5764,6 +6147,9 @@
     }
     _t(key, vars = null) {
       return tr(this._lang(), key, vars);
+    }
+    _avgMark() {
+      return this._t("avg_mark");
     }
     _currency() {
       const code = (this._config.currency || "").trim() || this._hass?.config?.currency || this._integrationEntry?.system_units?.currency || "EUR";
@@ -10846,7 +11232,7 @@
       }).join("");
       const avgY = charge.avgKw > 0 ? yPos(charge.avgKw) : null;
       const avgLineSvg = avgY !== null ? `<line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="var(--ev-climate)" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.85" />
-           <text x="${W - padR - 2}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-climate)">Ø ${fmtNum(charge.avgKw, 1)} kW</text>` : "";
+           <text x="${W - padR - 2}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-climate)">${this._avgMark()} ${fmtNum(charge.avgKw, 1)} kW</text>` : "";
       const pauses = (Array.isArray(charge.pauses) ? charge.pauses : []).filter(
         (p) => Number.isFinite(p?.soc) && p.soc >= xMin && p.soc <= xMax && Number(p.durationMin) >= 1
       );
@@ -11413,7 +11799,7 @@
          <text x="${(targetX - 4).toFixed(1)}" y="${(topPad + 11).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-accent-fg)">Ziel ${live.target} %</text>` : "";
       const avgY = live.avgKw > 0 ? yPos(live.avgKw) : null;
       const avgLineSvg = avgY !== null ? `<line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="var(--ev-climate)" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.85" />
-           <text x="${W - padR - 2}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-climate)">Ø ${fmtNum(live.avgKw, 1)} kW</text>` : "";
+           <text x="${W - padR - 2}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-climate)">${this._avgMark()} ${fmtNum(live.avgKw, 1)} kW</text>` : "";
       let forecastSvg = "";
       const fcPts = live.taperingApplied && Array.isArray(live.forecastCurve) ? live.forecastCurve : [];
       if (fcPts.length >= 2) {
@@ -12332,6 +12718,58 @@
     }
   };
 
+  // frontend/src/helpers/mini_map.js
+  var TILE_SIZE = 256;
+  var MAX_LAT = 85.05112878;
+  function latLonToTileCoord(lat, lon, zoom = 15) {
+    const z = Math.max(0, Math.min(19, Math.floor(Number(zoom) || 15)));
+    const n = 2 ** z;
+    const clampedLat = Math.max(-MAX_LAT, Math.min(MAX_LAT, Number(lat)));
+    const normLon = ((Number(lon) + 180) % 360 + 360) % 360 - 180;
+    const xFloat = (normLon + 180) / 360 * n;
+    const latRad = clampedLat * Math.PI / 180;
+    const yFloat = (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n;
+    const tx = Math.max(0, Math.min(n - 1, Math.floor(xFloat)));
+    const ty = Math.max(0, Math.min(n - 1, Math.floor(yFloat)));
+    const px = (xFloat - tx) * TILE_SIZE;
+    const py = (yFloat - ty) * TILE_SIZE;
+    return { z, tx, ty, px, py };
+  }
+  function formatTileUrl(template, { z, x, y, subdomains = "abcd", retina = false }) {
+    const subs = String(subdomains || "abcd");
+    const s = subs.length ? subs[Math.abs(x + y) % subs.length] : "a";
+    return String(template || "").replace("{s}", s).replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y)).replace("{r}", retina ? "@2x" : "");
+  }
+  function buildMiniMapGrid(lat, lon, tileSpec, { zoom = 15, retina = false } = {}) {
+    const coord = latLonToTileCoord(lat, lon, zoom);
+    const n = 2 ** coord.z;
+    const template = tileSpec?.url || "";
+    const subdomains = tileSpec?.opts?.subdomains || "abcd";
+    const tiles = [];
+    for (let dy = -1; dy <= 1; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const x = ((coord.tx + dx) % n + n) % n;
+        const y = Math.max(0, Math.min(n - 1, coord.ty + dy));
+        tiles.push({
+          dx,
+          dy,
+          x,
+          y,
+          isCenter: dx === 0 && dy === 0,
+          url: formatTileUrl(template, { z: coord.z, x, y, subdomains, retina })
+        });
+      }
+    }
+    return {
+      z: coord.z,
+      tx: coord.tx,
+      ty: coord.ty,
+      anchorX: TILE_SIZE + coord.px,
+      anchorY: TILE_SIZE + coord.py,
+      tiles
+    };
+  }
+
   // frontend/src/sheets/range_map.js
   var RangeMapSheetMixin = (Base) => class extends Base {
     _getMapTileSpec(isDark) {
@@ -12689,6 +13127,9 @@
         btn.classList.toggle("active", m === this._rangeSocMode);
         btn.textContent = m === "full" ? fullLbl : curLbl;
       });
+      if (typeof this._syncSlidePills === "function") {
+        this._syncSlidePills(root.getElementById("popup-bat-range"));
+      }
     }
     async _loadAndRenderRangeMap(force = false) {
       const root = this.shadowRoot;
@@ -12898,6 +13339,62 @@
       if (this._batRangeTileLayer && typeof this._batRangeTileLayer.setUrl === "function") {
         this._batRangeTileLayer.setUrl(spec.url);
       }
+      if (this._lastLocCoords && Number.isFinite(this._lastLocCoords.lat) && Number.isFinite(this._lastLocCoords.lon)) {
+        this._updateLocationMiniMap(this._lastLocCoords.lat, this._lastLocCoords.lon);
+      }
+    }
+    _updateLocationMiniMap(lat, lon) {
+      const root = this.shadowRoot;
+      if (!root) return;
+      const realWrap = root.getElementById("loc-real-map");
+      const tilesEl = root.getElementById("loc-real-tiles");
+      const fallbackSvg = root.getElementById("loc-map-bg");
+      if (!realWrap || !tilesEl) return;
+      const ok = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+      if (!ok) {
+        this._lastLocCoords = null;
+        this._locMiniMapKey = "";
+        realWrap.classList.add("hidden");
+        if (fallbackSvg) fallbackSvg.classList.remove("hidden");
+        return;
+      }
+      this._lastLocCoords = { lat, lon };
+      const isDark = this._resolveIsDark();
+      const tileSpec = this._getMapTileSpec(isDark);
+      const key = `${tileSpec.url}|${isDark ? 1 : 0}|${lat.toFixed(4)}|${lon.toFixed(4)}`;
+      if (this._locMiniMapKey === key && tilesEl.childElementCount === 9) {
+        return;
+      }
+      this._locMiniMapKey = key;
+      const retina = Boolean(typeof window !== "undefined" && (window.devicePixelRatio || 1) > 1.25);
+      const grid = buildMiniMapGrid(lat, lon, tileSpec, { zoom: 15, retina });
+      realWrap.classList.toggle("is-carto-tile", tileSpec.isCarto);
+      tilesEl.style.transform = `translate(${-Math.round(grid.anchorX)}px, ${-Math.round(grid.anchorY)}px)`;
+      const frag = document.createDocumentFragment();
+      for (const t of grid.tiles) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "eager";
+        img.decoding = "async";
+        img.referrerPolicy = "no-referrer";
+        img.draggable = false;
+        if (t.isCenter) {
+          img.onload = () => {
+            if (this._locMiniMapKey !== key) return;
+            realWrap.classList.remove("hidden");
+            if (fallbackSvg) fallbackSvg.classList.add("hidden");
+          };
+          img.onerror = () => {
+            if (this._locMiniMapKey !== key) return;
+            realWrap.classList.add("hidden");
+            if (fallbackSvg) fallbackSvg.classList.remove("hidden");
+          };
+        }
+        img.src = t.url;
+        frag.appendChild(img);
+      }
+      tilesEl.innerHTML = "";
+      tilesEl.appendChild(frag);
     }
   };
 
@@ -13338,7 +13835,7 @@
           <div class="cstats-range-main">${fmtR(grp.fullKm)} <span class="cstats-range-tag">100 %</span></div>
           <div class="cstats-range-line"><span>80 % Limit</span><b>${fmtR(grp.km80)}</b></div>
           <div class="cstats-range-line"><span>${this._escXml(this._t("range_hub_10_80"))}</span><b>${fmtR(grp.km1080)}</b></div>
-          <div class="sheet-sub" style="font-size:10.5px;margin-top:4px;">Ø ${this._fmtConsumptionVal(grp.cons)} ${cUnit} · ${this._escXml(this._t("trips_count_lbl", { n: grp.tripsCount }))}</div>
+          <div class="sheet-sub" style="font-size:10.5px;margin-top:4px;">${this._avgMark()} ${this._fmtConsumptionVal(grp.cons)} ${cUnit} · ${this._escXml(this._t("trips_count_lbl", { n: grp.tripsCount }))}</div>
         </div>`;
       };
       let deltaHtml = "";
@@ -14058,13 +14555,13 @@
         }
       );
       root.getElementById("sh-cs-kwh").textContent = `${fmtNum(cs.total.kwh, 1)} kWh`;
-      root.getElementById("sh-cs-kwh-sub").textContent = cs.total.count > 0 ? `Ø ${fmtNum(cs.total.avgKwh, 1)} kWh / ${this._t("abo_charge_fallback").toLowerCase()}` : cs.periodLabel;
+      root.getElementById("sh-cs-kwh-sub").textContent = cs.total.count > 0 ? `${this._avgMark()} ${fmtNum(cs.total.avgKwh, 1)} kWh / ${this._t("abo_charge_fallback").toLowerCase()}` : cs.periodLabel;
       root.getElementById("sh-cs-count").textContent = `${cs.total.count}×`;
-      root.getElementById("sh-cs-count-sub").textContent = cs.total.count > 0 ? `Ø ${fmtNum(cs.perWeek, 1)} ${this._t("per_week_dc")} ${cs.dc.count}× · AC ${cs.ac.count}×` : this._t("no_charges_lbl");
+      root.getElementById("sh-cs-count-sub").textContent = cs.total.count > 0 ? `${this._avgMark()} ${fmtNum(cs.perWeek, 1)} ${this._t("per_week_dc")} ${cs.dc.count}× · AC ${cs.ac.count}×` : this._t("no_charges_lbl");
       root.getElementById("sh-cs-dur").textContent = cs.total.durMin > 0 ? this._formatDuration(cs.total.durMin) : "–";
-      root.getElementById("sh-cs-dur-sub").textContent = cs.total.count > 0 && cs.total.avgDurMin > 0 ? `Ø ${this._formatDuration(cs.total.avgDurMin)} ${this._t("per_charge_slash")}` : "–";
-      root.getElementById("sh-cs-kw").textContent = cs.total.avgKw > 0 ? `Ø ${fmtNum(cs.total.avgKw, 1)} kW` : "–";
-      const hubPart = cs.total.avgSocGain != null ? `Ø +${cs.total.avgSocGain} % (${cs.total.avgSocStart}→${cs.total.avgSocEnd} %)` : cs.total.peakKw > 0 ? `Peak ${fmtNum(cs.total.peakKw, 0)} kW` : "–";
+      root.getElementById("sh-cs-dur-sub").textContent = cs.total.count > 0 && cs.total.avgDurMin > 0 ? `${this._avgMark()} ${this._formatDuration(cs.total.avgDurMin)} ${this._t("per_charge_slash")}` : "–";
+      root.getElementById("sh-cs-kw").textContent = cs.total.avgKw > 0 ? `${this._avgMark()} ${fmtNum(cs.total.avgKw, 1)} kW` : "–";
+      const hubPart = cs.total.avgSocGain != null ? `${this._avgMark()} +${cs.total.avgSocGain} % (${cs.total.avgSocStart}→${cs.total.avgSocEnd} %)` : cs.total.peakKw > 0 ? `Peak ${fmtNum(cs.total.peakKw, 0)} kW` : "–";
       root.getElementById("sh-cs-kw-sub").textContent = cs.total.peakKw > 0 && cs.total.avgSocGain != null ? `Peak ${fmtNum(cs.total.peakKw, 0)} kW · ${hubPart}` : hubPart;
       const dcPct = cs.total.kwh > 0 ? Math.round(cs.dc.kwh / cs.total.kwh * 100) : 0;
       const acPct = cs.total.kwh > 0 ? 100 - dcPct : 0;
@@ -14093,7 +14590,7 @@
           </div>
           <div class="cstats-range-line"><span>${this._escXml(this._t("duration_lbl"))}</span><b>${b.durMin > 0 ? this._formatDuration(b.durMin) : "–"}</b></div>
           <div class="cstats-range-line"><span>${this._escXml(this._t("avg_per_charge"))}</span><b>${b.avgDurMin > 0 ? this._formatDuration(b.avgDurMin) : "–"}</b></div>
-          <div class="cstats-range-line"><span>Ø / Peak</span><b>${b.avgKw > 0 ? `${fmtNum(b.avgKw, 1)}` : "–"}${b.peakKw > 0 ? ` / ${fmtNum(b.peakKw, 0)} kW` : ""}</b></div>
+          <div class="cstats-range-line"><span>${this._avgMark()} / Peak</span><b>${b.avgKw > 0 ? `${fmtNum(b.avgKw, 1)}` : "–"}${b.peakKw > 0 ? ` / ${fmtNum(b.peakKw, 0)} kW` : ""}</b></div>
         </div>`;
         const solarLine = cs.solarKwh >= 0.5 && cs.total.kwh > 0 ? `<div class="sheet-sub" style="margin-top:6px;font-weight:700;color:var(--ev-accent-fg);text-align:center;">${this._ico("mdi:white-balance-sunny", "tone-warn")}${this._t("pv_solar_lbl")}: ${fmtNum(cs.solarKwh, 1)} kWh (${Math.min(100, Math.round(cs.solarKwh / cs.total.kwh * 100))} %)</div>` : "";
         acdcDetailEl.innerHTML = `
@@ -15098,6 +15595,9 @@
         btn.classList.toggle("active", Number(btn.dataset.optDist) === distKm);
         btn.textContent = this._fmtDist(Number(btn.dataset.optDist), 0);
       });
+      if (typeof this._syncSlidePills === "function") {
+        this._syncSlidePills(root.getElementById("popup-speed-opt"));
+      }
       const startUsableKwh = cap * 0.9;
       const legUsableKwh = Math.max(15, cap * 0.7);
       const stopOverheadMin = 8;
@@ -15245,7 +15745,7 @@
         if (mainScore !== null && mainP) {
           parts.push(`${this._fmtDist(mainP.km || 0, 0)}`);
           if (Number.isFinite(mainP.actual_cons) && Number.isFinite(mainP.expected_cons)) {
-            parts.push(`${this._fmtConsumptionVal(mainP.actual_cons)} vs. Soll ${this._fmtConsumptionVal(mainP.expected_cons)} ${cUnit}`);
+            parts.push(`${this._fmtConsumptionVal(mainP.actual_cons)} vs. ${this._t("expected_short")} ${this._fmtConsumptionVal(mainP.expected_cons)} ${cUnit}`);
           }
         } else {
           const curKm = Number(mainP?.total_km_all || mainP?.km || 0);
@@ -15353,7 +15853,7 @@
           if (Number.isFinite(mainP.avg_temp_c)) {
             const dT = this._isFahrenheit() ? mainP.avg_temp_c * 9 / 5 + 32 : mainP.avg_temp_c;
             const tfPct = Math.round((Number(mainP.avg_temp_factor || 1) - 1) * 100);
-            facPills.push(`${this._ico("mdi:thermometer", "tone-climate")}Ø ${this._fmtTemp(dT)}${tfPct !== 0 ? ` (${tfPct > 0 ? "+" : ""}${tfPct} %)` : ""}`);
+            facPills.push(`${this._ico("mdi:thermometer", "tone-climate")}${this._avgMark()} ${this._fmtTemp(dT)}${tfPct !== 0 ? ` (${tfPct > 0 ? "+" : ""}${tfPct} %)` : ""}`);
           }
           const wfPct = Math.round((Number(mainP.avg_wind_factor || 1) - 1) * 100);
           if (wfPct !== 0) facPills.push(`${this._ico("mdi:weather-windy", "tone-climate")}Wind (${wfPct > 0 ? "+" : ""}${wfPct} %)`);
@@ -15492,7 +15992,7 @@
         if (mainP && Number.isFinite(mainP.avg_temp_c)) {
           const dT = this._isFahrenheit() ? mainP.avg_temp_c * 9 / 5 + 32 : mainP.avg_temp_c;
           const tfPct = Math.round((Number(mainP.avg_temp_factor || 1) - 1) * 100);
-          wBits.push(`${this._ico("mdi:thermometer", "tone-climate")}Ø ${this._fmtTemp(dT)}${tfPct !== 0 ? ` (${tfPct > 0 ? "+" : ""}${tfPct} %)` : ""}`);
+          wBits.push(`${this._ico("mdi:thermometer", "tone-climate")}${this._avgMark()} ${this._fmtTemp(dT)}${tfPct !== 0 ? ` (${tfPct > 0 ? "+" : ""}${tfPct} %)` : ""}`);
         }
         if (missingW > 0) {
           wBits.push(`${this._ico("mdi:weather-partly-cloudy", "tone-warn")}${isDe ? `${missingW} offen` : `${missingW} missing`}`);
@@ -15640,7 +16140,7 @@
       if (tdCostSub) {
         if (hasLedgerCost && Number.isFinite(t.batteryPricePerKwh) && t.batteryPricePerKwh > 0) {
           const batP = this._fmtSubUnitPrice(t.batteryPricePerKwh, 1);
-          tdCostSub.textContent = t.extraCostsTotal > 0 ? `Ø ${batP} + ${this._fmtMoney(t.extraCostsTotal, 2)}` : this._t("avg_in_battery", { p: batP });
+          tdCostSub.textContent = t.extraCostsTotal > 0 ? `${this._avgMark()} ${batP} + ${this._fmtMoney(t.extraCostsTotal, 2)}` : this._t("avg_in_battery", { p: batP });
         } else {
           tdCostSub.textContent = this._t("estimated");
         }
@@ -16556,7 +17056,7 @@
       const tagCompLine = root.getElementById("tag-sum-compact-line");
       if (tagCompLine) {
         const avgTagC = totKm > 0.1 ? totKwh / totKm * 100 : sumAll.avgCons;
-        tagCompLine.textContent = `${this._fmtDist(totKm, 0)} · ${fmtNum(totKwh, 0)} kWh · Ø ${this._fmtConsumptionVal(avgTagC)} ${this._consumptionUnitLabel()}`;
+        tagCompLine.textContent = `${this._fmtDist(totKm, 0)} · ${fmtNum(totKwh, 0)} kWh · ${this._avgMark()} ${this._fmtConsumptionVal(avgTagC)} ${this._consumptionUnitLabel()}`;
       }
       root.getElementById("tag-sum-km").textContent = this._fmtDist(totKm, 1);
       root.getElementById("tag-sum-kwh").textContent = `${fmtNum(totKwh, 1)} kWh`;
@@ -17701,6 +18201,11 @@
       const rangeInfo = this._getRangeDisplay();
       const rangeNum = rangeInfo.value;
       const rangeUnit = rangeInfo.unit;
+      const setBtn = root.getElementById("settings-btn");
+      if (setBtn) {
+        const canAdmin = Boolean(this._hass?.user?.is_admin && this._integrationEntry?.entry_id);
+        setBtn.classList.toggle("hidden", !canAdmin);
+      }
       const lockBadge = root.getElementById("lock-badge");
       const lockBadgeIcon = root.getElementById("lock-badge-icon");
       if (lockBadge && lockBadgeIcon) {
@@ -17856,7 +18361,7 @@
         const isWorse = higherBetter ? diffDisp < 0 : diffKwh100 > 0;
         consTrendEl.classList.remove("hidden", "is-high", "is-neutral");
         if (Math.abs(diffKwh100) < 0.4) {
-          consTrendEl.textContent = "≈ Ø";
+          consTrendEl.textContent = `≈ ${this._avgMark()}`;
           consTrendEl.classList.add("is-neutral");
         } else if (diffDisp > 0) {
           consTrendEl.innerHTML = `<ha-icon class="ev-ico-inline" icon="mdi:trending-up"></ha-icon>+${fmtNum(Math.abs(diffDisp), dDigits)}`;
@@ -17952,6 +18457,9 @@
           }
         }
         root.getElementById("loc-text").textContent = locText;
+        if (typeof this._updateLocationMiniMap === "function") this._updateLocationMiniMap(lat, lon);
+      } else if (typeof this._updateLocationMiniMap === "function") {
+        this._updateLocationMiniMap(NaN, NaN);
       }
       this._applyTileLayout(Boolean(locObj));
       const isIgnOn = this._isIgnitionOn();
@@ -18002,7 +18510,7 @@
       root.getElementById("sh-charge-status").textContent = isCharging ? this._t("charging_active_kw", { kw: kwStr }) : chargeTimerOn && chargeTimerTimeId ? this._t("planned_for", { t: this._t("time_oclock", { t: this._extractTimeHHMM(chargeTimerTimeId) }) }) : isPlugged ? this._t("plugged_paused") : this._t("no_charge_active");
       root.getElementById("sh-charge-kw").textContent = `${kwStr} kW`;
       if (liveChg) {
-        root.getElementById("sh-charge-eta").textContent = `Max ${fmtNum(liveChg.peakKw, 1)} · Ø ${fmtNum(liveChg.avgKw, 1)} kW`;
+        root.getElementById("sh-charge-eta").textContent = `Max ${fmtNum(liveChg.peakKw, 1)} · ${this._avgMark()} ${fmtNum(liveChg.avgKw, 1)} kW`;
         root.getElementById("sh-charge-right-kicker").textContent = this._t("expected_end");
         root.getElementById("sh-charge-limit-read").textContent = liveChg.etaTimeStr;
         const tapTag = liveChg.taperingApplied ? " (Tapering)" : "";
@@ -18229,32 +18737,6 @@
           });
         }
       }
-      const extrasBtn = root.getElementById("sh-clim-extras-open-btn");
-      const showExtras = Boolean(hasClimateTimer || hasCampMode);
-      if (extrasBtn) {
-        extrasBtn.classList.toggle("hidden", !showExtras);
-        if (showExtras) {
-          const exVal = root.getElementById("sh-clim-extras-val");
-          const exSub = root.getElementById("sh-clim-extras-sub");
-          const tStr = hasClimateTimer && climateTimerTimeId ? this._extractTimeHHMM(climateTimerTimeId) : "";
-          if (exVal) {
-            if (campOn) exVal.innerHTML = `${this._ico("mdi:tent", "tone-accent")}${this._escXml(this._t("ex_camp_on"))}`;
-            else if (climateTimerOn && tStr) exVal.innerHTML = `${this._ico("mdi:clock-outline", "tone-climate")}${this._escXml(tStr)}`;
-            else if (tStr) exVal.textContent = `Timer ${tStr}`;
-            else exVal.textContent = this._t("ex_ready");
-          }
-          if (exSub) {
-            const bits = [];
-            if (hasClimateTimer) bits.push(climateTimerOn ? this._t("ex_timer_on") : this._t("ex_timer_off"));
-            if (hasCampMode) bits.push(campOn ? this._t("ex_camp_on") : this._t("ex_camp_off"));
-            exSub.textContent = bits.join(" · ");
-          }
-        }
-      }
-      if (climUsageCard && extrasBtn) {
-        climUsageCard.classList.toggle("st-bento-span2", showClimUsage && !showExtras);
-        extrasBtn.classList.toggle("st-bento-span2", showExtras && !showClimUsage);
-      }
       const hasAnyClimate = Boolean(climateId || hasTemp || hasClimateTimer || hasComfort || hasCampMode);
       root.getElementById("sh-climate-hint").classList.toggle("hidden", hasAnyClimate);
       root.getElementById("sh-climate-more").classList.toggle("hidden", !climateId);
@@ -18334,6 +18816,9 @@
       root.querySelectorAll("#share-theme-toggle .mini-pill").forEach((b) => {
         b.classList.toggle("active", b.dataset.sthe === this._shareTheme);
       });
+      if (typeof this._syncSlidePills === "function") {
+        this._syncSlidePills(root.getElementById("popup-share-card"));
+      }
       const privBtn = root.getElementById("share-privacy-btn");
       if (privBtn) {
         privBtn.classList.toggle("hidden", !isTrip);
@@ -18640,7 +19125,7 @@
         cUnit
       );
       const tripWord = pStats.tripCount === 1 ? this._t("trip_one") : this._t("trip_many");
-      const tempSub = Number.isFinite(Number(effP.avg_temp_c)) ? ` · Ø ${this._fmtTempC(Number(effP.avg_temp_c))}` : "";
+      const tempSub = Number.isFinite(Number(effP.avg_temp_c)) ? ` · ${this._avgMark()} ${this._fmtTempC(Number(effP.avg_temp_c))}` : "";
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
       <defs>
         <linearGradient id="shareBg" x1="0" y1="0" x2="1" y2="1">
@@ -18838,7 +19323,7 @@
         pillsEl.innerHTML = `
         <span class="cat-exp-pill is-privacy"><ha-icon icon="mdi:shield-check-outline" style="--mdc-icon-size:13px;"></ha-icon>${this._escXml(this._t("cat_exp_privacy_note"))}</span>
         <span class="cat-exp-pill">20 °C: ${fmtNum(Number(ref.urban || 0), 1)} / ${fmtNum(Number(ref.rural || 0), 1)} / ${fmtNum(Number(ref.motorway_130 || 0), 1)} kWh/100</span>
-        <span class="cat-exp-pill">DC: ${fmtNum(Number(dc.dc_avg_10_80_kw || 0), 0)} Ø · ${fmtNum(Number(dc.dc_peak_kw || 0), 0)} kW Peak</span>
+        <span class="cat-exp-pill">DC: ${fmtNum(Number(dc.dc_avg_10_80_kw || 0), 0)} ${this._avgMark()} · ${fmtNum(Number(dc.dc_peak_kw || 0), 0)} kW Peak</span>
         <span class="cat-exp-pill">${Number(ref.sample_trips || 0)} Trips · ${Number(dc.sample_dc_sessions || 0)} DC</span>
       `;
       }
@@ -19062,20 +19547,62 @@ ${jsonStr}
       if (rt && typeof rt === "object") return rt;
       return null;
     }
+    _setClimateTab(tab) {
+      const root = this.shadowRoot;
+      if (!root) return;
+      this._climateTab = tab === "plan" ? "plan" : "control";
+      root.querySelectorAll("#climate-tabs .seg-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.climtab === this._climateTab);
+      });
+      const pCtrl = root.getElementById("climate-pane-control");
+      const pPlan = root.getElementById("climate-pane-plan");
+      if (pCtrl) pCtrl.classList.toggle("hidden", this._climateTab !== "control");
+      if (pPlan) pPlan.classList.toggle("hidden", this._climateTab !== "plan");
+      const sheet = root.getElementById("sheet-climate");
+      if (sheet && typeof this._syncSlidePills === "function") {
+        this._syncSlidePills(sheet);
+      }
+    }
     _renderClimateRuntimeAndCamping() {
       const root = this.shadowRoot;
       if (!root) return;
       const rt = this._getClimateRuntimeInfo();
       const climateId = this._eff("climate_entity");
       const climateStatusId = this._eff("climate_status_entity");
+      const climateTempId = this._eff("climate_temp_entity");
+      const climateTimerSwId = this._eff("climate_timer_switch");
+      const climateTimerTimeId = this._eff("climate_timer_time");
+      const campModeId = this._eff("camp_mode_entity");
       const climateOn = this._isClimateActive();
-      const campOn = this._isActive(this._eff("camp_mode_entity"));
+      const campOn = this._isActive(campModeId);
+      const climateTimerOn = this._isActive(climateTimerSwId);
       const climateTemp = this._getClimateTemperature();
+      const hasTemp = Boolean(climateTempId) || Boolean(climateId) && climateId.startsWith("climate.");
+      const hasPlan = Boolean(climateTimerSwId || climateTimerTimeId || campModeId);
       const hasBackend = Boolean(this._integrationEntry?.entry_id && typeof this._hass?.callWS === "function");
       const effRem = rt && Number.isFinite(Number(rt.effective_remaining_min)) && Number(rt.effective_remaining_min) > 0 ? Math.max(1, Math.round(Number(rt.effective_remaining_min))) : null;
       const runUntilHhmm = rt?.run_until_hhmm || "";
       const hasRunTarget = Boolean(rt?.run_until_ts && Number(rt.run_until_ts) > Date.now());
       const smartAuto = Boolean(rt?.has_status_sensor || rt?.has_remaining_sensor || climateStatusId || this._eff("climate_remaining_entity"));
+      const tabsEl = root.getElementById("climate-tabs");
+      if (tabsEl) tabsEl.classList.toggle("hidden", !hasPlan);
+      const activeTab = hasPlan && this._climateTab === "plan" ? "plan" : "control";
+      this._climateTab = activeTab;
+      root.querySelectorAll("#climate-tabs .seg-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.climtab === activeTab);
+      });
+      const pCtrl = root.getElementById("climate-pane-control");
+      const pPlan = root.getElementById("climate-pane-plan");
+      if (pCtrl) pCtrl.classList.toggle("hidden", activeTab !== "control");
+      if (pPlan) pPlan.classList.toggle("hidden", activeTab !== "plan");
+      const planDot = root.getElementById("sh-clim-plan-dot");
+      if (planDot) {
+        planDot.classList.toggle("hidden", !(campOn || climateTimerOn));
+        planDot.classList.toggle("is-camp", campOn);
+      }
+      const remParts = [];
+      if (effRem !== null) remParts.push(this._t("clim_left_short", { m: effRem }));
+      if (runUntilHhmm) remParts.push(this._t("clim_until_short", { t: runUntilHhmm }));
       const remBadge = runUntilHhmm ? this._t("clim_until_short", { t: runUntilHhmm }) : effRem !== null ? this._t("clim_left_short", { m: effRem }) : "";
       if (climateOn && !campOn && remBadge) {
         const climateSub = root.getElementById("climate-sub");
@@ -19087,27 +19614,49 @@ ${jsonStr}
           shStatus.textContent = climateTemp != null ? `${this._t("climate_active_target", { temp: this._fmtTemp(climateTemp) })} · ${remBadge}` : `${this._t("climate_running")} · ${remBadge}`;
         }
       }
+      const showRt = Boolean((climateId || climateStatusId) && hasBackend && !campOn);
+      const heroCard = root.getElementById("sh-clim-hero-card");
+      if (heroCard) {
+        heroCard.classList.toggle("hidden", !(climateId || hasTemp || showRt || campOn));
+        heroCard.classList.toggle("is-climate-active", climateOn && !campOn);
+      }
+      const campBanner = root.getElementById("sh-clim-camp-banner");
+      if (campBanner) {
+        campBanner.classList.toggle("hidden", !campOn);
+        const cbText = root.getElementById("sh-clim-camp-banner-text");
+        if (cbText && campOn) {
+          cbText.textContent = rt?.camping_end_hhmm ? `${this._t("clim_camp_banner")} · ${this._t("clim_until_short", { t: rt.camping_end_hhmm })}` : this._t("clim_camp_banner");
+        }
+      }
+      const liveBanner = root.getElementById("sh-clim-live-banner");
+      if (liveBanner) {
+        const showLive = Boolean(climateOn && !campOn);
+        liveBanner.classList.toggle("hidden", !showLive);
+        if (showLive) {
+          const liveText = root.getElementById("sh-clim-live-text");
+          if (liveText) {
+            liveText.textContent = remParts.length ? `${this._t("clim_live_running")} · ${remParts.join(" · ")}` : this._t("clim_live_running");
+          }
+          const extRow = root.getElementById("sh-clim-extend-row");
+          if (extRow) extRow.classList.toggle("hidden", !hasBackend);
+          const clearBtn = root.getElementById("sh-clim-until-clear");
+          if (clearBtn) clearBtn.classList.toggle("hidden", !hasRunTarget);
+        }
+      }
       const rtCard = root.getElementById("sh-climate-runtime-card");
       if (rtCard) {
-        const showRt = Boolean((climateId || climateStatusId) && hasBackend && !campOn);
         rtCard.classList.toggle("hidden", !showRt);
         if (showRt) {
-          const remEl = root.getElementById("sh-clim-rem-val");
-          if (remEl) {
-            if (hasRunTarget && effRem !== null) {
-              remEl.textContent = `${this._t("clim_left_short", { m: effRem })} · ${this._t("clim_until_short", { t: runUntilHhmm })}`;
-            } else if (effRem !== null) {
-              remEl.textContent = this._t("clim_left_short", { m: effRem });
-            } else {
-              remEl.textContent = this._t("clim_rt_none");
-            }
-          }
+          const offWrap = root.getElementById("sh-clim-rt-off-wrap");
+          if (offWrap) offWrap.classList.toggle("hidden", climateOn);
+          const untilToggle = root.getElementById("sh-clim-until-toggle");
+          if (untilToggle) untilToggle.classList.toggle("active", Boolean(this._climUntilPickerOpen || hasRunTarget));
+          const untilRow = root.getElementById("sh-clim-until-row");
+          if (untilRow) untilRow.classList.toggle("hidden", !(climateOn || hasRunTarget || this._climUntilPickerOpen));
           const untilInp = root.getElementById("sh-clim-until-input");
           if (untilInp && root.activeElement !== untilInp) {
             untilInp.value = runUntilHhmm || "";
           }
-          const clearBtn = root.getElementById("sh-clim-until-clear");
-          if (clearBtn) clearBtn.classList.toggle("hidden", !hasRunTarget);
           root.querySelectorAll("#sh-clim-dur-chips .chip-btn").forEach((btn) => {
             const d = Number(btn.dataset.climDur);
             btn.classList.toggle("active", Boolean(hasRunTarget && effRem !== null && Math.abs(effRem - d) <= 2));
@@ -19119,7 +19668,7 @@ ${jsonStr}
       const campDurNum = this._getNumber(campDurId, rt ? Number(rt.camping_duration_hours || 0) : 0);
       const curDurH = Number.isFinite(campDurNum) ? Math.max(0, Math.round(campDurNum)) : 0;
       if (campDurWrap) {
-        const showCampDur = Boolean(this._eff("camp_mode_entity") && (campDurId || hasBackend));
+        const showCampDur = Boolean(campModeId && (campDurId || hasBackend));
         campDurWrap.classList.toggle("hidden", !showCampDur);
         if (showCampDur) {
           const valEl = root.getElementById("sh-camp-dur-val");
@@ -19141,10 +19690,19 @@ ${jsonStr}
           campSub.textContent = bits.join(" · ");
         }
       }
-      const ivWrap = root.getElementById("sh-camp-interval-wrap");
-      if (ivWrap && smartAuto) {
-        const ivKicker = ivWrap.querySelector(".sheet-kicker");
-        if (ivKicker) ivKicker.textContent = this._t("camp_fallback_interval");
+      const ivLbl = root.getElementById("sh-camp-interval-lbl");
+      if (ivLbl) {
+        ivLbl.textContent = smartAuto ? this._t("clim_smart_fallback_lbl") : this._t("restart_interval");
+      }
+      const ivDetails = root.getElementById("sh-camp-interval-details");
+      if (ivDetails && !ivDetails.dataset.userToggled) {
+        ivDetails.dataset.autoSyncing = "1";
+        ivDetails.open = !smartAuto;
+        delete ivDetails.dataset.autoSyncing;
+      }
+      const sheet = root.getElementById("sheet-climate");
+      if (sheet?.open && typeof this._syncSlidePills === "function") {
+        this._syncSlidePills(sheet);
       }
     }
     async _setClimateRuntime(payload) {
@@ -19183,6 +19741,509 @@ ${jsonStr}
         this._updateValues();
       } catch (err) {
         console.warn("EV Cockpit set_camping_duration failed:", err);
+      }
+    }
+  };
+
+  // frontend/src/sheets/settings_sheet.js
+  var SETTINGS_CATEGORIES = [
+    { id: "vehicle", icon: "mdi:car-electric", titleKey: "set_cat_vehicle", subKey: "set_cat_vehicle_sub" },
+    { id: "climate", icon: "mdi:fan", titleKey: "set_cat_climate", subKey: "set_cat_climate_sub" },
+    { id: "alerts", icon: "mdi:bell-ring-outline", titleKey: "set_cat_alerts", subKey: "set_cat_alerts_sub" },
+    { id: "costs", icon: "mdi:ev-station", titleKey: "set_cat_costs", subKey: "set_cat_costs_sub" },
+    { id: "maps_eff", icon: "mdi:map-marker-path", titleKey: "set_cat_maps", subKey: "set_cat_maps_sub" },
+    { id: "integrations", icon: "mdi:radar", titleKey: "set_cat_sync", subKey: "set_cat_sync_sub" }
+  ];
+  var SETTINGS_FIELDS = [
+    // vehicle
+    { key: "name", cat: "vehicle", type: "text", l: "sf_name", d: "sf_name_d" },
+    { key: "battery_capacity_kwh", cat: "vehicle", type: "number", l: "sf_cap", d: "sf_cap_d", min: 10, max: 250, step: 0.5, u: "kWh" },
+    { key: "avg_price_per_kwh", cat: "vehicle", type: "number", l: "sf_price", d: "sf_price_d", min: 0, max: 2, step: 0.01, u: "cur_kwh" },
+    { key: "ac_charging_loss_pct", cat: "vehicle", type: "number", l: "sf_ac_loss", d: "sf_ac_loss_d", min: 0, max: 30, step: 0.5, u: "%" },
+    { key: "dc_charging_loss_pct", cat: "vehicle", type: "number", l: "sf_dc_loss", d: "sf_dc_loss_d", min: 0, max: 20, step: 0.5, u: "%" },
+    { key: "monthly_abo_cost", cat: "vehicle", type: "number", l: "sf_abo", d: "sf_abo_d", min: 0, max: 200, step: 0.5, u: "cur_mo" },
+    { key: "dynamic_charge_polling", cat: "vehicle", type: "toggle", l: "sf_dyn_poll", d: "sf_dyn_poll_d" },
+    { key: "dc_poll_interval", cat: "vehicle", type: "number", l: "sf_dc_poll", d: "sf_dc_poll_d", min: 15, max: 120, step: 5, u: "s", indent: true, showWhen: (d) => Boolean(d.dynamic_charge_polling) },
+    { key: "ac_poll_interval", cat: "vehicle", type: "number", l: "sf_ac_poll", d: "sf_ac_poll_d", min: 60, max: 900, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.dynamic_charge_polling) },
+    { key: "_drive_poll_mode", cat: "vehicle", type: "drive_mode", l: "sf_drv_mode", d: "sf_drv_mode_d", keys: ["driving_polling", "active_drive_refresh"] },
+    { key: "driving_poll_interval", cat: "vehicle", type: "number", l: "sf_drv_int", d: "sf_drv_int_d", min: 60, max: 900, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling) },
+    { key: "active_drive_refresh_min_interval", cat: "vehicle", type: "number", l: "sf_edge_min", d: "sf_edge_min_d", min: 120, max: 600, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling && d.active_drive_refresh) },
+    // climate
+    { key: "climate_lead_minutes", cat: "climate", type: "number", l: "sf_clim_lead", d: "sf_clim_lead_d", min: 5, max: 90, step: 5, u: "min" },
+    { key: "evening_prompt_enabled", cat: "climate", type: "toggle", l: "sf_eve_en", d: "sf_eve_en_d" },
+    { key: "evening_prompt_time", cat: "climate", type: "time", l: "sf_eve_time", d: "sf_eve_time_d", indent: true, showWhen: (d) => Boolean(d.evening_prompt_enabled) },
+    { key: "frost_temp_threshold", cat: "climate", type: "number", l: "sf_frost", d: "sf_frost_d", min: -10, max: 59, step: 0.5, u: "temp", indent: true, showWhen: (d) => Boolean(d.evening_prompt_enabled) },
+    { key: "low_battery_climate_guard", cat: "climate", type: "toggle", l: "sf_low_guard", d: "sf_low_guard_d" },
+    { key: "low_battery_climate_guard_soc", cat: "climate", type: "number", l: "sf_low_soc", d: "sf_low_soc_d", min: 5, max: 25, step: 1, u: "%", indent: true, showWhen: (d) => Boolean(d.low_battery_climate_guard) },
+    // alerts
+    { key: "notify_service", cat: "alerts", type: "select_notify", l: "sf_notify", d: "sf_notify_d" },
+    { key: "notification_url", cat: "alerts", type: "text", l: "sf_nurl", d: "sf_nurl_d" },
+    { key: "live_charge_notify", cat: "alerts", type: "toggle", l: "sf_live_chg", d: "sf_live_chg_d" },
+    { key: "live_climate_notify", cat: "alerts", type: "toggle", l: "sf_live_clm", d: "sf_live_clm_d" },
+    { key: "charge_complete_notify", cat: "alerts", type: "toggle", l: "sf_chg_done", d: "sf_chg_done_d" },
+    { key: "charge_notify_target_soc", cat: "alerts", type: "number", l: "sf_chg_tgt", d: "sf_chg_tgt_d", min: 50, max: 100, step: 5, u: "%" },
+    { key: "ac_power_drop_alert", cat: "alerts", type: "toggle", l: "sf_ac_drop", d: "sf_ac_drop_d" },
+    { key: "ac_power_drop_pct", cat: "alerts", type: "number", l: "sf_ac_drop_p", d: "sf_ac_drop_pd", min: 10, max: 60, step: 5, u: "%", indent: true, showWhen: (d) => Boolean(d.ac_power_drop_alert) },
+    { key: "dc_corridor_alert", cat: "alerts", type: "toggle", l: "sf_dc_cor", d: "sf_dc_cor_d" },
+    { key: "dc_corridor_pct", cat: "alerts", type: "number", l: "sf_dc_cor_p", d: "sf_dc_cor_pd", min: 10, max: 50, step: 5, u: "%", indent: true, showWhen: (d) => Boolean(d.dc_corridor_alert) },
+    { key: "unlocked_alert", cat: "alerts", type: "toggle", l: "sf_unlock", d: "sf_unlock_d" },
+    { key: "unlocked_alert_minutes", cat: "alerts", type: "number", l: "sf_unlock_m", d: "sf_unlock_md", min: 1, max: 60, step: 1, u: "min", indent: true, showWhen: (d) => Boolean(d.unlocked_alert) },
+    // costs
+    { key: "home_tariff_surcharge", cat: "costs", type: "number", l: "sf_sur", d: "sf_sur_d", min: -1, max: 2, step: 1e-3, u: "cur_kwh" },
+    { key: "home_smart_charge_enabled", cat: "costs", type: "toggle", l: "sf_smart", d: "sf_smart_d" },
+    { key: "ice_comparison_enabled", cat: "costs", type: "toggle", l: "sf_ice_en", d: "sf_ice_en_d" },
+    { key: "ice_fuel_type", cat: "costs", type: "select_fuel", l: "sf_ice_ft", d: "sf_ice_ft_d", indent: true, showWhen: (d) => Boolean(d.ice_comparison_enabled) },
+    { key: "ice_consumption_l_100km", cat: "costs", type: "number", l: "sf_ice_con", d: "sf_ice_con_d", min: 3, max: 25, step: 0.1, u: "L/100km", indent: true, showWhen: (d) => Boolean(d.ice_comparison_enabled) },
+    { key: "ice_fuel_price_fallback", cat: "costs", type: "number", l: "sf_ice_fb", d: "sf_ice_fb_d", min: 0.3, max: 20, step: 0.01, u: "fuel", indent: true, showWhen: (d) => Boolean(d.ice_comparison_enabled) },
+    { key: "ice_country_code", cat: "costs", type: "text", l: "sf_ice_cc", d: "sf_ice_cc_d", indent: true, showWhen: (d) => Boolean(d.ice_comparison_enabled) },
+    { key: "show_co2_savings", cat: "costs", type: "toggle", l: "sf_co2", d: "sf_co2_d" },
+    { key: "show_energy_equivalent", cat: "costs", type: "toggle", l: "sf_eq", d: "sf_eq_d" },
+    { key: "home_green_electricity", cat: "costs", type: "toggle", l: "sf_green", d: "sf_green_d" },
+    // maps_eff
+    { key: "vehicle_profile_id", cat: "maps_eff", type: "select_profile", l: "sf_prof", d: "sf_prof_d" },
+    { key: "vehicle_has_heat_pump", cat: "maps_eff", type: "toggle", l: "sf_hp", d: "sf_hp_d" },
+    { key: "ref_urban_kwh_100", cat: "maps_eff", type: "number", l: "sf_ref_u", d: "sf_ref_d", min: 9, max: 30, step: 0.1, u: "kWh/100km" },
+    { key: "ref_rural_kwh_100", cat: "maps_eff", type: "number", l: "sf_ref_r", d: "sf_ref_d", min: 10, max: 32, step: 0.1, u: "kWh/100km" },
+    { key: "ref_motorway_kwh_100", cat: "maps_eff", type: "number", l: "sf_ref_m", d: "sf_ref_d", min: 14, max: 40, step: 0.1, u: "kWh/100km" },
+    { key: "winter_tire_penalty_pct", cat: "maps_eff", type: "number", l: "sf_wt_p", d: "sf_wt_pd", min: 0, max: 15, step: 0.5, u: "%" },
+    { key: "winter_tire_auto_calibrate", cat: "maps_eff", type: "toggle", l: "sf_wt_auto", d: "sf_wt_autod" },
+    { key: "score_calibration_factor", cat: "maps_eff", type: "number", l: "sf_scal", d: "sf_scal_d", min: 0.85, max: 1.15, step: 0.01, u: "×" },
+    { key: "carto_api_key", cat: "maps_eff", type: "password", l: "sf_carto", d: "sf_carto_d" },
+    { key: "here_api_key", cat: "maps_eff", type: "password", l: "sf_here", d: "sf_here_d" },
+    { key: "here_monthly_limit", cat: "maps_eff", type: "number", l: "sf_here_lim", d: "sf_here_lim_d", min: 100, max: 2500, step: 50, u: "/mo" },
+    { key: "vehicle_bt_match", cat: "maps_eff", type: "text", l: "sf_bt", d: "sf_bt_d" },
+    { key: "sub_odometer_enabled", cat: "maps_eff", type: "toggle", l: "sf_sub_odo", d: "sf_sub_odo_d" },
+    { key: "osrm_map_matching", cat: "maps_eff", type: "toggle", l: "sf_osrm", d: "sf_osrm_d" },
+    { key: "vehicle_weight_kg", cat: "maps_eff", type: "number", l: "sf_weight", d: "sf_weight_d", min: 900, max: 4e3, step: 50, u: "kg" },
+    { key: "dc_base_avg_kw", cat: "maps_eff", type: "number", l: "sf_dc_avg", d: "sf_dc_avg_d", min: 25, max: 350, step: 5, u: "kW" },
+    // integrations
+    { key: "abrp_enabled", cat: "integrations", type: "toggle", l: "sf_abrp_en", d: "sf_abrp_end" },
+    { key: "abrp_token", cat: "integrations", type: "password", l: "sf_abrp_tok", d: "sf_abrp_tokd", indent: true, showWhen: (d) => Boolean(d.abrp_enabled) },
+    { key: "abrp_api_key", cat: "integrations", type: "text", l: "sf_abrp_key", d: "sf_abrp_keyd", indent: true, showWhen: (d) => Boolean(d.abrp_enabled) },
+    { key: "abrp_interval", cat: "integrations", type: "number", l: "sf_abrp_int", d: "sf_abrp_intd", min: 30, max: 900, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.abrp_enabled) },
+    { key: "friends_enabled", cat: "integrations", type: "toggle", l: "sf_fr_en", d: "sf_fr_end" },
+    { key: "friend_nickname", cat: "integrations", type: "text", l: "sf_fr_nick", d: "sf_fr_nickd", indent: true, showWhen: (d) => Boolean(d.friends_enabled) },
+    { key: "friend_vehicle_label", cat: "integrations", type: "text", l: "sf_fr_lbl", d: "sf_fr_lbld", indent: true, showWhen: (d) => Boolean(d.friends_enabled) },
+    { key: "friend_share_secret", cat: "integrations", type: "password", l: "sf_fr_sec", d: "sf_fr_secd", indent: true, showWhen: (d) => Boolean(d.friends_enabled) },
+    { key: "friend_webhook_urls", cat: "integrations", type: "textarea", l: "sf_fr_urls", d: "sf_fr_urlsd", indent: true, showWhen: (d) => Boolean(d.friends_enabled) },
+    { key: "friend_mqtt_enabled", cat: "integrations", type: "toggle", l: "sf_fr_mqtt", d: "sf_fr_mqttd", indent: true, showWhen: (d) => Boolean(d.friends_enabled) },
+    { key: "friend_mqtt_topic", cat: "integrations", type: "text", l: "sf_fr_top", d: "sf_fr_topd", indent: true, showWhen: (d) => Boolean(d.friends_enabled && d.friend_mqtt_enabled) }
+  ];
+  var SettingsSheetMixin = (Base) => class extends Base {
+    _bindSettingsEvents(root) {
+      const searchInp = root.getElementById("set-search-input");
+      const searchClear = root.getElementById("set-search-clear");
+      if (searchInp) {
+        searchInp.addEventListener("input", () => {
+          this._settingsQuery = String(searchInp.value || "");
+          if (searchClear) searchClear.classList.toggle("hidden", !this._settingsQuery);
+          this._renderSettingsView();
+        });
+      }
+      if (searchClear) {
+        searchClear.addEventListener("click", () => {
+          this._settingsQuery = "";
+          if (searchInp) searchInp.value = "";
+          searchClear.classList.add("hidden");
+          this._renderSettingsView();
+        });
+      }
+      const backBtn = root.getElementById("set-back-btn");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => {
+          this._settingsActiveCat = null;
+          this._renderSettingsView();
+        });
+      }
+      const discardBtn = root.getElementById("set-discard-btn");
+      if (discardBtn) {
+        discardBtn.addEventListener("click", () => {
+          this._settingsDraft = { ...this._settingsOriginal || {} };
+          this._renderSettingsView();
+          this._syncSettingsSaveBar();
+        });
+      }
+      const saveBtn = root.getElementById("set-save-btn");
+      if (saveBtn) saveBtn.addEventListener("click", () => this._saveSettingsChanges());
+      const openHaBtn = root.getElementById("set-open-ha-btn");
+      if (openHaBtn) {
+        openHaBtn.addEventListener("click", () => {
+          const url = this._settingsMeta?.ha_config_url || "/config/integrations/integration/ev_cockpit";
+          const dlg = this.shadowRoot?.getElementById("sheet-settings");
+          if (dlg && dlg.open) {
+            dlg._skipHistoryBack = true;
+            dlg.close();
+          }
+          history.pushState(null, "", url);
+          window.dispatchEvent(new CustomEvent("location-changed", { bubbles: true, composed: true }));
+        });
+      }
+      const rescanBtn = root.getElementById("set-rescan-btn");
+      if (rescanBtn) rescanBtn.addEventListener("click", () => this._rescanSensorsFromSettings());
+    }
+    async _openSettingsSheet() {
+      const dlg = this.shadowRoot?.getElementById("sheet-settings");
+      if (!dlg) return;
+      if (!this._hass?.user?.is_admin || !this._integrationEntry?.entry_id) return;
+      this._settingsActiveCat = null;
+      this._settingsQuery = "";
+      const searchInp = this.shadowRoot.getElementById("set-search-input");
+      const searchClear = this.shadowRoot.getElementById("set-search-clear");
+      if (searchInp) searchInp.value = "";
+      if (searchClear) searchClear.classList.add("hidden");
+      this._setSettingsToast("", false);
+      this._showSheetModal(dlg);
+      const loadingEl = this.shadowRoot.getElementById("set-loading");
+      const errEl = this.shadowRoot.getElementById("set-error-box");
+      const homeEl = this.shadowRoot.getElementById("set-home-view");
+      const detailEl = this.shadowRoot.getElementById("set-detail-view");
+      const searchEl = this.shadowRoot.getElementById("set-search-view");
+      if (loadingEl) loadingEl.classList.remove("hidden");
+      if (errEl) errEl.classList.add("hidden");
+      if (homeEl) homeEl.classList.add("hidden");
+      if (detailEl) detailEl.classList.add("hidden");
+      if (searchEl) searchEl.classList.add("hidden");
+      try {
+        const res = await this._hass.callWS({
+          type: "ev_cockpit/get_settings",
+          entry_id: this._integrationEntry.entry_id
+        });
+        this._settingsOriginal = { ...res?.values || {} };
+        this._settingsDraft = { ...res?.values || {} };
+        this._settingsMeta = res?.meta || {};
+        const subEl = this.shadowRoot.getElementById("set-sub");
+        if (subEl && res?.vehicle_name) {
+          subEl.textContent = `${this._t("set_sheet_title")} · ${res.vehicle_name}`;
+        }
+        if (loadingEl) loadingEl.classList.add("hidden");
+        this._renderSettingsView();
+        this._syncSettingsSaveBar();
+      } catch (err) {
+        if (loadingEl) loadingEl.classList.add("hidden");
+        if (errEl) errEl.classList.remove("hidden");
+        const errTxt = this.shadowRoot.getElementById("set-error-text");
+        if (errTxt) errTxt.textContent = this._t("set_load_err");
+        console.warn("[ev-hero-card] get_settings failed:", err);
+      }
+    }
+    _resolveSettingsUnit(spec) {
+      const meta = this._settingsMeta || {};
+      const cur = meta.currency_symbol || "€";
+      if (spec.u === "cur_kwh") return `${cur}/kWh`;
+      if (spec.u === "cur_mo") return `${cur}/mo`;
+      if (spec.u === "fuel") return meta.fuel_unit || `${cur}/L`;
+      if (spec.u === "temp") return meta.temp_unit || "°C";
+      return spec.u || "";
+    }
+    _getSettingsDiff() {
+      const orig = this._settingsOriginal || {};
+      const draft = this._settingsDraft || {};
+      const diff = {};
+      for (const f of SETTINGS_FIELDS) {
+        const realKeys = Array.isArray(f.keys) ? f.keys : [f.key];
+        for (const k of realKeys) {
+          if (String(orig[k] ?? "") !== String(draft[k] ?? "")) diff[k] = draft[k];
+        }
+      }
+      return diff;
+    }
+    _syncSettingsSaveBar() {
+      const bar = this.shadowRoot?.getElementById("set-save-bar");
+      const cntEl = this.shadowRoot?.getElementById("set-dirty-count");
+      if (!bar) return;
+      const keys = Object.keys(this._getSettingsDiff());
+      bar.classList.toggle("hidden", keys.length === 0);
+      if (cntEl) cntEl.textContent = this._t("set_dirty_n", { n: keys.length });
+    }
+    _setSettingsToast(text, isErr = false) {
+      const el = this.shadowRoot?.getElementById("set-toast");
+      if (!el) return;
+      if (!text) {
+        el.classList.add("hidden");
+        el.textContent = "";
+        return;
+      }
+      el.textContent = text;
+      el.classList.toggle("is-err", isErr);
+      el.classList.remove("hidden");
+    }
+    _renderSettingsView() {
+      const root = this.shadowRoot;
+      if (!root || !this._settingsDraft) return;
+      const homeEl = root.getElementById("set-home-view");
+      const detailEl = root.getElementById("set-detail-view");
+      const searchEl = root.getElementById("set-search-view");
+      const q = String(this._settingsQuery || "").trim().toLowerCase();
+      if (q) {
+        if (homeEl) homeEl.classList.add("hidden");
+        if (detailEl) detailEl.classList.add("hidden");
+        if (searchEl) searchEl.classList.remove("hidden");
+        this._renderSettingsSearch(q);
+        return;
+      }
+      if (searchEl) searchEl.classList.add("hidden");
+      if (!this._settingsActiveCat) {
+        if (detailEl) detailEl.classList.add("hidden");
+        if (homeEl) homeEl.classList.remove("hidden");
+        this._renderSettingsHome();
+        return;
+      }
+      if (homeEl) homeEl.classList.add("hidden");
+      if (detailEl) detailEl.classList.remove("hidden");
+      const cat = SETTINGS_CATEGORIES.find((c) => c.id === this._settingsActiveCat) || SETTINGS_CATEGORIES[0];
+      const lblEl = root.getElementById("set-active-cat-lbl");
+      if (lblEl) lblEl.textContent = this._t(cat.titleKey);
+      const profNote = root.getElementById("set-profile-note");
+      if (profNote) profNote.classList.toggle("hidden", cat.id !== "maps_eff");
+      const fields = SETTINGS_FIELDS.filter((f) => f.cat === cat.id);
+      this._renderSettingsFields(fields, root.getElementById("set-fields-list"), false);
+      const sensorCard = root.getElementById("set-sensors-card");
+      if (sensorCard) {
+        const showSens = cat.id === "integrations";
+        sensorCard.classList.toggle("hidden", !showSens);
+        if (showSens) {
+          const meta = this._settingsMeta || {};
+          const sc = root.getElementById("set-sensors-count");
+          if (sc) sc.textContent = this._t("set_sensors_count", { n: meta.sensor_count ?? 0, t: meta.sensor_total ?? 30 });
+          const whWrap = root.getElementById("set-webhook-wrap");
+          const whCode = root.getElementById("set-webhook-code");
+          if (whWrap && whCode) {
+            whWrap.classList.toggle("hidden", !meta.webhook_path);
+            whCode.textContent = meta.webhook_path || "";
+          }
+        }
+      }
+    }
+    _renderSettingsHome() {
+      const grid = this.shadowRoot?.getElementById("set-cat-grid");
+      if (!grid) return;
+      grid.innerHTML = SETTINGS_CATEGORIES.map((c) => {
+        const title = escHtml(this._t(c.titleKey));
+        const sub = escHtml(this._t(c.subKey));
+        return `<button type="button" class="set-cat-card clickable" data-set-cat="${escHtml(c.id)}">
+        <span class="icon-badge set-cat-ico"><ha-icon icon="${escHtml(c.icon)}"></ha-icon></span>
+        <span class="set-cat-txt">
+          <span class="set-cat-title">${title}</span>
+          <span class="set-cat-sub">${sub}</span>
+        </span>
+        <ha-icon class="set-cat-chev" icon="mdi:chevron-right"></ha-icon>
+      </button>`;
+      }).join("");
+      grid.querySelectorAll("[data-set-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this._settingsActiveCat = btn.dataset.setCat;
+          this._renderSettingsView();
+        });
+      });
+    }
+    _renderSettingsSearch(q) {
+      const catMap = Object.fromEntries(SETTINGS_CATEGORIES.map((c) => [c.id, this._t(c.titleKey)]));
+      const hits = SETTINGS_FIELDS.filter((f) => {
+        const hay = `${this._t(f.l)} ${this._t(f.d)} ${catMap[f.cat] || ""} ${f.key}`.toLowerCase();
+        return hay.includes(q);
+      });
+      const listEl = this.shadowRoot?.getElementById("set-search-results");
+      const emptyEl = this.shadowRoot?.getElementById("set-search-empty");
+      if (emptyEl) emptyEl.classList.toggle("hidden", hits.length > 0);
+      if (listEl) this._renderSettingsFields(hits, listEl, true);
+    }
+    _renderSettingsFields(fields, container, showCatBadge) {
+      if (!container) return;
+      const catMap = Object.fromEntries(SETTINGS_CATEGORIES.map((c) => [c.id, this._t(c.titleKey)]));
+      const draft = this._settingsDraft || {};
+      const meta = this._settingsMeta || {};
+      const visible = showCatBadge ? fields : fields.filter((f) => !f.showWhen || f.showWhen(draft));
+      container.innerHTML = visible.map((f) => {
+        const val = draft[f.key];
+        const lbl = escHtml(this._t(f.l));
+        const desc = escHtml(this._t(f.d));
+        const badge = showCatBadge ? `<span class="set-cat-tag">${escHtml(catMap[f.cat] || f.cat)}</span>` : "";
+        const childCls = !showCatBadge && f.indent ? " is-child" : "";
+        const unit = escHtml(this._resolveSettingsUnit(f));
+        let ctrl = "";
+        if (f.type === "drive_mode") {
+          const mode = !draft.driving_polling ? "off" : draft.active_drive_refresh ? "edge" : "base";
+          const opts = [
+            ["off", this._t("sf_drv_off")],
+            ["base", this._t("sf_drv_base")],
+            ["edge", this._t("sf_drv_edge")]
+          ];
+          ctrl = `<div class="set-seg-row" role="group">${opts.map(
+            ([id, text]) => `<button type="button" class="set-seg-btn clickable ${mode === id ? "active" : ""}" data-sf-drvmode="${id}" aria-pressed="${mode === id}">${escHtml(text)}</button>`
+          ).join("")}</div>`;
+          return `<div class="set-field-row">
+          <div class="set-field-meta"><div class="set-field-lbl">${lbl}${badge}</div><div class="set-field-desc">${desc}</div></div>
+          ${ctrl}
+        </div>`;
+        }
+        if (f.type === "toggle") {
+          const on = Boolean(val);
+          ctrl = `<button type="button" class="switch-pill ${on ? "on" : ""}" data-sf-toggle="${escHtml(f.key)}" aria-pressed="${on}"></button>`;
+          return `<div class="set-field-row is-inline${childCls}">
+          <div class="set-field-meta"><div class="set-field-lbl">${lbl}${badge}</div><div class="set-field-desc">${desc}</div></div>
+          ${ctrl}
+        </div>`;
+        }
+        if (f.type === "number") {
+          ctrl = `<div class="set-inp-wrap">
+          <input type="number" class="set-inp" data-sf-num="${escHtml(f.key)}" value="${escHtml(val ?? "")}" min="${f.min}" max="${f.max}" step="${f.step}" />
+          ${unit ? `<span class="set-unit-pill">${unit}</span>` : ""}
+        </div>`;
+        } else if (f.type === "time") {
+          const hhmm = String(val || "20:30").slice(0, 5);
+          ctrl = `<input type="time" class="ev-time" data-sf-time="${escHtml(f.key)}" value="${escHtml(hhmm)}" />`;
+        } else if (f.type === "password") {
+          ctrl = `<div class="set-pw-wrap">
+          <input type="password" class="set-inp" data-sf-text="${escHtml(f.key)}" value="${escHtml(val ?? "")}" autocomplete="off" />
+          <button type="button" class="set-pw-btn clickable" data-sf-pw="${escHtml(f.key)}" title="${escHtml(this._t("set_toggle_pw"))}">
+            <ha-icon icon="mdi:eye-outline"></ha-icon>
+          </button>
+        </div>`;
+        } else if (f.type === "textarea") {
+          ctrl = `<textarea class="set-inp set-textarea" data-sf-text="${escHtml(f.key)}" rows="3">${escHtml(val ?? "")}</textarea>`;
+        } else if (f.type === "select_notify") {
+          const opts = Array.isArray(meta.notify_services) ? meta.notify_services : [];
+          const optHtml = [`<option value="">${escHtml(this._t("set_none_opt"))}</option>`].concat(opts.map((o) => `<option value="${escHtml(o)}" ${o === val ? "selected" : ""}>${escHtml(o)}</option>`)).join("");
+          ctrl = `<select class="set-inp" data-sf-sel="${escHtml(f.key)}">${optHtml}</select>`;
+        } else if (f.type === "select_fuel") {
+          ctrl = `<select class="set-inp" data-sf-sel="${escHtml(f.key)}">
+          <option value="petrol" ${val === "petrol" ? "selected" : ""}>${escHtml(this._t("set_fuel_petrol"))}</option>
+          <option value="diesel" ${val === "diesel" ? "selected" : ""}>${escHtml(this._t("set_fuel_diesel"))}</option>
+        </select>`;
+        } else if (f.type === "select_profile") {
+          const opts = Array.isArray(meta.catalog_profiles) ? meta.catalog_profiles : [];
+          const optHtml = opts.map((o) => {
+            const ov = String(o?.value ?? o);
+            const ol = String(o?.label ?? ov);
+            return `<option value="${escHtml(ov)}" ${ov === val ? "selected" : ""}>${escHtml(ol)}</option>`;
+          }).join("");
+          ctrl = `<select class="set-inp" data-sf-sel="${escHtml(f.key)}">${optHtml}</select>`;
+        } else {
+          ctrl = `<input type="text" class="set-inp" data-sf-text="${escHtml(f.key)}" value="${escHtml(val ?? "")}" />`;
+        }
+        return `<div class="set-field-row${childCls}">
+        <div class="set-field-meta"><div class="set-field-lbl">${lbl}${badge}</div><div class="set-field-desc">${desc}</div></div>
+        ${ctrl}
+      </div>`;
+      }).join("");
+      const rerenderKeepScroll = () => {
+        const dlg = this.shadowRoot?.getElementById("sheet-settings");
+        const top = dlg ? dlg.scrollTop : 0;
+        const box = dlg?.querySelector(".sheet-box");
+        const btop = box ? box.scrollTop : 0;
+        this._renderSettingsView();
+        if (dlg) dlg.scrollTop = top;
+        if (box) box.scrollTop = btop;
+        this._syncSettingsSaveBar();
+      };
+      container.querySelectorAll("[data-sf-drvmode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = btn.dataset.sfDrvmode;
+          this._settingsDraft.driving_polling = m !== "off";
+          this._settingsDraft.active_drive_refresh = m === "edge";
+          rerenderKeepScroll();
+        });
+      });
+      container.querySelectorAll("[data-sf-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.sfToggle;
+          const nxt = !this._settingsDraft[k];
+          this._settingsDraft[k] = nxt;
+          btn.classList.toggle("on", nxt);
+          btn.setAttribute("aria-pressed", String(nxt));
+          const hasChildren = SETTINGS_FIELDS.some((sf) => sf.showWhen && sf.cat === SETTINGS_FIELDS.find((x) => x.key === k)?.cat);
+          if (!showCatBadge && hasChildren) rerenderKeepScroll();
+          else this._syncSettingsSaveBar();
+        });
+      });
+      container.querySelectorAll("[data-sf-num]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const v = inp.value === "" ? "" : Number(inp.value);
+          this._settingsDraft[inp.dataset.sfNum] = Number.isFinite(v) ? v : "";
+          this._syncSettingsSaveBar();
+        });
+      });
+      container.querySelectorAll("[data-sf-text]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          this._settingsDraft[inp.dataset.sfText] = inp.value;
+          this._syncSettingsSaveBar();
+        });
+      });
+      container.querySelectorAll("[data-sf-time]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          this._settingsDraft[inp.dataset.sfTime] = inp.value ? `${inp.value}:00` : "20:30:00";
+          this._syncSettingsSaveBar();
+        });
+      });
+      container.querySelectorAll("[data-sf-sel]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          this._settingsDraft[sel.dataset.sfSel] = sel.value;
+          this._syncSettingsSaveBar();
+        });
+      });
+      container.querySelectorAll("[data-sf-pw]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const inp = container.querySelector(`[data-sf-text="${btn.dataset.sfPw}"]`);
+          const ico = btn.querySelector("ha-icon");
+          if (!inp) return;
+          const show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          if (ico) ico.setAttribute("icon", show ? "mdi:eye-off-outline" : "mdi:eye-outline");
+        });
+      });
+    }
+    async _saveSettingsChanges() {
+      const diff = this._getSettingsDiff();
+      if (Object.keys(diff).length === 0 || !this._integrationEntry?.entry_id) return;
+      const btn = this.shadowRoot?.getElementById("set-save-btn");
+      const lbl = this.shadowRoot?.getElementById("set-save-lbl");
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = this._t("set_saving");
+      this._setSettingsToast("", false);
+      try {
+        const res = await this._hass.callWS({
+          type: "ev_cockpit/update_settings",
+          entry_id: this._integrationEntry.entry_id,
+          updates: diff
+        });
+        this._settingsOriginal = { ...res?.values || this._settingsDraft };
+        this._settingsDraft = { ...this._settingsOriginal };
+        this._syncSettingsSaveBar();
+        this._setSettingsToast(this._t("set_saved_reloading"), false);
+        this._renderSettingsView();
+        setTimeout(() => {
+          this._loadIntegrationData(true);
+        }, 1600);
+      } catch (err) {
+        this._setSettingsToast(this._t("set_save_err"), true);
+        console.warn("[ev-hero-card] update_settings failed:", err);
+      } finally {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = this._t("set_save");
+      }
+    }
+    async _rescanSensorsFromSettings() {
+      if (!this._integrationEntry?.entry_id) return;
+      const resEl = this.shadowRoot?.getElementById("set-rescan-result");
+      const btn = this.shadowRoot?.getElementById("set-rescan-btn");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await this._hass.callWS({
+          type: "ev_cockpit/rescan_sensors",
+          entry_id: this._integrationEntry.entry_id
+        });
+        if (resEl) {
+          resEl.textContent = this._t("set_rescan_ok", {
+            n: res?.detected_count ?? res?.total ?? 0,
+            a: res?.added_count ?? res?.added ?? 0
+          });
+          resEl.classList.remove("hidden");
+        }
+        this._loadIntegrationData(true);
+      } catch (err) {
+        console.warn("[ev-hero-card] rescan_sensors failed:", err);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
   };
@@ -19398,6 +20459,7 @@ ${jsonStr}
 
           /* Standort 1x1 */
           .tile-slot[data-tile="location"][data-size="1x1"] .loc-map-bg,
+          .tile-slot[data-tile="location"][data-size="1x1"] .loc-real-map,
           .tile-slot[data-tile="location"][data-size="1x1"] .loc-text-col,
           .tile-slot[data-tile="location"][data-size="1x1"] .route-pill { display: none; }
           .tile-slot[data-tile="location"][data-size="1x1"] .loc-left { justify-content: center; gap: 0; }
@@ -19586,16 +20648,23 @@ ${jsonStr}
           .tile-slot[data-tile="charge"][data-size="4x2"] .action-chevron { position: absolute; top: 16px; right: 14px; }
 
           /* Standort */
-          .tile-slot[data-tile="location"][data-size="2x1"] .loc-card { padding: 10px 12px; }
+          .tile-slot[data-tile="location"][data-size="2x1"] .loc-card { padding: 10px 12px; --loc-pin-x: 68%; --loc-pin-y: 50%; }
           .tile-slot[data-tile="location"][data-size="2x1"] .route-pill { padding: 8px; }
           .tile-slot[data-tile="location"][data-size="2x1"] .route-pill span { display: none; }
           .tile-slot[data-tile="location"][data-size="2x2"] .loc-card {
             flex-direction: column; align-items: stretch; justify-content: space-between; padding: 15px;
+            --loc-pin-x: 50%; --loc-pin-y: 54%;
           }
+          .tile-slot[data-tile="location"][data-size="2x2"] .loc-real-mask {
+            mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 30%, rgba(0, 0, 0, 0.85) 74%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 30%, rgba(0, 0, 0, 0.85) 74%, transparent 100%);
+          }
+          .tile-slot[data-tile="location"][data-size="2x2"] .loc-real-tiles { opacity: 0.56; }
           .tile-slot[data-tile="location"][data-size="2x2"] .route-pill { justify-content: center; width: 100%; box-sizing: border-box; }
-          .tile-slot[data-tile="location"][data-size="4x2"] .loc-card { padding: 18px 20px; }
+          .tile-slot[data-tile="location"][data-size="4x2"] .loc-card { padding: 18px 20px; --loc-pin-x: 64%; --loc-pin-y: 50%; }
           .tile-slot[data-tile="location"][data-size="4x2"] .loc-name { font-size: 16px; }
           .tile-slot[data-tile="location"][data-size="4x2"] .loc-map-bg { width: 58%; opacity: 0.22; }
+          .tile-slot[data-tile="location"][data-size="4x2"] .loc-real-tiles { opacity: 0.62; }
 
           .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
           .hero-top-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -19944,23 +21013,66 @@ ${jsonStr}
           .action-btn.is-charge-on .action-sub { color: var(--ev-accent-fg); font-weight: 700; }
           .action-chevron { --mdc-icon-size: 17px; color: var(--ev-muted); opacity: 0.7; flex-shrink: 0; }
 
+          .tile-slot > button.loc-card,
           .loc-card {
             position: relative; width: 100%; display: flex; justify-content: space-between; align-items: center;
             gap: 12px; padding: 12px 14px; border-radius: var(--ev-tile-radius);
             background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border); overflow: hidden; box-sizing: border-box;
+            --loc-pin-x: 62%; --loc-pin-y: 50%;
           }
           .loc-card:hover { background: var(--ev-tile-hover); }
           .loc-map-bg {
-            position: absolute; right: 0; top: 0; bottom: 0; width: 46%; opacity: 0.14; pointer-events: none;
+            position: absolute; right: 0; top: 0; bottom: 0; width: 46%; height: 100%; display: block;
+            opacity: 0.14; pointer-events: none; z-index: 0;
             mask-image: linear-gradient(to left, black 40%, transparent 100%);
             -webkit-mask-image: linear-gradient(to left, black 40%, transparent 100%);
           }
-          .loc-left { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+          .loc-real-map {
+            position: absolute; inset: 0; overflow: hidden; border-radius: inherit;
+            pointer-events: none; z-index: 0;
+          }
+          .loc-real-mask {
+            position: absolute; inset: 0; overflow: hidden;
+            mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.25) 56%, transparent 72%);
+            -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.85) 36%, rgba(0, 0, 0, 0.25) 56%, transparent 72%);
+          }
+          .loc-real-tiles {
+            position: absolute; left: var(--loc-pin-x, 62%); top: var(--loc-pin-y, 50%);
+            width: 768px; height: 768px; display: grid;
+            grid-template-columns: repeat(3, 256px); grid-template-rows: repeat(3, 256px);
+            opacity: 0.48; will-change: transform;
+            filter: grayscale(68%) brightness(103%) contrast(98%);
+          }
+          .ev-root.is-dark .loc-real-tiles {
+            opacity: 0.42;
+            filter: invert(100%) hue-rotate(180deg) grayscale(75%) brightness(92%) contrast(94%);
+          }
+          .loc-real-map.is-carto-tile .loc-real-tiles {
+            opacity: 0.62;
+            filter: brightness(99%) contrast(103%);
+          }
+          .ev-root.is-dark .loc-real-map.is-carto-tile .loc-real-tiles {
+            opacity: 0.56;
+            filter: brightness(108%) contrast(104%);
+          }
+          .loc-real-tiles img {
+            width: 256px; height: 256px; display: block; border: 0;
+            user-select: none; -webkit-user-drag: none;
+          }
+          .loc-map-pin {
+            position: absolute; left: var(--loc-pin-x, 62%); top: var(--loc-pin-y, 50%);
+            transform: translate(-50%, -50%);
+            width: 11px; height: 11px; border-radius: 50%;
+            background: var(--ev-accent); border: 2.5px solid var(--ev-tile-bg);
+            box-shadow: 0 0 0 5px color-mix(in srgb, var(--ev-accent) 26%, transparent), 0 2px 6px rgba(0, 0, 0, 0.28);
+            z-index: 1;
+          }
+          .loc-left { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; min-width: 0; }
           .loc-text-col { display: flex; flex-direction: column; min-width: 0; }
           .loc-kicker { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ev-muted); }
           .loc-name { font-size: 13px; font-weight: 700; line-height: 1.22; white-space: normal; overflow-wrap: break-word; margin-top: 1px; }
           .route-pill {
-            position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px;
+            position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 5px;
             padding: 8px 13px; border-radius: 999px; background: var(--ev-accent); color: var(--ev-accent-text);
             font-size: 12px; font-weight: 700; flex-shrink: 0;
             box-shadow: 0 4px 12px color-mix(in srgb, var(--ev-accent) 28%, transparent);
@@ -21338,38 +22450,38 @@ ${jsonStr}
           .ev-root {
             --ss-ease-travel: cubic-bezier(0.45, 0, 0.1, 1);
             --ss-ease-arrive: cubic-bezier(0.25, 0.8, 0.25, 1);
-            --ev-radius: 24px;
-            --ev-tile-radius: 14px;
-            --ev-bg: #f1f3f6;
-            --ev-sheet-bg: #f1f3f6;
-            --ev-tile-bg: #ffffff;
-            --ev-tile-hover: #f8fafc;
-            --ev-text: #0f172a;
-            --ev-muted: #64748b;
+            --ev-radius: var(--ev-cockpit-radius, 24px);
+            --ev-tile-radius: var(--ev-cockpit-tile-radius, 14px);
+            --ev-bg: var(--ev-cockpit-bg, #f1f3f6);
+            --ev-sheet-bg: var(--ev-cockpit-sheet-bg, #f1f3f6);
+            --ev-tile-bg: var(--ev-cockpit-tile-bg, #ffffff);
+            --ev-tile-hover: var(--ev-cockpit-tile-hover, #f8fafc);
+            --ev-text: var(--ev-cockpit-text, #0f172a);
+            --ev-muted: var(--ev-cockpit-muted, #64748b);
             --ev-accent-fg: color-mix(in srgb, var(--ev-accent) 64%, #062816);
             --ev-accent-soft: color-mix(in srgb, var(--ev-accent) 16%, transparent);
-            --ev-border: rgba(15, 23, 42, 0.068);
-            --ev-tile-border: rgba(15, 23, 42, 0.068);
-            --ev-track: rgba(15, 23, 42, 0.085);
-            --ev-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 36px rgba(15, 23, 42, 0.07);
+            --ev-border: var(--ev-cockpit-border, rgba(15, 23, 42, 0.068));
+            --ev-tile-border: var(--ev-cockpit-tile-border, rgba(15, 23, 42, 0.068));
+            --ev-track: var(--ev-cockpit-track, rgba(15, 23, 42, 0.085));
+            --ev-shadow: var(--ev-cockpit-shadow, 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 36px rgba(15, 23, 42, 0.07));
             --ev-aura-idle: 0.06;
             --ev-aura-charge: 0.18;
             -webkit-font-smoothing: antialiased;
           }
           :host([data-theme="dark"]) .ev-root,
           .ev-root.is-dark {
-            --ev-bg: #0e1014;
-            --ev-sheet-bg: #111419;
-            --ev-tile-bg: #171a20;
-            --ev-tile-hover: #1f242d;
-            --ev-text: #f8fafc;
-            --ev-muted: #8b95a5;
+            --ev-bg: var(--ev-cockpit-bg-dark, #0e1014);
+            --ev-sheet-bg: var(--ev-cockpit-sheet-bg-dark, #111419);
+            --ev-tile-bg: var(--ev-cockpit-tile-bg-dark, #171a20);
+            --ev-tile-hover: var(--ev-cockpit-tile-hover-dark, #1f242d);
+            --ev-text: var(--ev-cockpit-text-dark, #f8fafc);
+            --ev-muted: var(--ev-cockpit-muted-dark, #8b95a5);
             --ev-accent-fg: var(--ev-accent);
             --ev-accent-soft: color-mix(in srgb, var(--ev-accent) 14%, transparent);
-            --ev-border: rgba(255, 255, 255, 0.072);
-            --ev-tile-border: rgba(255, 255, 255, 0.072);
-            --ev-track: rgba(255, 255, 255, 0.09);
-            --ev-shadow: 0 20px 44px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.065);
+            --ev-border: var(--ev-cockpit-border-dark, rgba(255, 255, 255, 0.072));
+            --ev-tile-border: var(--ev-cockpit-tile-border-dark, rgba(255, 255, 255, 0.072));
+            --ev-track: var(--ev-cockpit-track-dark, rgba(255, 255, 255, 0.09));
+            --ev-shadow: var(--ev-cockpit-shadow-dark, 0 20px 44px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.065));
             --ev-aura-idle: 0.08;
             --ev-aura-charge: 0.22;
           }
@@ -21440,9 +22552,213 @@ ${jsonStr}
           .cc-addr-link:hover { opacity: 0.82; }
           .seg-tabs { padding: 3px; border-radius: 14px; }
           .seg-tab { border-radius: 11px; padding: 8px 10px; font-size: 12px; }
+          .clim-tab-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-left: 5px; vertical-align: middle; background: var(--ev-climate); }
+          .clim-tab-dot.is-camp { background: var(--ev-accent); }
+          .clim-hero-card { gap: 12px; }
+          .clim-hero-card.is-climate-active { border-color: color-mix(in srgb, var(--ev-climate) 48%, transparent); background: color-mix(in srgb, var(--ev-climate) 7%, var(--ev-tile-bg)); }
+          .clim-camp-banner { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ev-accent) 42%, transparent); background: color-mix(in srgb, var(--ev-accent) 12%, var(--ev-bg)); color: var(--ev-text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-sizing: border-box; text-align: left; }
+          .clim-camp-banner-left { display: inline-flex; align-items: center; gap: 7px; min-width: 0; color: var(--ev-accent-fg); --mdc-icon-size: 16px; }
+          .clim-camp-banner-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .clim-camp-banner-act { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; color: var(--ev-muted); flex-shrink: 0; --mdc-icon-size: 15px; }
+          .clim-live-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ev-climate) 35%, transparent); background: color-mix(in srgb, var(--ev-climate) 10%, var(--ev-bg)); }
+          .clim-live-main { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 700; color: var(--ev-climate); --mdc-icon-size: 15px; }
+          .clim-live-main ha-icon { animation: spinSlow 2.6s linear infinite; flex-shrink: 0; }
+          .clim-live-actions { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; flex-shrink: 0; }
+          .clim-ext-btn { padding: 4px 8px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--ev-climate) 35%, transparent); background: var(--ev-tile-bg); color: var(--ev-text); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+          .clim-ext-btn:hover { border-color: var(--ev-climate); }
+          .clim-clear-btn { width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--ev-tile-border); background: var(--ev-tile-bg); color: var(--ev-muted); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; --mdc-icon-size: 14px; }
+          .clim-clear-btn:hover { color: var(--ev-text); border-color: var(--ev-climate); }
+          .clim-temp-section { display: flex; flex-direction: column; gap: 8px; }
+          .clim-rt-section { padding-top: 10px; border-top: 1px solid var(--ev-tile-border); display: flex; flex-direction: column; gap: 8px; }
+          .clim-until-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--ev-tile-border); background: var(--ev-bg); color: var(--ev-muted); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; --mdc-icon-size: 13px; }
+          .clim-until-toggle.active { color: var(--ev-climate); border-color: color-mix(in srgb, var(--ev-climate) 45%, transparent); background: color-mix(in srgb, var(--ev-climate) 11%, var(--ev-bg)); }
+          .chip-row.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+          .chip-row.cols-6 .chip-btn { padding: 7px 3px; font-size: 11.5px; }
+          .clim-usage-bar { padding: 10px 13px; border-radius: 16px; }
+          .clim-usage-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; --mdc-icon-size: 16px; }
+          .clim-usage-right { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; }
+          .clim-usage-bar-val { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ev-text); }
+          .clim-fallback-details { margin: 0; }
+          .clim-fallback-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+          .clim-fallback-summary::-webkit-details-marker { display: none; }
+          .clim-fallback-right { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ev-text); flex-shrink: 0; }
+          .clim-fallback-chev { --mdc-icon-size: 16px; color: var(--ev-muted); transition: transform 0.16s ease; }
+          .clim-fallback-details[open] .clim-fallback-chev { transform: rotate(180deg); }
+          .clim-ignition-note { display: flex; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--ev-tile-border); font-size: 11px; color: var(--ev-muted); --mdc-icon-size: 14px; }
           .sheet-box { border-radius: 24px 24px 0 0; }
           .hero-car { filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.22)); transition: transform 0.35s var(--ss-ease-arrive); }
           .car-btn:hover .hero-car { transform: translateY(-2px); }
+
+          /* ===== ADMIN SETTINGS BUTTON & SHEET ===== */
+          .settings-badge {
+            width: 30px; height: 30px; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid var(--ev-tile-border);
+            background: var(--ev-tile-bg); color: var(--ev-muted);
+            cursor: pointer; flex-shrink: 0; padding: 0; margin: 0;
+            line-height: 0; box-sizing: border-box;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+          }
+          .settings-badge ha-icon { --mdc-icon-size: 15px; width: 15px; height: 15px; display: flex; align-items: center; justify-content: center; line-height: 0; }
+          .settings-badge:hover { background: var(--ev-tile-hover); color: var(--ev-text); border-color: color-mix(in srgb, var(--ev-accent) 40%, var(--ev-tile-border)); }
+          .tile-slot[data-tile="hero"][data-size="2x1"] .settings-badge { display: none !important; }
+
+          .set-sheet-box { max-width: 520px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; }
+          .set-search-wrap {
+            position: relative; display: flex; align-items: center;
+            background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border);
+            border-radius: 14px; padding: 0 10px; gap: 8px;
+          }
+          .set-search-wrap:focus-within { border-color: var(--ev-accent); }
+          .set-search-ico { --mdc-icon-size: 18px; color: var(--ev-muted); flex-shrink: 0; }
+          .set-search-inp {
+            flex: 1; min-width: 0; border: none; background: transparent;
+            color: var(--ev-text); font: inherit; font-size: 13px; font-weight: 500;
+            padding: 10px 0; outline: none;
+          }
+          .set-search-inp::placeholder { color: var(--ev-muted); }
+          .set-search-clear { border: none; background: transparent; color: var(--ev-muted); padding: 4px; cursor: pointer; display: inline-flex; --mdc-icon-size: 16px; }
+          .set-cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+          @media (max-width: 420px) { .set-cat-grid { grid-template-columns: 1fr; } }
+          .set-cat-card {
+            display: flex; align-items: center; gap: 10px; text-align: left;
+            padding: 11px 12px; border-radius: 16px;
+            background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border);
+            color: var(--ev-text); font: inherit; cursor: pointer; box-sizing: border-box;
+            transition: background 0.16s ease, border-color 0.16s ease;
+          }
+          .set-cat-card:hover { background: var(--ev-tile-hover); border-color: color-mix(in srgb, var(--ev-accent) 42%, var(--ev-tile-border)); }
+          .set-cat-ico { width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0; }
+          .set-cat-ico ha-icon { --mdc-icon-size: 18px; }
+          .set-cat-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+          .set-cat-title { font-size: 12.5px; font-weight: 700; color: var(--ev-text); line-height: 1.2; }
+          .set-cat-sub { font-size: 10.5px; font-weight: 500; color: var(--ev-muted); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+          .set-cat-chev { --mdc-icon-size: 18px; color: var(--ev-muted); flex-shrink: 0; }
+
+          .set-ha-footer { margin-top: 10px; padding: 11px 12px; border-radius: 14px; background: var(--ev-tile-bg); border: 1px dashed var(--ev-border); display: flex; flex-direction: column; gap: 8px; }
+          .set-ha-note { font-size: 11px; color: var(--ev-muted); line-height: 1.35; }
+          .set-ha-link {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 8px 12px; border-radius: 11px; border: 1px solid var(--ev-tile-border);
+            background: var(--ev-bg); color: var(--ev-text); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+            --mdc-icon-size: 15px;
+          }
+          .set-ha-link:hover { border-color: var(--ev-accent); color: var(--ev-accent-fg); }
+
+          .set-back-bar {
+            width: 100%; display: flex; align-items: center; gap: 5px;
+            padding: 8px 10px; margin-bottom: 8px; border-radius: 12px;
+            border: 1px solid var(--ev-tile-border); background: var(--ev-tile-bg);
+            color: var(--ev-muted); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; box-sizing: border-box;
+            --mdc-icon-size: 18px;
+          }
+          .set-back-bar:hover { color: var(--ev-text); background: var(--ev-tile-hover); }
+          .set-back-cur { margin-left: auto; color: var(--ev-text); font-weight: 700; }
+          .set-profile-note {
+            display: flex; align-items: center; gap: 7px; padding: 8px 10px; margin-bottom: 8px;
+            border-radius: 12px; font-size: 11px; font-weight: 600; color: var(--ev-accent-fg);
+            background: var(--ev-accent-soft); --mdc-icon-size: 15px;
+          }
+
+          .set-fields-list { display: flex; flex-direction: column; gap: 8px; }
+          .set-field-row {
+            display: flex; flex-direction: column; gap: 7px;
+            padding: 10px 12px; border-radius: 14px;
+            background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border);
+          }
+          .set-field-row.is-inline { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+          .set-field-row.is-child {
+            margin-left: 10px;
+            border-left: 2.5px solid color-mix(in srgb, var(--ev-accent) 48%, var(--ev-tile-border));
+            border-top-left-radius: 6px; border-bottom-left-radius: 6px;
+          }
+          .set-seg-row {
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+            padding: 3px; border-radius: 11px;
+            background: var(--ev-bg); border: 1px solid var(--ev-tile-border);
+          }
+          .set-seg-btn {
+            border: none; background: transparent; color: var(--ev-muted);
+            font: inherit; font-size: 11.5px; font-weight: 700;
+            padding: 7px 6px; border-radius: 8px; cursor: pointer;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+          }
+          .set-seg-btn:hover { color: var(--ev-text); }
+          .set-seg-btn.active { background: var(--ev-accent); color: var(--ev-accent-text); }
+          .set-field-meta { min-width: 0; flex: 1; }
+          .set-field-lbl { font-size: 12.5px; font-weight: 700; color: var(--ev-text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+          .set-field-desc { font-size: 11px; color: var(--ev-muted); line-height: 1.3; margin-top: 2px; }
+          .set-cat-tag {
+            font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+            background: var(--ev-accent-soft); color: var(--ev-accent-fg);
+          }
+          .set-inp-wrap { display: flex; align-items: center; gap: 6px; }
+          .set-inp {
+            width: 100%; min-width: 0; padding: 8px 10px; border-radius: 10px;
+            border: 1px solid var(--ev-tile-border); background: var(--ev-bg);
+            color: var(--ev-text); font: inherit; font-size: 12.5px; font-weight: 600;
+            box-sizing: border-box; font-variant-numeric: tabular-nums; outline: none;
+          }
+          .set-inp:focus { border-color: var(--ev-accent); }
+          .set-textarea { resize: vertical; min-height: 60px; font-family: monospace; font-size: 11.5px; }
+          .set-unit-pill {
+            padding: 7px 9px; border-radius: 10px; background: var(--ev-bg);
+            border: 1px solid var(--ev-tile-border); font-size: 11px; font-weight: 700;
+            color: var(--ev-muted); white-space: nowrap; flex-shrink: 0;
+          }
+          .set-pw-wrap { display: flex; align-items: center; gap: 6px; }
+          .set-pw-btn {
+            width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--ev-tile-border);
+            background: var(--ev-bg); color: var(--ev-muted); display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; --mdc-icon-size: 16px;
+          }
+          .set-pw-btn:hover { color: var(--ev-text); }
+
+          .set-sensor-box { margin-top: 10px; padding: 11px 12px; border-radius: 14px; background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border); }
+          .set-sensor-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+          .set-sensor-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
+          .set-webhook-row { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--ev-tile-border); display: flex; flex-direction: column; gap: 4px; }
+          .set-webhook-code { font-size: 11px; color: var(--ev-accent-fg); background: var(--ev-bg); border: 1px solid var(--ev-tile-border); border-radius: 8px; padding: 6px 8px; overflow-wrap: anywhere; }
+
+          .set-state-box {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 18px 12px; border-radius: 14px; background: var(--ev-tile-bg);
+            border: 1px dashed var(--ev-border); font-size: 12px; font-weight: 600; color: var(--ev-muted);
+            --mdc-icon-size: 18px;
+          }
+          .set-state-box.is-err { color: #ef4444; border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.08); }
+          .set-spin { animation: spinSlow 1.1s linear infinite; }
+
+          .set-toast {
+            padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;
+            background: var(--ev-accent-soft); color: var(--ev-accent-fg);
+            border: 1px solid color-mix(in srgb, var(--ev-accent) 35%, transparent);
+          }
+          .set-toast.is-err { background: rgba(239, 68, 68, 0.14); color: #ef4444; border-color: rgba(239, 68, 68, 0.35); }
+
+          .set-save-bar {
+            position: sticky; bottom: 0; z-index: 5;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 12px; margin-top: 8px; border-radius: 15px;
+            background: color-mix(in srgb, var(--ev-sheet-bg, var(--ev-bg)) 94%, transparent);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid color-mix(in srgb, var(--ev-accent) 45%, var(--ev-tile-border));
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+          }
+          .set-dirty-pill { font-size: 11.5px; font-weight: 700; color: var(--ev-accent-fg); font-variant-numeric: tabular-nums; }
+          .set-save-actions { display: inline-flex; align-items: center; gap: 7px; }
+          .set-btn-ghost {
+            padding: 8px 11px; border-radius: 10px; border: 1px solid var(--ev-tile-border);
+            background: var(--ev-tile-bg); color: var(--ev-muted); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+          }
+          .set-btn-ghost:hover { color: var(--ev-text); }
+          .set-btn-save {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px; border-radius: 10px; border: none;
+            background: var(--ev-accent); color: var(--ev-accent-text);
+            font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; --mdc-icon-size: 15px;
+          }
+          .set-btn-save:disabled { opacity: 0.6; cursor: default; }
 </style>`;
     }
   };
@@ -21451,11 +22767,11 @@ ${jsonStr}
   var DomHtml1Mixin = (Base) => class extends Base {
     _domHtmlPart1({ layoutClass, posClass, accent, fontStack }) {
       return `
-        <div class="ev-root" id="ev-root">
-          <div class="card ${layoutClass} ${posClass}" id="ev-card-frame">
-            <div class="tiles-grid" id="tiles-grid">
+        <div class="ev-root" id="ev-root" part="root">
+          <div class="card ${layoutClass} ${posClass}" id="ev-card-frame" part="card">
+            <div class="tiles-grid" id="tiles-grid" part="grid">
               <!-- KACHEL: HERO -->
-              <div class="tile-slot" id="slot-hero" data-tile="hero" data-size="4x2">
+              <div class="tile-slot" id="slot-hero" data-tile="hero" data-size="4x2" part="tile-hero">
                 <button class="hero-only-btn clickable" id="hero-only-btn" type="button" title="Fahrzeug & Akku öffnen" data-i18n-title="aria_open_hero">
                   <span class="icon-badge"><ha-icon id="hero-only-icon" icon="mdi:car-electric"></ha-icon></span>
                 </button>
@@ -21466,10 +22782,13 @@ ${jsonStr}
                       <div class="car-subtitle" id="subtitle"></div>
                     </div>
                     <div class="hero-top-actions">
+                      <button class="settings-badge clickable hidden" id="settings-btn" type="button" title="Einstellungen" data-i18n-title="set_sheet_title" aria-label="Einstellungen" data-i18n-aria="set_sheet_title">
+                        <ha-icon icon="mdi:cog-outline"></ha-icon>
+                      </button>
                       <button class="lock-badge clickable hidden" id="lock-badge" type="button" title="Verriegelungsstatus" aria-label="Verriegelungsstatus">
                         <ha-icon id="lock-badge-icon" icon="mdi:lock"></ha-icon>
                       </button>
-                      <button class="status-pill pill-idle clickable" id="status-pill" type="button" title="Tippen zum Aktualisieren" data-i18n-title="aria_refresh">
+                      <button class="status-pill pill-idle clickable" id="status-pill" part="status-pill" type="button" title="Tippen zum Aktualisieren" data-i18n-title="aria_refresh">
                         <ha-icon id="pill-icon" icon="mdi:refresh"></ha-icon>
                         <span id="pill-text" data-i18n="refresh">Aktualisieren</span>
                       </button>
@@ -21477,13 +22796,13 @@ ${jsonStr}
                   </div>
 
                   <div class="odo-center-wrap hidden" id="odo-above">
-                    <button class="odo-pill clickable" id="odo-above-btn" type="button" title="Fahrtenbuch öffnen" data-i18n-title="aria_open_trips">
+                    <button class="odo-pill clickable" id="odo-above-btn" part="odo-pill" type="button" title="Fahrtenbuch öffnen" data-i18n-title="aria_open_trips">
                       <ha-icon icon="mdi:speedometer"></ha-icon>
                       <span class="odo-val">– km</span>
                     </button>
                   </div>
 
-                  <div class="car-stage" id="car-stage">
+                  <div class="car-stage" id="car-stage" part="car-stage">
                     <div class="car-aura"></div>
                     <button class="car-btn" id="car-btn" type="button" title="Akku & Reichweite öffnen" data-i18n-title="aria_open_battery">
                       <img class="hero-car" id="car-img" alt="Fahrzeug" data-i18n-alt="alt_vehicle" />
@@ -21493,7 +22812,7 @@ ${jsonStr}
               </div>
 
               <!-- KACHEL: AKKU -->
-              <div class="tile-slot" id="slot-battery" data-tile="battery" data-size="2x2">
+              <div class="tile-slot" id="slot-battery" data-tile="battery" data-size="2x2" part="tile-battery">
                 <button class="tile-battery clickable" id="tile-battery" type="button" title="Akku, Verbrauch & Ladelimit" data-i18n-title="aria_open_battery">
                   <span class="tile-only-icon" id="bat-only-badge"><ha-icon id="bat-only-icon" icon="mdi:battery-charging"></ha-icon></span>
                   <div class="bat-comet-body">
@@ -21527,7 +22846,7 @@ ${jsonStr}
               </div>
 
               <!-- KACHEL: VERBRAUCH -->
-              <div class="tile-slot" id="slot-consumption" data-tile="consumption" data-size="2x1">
+              <div class="tile-slot" id="slot-consumption" data-tile="consumption" data-size="2x1" part="tile-consumption">
                 <button class="kpi-tile clickable" id="tile-consumption" type="button" title="Verbrauch & Kosten öffnen" data-i18n-title="aria_open_cons">
                   <div class="kpi-head">
                     <div class="tile-label-wrap">
@@ -21547,7 +22866,7 @@ ${jsonStr}
               </div>
 
               <!-- KACHEL: FAHRTENBUCH -->
-              <div class="tile-slot" id="slot-trips" data-tile="trips" data-size="2x1">
+              <div class="tile-slot" id="slot-trips" data-tile="trips" data-size="2x1" part="tile-trips">
                 <button class="kpi-tile clickable" id="tile-trips" type="button" title="Fahrtenbuch öffnen" data-i18n-title="aria_open_trips">
                   <div class="kpi-head">
                     <div class="tile-label-wrap">
@@ -21567,7 +22886,7 @@ ${jsonStr}
               </div>
 
               <!-- KACHEL: KLIMA -->
-              <div class="tile-slot" id="slot-climate" data-tile="climate" data-size="2x1">
+              <div class="tile-slot" id="slot-climate" data-tile="climate" data-size="2x1" part="tile-climate">
                 <button class="action-btn clickable" id="btn-climate" type="button">
                   <div class="action-left">
                     <span class="icon-badge"><ha-icon class="climate-fan" icon="mdi:fan"></ha-icon></span>
@@ -21581,7 +22900,7 @@ ${jsonStr}
               </div>
 
               <!-- KACHEL: LADEN -->
-              <div class="tile-slot" id="slot-charge" data-tile="charge" data-size="2x1">
+              <div class="tile-slot" id="slot-charge" data-tile="charge" data-size="2x1" part="tile-charge">
                 <button class="action-btn clickable" id="btn-charge" type="button">
                   <div class="action-left">
                     <span class="icon-badge"><ha-icon icon="mdi:calendar-clock"></ha-icon></span>
@@ -21595,15 +22914,21 @@ ${jsonStr}
               </div>
 
               <!-- KACHEL: STANDORT -->
-              <div class="tile-slot" id="slot-location" data-tile="location" data-size="4x1">
+              <div class="tile-slot" id="slot-location" data-tile="location" data-size="4x1" part="tile-location">
                 <button class="loc-card clickable" id="loc-btn" type="button">
-                  <svg class="loc-map-bg" viewBox="0 0 200 80" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg class="loc-map-bg" id="loc-map-bg" viewBox="0 0 200 80" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M10 15 L75 30 L140 10 L195 25"/>
                     <path d="M0 55 L60 45 L125 65 L200 50"/>
                     <path d="M55 0 L75 30 L60 80"/>
                     <path d="M135 0 L125 65 L150 80"/>
                     <circle cx="125" cy="40" r="14" stroke-dasharray="3 3"/>
                   </svg>
+                  <div class="loc-real-map hidden" id="loc-real-map" aria-hidden="true">
+                    <div class="loc-real-mask">
+                      <div class="loc-real-tiles" id="loc-real-tiles"></div>
+                    </div>
+                    <span class="loc-map-pin" id="loc-map-pin"></span>
+                  </div>
                   <div class="loc-left">
                     <span class="icon-badge"><ha-icon icon="mdi:map-marker-outline"></ha-icon></span>
                     <div class="loc-text-col">
@@ -22800,7 +24125,7 @@ ${jsonStr}
                   <span class="sheet-mini-sub" id="tag-sum-cons-u">kWh/100 km</span>
                 </div>
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker">Ø Tempo</span>
+                  <span class="sheet-kicker" data-i18n="trip_avg_speed_lbl">Ø Tempo</span>
                   <span class="sheet-mini-val" id="tag-sum-spd">–</span>
                   <span class="sheet-mini-sub" id="tag-sum-drive" data-i18n="drive_time_lbl">Fahrzeit</span>
                 </div>
@@ -23159,126 +24484,241 @@ ${jsonStr}
                 </div>
               </div>
 
-              <button class="sheet-cta clickable hidden" id="sh-climate-toggle" type="button">
-                <ha-icon icon="mdi:power"></ha-icon>
-                <span id="sh-climate-toggle-text" data-i18n="climate_start">Klimatisierung starten</span>
-              </button>
+              <div class="seg-tabs hidden" id="climate-tabs">
+                <button class="seg-tab active" data-climtab="control" type="button" data-i18n="clim_tab_now">Sofort</button>
+                <button class="seg-tab" data-climtab="plan" type="button">
+                  <span data-i18n="clim_tab_plan">Timer &amp; Camping</span>
+                  <span class="clim-tab-dot hidden" id="sh-clim-plan-dot"></span>
+                </button>
+              </div>
 
-              <div class="sheet-card hidden" id="sh-climate-runtime-card">
-                <div class="sheet-row">
-                  <span class="sheet-kicker" data-i18n="clim_rt_title">Laufzeit &amp; Zielzeit</span>
-                  <span style="font-size:12px;font-weight:700;" id="sh-clim-rem-val" data-i18n="clim_rt_none">Standard</span>
-                </div>
-                <div class="chip-row" id="sh-clim-dur-chips">
-                  <button class="chip-btn clickable" data-clim-dur="15" type="button">15 min</button>
-                  <button class="chip-btn clickable" data-clim-dur="30" type="button">30 min</button>
-                  <button class="chip-btn clickable" data-clim-dur="45" type="button">45 min</button>
-                  <button class="chip-btn clickable" data-clim-dur="60" type="button">60 min</button>
-                </div>
-                <div class="sheet-row" style="margin-top:8px;gap:8px;">
-                  <span style="font-size:12.5px;font-weight:600;" data-i18n="clim_until_lbl">Bis Uhrzeit</span>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <input type="time" class="ev-time" id="sh-clim-until-input" />
-                    <button class="mini-pill clickable hidden" id="sh-clim-until-clear" type="button" data-i18n="clim_rt_clear">Aus</button>
+              <div class="sheet-pane" id="climate-pane-control">
+                <div class="sheet-card clim-hero-card" id="sh-clim-hero-card">
+                  <button class="clim-camp-banner clickable hidden" id="sh-clim-camp-banner" type="button">
+                    <span class="clim-camp-banner-left">
+                      <ha-icon icon="mdi:tent"></ha-icon>
+                      <span id="sh-clim-camp-banner-text" data-i18n="clim_camp_banner">Camping-Modus aktiv</span>
+                    </span>
+                    <span class="clim-camp-banner-act">
+                      <span data-i18n="clim_manage">Verwalten</span>
+                      <ha-icon icon="mdi:chevron-right"></ha-icon>
+                    </span>
+                  </button>
+
+                  <div class="clim-live-banner hidden" id="sh-clim-live-banner">
+                    <span class="clim-live-main">
+                      <ha-icon icon="mdi:fan"></ha-icon>
+                      <span id="sh-clim-live-text" data-i18n="clim_live_running">Läuft</span>
+                    </span>
+                    <span class="clim-live-actions hidden" id="sh-clim-extend-row">
+                      <button class="clim-ext-btn clickable" id="sh-clim-extend-15" type="button">+15m</button>
+                      <button class="clim-ext-btn clickable" id="sh-clim-extend-30" type="button">+30m</button>
+                      <button class="clim-clear-btn clickable hidden" id="sh-clim-until-clear" type="button" aria-label="Aus" data-i18n-aria="clim_rt_clear" title="Aus" data-i18n-title="clim_rt_clear">
+                        <ha-icon icon="mdi:close"></ha-icon>
+                      </button>
+                    </span>
+                  </div>
+
+                  <div class="clim-temp-section hidden" id="sh-temp-card">
+                    <div class="temp-stepper">
+                      <button class="step-btn clickable" id="sh-temp-minus" type="button" aria-label="Kälter" data-i18n-aria="cooler_aria">
+                        <ha-icon icon="mdi:minus"></ha-icon>
+                      </button>
+                      <div class="temp-display" id="sh-temp-val">21,0 °C</div>
+                      <button class="step-btn clickable" id="sh-temp-plus" type="button" aria-label="Wärmer" data-i18n-aria="warmer_aria">
+                        <ha-icon icon="mdi:plus"></ha-icon>
+                      </button>
+                    </div>
+                    <div class="chip-row" id="sh-temp-chips">
+                      <button class="chip-btn clickable" data-temp="19" type="button">19 °C</button>
+                      <button class="chip-btn clickable" data-temp="21" type="button">21 °C</button>
+                      <button class="chip-btn clickable" data-temp="22" type="button">22 °C</button>
+                      <button class="chip-btn clickable" data-temp="24" type="button">24 °C</button>
+                    </div>
+                  </div>
+
+                  <button class="sheet-cta clickable hidden" id="sh-climate-toggle" type="button">
+                    <ha-icon icon="mdi:power"></ha-icon>
+                    <span id="sh-climate-toggle-text" data-i18n="climate_start">Klimatisierung starten</span>
+                  </button>
+
+                  <div class="clim-rt-section hidden" id="sh-climate-runtime-card">
+                    <div id="sh-clim-rt-off-wrap">
+                      <div class="sheet-row" style="margin-bottom:7px;">
+                        <span class="sheet-kicker" data-i18n="clim_start_for">Start mit Laufzeit</span>
+                        <button class="clim-until-toggle clickable" id="sh-clim-until-toggle" type="button">
+                          <ha-icon icon="mdi:clock-outline"></ha-icon>
+                          <span data-i18n="clim_until_btn">Bis Uhrzeit</span>
+                        </button>
+                      </div>
+                      <div class="chip-row" id="sh-clim-dur-chips">
+                        <button class="chip-btn clickable" data-clim-dur="15" type="button">15m</button>
+                        <button class="chip-btn clickable" data-clim-dur="30" type="button">30m</button>
+                        <button class="chip-btn clickable" data-clim-dur="45" type="button">45m</button>
+                        <button class="chip-btn clickable" data-clim-dur="60" type="button">60m</button>
+                      </div>
+                    </div>
+                    <div class="sheet-row hidden" id="sh-clim-until-row" style="gap:8px;">
+                      <span style="font-size:12.5px;font-weight:600;" data-i18n="clim_until_lbl">Bis Uhrzeit</span>
+                      <input type="time" class="ev-time" id="sh-clim-until-input" />
+                    </div>
                   </div>
                 </div>
-                <div class="chip-row" style="margin-top:8px;">
-                  <button class="chip-btn clickable" id="sh-clim-extend-15" type="button">+15 min</button>
-                  <button class="chip-btn clickable" id="sh-clim-extend-30" type="button">+30 min</button>
-                </div>
-              </div>
 
-              <div class="sheet-card hidden" id="sh-temp-card">
-                <div class="sheet-kicker" data-i18n="target_temp">Zieltemperatur</div>
-                <div class="temp-stepper">
-                  <button class="step-btn clickable" id="sh-temp-minus" type="button" aria-label="Kälter" data-i18n-aria="cooler_aria">
-                    <ha-icon icon="mdi:minus"></ha-icon>
-                  </button>
-                  <div class="temp-display" id="sh-temp-val">21,0 °C</div>
-                  <button class="step-btn clickable" id="sh-temp-plus" type="button" aria-label="Wärmer" data-i18n-aria="warmer_aria">
-                    <ha-icon icon="mdi:plus"></ha-icon>
-                  </button>
-                </div>
-                <div class="chip-row" id="sh-temp-chips">
-                  <button class="chip-btn clickable" data-temp="19" type="button">19 °C</button>
-                  <button class="chip-btn clickable" data-temp="21" type="button">21 °C</button>
-                  <button class="chip-btn clickable" data-temp="22" type="button">22 °C</button>
-                  <button class="chip-btn clickable" data-temp="24" type="button">24 °C</button>
-                </div>
-              </div>
-
-              <div class="sheet-card hidden" id="sh-comfort-card">
-                <div class="sheet-kicker" data-i18n="windows_seats">Scheiben &amp; Sitze</div>
-                <div class="comfort-grid">
-                  <button class="comfort-btn clickable hidden" id="sh-defrost-front-btn" type="button">
-                    <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-front"></ha-icon></span>
-                    <span class="comfort-info">
-                      <span class="comfort-lbl" data-i18n="front_defrost">Frontscheibe</span>
-                      <span class="comfort-sub" id="sh-defrost-front-sub" data-i18n="off">Aus</span>
-                    </span>
-                  </button>
-
-                  <button class="comfort-btn clickable hidden" id="sh-defrost-rear-btn" type="button">
-                    <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-rear"></ha-icon></span>
-                    <span class="comfort-info">
-                      <span class="comfort-lbl" data-i18n="rear_defrost">Heckscheibe</span>
-                      <span class="comfort-sub" id="sh-defrost-rear-sub" data-i18n="off">Aus</span>
-                    </span>
-                  </button>
-
-                  <button class="comfort-btn clickable hidden" id="sh-seat-left-btn" type="button">
-                    <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
-                    <span class="comfort-info">
-                      <span class="comfort-lbl" data-i18n="seat_left">Sitz links</span>
-                      <span class="comfort-sub" id="sh-seat-left-sub" data-i18n="off">Aus</span>
-                      <span class="comfort-bars" id="sh-seat-left-bars">
-                        <span class="comfort-bar"></span>
-                        <span class="comfort-bar"></span>
-                        <span class="comfort-bar"></span>
+                <div class="sheet-card hidden" id="sh-comfort-card">
+                  <div class="sheet-kicker" data-i18n="windows_seats">Scheiben &amp; Sitze</div>
+                  <div class="comfort-grid">
+                    <button class="comfort-btn clickable hidden" id="sh-defrost-front-btn" type="button">
+                      <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-front"></ha-icon></span>
+                      <span class="comfort-info">
+                        <span class="comfort-lbl" data-i18n="front_defrost">Frontscheibe</span>
+                        <span class="comfort-sub" id="sh-defrost-front-sub" data-i18n="off">Aus</span>
                       </span>
-                    </span>
-                  </button>
+                    </button>
 
-                  <button class="comfort-btn clickable hidden" id="sh-seat-right-btn" type="button">
-                    <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
-                    <span class="comfort-info">
-                      <span class="comfort-lbl" data-i18n="seat_right">Sitz rechts</span>
-                      <span class="comfort-sub" id="sh-seat-right-sub" data-i18n="off">Aus</span>
-                      <span class="comfort-bars" id="sh-seat-right-bars">
-                        <span class="comfort-bar"></span>
-                        <span class="comfort-bar"></span>
-                        <span class="comfort-bar"></span>
+                    <button class="comfort-btn clickable hidden" id="sh-defrost-rear-btn" type="button">
+                      <span class="comfort-ico"><ha-icon icon="mdi:car-defrost-rear"></ha-icon></span>
+                      <span class="comfort-info">
+                        <span class="comfort-lbl" data-i18n="rear_defrost">Heckscheibe</span>
+                        <span class="comfort-sub" id="sh-defrost-rear-sub" data-i18n="off">Aus</span>
                       </span>
-                    </span>
-                  </button>
-                </div>
-              </div>
+                    </button>
 
-              <!-- Kompakte Bento-Kacheln für Verbrauch & Timer/Camping (Details öffnen als kleines Pop-up) -->
-              <div class="st-usage-bento">
-                <button type="button" class="st-bento-tile st-bento-btn clickable hidden" id="sh-climate-usage-card">
-                  <div class="sheet-row" style="gap:4px;width:100%;">
+                    <button class="comfort-btn clickable hidden" id="sh-seat-left-btn" type="button">
+                      <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
+                      <span class="comfort-info">
+                        <span class="comfort-lbl" data-i18n="seat_left">Sitz links</span>
+                        <span class="comfort-sub" id="sh-seat-left-sub" data-i18n="off">Aus</span>
+                        <span class="comfort-bars" id="sh-seat-left-bars">
+                          <span class="comfort-bar"></span>
+                          <span class="comfort-bar"></span>
+                          <span class="comfort-bar"></span>
+                        </span>
+                      </span>
+                    </button>
+
+                    <button class="comfort-btn clickable hidden" id="sh-seat-right-btn" type="button">
+                      <span class="comfort-ico"><ha-icon icon="mdi:car-seat-heater"></ha-icon></span>
+                      <span class="comfort-info">
+                        <span class="comfort-lbl" data-i18n="seat_right">Sitz rechts</span>
+                        <span class="comfort-sub" id="sh-seat-right-sub" data-i18n="off">Aus</span>
+                        <span class="comfort-bars" id="sh-seat-right-bars">
+                          <span class="comfort-bar"></span>
+                          <span class="comfort-bar"></span>
+                          <span class="comfort-bar"></span>
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="button" class="st-compact-bar clim-usage-bar clickable hidden" id="sh-climate-usage-card">
+                  <span class="clim-usage-left">
+                    <ha-icon icon="mdi:snowflake-thermometer" class="ev-ico-inline tone-climate"></ha-icon>
                     <span class="sheet-kicker" id="sh-clim-tile-kicker" data-i18n="climate_cons_short">Klima-Verbrauch</span>
+                  </span>
+                  <span class="clim-usage-right">
+                    <span class="clim-usage-bar-val" id="sh-clim-tile-val">0,0 kWh</span>
+                    <span class="sheet-mini-sub" id="sh-clim-tile-sub" data-i18n="zero_sessions">0 Vorgänge</span>
                     <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
-                  </div>
-                  <span class="sheet-mini-val" id="sh-clim-tile-val">0,0 kWh</span>
-                  <span class="sheet-mini-sub" id="sh-clim-tile-sub" data-i18n="zero_sessions">0 Vorgänge</span>
+                  </span>
                 </button>
 
-                <button type="button" class="st-bento-tile st-bento-btn clickable hidden" id="sh-clim-extras-open-btn">
-                  <div class="sheet-row" style="gap:4px;width:100%;">
-                    <span class="sheet-kicker" id="sh-clim-extras-kicker">Timer &amp; Camping</span>
-                    <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:15px;"></ha-icon>
+                <div class="sheet-hint hidden" id="sh-climate-hint" data-i18n-html="climate_hint_html">
+                  <span data-i18n-html="climate_missing_html">Noch keine Klima-Entität gefunden. Wähle oben dein <b>Fahrzeug-Gerät</b> oder unter <b>Klima &amp; Timer</b> eine Entität aus.</span>
+                </div>
+              </div>
+
+              <div class="sheet-pane hidden" id="climate-pane-plan">
+                <div class="sheet-card hidden" id="sh-climate-timer-card">
+                  <div class="sheet-row">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                      <span class="icon-badge climate-accent"><ha-icon icon="mdi:clock-outline"></ha-icon></span>
+                      <div style="min-width:0;">
+                        <div style="font-size:13.5px;font-weight:700;" data-i18n="dep_timer">Abfahrts-Timer</div>
+                        <div class="sheet-sub" data-i18n="auto_precond">Automatisch vorklimatisieren</div>
+                      </div>
+                    </div>
+                    <button class="switch-pill hidden" id="sh-climate-timer-sw" type="button" aria-label="Timer"></button>
                   </div>
-                  <span class="sheet-mini-val" id="sh-clim-extras-val" style="font-size:13.5px;line-height:1.2;" data-i18n="ex_ready">Bereit</span>
-                  <span class="sheet-mini-sub" id="sh-clim-extras-sub" data-i18n="timer_camping_title">Abfahrts-Timer &amp; Camping</span>
-                </button>
-              </div>
+                  <div class="sheet-row hidden" id="sh-climate-timer-time-row">
+                    <span style="font-size:13px;font-weight:600;" data-i18n="time_lbl">Uhrzeit</span>
+                    <input type="time" class="ev-time" id="sh-climate-timer-input" />
+                  </div>
+                </div>
 
-              <div class="sheet-hint hidden" id="sh-climate-hint" data-i18n-html="climate_hint_html">
-                <span data-i18n-html="climate_missing_html">Noch keine Klima-Entität gefunden. Wähle oben dein <b>Fahrzeug-Gerät</b> oder unter <b>Klima &amp; Timer</b> eine Entität aus.</span>
-              </div>
+                <div class="sheet-card hidden" id="sh-camp-card">
+                  <div class="sheet-row">
+                    <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                      <span class="icon-badge" id="sh-camp-badge"><ha-icon icon="mdi:tent"></ha-icon></span>
+                      <div style="min-width:0;">
+                        <div style="font-size:13.5px;font-weight:700;" data-i18n="camp_mode">Camping-Modus</div>
+                        <div class="sheet-sub" id="sh-camp-sub" data-i18n="camp_restart_sub">Startet Klima automatisch neu</div>
+                      </div>
+                    </div>
+                    <button class="switch-pill" id="sh-camp-sw" type="button" aria-label="Camping-Modus" data-i18n-aria="camp_mode_lbl"></button>
+                  </div>
 
+                  <div class="camp-warn hidden" id="sh-camp-low-warn" data-i18n="camp_low_warn">
+                    Akkustand liegt unter der Schutzgrenze – automatischer Neustart pausiert.
+                  </div>
+
+                  <div class="camp-sub-section hidden" id="sh-camp-duration-wrap">
+                    <div class="sheet-row">
+                      <span class="sheet-kicker" data-i18n="camp_dur_title">Maximaldauer</span>
+                      <span style="font-size:12.5px;font-weight:700;" id="sh-camp-dur-val" data-i18n="camp_dur_unlimited">Unbegrenzt</span>
+                    </div>
+                    <div class="chip-row cols-6" id="sh-camp-dur-chips">
+                      <button class="chip-btn clickable" data-camp-dur="0" type="button" data-i18n="camp_dur_off_chip">∞</button>
+                      <button class="chip-btn clickable" data-camp-dur="2" type="button">2 h</button>
+                      <button class="chip-btn clickable" data-camp-dur="4" type="button">4 h</button>
+                      <button class="chip-btn clickable" data-camp-dur="6" type="button">6 h</button>
+                      <button class="chip-btn clickable" data-camp-dur="8" type="button">8 h</button>
+                      <button class="chip-btn clickable" data-camp-dur="12" type="button">12 h</button>
+                    </div>
+                  </div>
+
+                  <div class="camp-sub-section hidden" id="sh-camp-soc-wrap">
+                    <div class="sheet-row">
+                      <span class="sheet-kicker" data-i18n="battery_guard">Akku-Schutz (Auto-Stopp)</span>
+                      <span style="font-size:12.5px;font-weight:700;" id="sh-camp-soc-val">20 %</span>
+                    </div>
+                    <div class="chip-row" id="sh-camp-soc-chips">
+                      <button class="chip-btn clickable" data-minsoc="15" type="button">15 %</button>
+                      <button class="chip-btn clickable" data-minsoc="20" type="button">20 %</button>
+                      <button class="chip-btn clickable" data-minsoc="25" type="button">25 %</button>
+                      <button class="chip-btn clickable" data-minsoc="30" type="button">30 %</button>
+                    </div>
+                  </div>
+
+                  <div class="camp-sub-section hidden" id="sh-camp-interval-wrap">
+                    <details class="clim-fallback-details" id="sh-camp-interval-details">
+                      <summary class="clim-fallback-summary" id="sh-camp-interval-summary">
+                        <span class="sheet-kicker" id="sh-camp-interval-lbl" data-i18n="restart_interval">Neustart-Intervall</span>
+                        <span class="clim-fallback-right">
+                          <span id="sh-camp-interval-val">15 Min</span>
+                          <ha-icon icon="mdi:chevron-down" class="clim-fallback-chev"></ha-icon>
+                        </span>
+                      </summary>
+                      <div class="chip-row" id="sh-camp-interval-chips" style="margin-top:8px;">
+                        <button class="chip-btn clickable" data-interval="10" type="button">10 Min</button>
+                        <button class="chip-btn clickable" data-interval="15" type="button">15 Min</button>
+                        <button class="chip-btn clickable" data-interval="20" type="button">20 Min</button>
+                        <button class="chip-btn clickable" data-interval="25" type="button">25 Min</button>
+                      </div>
+                    </details>
+                  </div>
+
+                  <div class="clim-ignition-note">
+                    <ha-icon icon="mdi:car-key"></ha-icon>
+                    <span data-i18n="clim_ignition_note">Stoppt automatisch beim Starten der Zündung.</span>
+                  </div>
+                </div>
+
+                <div class="sheet-hint hidden" id="sh-camp-setup-hint" data-i18n-html="camp_setup_hint_html">
+                  <span data-i18n-html="camp_missing_html"><b>Camping-Modus:</b> Hinterlege unter <b>Klima &amp; Timer</b> deinen <b>Camping-Modus Schalter</b> (<code>input_boolean</code> + HA-Automation), damit die Klimatisierung dauerhaft neu gestartet wird.</span>
+                </div>
+              </div>
 
             </div>
           </dialog>
@@ -23316,100 +24756,6 @@ ${jsonStr}
               <div class="standby-foot-row hidden" id="sh-clim-standby-row">
                 <span data-i18n="standby_row_lbl">Standverbrauch (ohne Klima)</span>
                 <b id="sh-clim-standby-val">0,0 kWh</b>
-              </div>
-            </div>
-          </dialog>
-
-          <!-- POPUP 4B: ABFAHRTS-TIMER & CAMPING-MODUS -->
-          <dialog class="ev-sheet is-popup" id="popup-climate-extras">
-            <div class="sheet-box">
-              <div class="sheet-header">
-                <div class="sheet-title-wrap">
-                  <span class="sheet-badge climate-accent"><ha-icon icon="mdi:clock-outline"></ha-icon></span>
-                  <div>
-                    <div class="sheet-title" id="sh-clim-extras-popup-title" data-i18n="timer_camp_title">Timer &amp; Camping-Modus</div>
-                    <div class="sheet-sub" data-i18n="auto_precond">Automatisch vorklimatisieren</div>
-                  </div>
-                </div>
-                <button class="sheet-close" id="close-popup-climate-extras" type="button" aria-label="Schließen" data-i18n-aria="close">
-                  <ha-icon icon="mdi:close"></ha-icon>
-                </button>
-              </div>
-
-              <div class="sheet-card hidden" id="sh-climate-timer-card">
-                <div class="sheet-row">
-                  <div>
-                    <div class="sheet-kicker" data-i18n="dep_timer">Abfahrts-Timer</div>
-                    <div class="sheet-sub" data-i18n="auto_precond">Automatisch vorklimatisieren</div>
-                  </div>
-                  <button class="switch-pill hidden" id="sh-climate-timer-sw" type="button" aria-label="Timer"></button>
-                </div>
-                <div class="sheet-row hidden" id="sh-climate-timer-time-row">
-                  <span style="font-size:13px;font-weight:600;" data-i18n="time_lbl">Uhrzeit</span>
-                  <input type="time" class="ev-time" id="sh-climate-timer-input" />
-                </div>
-              </div>
-
-              <div class="sheet-card hidden" id="sh-camp-card">
-                <div class="sheet-row">
-                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                    <span class="icon-badge" id="sh-camp-badge"><ha-icon icon="mdi:tent"></ha-icon></span>
-                    <div style="min-width:0;">
-                      <div style="font-size:13.5px;font-weight:700;" data-i18n="camp_mode">Camping-Modus</div>
-                      <div class="sheet-sub" id="sh-camp-sub" data-i18n="camp_restart_sub">Startet Klima automatisch neu</div>
-                    </div>
-                  </div>
-                  <button class="switch-pill" id="sh-camp-sw" type="button" aria-label="Camping-Modus" data-i18n-aria="camp_mode_lbl"></button>
-                </div>
-
-                <div class="camp-warn hidden" id="sh-camp-low-warn" data-i18n="camp_low_warn">
-                  Akkustand liegt unter der Schutzgrenze – automatischer Neustart pausiert.
-                </div>
-
-                <div class="camp-sub-section hidden" id="sh-camp-duration-wrap">
-                  <div class="sheet-row">
-                    <span class="sheet-kicker" data-i18n="camp_dur_title">Maximaldauer</span>
-                    <span style="font-size:12.5px;font-weight:700;" id="sh-camp-dur-val" data-i18n="camp_dur_unlimited">Unbegrenzt</span>
-                  </div>
-                  <div class="chip-row" id="sh-camp-dur-chips">
-                    <button class="chip-btn clickable" data-camp-dur="0" type="button" data-i18n="camp_dur_off_chip">∞</button>
-                    <button class="chip-btn clickable" data-camp-dur="2" type="button">2 h</button>
-                    <button class="chip-btn clickable" data-camp-dur="4" type="button">4 h</button>
-                    <button class="chip-btn clickable" data-camp-dur="6" type="button">6 h</button>
-                    <button class="chip-btn clickable" data-camp-dur="8" type="button">8 h</button>
-                    <button class="chip-btn clickable" data-camp-dur="12" type="button">12 h</button>
-                  </div>
-                </div>
-
-                <div class="camp-sub-section hidden" id="sh-camp-interval-wrap">
-                  <div class="sheet-row">
-                    <span class="sheet-kicker" data-i18n="restart_interval">Neustart-Intervall</span>
-                    <span style="font-size:12.5px;font-weight:700;" id="sh-camp-interval-val">15 Min</span>
-                  </div>
-                  <div class="chip-row" id="sh-camp-interval-chips">
-                    <button class="chip-btn clickable" data-interval="10" type="button">10 Min</button>
-                    <button class="chip-btn clickable" data-interval="15" type="button">15 Min</button>
-                    <button class="chip-btn clickable" data-interval="20" type="button">20 Min</button>
-                    <button class="chip-btn clickable" data-interval="25" type="button">25 Min</button>
-                  </div>
-                </div>
-
-                <div class="camp-sub-section hidden" id="sh-camp-soc-wrap">
-                  <div class="sheet-row">
-                    <span class="sheet-kicker" data-i18n="battery_guard">Akku-Schutz (Auto-Stopp)</span>
-                    <span style="font-size:12.5px;font-weight:700;" id="sh-camp-soc-val">20 %</span>
-                  </div>
-                  <div class="chip-row" id="sh-camp-soc-chips">
-                    <button class="chip-btn clickable" data-minsoc="15" type="button">15 %</button>
-                    <button class="chip-btn clickable" data-minsoc="20" type="button">20 %</button>
-                    <button class="chip-btn clickable" data-minsoc="25" type="button">25 %</button>
-                    <button class="chip-btn clickable" data-minsoc="30" type="button">30 %</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="sheet-hint hidden" id="sh-camp-setup-hint" data-i18n-html="camp_setup_hint_html">
-                <span data-i18n-html="camp_missing_html"><b>Camping-Modus:</b> Hinterlege unter <b>Klima &amp; Timer</b> deinen <b>Camping-Modus Schalter</b> (<code>input_boolean</code> + HA-Automation), damit die Klimatisierung dauerhaft neu gestartet wird.</span>
               </div>
             </div>
           </dialog>
@@ -23596,6 +24942,112 @@ ${jsonStr}
                 </div>
               </div>
             </div>
+          </dialog>`;
+    }
+  };
+
+  // frontend/src/templates/html_5.js
+  var DomHtml5Mixin = (Base) => class extends Base {
+    _domHtmlPart5() {
+      return `
+          <!-- SHEET: ADMIN EINSTELLUNGEN -->
+          <dialog class="ev-sheet" id="sheet-settings">
+            <div class="sheet-box set-sheet-box">
+              <div class="sheet-handle"></div>
+              <div class="sheet-header">
+                <div class="sheet-title-wrap">
+                  <span class="sheet-badge"><ha-icon icon="mdi:cog-outline"></ha-icon></span>
+                  <div>
+                    <div class="sheet-title" id="set-title" data-i18n="set_sheet_title">Einstellungen</div>
+                    <div class="sheet-sub" id="set-sub" data-i18n="set_sheet_sub">Admin · Fahrzeug &amp; Integration</div>
+                  </div>
+                </div>
+                <button class="sheet-close" id="close-settings" type="button" aria-label="Schließen" data-i18n-aria="close">
+                  <ha-icon icon="mdi:close"></ha-icon>
+                </button>
+              </div>
+
+              <div class="set-search-wrap">
+                <ha-icon icon="mdi:magnify" class="set-search-ico"></ha-icon>
+                <input type="search" class="set-search-inp" id="set-search-input" data-i18n-ph="set_search_ph" placeholder="Einstellung suchen…" autocomplete="off" />
+                <button type="button" class="set-search-clear hidden" id="set-search-clear" aria-label="Clear">
+                  <ha-icon icon="mdi:close-circle"></ha-icon>
+                </button>
+              </div>
+
+              <div class="set-toast hidden" id="set-toast"></div>
+              <div class="set-state-box hidden" id="set-loading">
+                <ha-icon icon="mdi:loading" class="set-spin"></ha-icon>
+                <span data-i18n="set_loading">Einstellungen werden geladen…</span>
+              </div>
+              <div class="set-state-box is-err hidden" id="set-error-box">
+                <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
+                <span id="set-error-text"></span>
+              </div>
+
+              <div id="set-home-view">
+                <div class="set-cat-grid" id="set-cat-grid"></div>
+                <div class="set-ha-footer">
+                  <div class="set-ha-note" data-i18n="set_ha_note">Entitäts-Auswahl (Wallbox, EVCC, Wetter, GPS) liegt in der HA-Integration.</div>
+                  <button type="button" class="set-ha-link clickable" id="set-open-ha-btn">
+                    <ha-icon icon="mdi:open-in-new"></ha-icon>
+                    <span data-i18n="set_open_ha">Sensoren &amp; Entitäten in HA öffnen</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="set-detail-view" class="hidden">
+                <button type="button" class="set-back-bar clickable" id="set-back-btn">
+                  <ha-icon icon="mdi:chevron-left"></ha-icon>
+                  <span data-i18n="set_back">Alle Bereiche</span>
+                  <span class="set-back-cur" id="set-active-cat-lbl"></span>
+                </button>
+                <div class="set-profile-note hidden" id="set-profile-note">
+                  <ha-icon icon="mdi:information-outline"></ha-icon>
+                  <span data-i18n="set_profile_autofill">Profilwechsel übernimmt Kapazität, Gewicht, DC-kW &amp; Referenzen.</span>
+                </div>
+                <div class="set-fields-list" id="set-fields-list"></div>
+                <div class="set-sensor-box hidden" id="set-sensors-card">
+                  <div class="set-sensor-top">
+                    <div class="set-sensor-info">
+                      <span class="icon-badge"><ha-icon icon="mdi:radar"></ha-icon></span>
+                      <div>
+                        <div class="set-field-lbl" data-i18n="set_sensors_title">Fahrzeug-Sensoren</div>
+                        <div class="set-field-desc" id="set-sensors-count">–</div>
+                      </div>
+                    </div>
+                    <button type="button" class="subtle-toggle-btn clickable" id="set-rescan-btn">
+                      <ha-icon icon="mdi:magnify-scan"></ha-icon>
+                      <span data-i18n="set_rescan_btn">Neu erkennen</span>
+                    </button>
+                  </div>
+                  <div class="set-field-desc hidden" id="set-rescan-result" style="margin-top:6px;"></div>
+                  <div class="set-webhook-row hidden" id="set-webhook-wrap">
+                    <span class="set-field-desc" data-i18n="set_webhook_lbl">Eingehender Webhook-Pfad</span>
+                    <code class="set-webhook-code" id="set-webhook-code"></code>
+                  </div>
+                </div>
+              </div>
+
+              <div id="set-search-view" class="hidden">
+                <div class="set-fields-list" id="set-search-results"></div>
+                <div class="set-state-box hidden" id="set-search-empty">
+                  <ha-icon icon="mdi:magnify-close"></ha-icon>
+                  <span data-i18n="set_search_empty">Keine passende Einstellung gefunden.</span>
+                </div>
+              </div>
+
+              <div class="set-save-bar hidden" id="set-save-bar">
+                <span class="set-dirty-pill" id="set-dirty-count"></span>
+                <div class="set-save-actions">
+                  <button type="button" class="set-btn-ghost clickable" id="set-discard-btn" data-i18n="set_discard">Verwerfen</button>
+                  <button type="button" class="set-btn-save clickable" id="set-save-btn">
+                    <ha-icon icon="mdi:content-save-outline"></ha-icon>
+                    <span id="set-save-lbl" data-i18n="set_save">Speichern</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </dialog>
         </div>`;
     }
@@ -23656,6 +25108,8 @@ ${jsonStr}
         if (img.src !== DEFAULT_CAR_SVG) img.src = DEFAULT_CAR_SVG;
       };
       root.getElementById("status-pill").addEventListener("click", () => this._handleRefreshClick());
+      const settingsBtn = root.getElementById("settings-btn");
+      if (settingsBtn) settingsBtn.addEventListener("click", () => this._openSettingsSheet());
       root.getElementById("lock-badge").addEventListener("click", () => {
         const lid = this._eff("lock_entity");
         if (lid) this._openMoreInfo(lid);
@@ -23683,6 +25137,8 @@ ${jsonStr}
       }
       this._bindClose(root, "sheet-stats", "close-stats");
       this._bindClose(root, "sheet-climate", "close-climate");
+      this._bindClose(root, "sheet-settings", "close-settings");
+      if (typeof this._bindSettingsEvents === "function") this._bindSettingsEvents(root);
       this._bindClose(root, "sheet-tag-color", "close-tag-color");
       this._bindClose(root, "popup-bat-range", "close-popup-bat-range");
       this._bindClose(root, "popup-bat-standby", "close-popup-bat-standby");
@@ -23695,7 +25151,6 @@ ${jsonStr}
       this._bindClose(root, "popup-cost-ice", "close-popup-cost-ice");
       this._bindClose(root, "popup-cost-abos", "close-popup-cost-abos");
       this._bindClose(root, "popup-climate-usage", "close-popup-climate-usage");
-      this._bindClose(root, "popup-climate-extras", "close-popup-climate-extras");
       this._bindClose(root, "popup-charge-edit", "close-popup-charge-edit");
       this._bindClose(root, "popup-trip-score", "close-popup-trip-score");
       this._bindClose(root, "popup-trip-meta", "close-popup-trip-meta");
@@ -23826,12 +25281,17 @@ ${jsonStr}
       this._bindPopupTrigger(root, "st-ice-card", "popup-cost-ice", () => this._renderStatsSheet());
       this._bindPopupTrigger(root, "st-abo-open-btn", "popup-cost-abos", () => this._renderStatsSheet());
       this._bindPopupTrigger(root, "sh-climate-usage-card", "popup-climate-usage", () => this._updateValues());
-      this._bindPopupTrigger(root, "sh-clim-extras-open-btn", "popup-climate-extras", () => this._updateValues());
       this._bindPopupTrigger(root, "td-score-tile", "popup-trip-score", () => {
         if (this._selectedTrip) this._renderTripScoreCard(this._selectedTrip);
       });
       this._bindPopupTrigger(root, "td-meta-open-btn", "popup-trip-meta", () => {
         if (this._selectedTrip) this._renderTripMetaCard(this._selectedTrip);
+      });
+      root.addEventListener("click", (ev) => {
+        const pill = ev.target?.closest?.(".seg-tab, .mini-pill");
+        if (!pill) return;
+        const scope = pill.closest("dialog") || root;
+        requestAnimationFrame(() => this._syncSlidePills(scope));
       });
     }
   };
@@ -24685,6 +26145,31 @@ ${jsonStr}
         this._renderTripCalendar();
       });
       root.getElementById("td-open-nav").addEventListener("click", () => this._openTripInMaps());
+      root.querySelectorAll("#climate-tabs .seg-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (typeof this._setClimateTab === "function") this._setClimateTab(btn.dataset.climtab);
+        });
+      });
+      const climCampBanner = root.getElementById("sh-clim-camp-banner");
+      if (climCampBanner) {
+        climCampBanner.addEventListener("click", () => {
+          if (typeof this._setClimateTab === "function") this._setClimateTab("plan");
+        });
+      }
+      const climUntilToggle = root.getElementById("sh-clim-until-toggle");
+      if (climUntilToggle) {
+        climUntilToggle.addEventListener("click", () => {
+          this._climUntilPickerOpen = !this._climUntilPickerOpen;
+          if (typeof this._renderClimateRuntimeAndCamping === "function") this._renderClimateRuntimeAndCamping();
+          if (this._climUntilPickerOpen) root.getElementById("sh-clim-until-input")?.focus();
+        });
+      }
+      const campIvDetails = root.getElementById("sh-camp-interval-details");
+      if (campIvDetails) {
+        campIvDetails.addEventListener("toggle", () => {
+          if (!campIvDetails.dataset.autoSyncing) campIvDetails.dataset.userToggled = "1";
+        });
+      }
       root.getElementById("sh-climate-toggle").addEventListener("click", () => {
         this._toggleClimate();
       });
@@ -24782,10 +26267,12 @@ ${[
         this._domStylesPart2(),
         this._domStylesPart3(),
         this._domStylesPart4(),
+        `<style id="ev-design-theme-style"></style>`,
         this._domHtmlPart1({ layoutClass, posClass, accent, fontStack }),
         this._domHtmlPart2(),
         this._domHtmlPart3(),
-        this._domHtmlPart4()
+        this._domHtmlPart4(),
+        this._domHtmlPart5()
       ].join("\n")}
       `;
       const root = this.shadowRoot;
@@ -24795,6 +26282,7 @@ ${[
       this._currentImgSrc = "";
       this._built = true;
       this._syncThemeClass();
+      if (typeof this._applyDesignTheme === "function") this._applyDesignTheme();
       this._installEmojiIconObserver();
       if (!this._introPlayedOnce && this._animationsEnabled()) {
         this._introPlayedOnce = true;
@@ -24802,6 +26290,671 @@ ${[
           const rootEl = this.shadowRoot?.getElementById("ev-root");
           if (rootEl) this._animateContainerMotion(rootEl, { isMainCard: true, countUp: false });
         });
+      }
+    }
+  };
+
+  // frontend/src/themes/presets.js
+  var BUILTIN_THEMES = [
+    {
+      id: "default",
+      name: "Default",
+      author: "EV Cockpit",
+      description: "Clean high-contrast Bento dashboard.",
+      builtin: true,
+      swatches: ["#f1f3f6", "#ffffff", "#34E887"],
+      tokens: { light: {}, dark: {} },
+      css: ""
+    },
+    {
+      id: "liquid-glass",
+      name: "Liquid Glass",
+      author: "EV Cockpit",
+      description: "Translucent frosted glass layers with specular edges.",
+      builtin: true,
+      swatches: ["#dbeafe", "#ffffff", "#0ea5e9"],
+      tokens: {
+        light: {
+          "--ev-radius": "28px",
+          "--ev-tile-radius": "18px",
+          "--ev-bg": "linear-gradient(145deg, rgba(244, 248, 255, 0.72) 0%, rgba(226, 236, 250, 0.56) 100%)",
+          "--ev-sheet-bg": "rgba(242, 246, 252, 0.86)",
+          "--ev-tile-bg": "rgba(255, 255, 255, 0.56)",
+          "--ev-tile-hover": "rgba(255, 255, 255, 0.78)",
+          "--ev-text": "#0f172a",
+          "--ev-muted": "#475569",
+          "--ev-border": "rgba(255, 255, 255, 0.72)",
+          "--ev-tile-border": "rgba(255, 255, 255, 0.68)",
+          "--ev-track": "rgba(15, 23, 42, 0.10)",
+          "--ev-shadow": "0 20px 44px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92)",
+          "--ev-aura-idle": "0.14",
+          "--ev-aura-charge": "0.28"
+        },
+        dark: {
+          "--ev-bg": "linear-gradient(145deg, rgba(22, 30, 46, 0.66) 0%, rgba(12, 16, 26, 0.58) 100%)",
+          "--ev-sheet-bg": "rgba(18, 24, 36, 0.84)",
+          "--ev-tile-bg": "rgba(255, 255, 255, 0.075)",
+          "--ev-tile-hover": "rgba(255, 255, 255, 0.13)",
+          "--ev-text": "#f8fafc",
+          "--ev-muted": "#9fb0c7",
+          "--ev-border": "rgba(255, 255, 255, 0.18)",
+          "--ev-tile-border": "rgba(255, 255, 255, 0.14)",
+          "--ev-track": "rgba(255, 255, 255, 0.12)",
+          "--ev-shadow": "0 24px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.24)",
+          "--ev-aura-idle": "0.16",
+          "--ev-aura-charge": "0.34"
+        }
+      },
+      css: `
+.ev-root .card {
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(26px) saturate(175%);
+}
+.ev-root .tile-battery,
+.ev-root .kpi-tile,
+.ev-root .action-btn,
+.ev-root .loc-card,
+.ev-root .sheet-card,
+.ev-root .sheet-mini-kpi,
+.ev-root .status-pill,
+.ev-root .odo-pill {
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  backdrop-filter: blur(18px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 8px 22px rgba(15, 23, 42, 0.08);
+}
+.ev-root.is-dark .tile-battery,
+.ev-root.is-dark .kpi-tile,
+.ev-root.is-dark .action-btn,
+.ev-root.is-dark .loc-card,
+.ev-root.is-dark .sheet-card,
+.ev-root.is-dark .sheet-mini-kpi,
+.ev-root.is-dark .status-pill,
+.ev-root.is-dark .odo-pill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+.ev-root .sheet-box {
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
+}
+.ev-root .route-pill,
+.ev-root .icon-badge {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+`
+    },
+    {
+      id: "material-expressive",
+      name: "Material Expressive",
+      author: "EV Cockpit",
+      description: "Material 3 Expressive tonal surfaces, generous radii, pill controls.",
+      builtin: true,
+      swatches: ["#e8edf4", "#ffffff", "#2563eb"],
+      tokens: {
+        light: {
+          "--ev-radius": "32px",
+          "--ev-tile-radius": "24px",
+          "--ev-bg": "#edf1f7",
+          "--ev-sheet-bg": "#f5f7fb",
+          "--ev-tile-bg": "#ffffff",
+          "--ev-tile-hover": "#e4ebf6",
+          "--ev-text": "#191c22",
+          "--ev-muted": "#5c6473",
+          "--ev-border": "transparent",
+          "--ev-tile-border": "transparent",
+          "--ev-track": "#dbe2ee",
+          "--ev-track-light": "#d0d9e8",
+          "--ev-shadow": "0 2px 6px rgba(25, 28, 34, 0.05)",
+          "--ev-aura-idle": "0.09",
+          "--ev-aura-charge": "0.22"
+        },
+        dark: {
+          "--ev-bg": "#111318",
+          "--ev-sheet-bg": "#181b22",
+          "--ev-tile-bg": "#212631",
+          "--ev-tile-hover": "#2b3140",
+          "--ev-text": "#e3e8f2",
+          "--ev-muted": "#9aa4b8",
+          "--ev-border": "transparent",
+          "--ev-tile-border": "transparent",
+          "--ev-track": "#2d3444",
+          "--ev-track-light": "#363f52",
+          "--ev-shadow": "0 2px 8px rgba(0, 0, 0, 0.35)",
+          "--ev-aura-idle": "0.10",
+          "--ev-aura-charge": "0.24"
+        }
+      },
+      css: `
+.ev-root .tiles-grid { --ev-gap: 11px; gap: 11px; }
+.ev-root .card { padding: 18px 18px 25px 18px; }
+.ev-root .tile-battery,
+.ev-root .kpi-tile,
+.ev-root .action-btn,
+.ev-root .loc-card,
+.ev-root .sheet-card,
+.ev-root .sheet-mini-kpi {
+  box-shadow: none;
+  border-color: transparent;
+}
+.ev-root .icon-badge {
+  border-radius: 999px;
+  width: 32px;
+  height: 32px;
+}
+.ev-root .action-btn {
+  border-radius: 999px;
+  padding: 10px 14px;
+}
+.ev-root .soc-big {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+.ev-root .car-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.ev-root .bar-track { height: 10px; border-radius: 999px; }
+.ev-root .seg-tabs { border-radius: 999px; padding: 4px; border-color: transparent; background: var(--ev-track); }
+.ev-root .seg-tab,
+.ev-root .seg-tabs.has-slide-pill .ev-slide-pill { border-radius: 999px; }
+.ev-root .sheet-cta,
+.ev-root .chip-btn,
+.ev-root .step-btn { border-radius: 999px; }
+.ev-root .sheet-box { border-radius: 30px 30px 0 0; }
+`
+    },
+    {
+      id: "retro",
+      name: "Retro Digital",
+      author: "EV Cockpit",
+      description: "Sharp 80s digital cockpit with monospace numerals and LCD sheen.",
+      builtin: true,
+      swatches: ["#0d1110", "#161d1a", "#ffb020"],
+      tokens: {
+        light: {
+          "--ev-radius": "6px",
+          "--ev-tile-radius": "4px",
+          "--ev-bg": "#d8dec8",
+          "--ev-sheet-bg": "#d2d9c0",
+          "--ev-tile-bg": "#e4e9d8",
+          "--ev-tile-hover": "#edf1e3",
+          "--ev-text": "#1b2419",
+          "--ev-muted": "#4c5a46",
+          "--ev-accent-fg": "#112014",
+          "--ev-border": "#6f7d64",
+          "--ev-tile-border": "#7b8a70",
+          "--ev-track": "rgba(27, 36, 25, 0.16)",
+          "--ev-track-light": "rgba(27, 36, 25, 0.22)",
+          "--ev-shadow": "inset 0 0 0 1px rgba(255,255,255,0.45), 0 6px 18px rgba(27,36,25,0.16)",
+          "--ev-aura-idle": "0.04",
+          "--ev-aura-charge": "0.14"
+        },
+        dark: {
+          "--ev-radius": "6px",
+          "--ev-tile-radius": "4px",
+          "--ev-bg": "#0b0f0d",
+          "--ev-sheet-bg": "#0f1512",
+          "--ev-tile-bg": "#131b17",
+          "--ev-tile-hover": "#1b2620",
+          "--ev-text": "#e6f5ea",
+          "--ev-muted": "#7e9e8b",
+          "--ev-border": "#2d4537",
+          "--ev-tile-border": "#263b2f",
+          "--ev-track": "rgba(255, 255, 255, 0.11)",
+          "--ev-track-light": "rgba(255, 255, 255, 0.16)",
+          "--ev-shadow": "0 14px 32px rgba(0, 0, 0, 0.58)",
+          "--ev-aura-idle": "0.08",
+          "--ev-aura-charge": "0.22"
+        }
+      },
+      css: `
+.ev-root .card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.035;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 2px,
+    currentColor 2px,
+    currentColor 3px
+  );
+}
+.ev-root .soc-big,
+.ev-root .range-inline,
+.ev-root .kpi-value,
+.ev-root .odo-val,
+.ev-root .temp-display,
+.ev-root .sheet-mini-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+  letter-spacing: -0.02em;
+}
+.ev-root .tile-battery,
+.ev-root .kpi-tile,
+.ev-root .action-btn,
+.ev-root .loc-card,
+.ev-root .sheet-card,
+.ev-root .sheet-mini-kpi {
+  box-shadow: none;
+  border-width: 1px;
+}
+.ev-root .icon-badge,
+.ev-root .status-pill,
+.ev-root .odo-pill,
+.ev-root .route-pill,
+.ev-root .kpi-pill-tag,
+.ev-root .bar-track,
+.ev-root .bar-fill,
+.ev-root .seg-tabs,
+.ev-root .seg-tab,
+.ev-root .chip-btn,
+.ev-root .step-btn,
+.ev-root .sheet-cta,
+.ev-root .ev-slide-pill {
+  border-radius: 4px !important;
+}
+.ev-root .car-title {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 17px;
+}
+.ev-root .bar-track { height: 10px; border: 1px solid var(--ev-tile-border); }
+.ev-root .sheet-box { border-radius: 8px 8px 0 0; border-top: 2px solid var(--ev-border); }
+`
+    }
+  ];
+  var BUILTIN_THEME_MAP = Object.fromEntries(BUILTIN_THEMES.map((t) => [t.id, t]));
+
+  // frontend/src/themes/registry.js
+  var THEME_SCHEMA_ID = "ev-cockpit-theme/v1";
+  var IMPORTED_THEMES_STORAGE_KEY = "ev_cockpit_imported_themes_v1";
+  var TOKEN_NAME_RE = /^--ev-[a-z0-9-]+$/i;
+  var THEME_ID_BAD_RE = /[^a-z0-9_-]+/g;
+  function sanitizeThemeId(rawId, fallback = "custom-theme") {
+    const cleaned = String(rawId || "").trim().toLowerCase().replace(/\s+/g, "-").replace(THEME_ID_BAD_RE, "-").replace(/^-+|-+$/g, "").slice(0, 48);
+    return cleaned || fallback;
+  }
+  function sanitizeTokenMap(rawTokens) {
+    const out = {};
+    if (!rawTokens || typeof rawTokens !== "object" || Array.isArray(rawTokens)) {
+      return out;
+    }
+    for (const [key, val] of Object.entries(rawTokens)) {
+      const k = String(key || "").trim();
+      if (!TOKEN_NAME_RE.test(k)) continue;
+      const v = String(val ?? "").trim();
+      if (!v || v.length > 260) continue;
+      if (/[;{}<>]/.test(v)) continue;
+      if (/javascript\s*:|expression\s*\(|@import|url\s*\(\s*['"]?\s*(?:https?:|\/\/)/i.test(v)) continue;
+      out[k] = v;
+    }
+    return out;
+  }
+  function sanitizeThemeCss(rawCss) {
+    if (typeof rawCss !== "string") return "";
+    let css = rawCss.slice(0, 64e3);
+    css = css.replace(/<\/?\s*style\b[^>]*>/gi, "");
+    css = css.replace(/@import\b[^;]*;?/gi, "");
+    css = css.replace(/expression\s*\([^)]*\)/gi, "");
+    css = css.replace(/javascript\s*:[^;}"']*/gi, "");
+    css = css.replace(/url\(\s*(['"]?)\s*(?:https?:|\/\/)[^)]*\)/gi, "none");
+    css = css.replace(/behavior\s*:[^;}"']*/gi, "");
+    return css.trim();
+  }
+  function validateLocalThemeUrl(rawUrl) {
+    const raw = String(rawUrl || "").trim();
+    if (!raw) return "";
+    if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return "";
+    if (raw.startsWith("//")) return "";
+    const noQuery = raw.split("?")[0].split("#")[0];
+    if (noQuery.includes("..") || noQuery.includes("\\")) return "";
+    if (!noQuery.startsWith("/local/") && !noQuery.startsWith("/hacsfiles/")) return "";
+    if (!/\.(?:css|json)$/i.test(noQuery)) return "";
+    return raw;
+  }
+  function extractCssMeta(cssText) {
+    const readTag = (tag) => {
+      const m = cssText.match(new RegExp(`\\/\\*\\s*@${tag}\\s*:\\s*([^\\n*]+?)\\s*\\*\\/`, "i"));
+      return m ? m[1].trim() : "";
+    };
+    return {
+      id: readTag("id"),
+      name: readTag("name"),
+      author: readTag("author"),
+      description: readTag("description"),
+      swatches: readTag("swatches").split(",").map((s) => s.trim()).filter((s) => /^#[0-9a-f]{3,8}$/i.test(s) || /^rgba?\(/i.test(s)).slice(0, 4)
+    };
+  }
+  function inferSwatches(tokens, fallback = ["#f1f3f6", "#ffffff", "#34E887"]) {
+    const light = tokens?.light || {};
+    const dark = tokens?.dark || {};
+    const bg = light["--ev-bg"] || dark["--ev-bg"] || fallback[0];
+    const tile = light["--ev-tile-bg"] || dark["--ev-tile-bg"] || fallback[1];
+    const accent = light["--ev-accent"] || dark["--ev-accent"] || fallback[2];
+    return [bg, tile, accent].map((s) => String(s).includes("gradient") ? fallback[0] : s);
+  }
+  function normalizeThemeDef(def, source = "plugin") {
+    if (!def || typeof def !== "object") {
+      throw new Error("Theme definition must be an object.");
+    }
+    const name = String(def.name || def.label || def.id || "Custom Theme").trim().slice(0, 64);
+    const id = sanitizeThemeId(def.id || name);
+    const light = sanitizeTokenMap(def.tokens?.light || def.light);
+    const dark = sanitizeTokenMap(def.tokens?.dark || def.dark);
+    const css = sanitizeThemeCss(def.css || "");
+    if (!Object.keys(light).length && !Object.keys(dark).length && !css && source !== "builtin") {
+      throw new Error("Theme contains no valid --ev-* tokens or CSS rules.");
+    }
+    const rawSwatches = Array.isArray(def.swatches) ? def.swatches.map((s) => String(s || "").trim()).filter(Boolean).slice(0, 4) : [];
+    const swatches = rawSwatches.length >= 2 ? rawSwatches : inferSwatches({ light, dark });
+    return {
+      schema: THEME_SCHEMA_ID,
+      id,
+      name: name || id,
+      author: String(def.author || "").trim().slice(0, 64),
+      description: String(def.description || "").trim().slice(0, 180),
+      builtin: source === "builtin",
+      source,
+      swatches,
+      tokens: { light, dark },
+      css
+    };
+  }
+  function parseThemeInput(raw, fallbackName = "Custom Theme") {
+    const text = String(raw || "").trim();
+    if (!text) {
+      throw new Error("Theme input is empty.");
+    }
+    if (text.startsWith("{")) {
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        throw new Error("Invalid JSON syntax.");
+      }
+      return normalizeThemeDef(
+        {
+          ...parsed,
+          name: parsed.name || parsed.label || fallbackName
+        },
+        "imported"
+      );
+    }
+    const meta = extractCssMeta(text);
+    const css = sanitizeThemeCss(text);
+    if (!css) {
+      throw new Error("Theme CSS is empty after sanitization.");
+    }
+    const baseName = meta.name || fallbackName.replace(/\.(?:css|json)$/i, "") || "Custom Theme";
+    return normalizeThemeDef(
+      {
+        id: meta.id || baseName,
+        name: baseName,
+        author: meta.author || "Local CSS",
+        description: meta.description || "",
+        swatches: meta.swatches,
+        tokens: { light: {}, dark: {} },
+        css
+      },
+      "imported"
+    );
+  }
+  function compileThemeCss(themeDef) {
+    if (!themeDef || themeDef.id === "default") return "";
+    const parts = [];
+    const lightTokens = sanitizeTokenMap(themeDef.tokens?.light);
+    const darkTokens = sanitizeTokenMap(themeDef.tokens?.dark);
+    const lightEntries = Object.entries(lightTokens);
+    const darkEntries = Object.entries(darkTokens);
+    if (lightEntries.length) {
+      const body = lightEntries.map(([k, v]) => `  ${k}: ${v};`).join("\n");
+      parts.push(`.ev-root {
+${body}
+}`);
+    }
+    if (darkEntries.length) {
+      const body = darkEntries.map(([k, v]) => `  ${k}: ${v};`).join("\n");
+      parts.push(`:host([data-theme="dark"]) .ev-root,
+.ev-root.is-dark {
+${body}
+}`);
+    }
+    const safeCss = sanitizeThemeCss(themeDef.css || "");
+    if (safeCss) parts.push(safeCss);
+    parts.push(".hidden { display: none !important; }");
+    return parts.join("\n\n");
+  }
+  function exportThemeJson(themeDef) {
+    const src = typeof themeDef === "string" ? BUILTIN_THEME_MAP[themeDef] || getThemeRegistry().get(themeDef) : themeDef;
+    if (!src) return "";
+    const payload = {
+      schema: THEME_SCHEMA_ID,
+      id: sanitizeThemeId(src.id || src.name),
+      name: String(src.name || src.id || "Custom Theme"),
+      author: String(src.author || ""),
+      description: String(src.description || ""),
+      swatches: Array.isArray(src.swatches) ? src.swatches.slice(0, 4) : [],
+      tokens: {
+        light: sanitizeTokenMap(src.tokens?.light),
+        dark: sanitizeTokenMap(src.tokens?.dark)
+      },
+      css: sanitizeThemeCss(src.css || "")
+    };
+    return JSON.stringify(payload, null, 2);
+  }
+  function getThemeTemplateJson() {
+    return JSON.stringify(
+      {
+        schema: THEME_SCHEMA_ID,
+        id: "my-custom-theme",
+        name: "My Custom Theme",
+        author: "Your Name",
+        description: "Short description of your theme.",
+        swatches: ["#e2e8f0", "#ffffff", "#8b5cf6"],
+        tokens: {
+          light: {
+            "--ev-radius": "26px",
+            "--ev-tile-radius": "16px",
+            "--ev-bg": "#eef2ff",
+            "--ev-sheet-bg": "#f5f7ff",
+            "--ev-tile-bg": "#ffffff",
+            "--ev-tile-hover": "#f1f5ff",
+            "--ev-text": "#1e1b4b",
+            "--ev-muted": "#6366f1",
+            "--ev-border": "rgba(99, 102, 241, 0.16)",
+            "--ev-tile-border": "rgba(99, 102, 241, 0.14)"
+          },
+          dark: {
+            "--ev-bg": "#0f1021",
+            "--ev-sheet-bg": "#15172e",
+            "--ev-tile-bg": "#1e213f",
+            "--ev-tile-hover": "#282c52",
+            "--ev-text": "#eef2ff",
+            "--ev-muted": "#a5b4fc",
+            "--ev-border": "rgba(165, 180, 252, 0.18)",
+            "--ev-tile-border": "rgba(165, 180, 252, 0.14)"
+          }
+        },
+        css: ".ev-root .tile-battery { border-width: 1px; }"
+      },
+      null,
+      2
+    );
+  }
+  var _pluginThemes = /* @__PURE__ */ new Map();
+  function hasLocalStorage() {
+    try {
+      return typeof localStorage !== "undefined" && localStorage !== null;
+    } catch {
+      return false;
+    }
+  }
+  function loadImportedThemes() {
+    if (!hasLocalStorage()) return [];
+    try {
+      const raw = localStorage.getItem(IMPORTED_THEMES_STORAGE_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      const out = [];
+      for (const item of arr) {
+        try {
+          out.push(normalizeThemeDef(item, "imported"));
+        } catch {
+        }
+      }
+      return out;
+    } catch {
+      return [];
+    }
+  }
+  function notifyThemesChanged() {
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new CustomEvent("ev-cockpit-themes-changed"));
+    }
+  }
+  function saveImportedTheme(def) {
+    const norm = normalizeThemeDef(def, "imported");
+    if (BUILTIN_THEME_MAP[norm.id]) {
+      norm.id = sanitizeThemeId(`${norm.id}-custom`);
+    }
+    if (hasLocalStorage()) {
+      const existing = loadImportedThemes().filter((t) => t.id !== norm.id);
+      existing.push(norm);
+      localStorage.setItem(IMPORTED_THEMES_STORAGE_KEY, JSON.stringify(existing));
+    }
+    notifyThemesChanged();
+    return norm;
+  }
+  function deleteImportedTheme(themeId) {
+    const id = sanitizeThemeId(themeId, "");
+    if (!id || !hasLocalStorage()) return false;
+    const existing = loadImportedThemes();
+    const next = existing.filter((t) => t.id !== id);
+    if (next.length === existing.length) return false;
+    localStorage.setItem(IMPORTED_THEMES_STORAGE_KEY, JSON.stringify(next));
+    notifyThemesChanged();
+    return true;
+  }
+  function getThemeRegistry() {
+    return {
+      version: "1",
+      register(def) {
+        const norm = normalizeThemeDef(def, "plugin");
+        if (BUILTIN_THEME_MAP[norm.id]) {
+          throw new Error(`Cannot overwrite built-in theme "${norm.id}".`);
+        }
+        _pluginThemes.set(norm.id, norm);
+        notifyThemesChanged();
+        return norm;
+      },
+      unregister(id) {
+        const ok = _pluginThemes.delete(sanitizeThemeId(id, ""));
+        if (ok) notifyThemesChanged();
+        return ok;
+      },
+      list() {
+        const imported = loadImportedThemes();
+        const map = /* @__PURE__ */ new Map();
+        for (const t of BUILTIN_THEMES) map.set(t.id, { ...t, source: "builtin" });
+        for (const t of _pluginThemes.values()) map.set(t.id, t);
+        for (const t of imported) map.set(t.id, t);
+        return Array.from(map.values());
+      },
+      get(id) {
+        const key = String(id || "default").trim();
+        if (BUILTIN_THEME_MAP[key]) return { ...BUILTIN_THEME_MAP[key], source: "builtin" };
+        if (_pluginThemes.has(key)) return _pluginThemes.get(key);
+        const imported = loadImportedThemes();
+        return imported.find((t) => t.id === key) || { ...BUILTIN_THEME_MAP.default, source: "builtin" };
+      },
+      parseThemeInput,
+      compileThemeCss,
+      exportThemeJson,
+      templateJson: getThemeTemplateJson,
+      saveImportedTheme,
+      deleteImportedTheme,
+      validateLocalThemeUrl
+    };
+  }
+  function installGlobalThemeRegistry() {
+    if (typeof window === "undefined") return;
+    if (!window.evCockpitThemes) {
+      window.evCockpitThemes = getThemeRegistry();
+    }
+  }
+
+  // frontend/src/themes/apply.js
+  var _localUrlCache = /* @__PURE__ */ new Map();
+  var _localUrlInFlight = /* @__PURE__ */ new Map();
+  var ThemeApplyMixin = (Base) => class extends Base {
+    _resolveActiveThemeDef() {
+      const c = this._config || {};
+      const wantedId = String(c.design_theme || "default").trim() || "default";
+      if (c.custom_theme && typeof c.custom_theme === "object") {
+        try {
+          const inlineDef = normalizeThemeDef(c.custom_theme, "imported");
+          if (wantedId === "custom" || wantedId === inlineDef.id) {
+            return inlineDef;
+          }
+        } catch {
+        }
+      }
+      const safeUrl = validateLocalThemeUrl(c.custom_theme_url);
+      if (safeUrl) {
+        const cached = _localUrlCache.get(safeUrl);
+        if (cached) return cached;
+        return getThemeRegistry().get("default");
+      }
+      return getThemeRegistry().get(wantedId);
+    }
+    async _loadLocalThemeUrl(rawUrl) {
+      const safeUrl = validateLocalThemeUrl(rawUrl);
+      if (!safeUrl || typeof fetch !== "function") return null;
+      if (_localUrlCache.has(safeUrl)) return _localUrlCache.get(safeUrl);
+      if (_localUrlInFlight.has(safeUrl)) return _localUrlInFlight.get(safeUrl);
+      const task = (async () => {
+        try {
+          const res = await fetch(safeUrl, { credentials: "same-origin", cache: "no-store" });
+          if (!res.ok) return null;
+          const text = await res.text();
+          const fileName = safeUrl.split("/").pop()?.split("?")[0] || "Local Theme";
+          const parsed = parseThemeInput(text, fileName);
+          _localUrlCache.set(safeUrl, parsed);
+          if (validateLocalThemeUrl(this._config?.custom_theme_url) === safeUrl) {
+            this._applyDesignTheme();
+          }
+          return parsed;
+        } catch {
+          return null;
+        } finally {
+          _localUrlInFlight.delete(safeUrl);
+        }
+      })();
+      _localUrlInFlight.set(safeUrl, task);
+      return task;
+    }
+    _applyDesignTheme() {
+      const root = this.shadowRoot;
+      if (!root) return;
+      const styleEl = root.getElementById("ev-design-theme-style");
+      const rootEl = root.getElementById("ev-root");
+      const c = this._config || {};
+      const safeUrl = validateLocalThemeUrl(c.custom_theme_url);
+      if (safeUrl && !_localUrlCache.has(safeUrl)) {
+        this._loadLocalThemeUrl(safeUrl);
+      }
+      const def = this._resolveActiveThemeDef();
+      const themeId = def?.id || "default";
+      this.setAttribute("data-design-theme", themeId);
+      if (rootEl) rootEl.setAttribute("data-design-theme", themeId);
+      if (styleEl) {
+        styleEl.textContent = compileThemeCss(def);
       }
     }
   };
@@ -24826,6 +26979,17 @@ ${[
       this._rescanNoteOk = true;
       this._sensorsListOpen = false;
       this._guideOpen = false;
+      if (typeof this._initThemeEditorState === "function") this._initThemeEditorState();
+    }
+    connectedCallback() {
+      if (this._onThemesChangedEd) {
+        window.addEventListener("ev-cockpit-themes-changed", this._onThemesChangedEd);
+      }
+    }
+    disconnectedCallback() {
+      if (this._onThemesChangedEd) {
+        window.removeEventListener("ev-cockpit-themes-changed", this._onThemesChangedEd);
+      }
     }
     setConfig(config) {
       this._config = {
@@ -25173,6 +27337,7 @@ ${[
       if (gOpenBtn) {
         gOpenBtn.innerHTML = `<ha-icon icon="mdi:cog-outline"></ha-icon><span>${this._t("ed_open_integration")}</span>`;
       }
+      if (typeof this._renderThemeCard === "function") this._renderThemeCard();
     }
     _syncForm() {
       const form = this.shadowRoot?.getElementById("ed-ha-form");
@@ -25844,6 +28009,113 @@ ${[
           color: var(--secondary-text-color);
           padding: 12px;
         }
+
+        .ed-theme-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+        .ed-theme-card {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding: 10px 11px;
+          border-radius: 12px;
+          border: 1px solid var(--divider-color, rgba(127,127,127,0.24));
+          background: var(--secondary-background-color, rgba(127,127,127,0.08));
+          cursor: pointer;
+          transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .ed-theme-card:hover {
+          border-color: var(--primary-color, #03a9f4);
+        }
+        .ed-theme-card.active {
+          border-color: var(--primary-color, #03a9f4);
+          background: color-mix(in srgb, var(--primary-color, #03a9f4) 12%, transparent);
+          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color, #03a9f4) 35%, transparent);
+        }
+        .ed-theme-card-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+        }
+        .ed-theme-swatches {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+        }
+        .ed-theme-dot {
+          width: 14px;
+          height: 14px;
+          border-radius: 999px;
+          border: 1px solid rgba(127, 127, 127, 0.35);
+          box-sizing: border-box;
+        }
+        .ed-theme-del {
+          border: none;
+          background: transparent;
+          color: var(--secondary-text-color, #6b7280);
+          cursor: pointer;
+          padding: 2px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 6px;
+        }
+        .ed-theme-del:hover { color: var(--error-color, #dc2626); }
+        .ed-theme-del ha-icon { --mdc-icon-size: 15px; }
+        .ed-theme-name {
+          font-size: 12.5px;
+          font-weight: 700;
+          color: var(--primary-text-color);
+          line-height: 1.2;
+        }
+        .ed-theme-meta {
+          font-size: 10.5px;
+          color: var(--secondary-text-color, #6b7280);
+        }
+        .ed-theme-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .ed-theme-import-box {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          padding-top: 8px;
+          border-top: 1px solid var(--divider-color, rgba(127,127,127,0.18));
+        }
+        .ed-theme-textarea {
+          width: 100%;
+          min-height: 88px;
+          box-sizing: border-box;
+          resize: vertical;
+          padding: 8px 10px;
+          border-radius: 10px;
+          border: 1px solid var(--divider-color, rgba(127,127,127,0.28));
+          background: var(--card-background-color, #ffffff);
+          color: var(--primary-text-color);
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 11px;
+        }
+        .ed-theme-url-row {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .ed-theme-url-input {
+          flex: 1;
+          min-width: 0;
+          padding: 7px 9px;
+          border-radius: 9px;
+          border: 1px solid var(--divider-color, rgba(127,127,127,0.28));
+          background: var(--card-background-color, #ffffff);
+          color: var(--primary-text-color);
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 11.5px;
+        }
       </style>
 
       <div class="ed-tabs" id="ed-tabs">
@@ -25936,6 +28208,52 @@ ${[
           </div>
         </div>
 
+        <div class="ed-card" id="ed-themes-card">
+          <div class="ed-row">
+            <span class="ed-lbl" id="ed-themes-title"></span>
+            <div class="ed-theme-actions">
+              <button type="button" class="ed-action-btn" id="ed-theme-import-toggle">
+                <ha-icon icon="mdi:import"></ha-icon>
+                <span id="ed-theme-import-lbl"></span>
+              </button>
+              <button type="button" class="ed-action-btn ghost" id="ed-theme-export-btn">
+                <ha-icon icon="mdi:export"></ha-icon>
+                <span id="ed-theme-export-lbl"></span>
+              </button>
+              <button type="button" class="ed-action-btn ghost" id="ed-theme-tpl-btn">
+                <ha-icon icon="mdi:content-copy"></ha-icon>
+                <span id="ed-theme-tpl-lbl"></span>
+              </button>
+            </div>
+          </div>
+          <div class="ed-hint" id="ed-themes-sub"></div>
+          <div class="ed-theme-grid" id="ed-theme-grid"></div>
+          <div class="ed-row hidden" id="ed-theme-active-url-bar">
+            <span class="ed-hint" id="ed-theme-active-url-txt" style="flex:1;min-width:120px;"></span>
+            <button type="button" class="ed-action-btn ghost" id="ed-theme-clear-url"></button>
+          </div>
+          <div class="ed-rescan-status hidden" id="ed-theme-status"></div>
+          <div class="ed-theme-import-box hidden" id="ed-theme-import-box">
+            <div class="ed-theme-actions">
+              <input type="file" id="ed-theme-file-input" accept=".json,.css,application/json,text/css" class="hidden" />
+              <button type="button" class="ed-action-btn" id="ed-theme-file-btn">
+                <ha-icon icon="mdi:file-upload-outline"></ha-icon>
+                <span id="ed-theme-file-lbl"></span>
+              </button>
+            </div>
+            <textarea class="ed-theme-textarea" id="ed-theme-paste-input"></textarea>
+            <div class="ed-row" style="justify-content:flex-end;">
+              <button type="button" class="ed-action-btn" id="ed-theme-paste-apply"></button>
+            </div>
+            <div class="ed-kicker" id="ed-theme-url-lbl"></div>
+            <div class="ed-theme-url-row">
+              <input type="text" class="ed-theme-url-input" id="ed-theme-url-input" />
+              <button type="button" class="ed-action-btn ghost" id="ed-theme-url-btn"></button>
+            </div>
+            <div class="ed-hint" id="ed-theme-hint"></div>
+          </div>
+        </div>
+
         <ha-form id="ed-ha-form"></ha-form>
       </div>
     `;
@@ -25973,6 +28291,7 @@ ${[
         this._syncForm();
       });
       root.getElementById("ed-open-int-btn").addEventListener("click", () => this._openIntegrationConfig());
+      if (typeof this._bindThemeCardEvents === "function") this._bindThemeCardEvents(root);
       root.getElementById("ed-int-select").addEventListener("change", (e) => {
         const entryId = e.target.value || "";
         const entry = this._entries.find((x) => x.entry_id === entryId);
@@ -26034,8 +28353,268 @@ ${[
     }
   };
 
+  // frontend/src/editor/editor_themes.js
+  var EditorThemesMixin = (Base) => class extends Base {
+    _initThemeEditorState() {
+      this._themeImportOpen = false;
+      this._themeStatus = "";
+      this._themeStatusOk = true;
+      this._onThemesChangedEd = () => {
+        if (this._built) this._renderThemeCard();
+      };
+    }
+    _bindThemeCardEvents(root) {
+      const toggleBtn = root.getElementById("ed-theme-import-toggle");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          this._themeImportOpen = !this._themeImportOpen;
+          this._renderThemeCard();
+        });
+      }
+      const fileBtn = root.getElementById("ed-theme-file-btn");
+      const fileInp = root.getElementById("ed-theme-file-input");
+      if (fileBtn && fileInp) {
+        fileBtn.addEventListener("click", () => fileInp.click());
+        fileInp.addEventListener("change", (ev) => {
+          const file = ev.target?.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            this._handleThemeImportRaw(String(reader.result || ""), file.name || "Imported Theme");
+            fileInp.value = "";
+          };
+          reader.onerror = () => {
+            this._setThemeStatus(this._t("ed_theme_import_err", { msg: "File read error" }), false);
+          };
+          reader.readAsText(file);
+        });
+      }
+      const pasteApply = root.getElementById("ed-theme-paste-apply");
+      const pasteArea = root.getElementById("ed-theme-paste-input");
+      if (pasteApply && pasteArea) {
+        pasteApply.addEventListener("click", () => {
+          if (this._handleThemeImportRaw(pasteArea.value, "Custom Theme")) {
+            pasteArea.value = "";
+          }
+        });
+      }
+      const urlBtn = root.getElementById("ed-theme-url-btn");
+      const urlInp = root.getElementById("ed-theme-url-input");
+      if (urlBtn && urlInp) {
+        urlBtn.addEventListener("click", () => {
+          const raw = String(urlInp.value || "").trim();
+          const valid = validateLocalThemeUrl(raw);
+          if (!valid) {
+            this._setThemeStatus(this._t("ed_theme_url_invalid"), false);
+            return;
+          }
+          this._emitConfig({
+            ...this._config,
+            design_theme: "custom-url",
+            custom_theme: null,
+            custom_theme_url: valid
+          });
+          this._setThemeStatus(this._t("ed_theme_active_url", { url: valid }), true);
+          this._renderThemeCard();
+        });
+      }
+      const clearUrlBtn = root.getElementById("ed-theme-clear-url");
+      if (clearUrlBtn) {
+        clearUrlBtn.addEventListener("click", () => {
+          this._emitConfig({
+            ...this._config,
+            design_theme: "default",
+            custom_theme: null,
+            custom_theme_url: ""
+          });
+          this._themeStatus = "";
+          this._renderThemeCard();
+        });
+      }
+      const exportBtn = root.getElementById("ed-theme-export-btn");
+      if (exportBtn) {
+        exportBtn.addEventListener("click", () => this._exportActiveTheme());
+      }
+      const tplBtn = root.getElementById("ed-theme-tpl-btn");
+      if (tplBtn) {
+        tplBtn.addEventListener("click", async () => {
+          const tpl = getThemeTemplateJson();
+          try {
+            await navigator.clipboard?.writeText(tpl);
+          } catch {
+            if (pasteArea) {
+              this._themeImportOpen = true;
+              pasteArea.value = tpl;
+              this._renderThemeCard();
+            }
+          }
+          this._setThemeStatus(this._t("ed_theme_tpl_copied"), true);
+        });
+      }
+    }
+    _setThemeStatus(msg, ok = true) {
+      this._themeStatus = msg || "";
+      this._themeStatusOk = Boolean(ok);
+      const el = this.shadowRoot?.getElementById("ed-theme-status");
+      if (el) {
+        el.textContent = this._themeStatus;
+        el.classList.toggle("hidden", !this._themeStatus);
+        el.classList.toggle("is-err", !this._themeStatusOk);
+      }
+    }
+    _handleThemeImportRaw(raw, fallbackName) {
+      try {
+        const parsed = parseThemeInput(raw, fallbackName);
+        const saved = saveImportedTheme(parsed);
+        this._emitConfig({
+          ...this._config,
+          design_theme: saved.id,
+          custom_theme: saved,
+          custom_theme_url: ""
+        });
+        this._themeImportOpen = false;
+        this._setThemeStatus(this._t("ed_theme_import_ok", { name: saved.name }), true);
+        this._renderThemeCard();
+        return true;
+      } catch (err) {
+        this._setThemeStatus(
+          this._t("ed_theme_import_err", { msg: err?.message || "Invalid theme" }),
+          false
+        );
+        return false;
+      }
+    }
+    _exportActiveTheme() {
+      const reg = getThemeRegistry();
+      const curId = String(this._config?.design_theme || "default");
+      const theme = this._config?.custom_theme && (curId === "custom" || curId === this._config.custom_theme.id) ? this._config.custom_theme : reg.get(curId);
+      const json = exportThemeJson(theme);
+      if (!json) return;
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${theme?.id || "ev-theme"}.ev-theme.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1e3);
+    }
+    _renderThemeCard() {
+      const root = this.shadowRoot;
+      if (!root) return;
+      const grid = root.getElementById("ed-theme-grid");
+      if (!grid) return;
+      const setTxt = (id, key) => {
+        const el = root.getElementById(id);
+        if (el) el.textContent = this._t(key);
+      };
+      setTxt("ed-themes-title", "ed_themes_title");
+      setTxt("ed-themes-sub", "ed_themes_sub");
+      setTxt("ed-theme-import-lbl", "ed_theme_import_btn");
+      setTxt("ed-theme-export-lbl", "ed_theme_export_btn");
+      setTxt("ed-theme-tpl-lbl", "ed_theme_tpl_btn");
+      setTxt("ed-theme-file-lbl", "ed_theme_file_btn");
+      setTxt("ed-theme-paste-apply", "ed_theme_apply_btn");
+      setTxt("ed-theme-url-lbl", "ed_theme_url_lbl");
+      setTxt("ed-theme-url-btn", "ed_theme_url_load");
+      setTxt("ed-theme-clear-url", "ed_theme_clear_url");
+      setTxt("ed-theme-hint", "ed_theme_hint");
+      const pasteArea = root.getElementById("ed-theme-paste-input");
+      if (pasteArea) pasteArea.placeholder = this._t("ed_theme_paste_ph");
+      const urlInp = root.getElementById("ed-theme-url-input");
+      if (urlInp) {
+        urlInp.placeholder = this._t("ed_theme_url_ph");
+        if (root.activeElement !== urlInp) {
+          urlInp.value = String(this._config?.custom_theme_url || "");
+        }
+      }
+      const importBox = root.getElementById("ed-theme-import-box");
+      if (importBox) importBox.classList.toggle("hidden", !this._themeImportOpen);
+      const activeUrl = validateLocalThemeUrl(this._config?.custom_theme_url);
+      const activeUrlBar = root.getElementById("ed-theme-active-url-bar");
+      const activeUrlTxt = root.getElementById("ed-theme-active-url-txt");
+      if (activeUrlBar && activeUrlTxt) {
+        activeUrlBar.classList.toggle("hidden", !activeUrl);
+        if (activeUrl) activeUrlTxt.textContent = this._t("ed_theme_active_url", { url: activeUrl });
+      }
+      const statusEl = root.getElementById("ed-theme-status");
+      if (statusEl) {
+        statusEl.textContent = this._themeStatus || "";
+        statusEl.classList.toggle("hidden", !this._themeStatus);
+        statusEl.classList.toggle("is-err", !this._themeStatusOk);
+      }
+      const themes = getThemeRegistry().list();
+      if (this._config?.custom_theme && typeof this._config.custom_theme === "object") {
+        try {
+          const inlineDef = normalizeThemeDef(this._config.custom_theme, "imported");
+          if (!themes.some((t) => t.id === inlineDef.id)) {
+            themes.push(inlineDef);
+          }
+        } catch {
+        }
+      }
+      const activeId = activeUrl ? "" : String(this._config?.design_theme || "default");
+      const badgeLabel = (src) => src === "builtin" ? this._t("ed_theme_badge_builtin") : src === "plugin" ? this._t("ed_theme_badge_plugin") : this._t("ed_theme_badge_imported");
+      grid.innerHTML = themes.map((t) => {
+        const isActive = t.id === activeId;
+        const sw = (Array.isArray(t.swatches) ? t.swatches : ["#f1f3f6", "#ffffff", "#34E887"]).slice(0, 3).map((c) => `<span class="ed-theme-dot" style="background:${escHtml(c)};"></span>`).join("");
+        const delBtn = t.source === "imported" ? `<button type="button" class="ed-theme-del" data-del-theme="${escHtml(t.id)}" aria-label="${escHtml(this._t("ed_theme_del_aria"))}" title="${escHtml(this._t("ed_theme_del_aria"))}"><ha-icon icon="mdi:trash-can-outline"></ha-icon></button>` : "";
+        return `
+          <div class="ed-theme-card ${isActive ? "active" : ""}" data-theme-id="${escHtml(t.id)}" role="button" tabindex="0">
+            <div class="ed-theme-card-top">
+              <span class="ed-theme-swatches">${sw}</span>
+              ${delBtn}
+            </div>
+            <div class="ed-theme-name">${escHtml(t.name)}</div>
+            <div class="ed-theme-meta">${escHtml(badgeLabel(t.source))}</div>
+          </div>`;
+      }).join("");
+      grid.querySelectorAll(".ed-theme-card").forEach((card) => {
+        const selectTheme = () => {
+          const id = card.dataset.themeId;
+          const chosen = themes.find((x) => x.id === id);
+          if (!chosen) return;
+          const next = {
+            ...this._config,
+            design_theme: chosen.id,
+            custom_theme_url: "",
+            custom_theme: chosen.source === "imported" ? chosen : null
+          };
+          this._emitConfig(next);
+          this._themeStatus = "";
+          this._renderThemeCard();
+        };
+        card.addEventListener("click", selectTheme);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectTheme();
+          }
+        });
+      });
+      grid.querySelectorAll(".ed-theme-del").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const delId = btn.dataset.delTheme;
+          deleteImportedTheme(delId);
+          if (this._config?.design_theme === delId) {
+            this._emitConfig({
+              ...this._config,
+              design_theme: "default",
+              custom_theme: null,
+              custom_theme_url: ""
+            });
+          }
+          this._renderThemeCard();
+        });
+      });
+    }
+  };
+
   // frontend/src/index.js
   var composeMixins = (Base, ...mixins) => mixins.reduce((acc, m) => m(acc), Base);
+  installGlobalThemeRegistry();
   var EvHeroCard = class extends composeMixins(
     HTMLElement,
     CardCoreMixin,
@@ -26066,6 +28645,7 @@ ${[
     StatsRenderMixin,
     HeroComponentMixin,
     ClimateControlsMixin,
+    SettingsSheetMixin,
     CommunityShareMixin,
     CommunityFriendsMixin,
     DomStyles1Mixin,
@@ -26076,18 +28656,21 @@ ${[
     DomHtml2Mixin,
     DomHtml3Mixin,
     DomHtml4Mixin,
+    DomHtml5Mixin,
     DomEventsHelpersMixin,
     DomEvents1Mixin,
     DomEvents2Mixin,
     DomEvents3Mixin,
-    BuildDomMixin
+    BuildDomMixin,
+    ThemeApplyMixin
   ) {
   };
   setEvHeroCardRef(EvHeroCard);
   var EvHeroCardEditor = class extends composeMixins(
     HTMLElement,
     EditorCoreMixin,
-    EditorRenderMixin
+    EditorRenderMixin,
+    EditorThemesMixin
   ) {
   };
   if (!customElements.get("ev-hero-card-editor")) {

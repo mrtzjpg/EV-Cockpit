@@ -452,7 +452,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <span class="sheet-mini-sub" id="tag-sum-cons-u">kWh/100 km</span>
                 </div>
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker">Ø Tempo</span>
+                  <span class="sheet-kicker" data-i18n="trip_avg_speed_lbl">Ø Tempo</span>
                   <span class="sheet-mini-val" id="tag-sum-spd">–</span>
                   <span class="sheet-mini-sub" id="tag-sum-drive" data-i18n="drive_time_lbl">Fahrzeit</span>
                 </div>

@@ -154,17 +154,24 @@ class TripProfileMixin:
     def _update_sub_soc_from_soc(self, raw_soc: float | None, now_ts: float | None = None) -> bool:
         """Calibrate persistent Sub-SoC estimate on raw SoC sensor updates. Returns True if persisted state should save."""
         ts = now_ts if now_ts is not None else dt_util.now().timestamp()
-        return update_sub_soc_from_soc(self.storage.settings, raw_soc, ts)
+        return update_sub_soc_from_soc(
+            self.storage.settings,
+            raw_soc,
+            ts,
+            cur_km=self.get_odometer_km(),
+        )
 
     def _update_sub_soc_from_odometer(self, odo_km: float | None, now_ts: float | None = None) -> None:
         """Advance persistent Sub-SoC estimate on odometer increases (avoiding double deduction)."""
         ts = now_ts if now_ts is not None else dt_util.now().timestamp()
+        range_km = self.get_range_km() if hasattr(self, "get_range_km") else None
         update_sub_soc_from_odometer(
             self.storage.settings,
             odo_km,
             ts,
             battery_capacity_kwh=float(self.battery_capacity_kwh or 77.0),
             learned_cons_kwh_100=self._get_learned_consumption_kwh_per_100km(),
+            range_km=range_km,
             init_fn=self._init_sub_soc,
         )
 

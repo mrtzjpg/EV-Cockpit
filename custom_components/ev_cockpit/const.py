@@ -4,14 +4,14 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.13.1"
+VERSION = "0.14.0"
 DATA_SCHEMA_VERSION = 5
 # Bump CALC_ENGINE_VERSION, TRIP_NAMING_VERSION, or CHARGE_NAMING_VERSION whenever
 # an update changes calculation or naming logic so existing history updates once automatically on startup.
-CALC_ENGINE_VERSION = 22
+CALC_ENGINE_VERSION = 23
 TRIP_NAMING_VERSION = 2
 CHARGE_NAMING_VERSION = 8
-FRONTEND_CACHE_BUST = "0.13.1-r1"
+FRONTEND_CACHE_BUST = "0.14.0"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
@@ -40,6 +40,8 @@ CONF_DC_POLL_INTERVAL = "dc_poll_interval"
 CONF_AC_POLL_INTERVAL = "ac_poll_interval"
 CONF_DRIVING_POLLING = "driving_polling"
 CONF_DRIVING_POLL_INTERVAL = "driving_poll_interval"
+CONF_ACTIVE_DRIVE_REFRESH = "active_drive_refresh"
+CONF_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL = "active_drive_refresh_min_interval"
 CONF_SENSORS = "sensors"
 CONF_RESCAN_SENSORS = "rescan_sensors"
 
@@ -143,6 +145,8 @@ DEFAULT_DC_POLL_INTERVAL = 30
 DEFAULT_AC_POLL_INTERVAL = 300
 DEFAULT_DRIVING_POLLING = True
 DEFAULT_DRIVING_POLL_INTERVAL = 300
+DEFAULT_ACTIVE_DRIVE_REFRESH = False
+DEFAULT_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL = 180
 
 DEFAULT_ABRP_ENABLED = False
 DEFAULT_ABRP_API_KEY = "32b2162f-9599-4647-8139-66e9f9528370"

@@ -101,3 +101,29 @@ def test_consolidated_trip_generic_title_en_imperial() -> None:
     assert merged is not None
     assert merged["to"].startswith("Long-distance (")
     assert merged["to"].endswith("mi)")
+
+
+def test_translation_step_titles_have_no_placeholders() -> None:
+    import json
+    from pathlib import Path
+
+    trans_dir = Path(__file__).resolve().parents[1] / "custom_components" / "ev_cockpit" / "translations"
+    expected_init = {
+        "vehicle",
+        "climate_alerts",
+        "home_charging",
+        "ice_co2",
+        "maps_gps",
+        "efficiency_profile",
+        "integrations_sync",
+        "sensors_menu",
+    }
+    for lang in ("de", "en", "es", "fr", "pt"):
+        data = json.loads((trans_dir / f"{lang}.json").read_text(encoding="utf-8"))
+        for section in ("config", "options"):
+            for step_id, step_cfg in data[section]["step"].items():
+                title = str(step_cfg.get("title") or "")
+                assert "{" not in title and "}" not in title, f"{lang}.{section}.step.{step_id}.title has placeholder: {title}"
+        assert set(data["options"]["step"]["init"]["menu_options"].keys()) == expected_init, lang
+        assert set(data["options"]["step"]["sensors_menu"]["menu_options"].keys()) == {"sensors", "rescan_sensors"}, lang
+

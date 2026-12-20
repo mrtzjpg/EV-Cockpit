@@ -24,6 +24,19 @@ export const EditorCoreMixin = (Base) => class extends Base {
     this._rescanNoteOk = true;
     this._sensorsListOpen = false;
     this._guideOpen = false;
+    if (typeof this._initThemeEditorState === "function") this._initThemeEditorState();
+  }
+
+  connectedCallback() {
+    if (this._onThemesChangedEd) {
+      window.addEventListener("ev-cockpit-themes-changed", this._onThemesChangedEd);
+    }
+  }
+
+  disconnectedCallback() {
+    if (this._onThemesChangedEd) {
+      window.removeEventListener("ev-cockpit-themes-changed", this._onThemesChangedEd);
+    }
   }
 
   setConfig(config) {
@@ -445,6 +458,7 @@ export const EditorCoreMixin = (Base) => class extends Base {
     if (gOpenBtn) {
       gOpenBtn.innerHTML = `<ha-icon icon="mdi:cog-outline"></ha-icon><span>${this._t("ed_open_integration")}</span>`;
     }
+    if (typeof this._renderThemeCard === "function") this._renderThemeCard();
   }
 
   _syncForm() {

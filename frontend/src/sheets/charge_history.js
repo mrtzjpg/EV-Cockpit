@@ -256,22 +256,22 @@ export const ChargeHistorySheetMixin = (Base) => class extends Base {
     // 4 KPIs (pure charging facts, no costs)
     root.getElementById("sh-cs-kwh").textContent = `${fmtNum(cs.total.kwh, 1)} kWh`;
     root.getElementById("sh-cs-kwh-sub").textContent =
-      cs.total.count > 0 ? `Ø ${fmtNum(cs.total.avgKwh, 1)} kWh / ${this._t("abo_charge_fallback").toLowerCase()}` : cs.periodLabel;
+      cs.total.count > 0 ? `${this._avgMark()} ${fmtNum(cs.total.avgKwh, 1)} kWh / ${this._t("abo_charge_fallback").toLowerCase()}` : cs.periodLabel;
 
     root.getElementById("sh-cs-count").textContent = `${cs.total.count}×`;
     root.getElementById("sh-cs-count-sub").textContent =
       cs.total.count > 0
-        ? `Ø ${fmtNum(cs.perWeek, 1)} ${this._t("per_week_dc")} ${cs.dc.count}× · AC ${cs.ac.count}×`
+        ? `${this._avgMark()} ${fmtNum(cs.perWeek, 1)} ${this._t("per_week_dc")} ${cs.dc.count}× · AC ${cs.ac.count}×`
         : this._t("no_charges_lbl");
 
     root.getElementById("sh-cs-dur").textContent = cs.total.durMin > 0 ? this._formatDuration(cs.total.durMin) : "–";
     root.getElementById("sh-cs-dur-sub").textContent =
-      cs.total.count > 0 && cs.total.avgDurMin > 0 ? `Ø ${this._formatDuration(cs.total.avgDurMin)} ${this._t("per_charge_slash")}` : "–";
+      cs.total.count > 0 && cs.total.avgDurMin > 0 ? `${this._avgMark()} ${this._formatDuration(cs.total.avgDurMin)} ${this._t("per_charge_slash")}` : "–";
 
-    root.getElementById("sh-cs-kw").textContent = cs.total.avgKw > 0 ? `Ø ${fmtNum(cs.total.avgKw, 1)} kW` : "–";
+    root.getElementById("sh-cs-kw").textContent = cs.total.avgKw > 0 ? `${this._avgMark()} ${fmtNum(cs.total.avgKw, 1)} kW` : "–";
     const hubPart =
       cs.total.avgSocGain != null
-        ? `Ø +${cs.total.avgSocGain} % (${cs.total.avgSocStart}→${cs.total.avgSocEnd} %)`
+        ? `${this._avgMark()} +${cs.total.avgSocGain} % (${cs.total.avgSocStart}→${cs.total.avgSocEnd} %)`
         : cs.total.peakKw > 0
         ? `Peak ${fmtNum(cs.total.peakKw, 0)} kW`
         : "–";
@@ -311,7 +311,7 @@ export const ChargeHistorySheetMixin = (Base) => class extends Base {
           </div>
           <div class="cstats-range-line"><span>${this._escXml(this._t("duration_lbl"))}</span><b>${b.durMin > 0 ? this._formatDuration(b.durMin) : "–"}</b></div>
           <div class="cstats-range-line"><span>${this._escXml(this._t("avg_per_charge"))}</span><b>${b.avgDurMin > 0 ? this._formatDuration(b.avgDurMin) : "–"}</b></div>
-          <div class="cstats-range-line"><span>Ø / Peak</span><b>${b.avgKw > 0 ? `${fmtNum(b.avgKw, 1)}` : "–"}${b.peakKw > 0 ? ` / ${fmtNum(b.peakKw, 0)} kW` : ""}</b></div>
+          <div class="cstats-range-line"><span>${this._avgMark()} / Peak</span><b>${b.avgKw > 0 ? `${fmtNum(b.avgKw, 1)}` : "–"}${b.peakKw > 0 ? ` / ${fmtNum(b.peakKw, 0)} kW` : ""}</b></div>
         </div>`;
       const solarLine =
         cs.solarKwh >= 0.5 && cs.total.kwh > 0

@@ -12,7 +12,7 @@
         }
       },
       "sensors": {
-        "title": "Paso 2/3 · Revisar Sensores ({vehicle_name})",
+        "title": "Paso 2/3 · Revisar Sensores",
         "description": "{rescan_banner}**{detected_count} de {total_count} sensores asignados.** Todos los sensores detectados están pre-rellenados abajo.\n\n** Activos:**\n{detected_summary}\n\n** Proporcionados por EV Cockpit:**\n{auto_summary}\n\n** No encontrados:**\n{missing_summary}",
         "data": {
           "soc_entity": "Nivel de batería (SoC)",
@@ -48,7 +48,7 @@
         }
       },
       "features": {
-        "title": "Paso 3/3 · Extras Opcionales ({vehicle_name})",
+        "title": "Paso 3/3 · Extras Opcionales",
         "description": "¡Tu vehículo está **listo**! Pulsa **Enviar** para finalizar ahora, o marca los módulos que quieras configurar paso a paso (con guía de claves API y tokens).",
         "data": {
           "setup_maps_gps": "Claves de mapa (CARTO / HERE), autonomía y GPS híbrido móvil",
@@ -60,7 +60,7 @@
         }
       },
       "maps_gps": {
-        "title": "Mapas, Autonomía y GPS Híbrido ({vehicle_name})",
+        "title": "Mapas, Autonomía y GPS Híbrido",
         "description": "Todas las claves son **opcionales** — ¡los mapas funcionan gratis sin clave!\n\n* **Clave API CARTO (gratis):** `{carto_url}` (solo email, sin tarjeta, 5M teselas/mes) para estilos Positron / Dark Matter.\n* **Clave API HERE (gratis hasta límite):** `{here_url}` → *Access Manager → Apps → API Keys* para isolíneas VE (vacío = OSRM gratis + altitud).\n* **GPS Híbrido Móvil:** Rastreadores GPS y sensores Bluetooth de la app HA Companion.",
         "data": {
           "carto_api_key": "Clave API CARTO Basemaps (opcional, gratis en carto.com/basemaps/apikey – vacío = mapa sin clave)",
@@ -81,7 +81,7 @@
         }
       },
       "home_charging": {
-        "title": "Tarifa en Casa, Wallbox y EVCC ({vehicle_name})",
+        "title": "Tarifa en Casa, Wallbox y EVCC",
         "description": "Conecta tu tarifa eléctrica dinámica, contador Wallbox o punto de carga EVCC (`ha-evcc`) para coste exacto y porcentaje solar.",
         "data": {
           "home_tariff_entity": "Tarifa eléctrica dinámica en casa (cualquier sensor de precio HA)",
@@ -101,23 +101,26 @@
         }
       },
       "ice_co2": {
-        "title": "Comparación Combustión y CO₂ ({vehicle_name})",
+        "title": "Comparación Combustión y CO₂",
         "description": "Compara cada carga con un coche gasolina/diésel (precios automáticos *fuel-prices.eu* o sensor HA) y calcula el ahorro de CO₂.",
         "data": {
           "ice_comparison_enabled": "Activar comparación térmica (combustible, coste y CO₂)",
           "ice_fuel_type": "Combustible de comparación (Gasolina / Diésel)",
           "ice_consumption_l_100km": "Consumo térmico de comparación (L/100 km)",
           "ice_fuel_price_entity": "Sensor de precio combustible (opcional – si no, automático por país)",
-          "ice_fuel_price_fallback": "Precio de combustible por defecto (por litro)",
+          "ice_fuel_price_fallback": "Precio de combustible alternativo",
           "ice_country_code": "Código de país combustible (opcional, ej. ES/DE – defecto: país HA)",
           "show_co2_savings": "Mostrar ahorro de CO₂ según el mix eléctrico del país",
           "show_energy_equivalent": "Mostrar equivalente energético en vistas detalladas",
           "ice_co2_intensity_entity": "Sensor intensidad CO₂ red (opcional, ej. Electricity Maps gCO₂/kWh)",
           "home_green_electricity": "Contar cargas en casa como 100 % electricidad verde (0 g CO₂)"
+        },
+        "data_description": {
+          "ice_fuel_price_fallback": "Los precios automáticos (fuel-prices.eu) solo cubren la zona euro (EUR). Fuera de ella, EV Cockpit usa tu sensor de HA o este precio alternativo (por galón en unidades imperiales o por litro en métricas)."
         }
       },
       "abrp_weather": {
-        "title": "ABRP y Aviso Meteorológico ({vehicle_name})",
+        "title": "ABRP y Aviso Meteorológico",
         "description": "* **Token ABRP (gratis):** En **ABRP** → *Ajustes → Tu coche → Live Data → Generic → Link* → copia el **User Token** abajo *(la clave API ya viene rellena)*.\n* **Aviso nocturno:** Notificación push para activar el preacondicionamiento matinal.",
         "data": {
           "abrp_enabled": "Activar telemetría ABRP",
@@ -140,7 +143,7 @@
         }
       },
       "charge_alerts": {
-        "title": "Notificaciones de carga y Alertas ({vehicle_name})",
+        "title": "Notificaciones de carga y Alertas",
         "description": "Muestra una **tarjeta de carga en vivo** en la pantalla bloqueada y avisa ante caídas de potencia AC (carga compartida) o desviaciones de tu curva rápida DC.",
         "data": {
           "notify_service": "Servicio de notificación (ej. notify.mobile_app_...)",
@@ -157,7 +160,7 @@
         }
       },
       "efficiency_profile": {
-        "title": "Eficiencia y Perfil del vehículo ({vehicle_name})",
+        "title": "Eficiencia y Perfil del vehículo",
         "description": "Elige tu **perfil de vehículo** para obtener una puntuación **1–100** justa entre modelos, usando la temperatura real en la ubicación GPS del coche y control de neumáticos de invierno.",
         "data": {
           "vehicle_profile_id": "Perfil de vehículo (Catálogo Open-EV)",
@@ -178,23 +181,21 @@
   "options": {
     "step": {
       "init": {
-        "title": "EV Cockpit · Configuración ({vehicle_name})",
+        "title": "EV Cockpit · Configuración",
         "description": "Elige qué sección quieres configurar. El resto de ajustes se conservan automáticamente.",
         "menu_options": {
-          "vehicle": "Vehículo, Batería, Precio e Intervalos",
-          "sensors": "Ver y editar sensores",
-          "rescan_sensors": "Detectar sensores automáticamente de nuevo",
-          "maps_gps": "Claves de mapa (CARTO / HERE), Autonomía y GPS Móvil",
+          "vehicle": "Vehículo, Batería e Intervalos",
+          "climate_alerts": "Clima, Preacondicionamiento y Alertas",
           "home_charging": "Tarifa en Casa, Wallbox y EVCC",
           "ice_co2": "Comparación Combustión y CO₂",
-          "abrp_weather": "Token ABRP y Aviso Meteorológico",
-          "charge_alerts": "Notificaciones de carga y Alertas AC/DC",
-          "efficiency_profile": "Puntuación de eficiencia (1–100), Perfil y Neumáticos invierno",
-          "friends_community": "Comparativa con amigos (Webhook / MQTT) y Comunidad"
+          "maps_gps": "Mapas, GPS Móvil y Autonomía",
+          "efficiency_profile": "Eficiencia, Perfil y Neumáticos",
+          "integrations_sync": "ABRP y Comparativa con Amigos",
+          "sensors_menu": "Gestionar y detectar sensores"
         }
       },
       "vehicle": {
-        "title": "Vehículo, Batería e Intervalos ({vehicle_name})",
+        "title": "Vehículo, Batería e Intervalos",
         "description": "Ajusta nombre, capacidad, precio predeterminado e intervalos AC/DC/conducción.",
         "data": {
           "name": "Nombre visible",
@@ -207,11 +208,17 @@
           "dc_poll_interval": "Intervalo DC (carga rápida)",
           "ac_poll_interval": "Intervalo AC (carga normal)",
           "driving_polling": "Activar seguimiento GPS durante viajes",
-          "driving_poll_interval": "Intervalo en conducción (contacto encendido, 300 s por defecto)"
+          "driving_poll_interval": "Intervalo en conducción (contacto encendido, 300 s por defecto)",
+          "active_drive_refresh": "Actualización activa al borde del SoC en marcha (opt-in)",
+          "active_drive_refresh_min_interval": "Intervalo mínimo entre actualizaciones activas en marcha"
+        },
+        "data_description": {
+          "active_drive_refresh": "Solicita una actualización justo tras un salto esperado del 1 % según consumo y autonomía (más 1 al apagar el contacto). Se omite con SoC decimal nativo.",
+          "active_drive_refresh_min_interval": "Protección de límite de API (por defecto: 180 s, máx. 14/hora)."
         }
       },
       "sensors": {
-        "title": "Ver y editar sensores ({vehicle_name})",
+        "title": "Ver y editar sensores",
         "description": "{rescan_banner}**Asignados actualmente ({detected_count} de {total_count}):**\n{detected_summary}\n\n** Proporcionados por EV Cockpit:**\n{auto_summary}\n\n** Sin asignar:**\n{missing_summary}",
         "data": {
           "soc_entity": "Nivel de batería (SoC)",
@@ -247,7 +254,7 @@
         }
       },
       "maps_gps": {
-        "title": "Mapas, Autonomía y GPS Híbrido ({vehicle_name})",
+        "title": "Mapas, Autonomía y GPS Híbrido",
         "description": "Todas las claves son **opcionales** — ¡los mapas funcionan gratis sin clave!\n\n* **Clave API CARTO (gratis):** `{carto_url}` (solo email, sin tarjeta, 5M teselas/mes) para estilos Positron / Dark Matter.\n* **Clave API HERE (gratis hasta límite):** `{here_url}` → *Access Manager → Apps → API Keys* para isolíneas VE (vacío = OSRM gratis + altitud).\n* **GPS Híbrido Móvil:** Rastreadores GPS y sensores Bluetooth de la app HA Companion.",
         "data": {
           "carto_api_key": "Clave API CARTO Basemaps (opcional, gratis en carto.com/basemaps/apikey – vacío = mapa sin clave)",
@@ -268,7 +275,7 @@
         }
       },
       "home_charging": {
-        "title": "Tarifa en Casa, Wallbox y EVCC ({vehicle_name})",
+        "title": "Tarifa en Casa, Wallbox y EVCC",
         "description": "Conecta tu tarifa eléctrica dinámica, contador Wallbox o punto de carga EVCC (`ha-evcc`) para coste exacto y porcentaje solar.",
         "data": {
           "home_tariff_entity": "Tarifa eléctrica dinámica en casa (cualquier sensor de precio HA)",
@@ -288,64 +295,26 @@
         }
       },
       "ice_co2": {
-        "title": "Comparación Combustión y CO₂ ({vehicle_name})",
+        "title": "Comparación Combustión y CO₂",
         "description": "Compara cada carga con un coche gasolina/diésel (precios automáticos *fuel-prices.eu* o sensor HA) y calcula el ahorro de CO₂.",
         "data": {
           "ice_comparison_enabled": "Activar comparación térmica (combustible, coste y CO₂)",
           "ice_fuel_type": "Combustible de comparación (Gasolina / Diésel)",
           "ice_consumption_l_100km": "Consumo térmico de comparación (L/100 km)",
           "ice_fuel_price_entity": "Sensor de precio combustible (opcional – si no, automático por país)",
-          "ice_fuel_price_fallback": "Precio de combustible por defecto (por litro)",
+          "ice_fuel_price_fallback": "Precio de combustible alternativo",
           "ice_country_code": "Código de país combustible (opcional, ej. ES/DE – defecto: país HA)",
           "show_co2_savings": "Mostrar ahorro de CO₂ según el mix eléctrico del país",
           "show_energy_equivalent": "Mostrar equivalente energético en vistas detalladas",
           "ice_co2_intensity_entity": "Sensor intensidad CO₂ red (opcional, ej. Electricity Maps gCO₂/kWh)",
           "home_green_electricity": "Contar cargas en casa como 100 % electricidad verde (0 g CO₂)"
-        }
-      },
-      "abrp_weather": {
-        "title": "ABRP y Aviso Meteorológico ({vehicle_name})",
-        "description": "* **Token ABRP (gratis):** En **ABRP** → *Ajustes → Tu coche → Live Data → Generic → Link* → copia el **User Token** abajo *(la clave API ya viene rellena)*.\n* **Aviso nocturno:** Notificación push para activar el preacondicionamiento matinal.",
-        "data": {
-          "abrp_enabled": "Activar telemetría ABRP",
-          "abrp_token": "Token de usuario ABRP (ABRP → Live Data → Generic)",
-          "abrp_api_key": "Clave API ABRP (mantener predeterminada)",
-          "abrp_interval": "Intervalo de envío ABRP",
-          "evening_prompt_enabled": "Activar aviso meteorológico nocturno",
-          "weather_entity": "Entidad del tiempo (pronóstico por horas)",
-          "notify_service": "Servicio de notificación (ej. notify.mobile_app_...)",
-          "evening_prompt_time": "Hora del aviso nocturno",
-          "frost_temp_threshold": "Activar desempañador si temperatura ≤",
-          "climate_lead_minutes": "Antelación del preacondicionamiento",
-          "low_battery_climate_guard": "Apagar clima/asientos automáticamente con batería baja (opcional)",
-          "low_battery_climate_guard_soc": "Umbral de batería baja",
-          "notification_url": "URL del panel al pulsar la notificación (opcional)"
         },
         "data_description": {
-          "abrp_token": "Dónde obtenerlo: ABRP → Ajustes → Tu coche → Live Data → Generic → Link → copia el User Token.",
-          "abrp_api_key": "Ya viene rellena con la clave pública predeterminada."
-        }
-      },
-      "charge_alerts": {
-        "title": "Notificaciones de carga y Alertas ({vehicle_name})",
-        "description": "Muestra una **tarjeta de carga en vivo** en la pantalla bloqueada y avisa ante caídas de potencia AC (carga compartida) o desviaciones de tu curva rápida DC.",
-        "data": {
-          "notify_service": "Servicio de notificación (ej. notify.mobile_app_...)",
-          "notification_url": "URL del panel al pulsar (opcional)",
-          "live_charge_notify": "Notificación de carga en vivo (Live Update)",
-          "live_climate_notify": "Notificación en vivo para Clima y Modo Camping",
-          "charge_complete_notify": "Aviso al finalizar la carga (kWh, SoC y coste)",
-          "charge_notify_target_soc": "Objetivo SoC por defecto (cambia auto a 100 % al superarlo)",
-          "ac_power_drop_alert": "Alerta de caída de potencia AC (carga compartida)",
-          "ac_power_drop_pct": "Umbral de alerta AC (caída ≥)",
-          "dc_corridor_alert": "Alerta de corredor curva DC (carga rápida)",
-          "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)",
-          "unlocked_alert": "Aviso si el coche sigue abierto con contacto apagado",
-          "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)"
+          "ice_fuel_price_fallback": "Los precios automáticos (fuel-prices.eu) solo cubren la zona euro (EUR). Fuera de ella, EV Cockpit usa tu sensor de HA o este precio alternativo (por galón en unidades imperiales o por litro en métricas)."
         }
       },
       "efficiency_profile": {
-        "title": "Eficiencia y Perfil del vehículo ({vehicle_name})",
+        "title": "Eficiencia y Perfil del vehículo",
         "description": "Elige tu **perfil de vehículo** para obtener una puntuación **1–100** justa entre modelos, usando la temperatura real en la ubicación GPS del coche y control de neumáticos de invierno.",
         "data": {
           "vehicle_profile_id": "Perfil de vehículo (Catálogo Open-EV)",
@@ -358,10 +327,40 @@
           "score_calibration_factor": "Factor de calibración personal (1,00 = serie)"
         }
       },
-      "friends_community": {
-        "title": "Comparativa con amigos (Webhook / MQTT) ({vehicle_name})",
-        "description": "Intercambia sin servidor central un pequeño paquete de estadísticas sin GPS ni historial de viajes (apodo, modelo, puntuación mensual, consumo medio, km/día).\n\n* **Tu ruta Webhook entrante:** `{webhook_path}`\n* **Alternativa sin configuración:** Copia o pega el JSON de estadísticas directamente en la tarjeta de Estadísticas.",
+      "climate_alerts": {
+        "title": "Clima, Preacondicionamiento y Alertas",
+        "description": "Configura el tiempo previo de preacondicionamiento, el aviso meteorológico nocturno, la protección de batería y todas las notificaciones y alertas de carga en un solo lugar.",
         "data": {
+          "evening_prompt_enabled": "Activar aviso meteorológico nocturno",
+          "weather_entity": "Entidad del tiempo (pronóstico por horas)",
+          "notify_service": "Servicio de notificación (ej. notify.mobile_app_...)",
+          "evening_prompt_time": "Hora del aviso nocturno",
+          "frost_temp_threshold": "Activar desempañador si temperatura ≤",
+          "climate_lead_minutes": "Antelación del preacondicionamiento",
+          "low_battery_climate_guard": "Apagar clima/asientos automáticamente con batería baja (opcional)",
+          "low_battery_climate_guard_soc": "Umbral de batería baja",
+          "notification_url": "URL del panel al pulsar la notificación (opcional)",
+          "live_charge_notify": "Notificación de carga en vivo (Live Update)",
+          "live_climate_notify": "Notificación en vivo para Clima y Modo Camping",
+          "charge_complete_notify": "Aviso al finalizar la carga (kWh, SoC y coste)",
+          "charge_notify_target_soc": "Objetivo SoC por defecto (cambia auto a 100 % al superarlo)",
+          "ac_power_drop_alert": "Alerta de caída de potencia AC (carga compartida)",
+          "ac_power_drop_pct": "Umbral de alerta AC (caída ≥)",
+          "dc_corridor_alert": "Alerta de corredor curva DC (carga rápida)",
+          "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)",
+          "unlocked_alert": "Aviso si el coche sigue abierto con contacto apagado",
+          "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)"
+        },
+        "data_description": {}
+      },
+      "integrations_sync": {
+        "title": "ABRP y Comparativa con Amigos",
+        "description": "Opcionalmente envía telemetría a A Better Routeplanner (ABRP) o comparte estadísticas mensuales sin GPS con amigos.\n\n* **Tu ruta webhook entrante:** `{webhook_path}`",
+        "data": {
+          "abrp_enabled": "Activar telemetría ABRP",
+          "abrp_token": "Token de usuario ABRP (ABRP → Live Data → Generic)",
+          "abrp_api_key": "Clave API ABRP (mantener predeterminada)",
+          "abrp_interval": "Intervalo de envío ABRP",
           "friends_enabled": "Activar comparativa con amigos (Webhook y sincronización auto)",
           "friend_nickname": "Tu apodo",
           "friend_vehicle_label": "Modelo de vehículo a mostrar (opcional)",
@@ -371,9 +370,19 @@
           "friend_mqtt_topic": "Tema base MQTT compartido"
         },
         "data_description": {
+          "abrp_token": "Dónde obtenerlo: ABRP → Ajustes → Tu coche → Live Data → Generic → Link → copia el User Token.",
+          "abrp_api_key": "Ya viene rellena con la clave pública predeterminada.",
           "friend_share_secret": "Si se define, las peticiones Webhook deben enviar este secreto en la cabecera `X-EV-Cockpit-Secret`.",
           "friend_webhook_urls": "Envía solo tu resumen mensual (sin GPS) tras finalizar cada viaje.",
           "friend_mqtt_topic": "Por defecto: `ev_cockpit/friends`."
+        }
+      },
+      "sensors_menu": {
+        "title": "Gestionar Sensores",
+        "description": "Elige si deseas revisar y editar los sensores manualmente o volver a detectarlos automáticamente.",
+        "menu_options": {
+          "sensors": "Ver y editar sensores",
+          "rescan_sensors": "Detectar sensores automáticamente de nuevo"
         }
       }
     }

@@ -31,6 +31,7 @@ import { HeroComponentMixin } from "./components/hero.js";
 import { CommunityShareMixin } from "./sheets/community_share.js";
 import { CommunityFriendsMixin } from "./sheets/community_friends.js";
 import { ClimateControlsMixin } from "./sheets/climate_controls.js";
+import { SettingsSheetMixin } from "./sheets/settings_sheet.js";
 import { DomStyles1Mixin } from "./templates/styles_1.js";
 import { DomStyles2Mixin } from "./templates/styles_2.js";
 import { DomStyles3Mixin } from "./templates/styles_3.js";
@@ -39,13 +40,19 @@ import { DomHtml1Mixin } from "./templates/html_1.js";
 import { DomHtml2Mixin } from "./templates/html_2.js";
 import { DomHtml3Mixin } from "./templates/html_3.js";
 import { DomHtml4Mixin } from "./templates/html_4.js";
+import { DomHtml5Mixin } from "./templates/html_5.js";
 import { DomEventsHelpersMixin } from "./bindings/events_helpers.js";
 import { DomEvents1Mixin } from "./bindings/events_1.js";
 import { DomEvents2Mixin } from "./bindings/events_2.js";
 import { DomEvents3Mixin } from "./bindings/events_3.js";
 import { BuildDomMixin } from "./templates/build_dom.js";
+import { ThemeApplyMixin } from "./themes/apply.js";
+import { installGlobalThemeRegistry } from "./themes/registry.js";
 import { EditorCoreMixin } from "./editor/editor_core.js";
 import { EditorRenderMixin } from "./editor/editor_render.js";
+import { EditorThemesMixin } from "./editor/editor_themes.js";
+
+installGlobalThemeRegistry();
 
 class EvHeroCard extends composeMixins(
   HTMLElement,
@@ -77,6 +84,7 @@ class EvHeroCard extends composeMixins(
   StatsRenderMixin,
   HeroComponentMixin,
   ClimateControlsMixin,
+  SettingsSheetMixin,
   CommunityShareMixin,
   CommunityFriendsMixin,
   DomStyles1Mixin,
@@ -87,18 +95,21 @@ class EvHeroCard extends composeMixins(
   DomHtml2Mixin,
   DomHtml3Mixin,
   DomHtml4Mixin,
+  DomHtml5Mixin,
   DomEventsHelpersMixin,
   DomEvents1Mixin,
   DomEvents2Mixin,
   DomEvents3Mixin,
-  BuildDomMixin
+  BuildDomMixin,
+  ThemeApplyMixin
 ) {}
 setEvHeroCardRef(EvHeroCard);
 
 class EvHeroCardEditor extends composeMixins(
   HTMLElement,
   EditorCoreMixin,
-  EditorRenderMixin
+  EditorRenderMixin,
+  EditorThemesMixin
 ) {}
 
 if (!customElements.get("ev-hero-card-editor")) {

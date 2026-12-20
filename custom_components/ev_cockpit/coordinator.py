@@ -135,7 +135,6 @@ from .const import (
     DEFAULT_ICE_FUEL_TYPE,
     DEFAULT_ICE_CONSUMPTION,
     DEFAULT_ICE_FUEL_PRICE_ENTITY,
-    DEFAULT_ICE_FUEL_PRICE_FALLBACK,
     DEFAULT_ICE_COUNTRY_CODE,
     DEFAULT_ICE_CO2_INTENSITY_ENTITY,
     DEFAULT_HOME_GREEN_ELECTRICITY,
@@ -190,6 +189,7 @@ from .const import (
 )
 from .discovery import compute_capabilities, discover_evcc_loadpoint_entities
 from .ev_catalog import get_profile, suggest_profile_id
+from .logic.ice_math import default_fuel_price_per_liter
 from .storage import EvCockpitStorage
 from .util import _safe_float
 from .weather.car_weather import CarWeatherMixin
@@ -369,7 +369,7 @@ class EvCockpitManager(
         self.ice_fuel_type: str = "diesel" if raw_ft == "diesel" else "petrol"
         self.ice_consumption_l_100km: float = max(3.0, min(25.0, float(merged.get(CONF_ICE_CONSUMPTION, DEFAULT_ICE_CONSUMPTION) or DEFAULT_ICE_CONSUMPTION)))
         self.ice_fuel_price_entity: str = str(merged.get(CONF_ICE_FUEL_PRICE_ENTITY) or DEFAULT_ICE_FUEL_PRICE_ENTITY).strip()
-        self.ice_fuel_price_fallback: float = max(0.3, float(merged.get(CONF_ICE_FUEL_PRICE_FALLBACK, DEFAULT_ICE_FUEL_PRICE_FALLBACK) or DEFAULT_ICE_FUEL_PRICE_FALLBACK))
+        self.ice_fuel_price_fallback: float = max(0.3, float(merged.get(CONF_ICE_FUEL_PRICE_FALLBACK) or default_fuel_price_per_liter(self.currency_code, self.is_imperial_distance)))
         self.ice_country_code: str = str(merged.get(CONF_ICE_COUNTRY_CODE) or DEFAULT_ICE_COUNTRY_CODE).strip().upper()[:2]
         self.ice_co2_intensity_entity: str = str(merged.get(CONF_ICE_CO2_INTENSITY_ENTITY) or DEFAULT_ICE_CO2_INTENSITY_ENTITY).strip()
         self.home_green_electricity: bool = bool(merged.get(CONF_HOME_GREEN_ELECTRICITY, DEFAULT_HOME_GREEN_ELECTRICITY))

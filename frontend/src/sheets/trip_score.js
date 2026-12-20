@@ -738,6 +738,9 @@ export const TripScoreSheetMixin = (Base) => class extends Base {
     root.querySelectorAll("#st-opt-dist-toggle .mini-pill").forEach((btn) => {
       btn.classList.toggle("active", Number(btn.dataset.optDist) === distKm); btn.textContent = this._fmtDist(Number(btn.dataset.optDist), 0);
     });
+    if (typeof this._syncSlidePills === "function") {
+      this._syncSlidePills(root.getElementById("popup-speed-opt"));
+    }
 
     const startUsableKwh = cap * 0.90; // 100% -> 10% arrival reserve
     const legUsableKwh = Math.max(15, cap * 0.70); // 10% -> 80% per DC stop

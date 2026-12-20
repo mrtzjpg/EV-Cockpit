@@ -246,7 +246,8 @@ class EvCockpitConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
         if user_input is not None:
-            self._extras_data.update(_extract_ice_co2(user_input))
+            is_imp = str(self.hass.config.units.length_unit or "").strip().lower() in ("mi", "mile", "miles")
+            self._extras_data.update(_extract_ice_co2(user_input, is_imperial=is_imp, currency_code=str(self.hass.config.currency or "EUR")))
             return await self._next_optional_step()
         return self.async_show_form(
             step_id="ice_co2",

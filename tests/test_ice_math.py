@@ -3,6 +3,9 @@ from __future__ import annotations
 
 from logic.ice_math import (
     compute_ice_comparison_summary,
+    default_fuel_price_per_liter,
+    fuel_price_from_display,
+    fuel_price_to_display,
     extract_board_fuel_price,
     lookup_history_price_for_date,
     parse_sensor_fuel_price_per_liter,
@@ -165,3 +168,18 @@ def test_compute_ice_comparison_summary() -> None:
     )
     assert empty_summary["total_savings"] == 0.0
     assert empty_summary["total_liters_saved"] == 0.0
+
+
+def test_default_fuel_price_and_unit_round_trip():
+    usd_per_l = default_fuel_price_per_liter("USD", is_imperial=True)
+    assert abs(fuel_price_to_display(usd_per_l, True) - 3.40) <= 0.01
+    assert abs(fuel_price_from_display(3.40, True) - usd_per_l) <= 0.002
+
+    assert default_fuel_price_per_liter("EUR", is_imperial=False) == 1.75
+    assert fuel_price_to_display(1.75, False) == 1.75
+    assert fuel_price_from_display(1.75, False) == 1.75
+
+    assert default_fuel_price_per_liter("GBP", is_imperial=True) == 1.45
+    assert default_fuel_price_per_liter("CAD", is_imperial=False) == 1.55
+    assert default_fuel_price_per_liter("CHF", is_imperial=False) == 1.80
+    assert default_fuel_price_per_liter("AUD", is_imperial=False) == 1.85

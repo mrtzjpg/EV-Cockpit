@@ -11,9 +11,15 @@ from typing import Any
 from homeassistant.util import dt as dt_util
 
 from ..const import (
+    CONF_ACTIVE_DRIVE_REFRESH,
+    CONF_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL,
+    DEFAULT_ACTIVE_DRIVE_REFRESH,
+    DEFAULT_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL,
     SENSOR_IGNITION,
     SENSOR_LOCATION,
     SENSOR_ODOMETER,
+    SENSOR_RANGE,
+    SENSOR_REFRESH,
     SENSOR_SOC,
     CALC_ENGINE_VERSION,
     VERSION,
@@ -22,6 +28,13 @@ from ..logic.late_trip import (
     estimate_late_trip_duration_sec,
     validate_recorder_phone_trace,
 )
+from ..logic.range_telemetry import (
+    blend_effective_consumption,
+    estimate_range_implied_cons_kwh_100,
+    evaluate_edge_seeking_refresh,
+    project_live_drive_km,
+)
+from ..logic.sub_soc import estimate_edge_to_edge_consumption
 from ..util import _parse_iso_to_dt, _safe_float
 
 _LOGGER = logging.getLogger(__name__)
@@ -282,11 +295,39 @@ class TripLifecycleMixin:
         if self.driving_polling:
             self._start_drive_polling_loop()
 
+    @property
+    def active_drive_refresh(self) -> bool:
+        """Whether opt-in edge-seeking active vehicle refresh during driving is enabled."""
+        merged = {**(self.entry.data or {}), **(self.entry.options or {})}
+        return bool(merged.get(CONF_ACTIVE_DRIVE_REFRESH, DEFAULT_ACTIVE_DRIVE_REFRESH))
+
+    @property
+    def active_drive_refresh_min_interval(self) -> int:
+        """Minimum cooldown in seconds between active vehicle refreshes while driving."""
+        merged = {**(self.entry.data or {}), **(self.entry.options or {})}
+        try:
+            raw = int(merged.get(CONF_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL, DEFAULT_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL))
+        except (TypeError, ValueError):
+            raw = DEFAULT_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL
+        return max(120, min(600, raw))
+
     async def _delayed_finish_trip(self, wait_seconds: int) -> None:
         try:
             await asyncio.sleep(wait_seconds)
         except asyncio.CancelledError:
             return
+        if self.driving_polling and self.active_drive_refresh and self.sensors.get(SENSOR_REFRESH) and not self.is_ignition_on():
+            try:
+                await self._control_entity(self.sensors[SENSOR_REFRESH], True)
+                await asyncio.sleep(20)
+                targets = [e for e in (self.sensors.get(SENSOR_ODOMETER), self.sensors.get(SENSOR_SOC), self.sensors.get(SENSOR_RANGE)) if e]
+                if targets:
+                    await self.hass.services.async_call("homeassistant", "update_entity", {"entity_id": targets}, blocking=False)
+                await asyncio.sleep(2)
+            except asyncio.CancelledError:
+                return
+            except Exception as err:
+                _LOGGER.debug("EV Cockpit (%s): final trip refresh failed: %s", self.vehicle_name, err)
         await self._finish_trip()
 
     def _start_drive_polling_loop(self) -> None:
@@ -301,6 +342,7 @@ class TripLifecycleMixin:
                     self.sensors.get(SENSOR_LOCATION),
                     self.sensors.get(SENSOR_ODOMETER),
                     self.sensors.get(SENSOR_SOC),
+                    self.sensors.get(SENSOR_RANGE),
                     self.sensors.get(SENSOR_IGNITION),
                 )
                 if eid
@@ -309,20 +351,86 @@ class TripLifecycleMixin:
         if not targets:
             return
 
+        refresh_eid = self.sensors.get(SENSOR_REFRESH)
+        last_update_ts = dt_util.now().timestamp()
+        last_refresh_ts = 0.0
+        last_refresh_km: float | None = None
+        last_refresh_soc_raw: float | None = None
+        refresh_hour: list[float] = getattr(self, "_drive_refresh_ts_hour", [])
+        self._drive_refresh_ts_hour = refresh_hour
+
         try:
             while self._active_trip is not None or self.is_ignition_on():
-                await asyncio.sleep(self.driving_poll_interval)
+                sleep_s = min(int(self.driving_poll_interval), 30) if (self.active_drive_refresh and refresh_eid) else int(self.driving_poll_interval)
+                await asyncio.sleep(max(15, sleep_s))
                 if self._active_trip is None and not self.is_ignition_on():
                     break
-                try:
-                    await self.hass.services.async_call(
-                        "homeassistant",
-                        "update_entity",
-                        {"entity_id": targets},
-                        blocking=False,
+                now_ts = dt_util.now().timestamp()
+                did_active_refresh = False
+
+                if self.active_drive_refresh and refresh_eid:
+                    refresh_hour[:] = [ts for ts in refresh_hour if (now_ts - ts) <= 3600.0]
+                    s = self.storage.settings
+                    raw_km = self.get_odometer_km()
+                    trip_ref = self._active_trip if isinstance(self._active_trip, dict) else {}
+                    cur_km = project_live_drive_km(
+                        raw_km,
+                        _safe_float(trip_ref.get("start_sub_km")),
+                        _safe_float(trip_ref.get("phone_gps_km")),
                     )
-                except Exception:
-                    pass
+                    cur_sub_soc = self.get_sub_soc()
+                    cur_range = self.get_range_km() if hasattr(self, "get_range_km") else None
+                    last_raw = _safe_float(s.get("sub_soc_last_raw"))
+                    last_soc_km = _safe_float(s.get("sub_soc_last_km_at_soc"))
+                    cap_kwh = float(self.battery_capacity_kwh or 77.0)
+                    range_imp = estimate_range_implied_cons_kwh_100(last_raw, cur_range, cap_kwh)
+                    eff_cons = blend_effective_consumption(self._get_learned_consumption_kwh_per_100km(), range_imp)
+                    proj_sub_soc = cur_sub_soc
+                    if cur_sub_soc is not None and cur_km is not None and raw_km is not None and cur_km > raw_km + 0.15:
+                        proj_sub_soc = max(0.0, cur_sub_soc - ((cur_km - raw_km) * eff_cons / max(10.0, cap_kwh)))
+                    should_ref, reason = evaluate_edge_seeking_refresh(
+                        now_ts=now_ts,
+                        current_km=cur_km,
+                        last_soc_raw=last_raw,
+                        current_sub_soc=proj_sub_soc,
+                        last_soc_km=last_soc_km,
+                        last_refresh_ts=last_refresh_ts,
+                        last_refresh_km=last_refresh_km,
+                        last_refresh_soc_raw=last_refresh_soc_raw,
+                        refresh_timestamps_hour=refresh_hour,
+                        has_native_decimals=bool(s.get("sub_soc_has_native_decimals")),
+                        estimated_cons_kwh_100=eff_cons,
+                        battery_capacity_kwh=cap_kwh,
+                        min_refresh_interval_s=float(self.active_drive_refresh_min_interval),
+                    )
+                    if should_ref:
+                        try:
+                            _LOGGER.debug("EV Cockpit (%s): edge-seeking refresh (%s, cons=%.1f)", self.vehicle_name, reason, eff_cons)
+                            await self._control_entity(refresh_eid, True)
+                            last_refresh_ts = now_ts
+                            last_refresh_km = cur_km
+                            last_refresh_soc_raw = last_raw
+                            refresh_hour.append(now_ts)
+                            did_active_refresh = True
+                            await asyncio.sleep(22)
+                            await self.hass.services.async_call("homeassistant", "update_entity", {"entity_id": targets}, blocking=False)
+                            last_update_ts = dt_util.now().timestamp()
+                        except asyncio.CancelledError:
+                            return
+                        except Exception as err:
+                            _LOGGER.debug("EV Cockpit (%s): edge-seeking refresh failed: %s", self.vehicle_name, err)
+
+                if not did_active_refresh and (now_ts - last_update_ts) >= max(30, int(self.driving_poll_interval) - 2):
+                    try:
+                        await self.hass.services.async_call(
+                            "homeassistant",
+                            "update_entity",
+                            {"entity_id": targets},
+                            blocking=False,
+                        )
+                        last_update_ts = now_ts
+                    except Exception:
+                        pass
                 self._on_location_change()
         except asyncio.CancelledError:
             return
@@ -600,8 +708,23 @@ class TripLifecycleMixin:
                 nodes[-1]["soc"] = round(float(end_soc), 2)
                 nodes[-1]["ts"] = now_ts
 
+        raw_nodes: list[list[float]] = list(trip.get("raw_nodes") or [])
+        if raw_end_soc is not None:
+            end_raw_pt = [int(round(now_ts)), round(float(end_km), 3), round(float(raw_end_soc), 2)]
+            if not raw_nodes or end_raw_pt[1] > raw_nodes[-1][1] + 0.05 or abs(end_raw_pt[2] - raw_nodes[-1][2]) >= 0.05:
+                if len(raw_nodes) < 180:
+                    raw_nodes.append(end_raw_pt)
+
+        if not self.storage.settings.get("sub_soc_has_native_decimals"):
+            e2e = estimate_edge_to_edge_consumption(raw_nodes, dist, float(self.battery_capacity_kwh or 77.0))
+            if e2e is not None:
+                consumption, used_kwh = e2e
+
+        dur_min = max(1, round((eff_end_ts - eff_start_ts) / 60.0))
+        avg_spd_kmh = round(dist / (dur_min / 60.0), 1) if dur_min > 0 else None
+
         elev_data = (
-            await self._async_fetch_elevation_profile(final_track, dist, consumption)
+            await self._async_fetch_elevation_profile(final_track, dist, consumption, avg_speed_kmh=avg_spd_kmh)
             if len(final_track) >= 2
             else None
         )
@@ -617,16 +740,6 @@ class TripLifecycleMixin:
             trip_cons=consumption,
             elevation_profile=elev_data.get("elevationProfile") if isinstance(elev_data, dict) else None,
         )
-
-        dur_min = max(1, round((eff_end_ts - eff_start_ts) / 60.0))
-        avg_spd_kmh = round(dist / (dur_min / 60.0), 1) if dur_min > 0 else None
-
-        raw_nodes: list[list[float]] = list(trip.get("raw_nodes") or [])
-        if raw_end_soc is not None:
-            end_raw_pt = [int(round(now_ts)), round(float(end_km), 3), round(float(raw_end_soc), 2)]
-            if not raw_nodes or end_raw_pt[1] > raw_nodes[-1][1] + 0.05 or abs(end_raw_pt[2] - raw_nodes[-1][2]) >= 0.05:
-                if len(raw_nodes) < 180:
-                    raw_nodes.append(end_raw_pt)
 
         record: dict[str, Any] = {
             "id": str(int(eff_start_ts * 1000)),

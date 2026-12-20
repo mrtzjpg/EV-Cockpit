@@ -185,6 +185,9 @@ export const CardCoreMixin = (Base) => class extends Base {
       ? window.matchMedia("(prefers-color-scheme: dark)")
       : null;
     this._onMediaChange = () => this._syncThemeClass();
+    this._onThemesChanged = () => {
+      if (typeof this._applyDesignTheme === "function") this._applyDesignTheme();
+    };
   }
 
   connectedCallback() {
@@ -196,7 +199,9 @@ export const CardCoreMixin = (Base) => class extends Base {
     window.addEventListener("popstate", this._onPopState, true);
     window.addEventListener("location-changed", this._onLocationChanged);
     window.addEventListener("hashchange", this._onLocationChanged);
+    window.addEventListener("ev-cockpit-themes-changed", this._onThemesChanged);
     this._syncThemeClass();
+    if (typeof this._applyDesignTheme === "function") this._applyDesignTheme();
     requestAnimationFrame(() => this._consumeDeepLink());
   }
 
@@ -209,6 +214,7 @@ export const CardCoreMixin = (Base) => class extends Base {
     window.removeEventListener("popstate", this._onPopState, true);
     window.removeEventListener("location-changed", this._onLocationChanged);
     window.removeEventListener("hashchange", this._onLocationChanged);
+    window.removeEventListener("ev-cockpit-themes-changed", this._onThemesChanged);
     this._sheetStack = [];
     if (this._nameRefreshPollTimer) {
       clearInterval(this._nameRefreshPollTimer);
@@ -308,7 +314,20 @@ export const CardCoreMixin = (Base) => class extends Base {
       }
       if (grp.classList.contains("hidden") || grp.offsetParent === null) return;
       const activeBtn = grp.querySelector(".seg-tab.active, .mini-pill.active");
-      if (!activeBtn) return;
+      if (!activeBtn) {
+        grp.classList.remove("has-slide-pill");
+        grp.querySelector(".ev-slide-pill")?.remove();
+        return;
+      }
+      const x = activeBtn.offsetLeft;
+      const y = activeBtn.offsetTop;
+      const w = activeBtn.offsetWidth;
+      const h = activeBtn.offsetHeight;
+      if (w <= 0 || h <= 0) {
+        grp.classList.remove("has-slide-pill");
+        grp.querySelector(".ev-slide-pill")?.remove();
+        return;
+      }
       grp.classList.add("has-slide-pill");
       let pill = grp.querySelector(".ev-slide-pill");
       const isFirst = !pill;
@@ -317,11 +336,6 @@ export const CardCoreMixin = (Base) => class extends Base {
         pill.className = "ev-slide-pill";
         grp.prepend(pill);
       }
-      const x = activeBtn.offsetLeft;
-      const y = activeBtn.offsetTop;
-      const w = activeBtn.offsetWidth;
-      const h = activeBtn.offsetHeight;
-      if (w <= 0 || h <= 0) return;
       if (isFirst) pill.style.transition = "none";
       pill.style.width = `${w}px`;
       pill.style.height = `${h}px`;

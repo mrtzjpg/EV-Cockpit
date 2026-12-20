@@ -58,3 +58,29 @@ def test_distribute_elevation_and_simplify_dp() -> None:
     assert simplified[0] == pts[0]
     assert simplified[-1] == pts[-1]
     assert simplify_track_dp([], max_points=10) == []
+
+
+def test_tunnel_spike_suppression_and_coasting_physics() -> None:
+    # Sharp Kappelbergtunnel-style ridge (+105 m over 0.6 km up and 0.6 km down) is flattened
+    tunnel_prof = [
+        {"km": 0.0, "m": 220.0},
+        {"km": 1.0, "m": 225.0},
+        {"km": 1.6, "m": 330.0},
+        {"km": 2.2, "m": 228.0},
+        {"km": 3.5, "m": 232.0},
+        {"km": 5.0, "m": 230.0},
+    ]
+    res_t = compute_elevation_metrics(tunnel_prof, total_km=5.0, actual_cons_kwh_100=18.0, vehicle_weight_kg=2000.0)
+    assert res_t is not None
+    assert res_t["elevMaxM"] < 260
+    assert res_t["elevGainM"] < 30
+
+    # Gentle rolling downhill (coasting ~1.5% grade) should yield near-zero net energy penalty
+    gentle = [
+        {"km": 0.0, "m": 200.0},
+        {"km": 5.0, "m": 275.0},
+        {"km": 10.0, "m": 200.0},
+    ]
+    res_g = compute_elevation_metrics(gentle, total_km=10.0, actual_cons_kwh_100=18.0, vehicle_weight_kg=2000.0, avg_speed_kmh=70.0)
+    assert res_g is not None
+    assert abs(res_g["elevDeltaKwh"]) < 0.05

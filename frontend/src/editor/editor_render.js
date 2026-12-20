@@ -464,6 +464,113 @@ export const EditorRenderMixin = (Base) => class extends Base {
           color: var(--secondary-text-color);
           padding: 12px;
         }
+
+        .ed-theme-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+        .ed-theme-card {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding: 10px 11px;
+          border-radius: 12px;
+          border: 1px solid var(--divider-color, rgba(127,127,127,0.24));
+          background: var(--secondary-background-color, rgba(127,127,127,0.08));
+          cursor: pointer;
+          transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .ed-theme-card:hover {
+          border-color: var(--primary-color, #03a9f4);
+        }
+        .ed-theme-card.active {
+          border-color: var(--primary-color, #03a9f4);
+          background: color-mix(in srgb, var(--primary-color, #03a9f4) 12%, transparent);
+          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color, #03a9f4) 35%, transparent);
+        }
+        .ed-theme-card-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 6px;
+        }
+        .ed-theme-swatches {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+        }
+        .ed-theme-dot {
+          width: 14px;
+          height: 14px;
+          border-radius: 999px;
+          border: 1px solid rgba(127, 127, 127, 0.35);
+          box-sizing: border-box;
+        }
+        .ed-theme-del {
+          border: none;
+          background: transparent;
+          color: var(--secondary-text-color, #6b7280);
+          cursor: pointer;
+          padding: 2px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 6px;
+        }
+        .ed-theme-del:hover { color: var(--error-color, #dc2626); }
+        .ed-theme-del ha-icon { --mdc-icon-size: 15px; }
+        .ed-theme-name {
+          font-size: 12.5px;
+          font-weight: 700;
+          color: var(--primary-text-color);
+          line-height: 1.2;
+        }
+        .ed-theme-meta {
+          font-size: 10.5px;
+          color: var(--secondary-text-color, #6b7280);
+        }
+        .ed-theme-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .ed-theme-import-box {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          padding-top: 8px;
+          border-top: 1px solid var(--divider-color, rgba(127,127,127,0.18));
+        }
+        .ed-theme-textarea {
+          width: 100%;
+          min-height: 88px;
+          box-sizing: border-box;
+          resize: vertical;
+          padding: 8px 10px;
+          border-radius: 10px;
+          border: 1px solid var(--divider-color, rgba(127,127,127,0.28));
+          background: var(--card-background-color, #ffffff);
+          color: var(--primary-text-color);
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 11px;
+        }
+        .ed-theme-url-row {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .ed-theme-url-input {
+          flex: 1;
+          min-width: 0;
+          padding: 7px 9px;
+          border-radius: 9px;
+          border: 1px solid var(--divider-color, rgba(127,127,127,0.28));
+          background: var(--card-background-color, #ffffff);
+          color: var(--primary-text-color);
+          font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+          font-size: 11.5px;
+        }
       </style>
 
       <div class="ed-tabs" id="ed-tabs">
@@ -556,6 +663,52 @@ export const EditorRenderMixin = (Base) => class extends Base {
           </div>
         </div>
 
+        <div class="ed-card" id="ed-themes-card">
+          <div class="ed-row">
+            <span class="ed-lbl" id="ed-themes-title"></span>
+            <div class="ed-theme-actions">
+              <button type="button" class="ed-action-btn" id="ed-theme-import-toggle">
+                <ha-icon icon="mdi:import"></ha-icon>
+                <span id="ed-theme-import-lbl"></span>
+              </button>
+              <button type="button" class="ed-action-btn ghost" id="ed-theme-export-btn">
+                <ha-icon icon="mdi:export"></ha-icon>
+                <span id="ed-theme-export-lbl"></span>
+              </button>
+              <button type="button" class="ed-action-btn ghost" id="ed-theme-tpl-btn">
+                <ha-icon icon="mdi:content-copy"></ha-icon>
+                <span id="ed-theme-tpl-lbl"></span>
+              </button>
+            </div>
+          </div>
+          <div class="ed-hint" id="ed-themes-sub"></div>
+          <div class="ed-theme-grid" id="ed-theme-grid"></div>
+          <div class="ed-row hidden" id="ed-theme-active-url-bar">
+            <span class="ed-hint" id="ed-theme-active-url-txt" style="flex:1;min-width:120px;"></span>
+            <button type="button" class="ed-action-btn ghost" id="ed-theme-clear-url"></button>
+          </div>
+          <div class="ed-rescan-status hidden" id="ed-theme-status"></div>
+          <div class="ed-theme-import-box hidden" id="ed-theme-import-box">
+            <div class="ed-theme-actions">
+              <input type="file" id="ed-theme-file-input" accept=".json,.css,application/json,text/css" class="hidden" />
+              <button type="button" class="ed-action-btn" id="ed-theme-file-btn">
+                <ha-icon icon="mdi:file-upload-outline"></ha-icon>
+                <span id="ed-theme-file-lbl"></span>
+              </button>
+            </div>
+            <textarea class="ed-theme-textarea" id="ed-theme-paste-input"></textarea>
+            <div class="ed-row" style="justify-content:flex-end;">
+              <button type="button" class="ed-action-btn" id="ed-theme-paste-apply"></button>
+            </div>
+            <div class="ed-kicker" id="ed-theme-url-lbl"></div>
+            <div class="ed-theme-url-row">
+              <input type="text" class="ed-theme-url-input" id="ed-theme-url-input" />
+              <button type="button" class="ed-action-btn ghost" id="ed-theme-url-btn"></button>
+            </div>
+            <div class="ed-hint" id="ed-theme-hint"></div>
+          </div>
+        </div>
+
         <ha-form id="ed-ha-form"></ha-form>
       </div>
     `;
@@ -597,6 +750,7 @@ export const EditorRenderMixin = (Base) => class extends Base {
       this._syncForm();
     });
     root.getElementById("ed-open-int-btn").addEventListener("click", () => this._openIntegrationConfig());
+    if (typeof this._bindThemeCardEvents === "function") this._bindThemeCardEvents(root);
 
     root.getElementById("ed-int-select").addEventListener("change", (e) => {
       const entryId = e.target.value || "";

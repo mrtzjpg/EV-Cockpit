@@ -5,6 +5,11 @@ from collections.abc import Callable
 from typing import Any
 
 from . import safe_float
+from .range_telemetry import (
+    blend_effective_consumption,
+    estimate_range_implied_cons_kwh_100,
+    fuse_sub_soc_with_range,
+)
 
 
 def _has_native_decimals(val: float) -> bool:
@@ -198,6 +203,8 @@ def update_sub_soc_from_soc(
     settings: dict[str, Any],
     raw_soc: float | None,
     now_ts: float,
+    *,
+    cur_km: float | None = None,
 ) -> bool:
     """Calibrate persistent Sub-SoC estimate on raw SoC updates. Return True if persisted state should save."""
     if raw_soc is None:
@@ -211,9 +218,13 @@ def update_sub_soc_from_soc(
         settings["sub_soc_est"] = round(clamped, 2)
         settings["sub_soc_last_raw"] = clamped
         settings["sub_soc_last_soc_ts"] = now_ts
+        if cur_km is not None and cur_km > 0:
+            settings["sub_soc_last_km_at_soc"] = round(float(cur_km), 3)
         return prev_est is None or abs(prev_est - clamped) >= 0.5
 
     prev_raw = safe_float(settings.get("sub_soc_last_raw"))
+    prev_soc_ts = float(settings.get("sub_soc_last_soc_ts") or 0.0)
+    prev_km_at_soc = safe_float(settings.get("sub_soc_last_km_at_soc"))
     est = safe_float(settings.get("sub_soc_est"))
     raw_changed = prev_raw is None or abs(clamped - prev_raw) >= 0.5
 
@@ -230,12 +241,26 @@ def update_sub_soc_from_soc(
         if clamped <= 0.0:
             est = 0.0
         elif prev_raw - clamped <= 1.2:
-            if est > clamped + 0.98:
-                est = clamped + 0.92
-            elif est < clamped:
-                est = clamped + 0.15
+            dt_soc = (now_ts - prev_soc_ts) if prev_soc_ts > 0 else 0.0
+            dkm_soc = (
+                (float(cur_km) - prev_km_at_soc)
+                if (cur_km is not None and prev_km_at_soc is not None and float(cur_km) >= prev_km_at_soc)
+                else None
+            )
+            is_fresh_edge = (dkm_soc is None or dkm_soc <= 2.2) and dt_soc <= 210.0
+            if is_fresh_edge:
+                if est > clamped + 0.98:
+                    est = clamped + 0.92
+                elif est < clamped:
+                    est = clamped + 0.15
+                else:
+                    est = 0.65 * est + 0.35 * (clamped + 0.90)
             else:
-                est = 0.70 * est + 0.30 * (clamped + 0.88)
+                # Stale/delayed poll: do not pull estimate sharply upward to +.90
+                if est > clamped + 0.95:
+                    est = clamped + 0.55
+                elif est < clamped:
+                    est = clamped + 0.10
         elif est > clamped + 0.98 or est < clamped:
             est = min(100.0, clamped + 0.50)
     else:
@@ -251,6 +276,8 @@ def update_sub_soc_from_soc(
     settings["sub_soc_est"] = round(max(0.0, min(100.0, est)), 3)
     settings["sub_soc_last_raw"] = clamped
     settings["sub_soc_last_soc_ts"] = now_ts
+    if cur_km is not None and cur_km > 0:
+        settings["sub_soc_last_km_at_soc"] = round(float(cur_km), 3)
     return raw_changed
 
 
@@ -261,9 +288,10 @@ def update_sub_soc_from_odometer(
     *,
     battery_capacity_kwh: float,
     learned_cons_kwh_100: float,
+    range_km: float | None = None,
     init_fn: Callable[[], bool] | None = None,
 ) -> None:
-    """Advance persistent Sub-SoC estimate on odometer increases while avoiding double deduction."""
+    """Advance persistent Sub-SoC estimate on odometer increases with optional range fusion."""
     if odo_km is None or odo_km <= 0:
         return
 
@@ -301,11 +329,73 @@ def update_sub_soc_from_odometer(
             factor = 1.18 if speed > 105.0 else (1.08 if speed > 85.0 else (1.10 if speed < 22.0 else 1.0))
 
             cap = max(10.0, float(battery_capacity_kwh or 77.0))
-            base_pct_per_km = ((learned_cons_kwh_100 / 100.0) / cap) * 100.0
+            range_implied = estimate_range_implied_cons_kwh_100(last_raw, range_km, cap)
+            eff_cons = blend_effective_consumption(learned_cons_kwh_100, range_implied)
+            base_pct_per_km = ((eff_cons / 100.0) / cap) * 100.0
             new_est = max(0.0, est - eff_dkm * base_pct_per_km * factor)
             if last_raw is not None:
+                prev_rng = safe_float(settings.get("sub_soc_last_range_km"))
+                prev_rng_soc = safe_float(settings.get("sub_soc_last_range_soc"))
+                if range_km is not None and prev_rng is not None and prev_rng != float(range_km):
+                    new_est = fuse_sub_soc_with_range(
+                        new_est,
+                        last_raw,
+                        prev_rng,
+                        range_km,
+                        prev_rng_soc if prev_rng_soc is not None else last_raw,
+                        dkm,
+                    )
                 new_est = max(max(0.0, last_raw - 0.15), new_est)
             settings["sub_soc_est"] = round(new_est, 3)
 
+    if range_km is not None and range_km >= 10.0 and last_raw is not None:
+        settings["sub_soc_last_range_km"] = round(float(range_km), 1)
+        settings["sub_soc_last_range_soc"] = round(float(last_raw), 2)
     settings["sub_soc_last_km"] = round(odo_km, 3)
     settings["sub_soc_last_km_ts"] = now_ts
+
+
+def estimate_edge_to_edge_consumption(
+    raw_nodes: list[list[float]] | None,
+    total_km: float,
+    battery_capacity_kwh: float,
+) -> tuple[float, float] | None:
+    """Estimate trip consumption (kWh/100km, trip kWh) from sharp 1% SoC drop edges in raw_nodes."""
+    if not isinstance(raw_nodes, list) or len(raw_nodes) < 3:
+        return None
+    if total_km < 8.0 or battery_capacity_kwh < 10.0:
+        return None
+
+    edges: list[tuple[float, float]] = []
+    prev_ts: float | None = None
+    prev_km: float | None = None
+    prev_soc: float | None = None
+    for pt in raw_nodes:
+        if not isinstance(pt, (list, tuple)) or len(pt) < 3:
+            continue
+        ts = safe_float(pt[0])
+        km = safe_float(pt[1])
+        soc = safe_float(pt[2])
+        if ts is None or km is None or soc is None:
+            continue
+        if prev_ts is not None and prev_km is not None and prev_soc is not None:
+            dt = ts - prev_ts
+            dkm = km - prev_km
+            dsoc = prev_soc - soc
+            if 0.5 < dsoc <= 1.2 and 0.05 <= dkm <= 2.5 and 0.0 < dt <= 240.0:
+                edges.append((km, soc))
+        prev_ts, prev_km, prev_soc = ts, km, soc
+
+    if len(edges) < 2:
+        return None
+    first_km, first_soc = edges[0]
+    last_km, last_soc = edges[-1]
+    span_km = last_km - first_km
+    span_soc = first_soc - last_soc
+    if span_km < 8.0 or span_soc < 2.0:
+        return None
+
+    cons = ((span_soc / 100.0) * float(battery_capacity_kwh) / span_km) * 100.0
+    if not (6.0 <= cons <= 55.0):
+        return None
+    return (round(cons, 1), round((float(total_km) * cons) / 100.0, 2))

@@ -75,20 +75,66 @@ def smooth_compact_road_segs(raw_segs: list[list[Any]]) -> list[list[Any]]:
     return [[c, round(float(k), 3)] for c, k in _merge(segs)]
 
 
+def _suppress_tunnel_spikes(elev_samples: list[dict[str, float]]) -> list[dict[str, float]]:
+    """Linearly interpolate sharp DEM ridge/valley spikes typical of road tunnels and bridges."""
+    n = len(elev_samples)
+    if n < 5:
+        return [dict(p) for p in elev_samples]
+    out = [{"km": float(p["km"]), "m": float(p["m"])} for p in elev_samples]
+    i = 0
+    while i < n - 2:
+        matched_j = None
+        for j in range(min(n - 1, i + 8), i + 1, -1):
+            dk_km = out[j]["km"] - out[i]["km"]
+            if not (0.3 <= dk_km <= 4.5):
+                continue
+            m_i, m_j = out[i]["m"], out[j]["m"]
+            max_bulge = 0.0
+            bulge_idx = -1
+            for k in range(i + 1, j):
+                frac = (out[k]["km"] - out[i]["km"]) / dk_km
+                lin_m = m_i + frac * (m_j - m_i)
+                dev = abs(out[k]["m"] - lin_m)
+                if dev > max_bulge:
+                    max_bulge = dev
+                    bulge_idx = k
+            if max_bulge < 35.0 or bulge_idx <= i:
+                continue
+            d_in = max(50.0, (out[bulge_idx]["km"] - out[i]["km"]) * 1000.0)
+            d_out = max(50.0, (out[j]["km"] - out[bulge_idx]["km"]) * 1000.0)
+            slope_in = abs(out[bulge_idx]["m"] - m_i) / d_in
+            slope_out = abs(m_j - out[bulge_idx]["m"]) / d_out
+            if slope_in > 0.11 and slope_out > 0.11:
+                matched_j = j
+                break
+        if matched_j is not None:
+            dk_km = max(1e-6, out[matched_j]["km"] - out[i]["km"])
+            m_i, m_j = out[i]["m"], out[matched_j]["m"]
+            for k in range(i + 1, matched_j):
+                frac = (out[k]["km"] - out[i]["km"]) / dk_km
+                out[k]["m"] = m_i + frac * (m_j - m_i)
+            i = matched_j
+        else:
+            i += 1
+    return out
+
+
 def compute_elevation_metrics(
     elev_samples: list[dict[str, float]],
     total_km: float,
     actual_cons_kwh_100: float | None,
     vehicle_weight_kg: float = 1950.0,
+    avg_speed_kmh: float | None = None,
 ) -> dict[str, Any] | None:
-    """Compute +hm/-hm with 2.5 m DEM jitter hysteresis and elevation-adjusted consumption."""
+    """Compute +hm/-hm with tunnel spike suppression and coasting-vs-regen physics."""
     if not elev_samples or len(elev_samples) < 2:
         return None
-    alts = [float(p["m"]) for p in elev_samples]
+    cleaned = _suppress_tunnel_spikes(elev_samples)
+    alts = [float(p["m"]) for p in cleaned]
     gain_m = 0.0
     loss_m = 0.0
     ref_alt = alts[0]
-    hysteresis_m = 2.5
+    hysteresis_m = 4.0 if len(cleaned) > 6 else 2.5
     for alt in alts[1:]:
         diff = alt - ref_alt
         if diff >= hysteresis_m:
@@ -105,11 +151,22 @@ def compute_elevation_metrics(
 
     net_m = alts[-1] - alts[0]
     mass_kg = max(900.0, min(4000.0, float(vehicle_weight_kg or 1950.0)))
-    g_acc, eta_drive, eta_regen = 9.81, 0.88, 0.70
+    g_acc, eta_drive, eta_regen = 9.81, 0.88, 0.74
+    grade_coast = 0.032 if (avg_speed_kmh is not None and float(avg_speed_kmh) >= 95.0) else 0.025
 
-    e_up_kwh = (mass_kg * g_acc * gain_m) / (3_600_000.0 * eta_drive)
-    e_down_kwh = (mass_kg * g_acc * loss_m * eta_regen) / 3_600_000.0
-    delta_kwh = round(e_up_kwh - e_down_kwh, 2)
+    e_net_kwh = 0.0
+    for idx in range(1, len(cleaned)):
+        dh = float(cleaned[idx]["m"]) - float(cleaned[idx - 1]["m"])
+        ds_m = max(30.0, (float(cleaned[idx]["km"]) - float(cleaned[idx - 1]["km"])) * 1000.0)
+        if dh > 0.0:
+            e_net_kwh += (mass_kg * g_acc * dh) / (3_600_000.0 * eta_drive)
+        elif dh < 0.0:
+            dh_abs = -dh
+            dh_coast = min(dh_abs, grade_coast * ds_m)
+            dh_regen = max(0.0, dh_abs - dh_coast)
+            e_net_kwh -= (mass_kg * g_acc * dh_coast) / (3_600_000.0 * eta_drive)
+            e_net_kwh -= (mass_kg * g_acc * dh_regen * eta_regen) / 3_600_000.0
+    delta_kwh = round(e_net_kwh, 2)
 
     delta_kwh_100 = round((delta_kwh / total_km) * 100.0, 1) if total_km >= 0.4 else 0.0
     adj_cons: float | None = None
@@ -118,7 +175,7 @@ def compute_elevation_metrics(
         adj_cons = round(max(6.0, min(55.0, cand)), 1)
 
     out: dict[str, Any] = {
-        "elevationProfile": [{"km": round(float(p["km"]), 2), "m": round(float(p["m"]), 1)} for p in elev_samples],
+        "elevationProfile": [{"km": round(float(p["km"]), 2), "m": round(float(p["m"]), 1)} for p in cleaned],
         "elevGainM": round(gain_m),
         "elevLossM": round(loss_m),
         "elevNetM": round(net_m),

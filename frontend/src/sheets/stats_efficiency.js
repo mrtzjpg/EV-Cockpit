@@ -70,7 +70,7 @@ export const StatsEfficiencyMixin = (Base) => class extends Base {
       if (mainScore !== null && mainP) {
         parts.push(`${this._fmtDist(mainP.km || 0, 0)}`);
         if (Number.isFinite(mainP.actual_cons) && Number.isFinite(mainP.expected_cons)) {
-          parts.push(`${this._fmtConsumptionVal(mainP.actual_cons)} vs. Soll ${this._fmtConsumptionVal(mainP.expected_cons)} ${cUnit}`);
+          parts.push(`${this._fmtConsumptionVal(mainP.actual_cons)} vs. ${this._t("expected_short")} ${this._fmtConsumptionVal(mainP.expected_cons)} ${cUnit}`);
         }
       } else {
         const curKm = Number(mainP?.total_km_all || mainP?.km || 0);
@@ -197,7 +197,7 @@ export const StatsEfficiencyMixin = (Base) => class extends Base {
         if (Number.isFinite(mainP.avg_temp_c)) {
           const dT = this._isFahrenheit() ? (mainP.avg_temp_c * 9) / 5 + 32 : mainP.avg_temp_c;
           const tfPct = Math.round(((Number(mainP.avg_temp_factor || 1) - 1) * 100));
-          facPills.push(`${this._ico("mdi:thermometer", "tone-climate")}Ø ${this._fmtTemp(dT)}${tfPct !== 0 ? ` (${tfPct > 0 ? "+" : ""}${tfPct} %)` : ""}`);
+          facPills.push(`${this._ico("mdi:thermometer", "tone-climate")}${this._avgMark()} ${this._fmtTemp(dT)}${tfPct !== 0 ? ` (${tfPct > 0 ? "+" : ""}${tfPct} %)` : ""}`);
         }
         const wfPct = Math.round(((Number(mainP.avg_wind_factor || 1) - 1) * 100));
         if (wfPct !== 0) facPills.push(`${this._ico("mdi:weather-windy", "tone-climate")}Wind (${wfPct > 0 ? "+" : ""}${wfPct} %)`);
@@ -369,7 +369,7 @@ export const StatsEfficiencyMixin = (Base) => class extends Base {
       if (mainP && Number.isFinite(mainP.avg_temp_c)) {
         const dT = this._isFahrenheit() ? (mainP.avg_temp_c * 9) / 5 + 32 : mainP.avg_temp_c;
         const tfPct = Math.round(((Number(mainP.avg_temp_factor || 1) - 1) * 100));
-        wBits.push(`${this._ico("mdi:thermometer", "tone-climate")}Ø ${this._fmtTemp(dT)}${tfPct !== 0 ? ` (${tfPct > 0 ? "+" : ""}${tfPct} %)` : ""}`);
+        wBits.push(`${this._ico("mdi:thermometer", "tone-climate")}${this._avgMark()} ${this._fmtTemp(dT)}${tfPct !== 0 ? ` (${tfPct > 0 ? "+" : ""}${tfPct} %)` : ""}`);
       }
       if (missingW > 0) {
         wBits.push(`${this._ico("mdi:weather-partly-cloudy", "tone-warn")}${isDe ? `${missingW} offen` : `${missingW} missing`}`);
@@ -546,7 +546,7 @@ export const StatsEfficiencyMixin = (Base) => class extends Base {
       if (hasLedgerCost && Number.isFinite(t.batteryPricePerKwh) && t.batteryPricePerKwh > 0) {
         const batP = this._fmtSubUnitPrice(t.batteryPricePerKwh, 1);
         tdCostSub.textContent = t.extraCostsTotal > 0
-          ? `Ø ${batP} + ${this._fmtMoney(t.extraCostsTotal, 2)}`
+          ? `${this._avgMark()} ${batP} + ${this._fmtMoney(t.extraCostsTotal, 2)}`
           : this._t("avg_in_battery", { p: batP });
       } else {
         tdCostSub.textContent = this._t("estimated");

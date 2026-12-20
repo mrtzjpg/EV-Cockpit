@@ -8,6 +8,8 @@ export const DomEvents1Mixin = (Base) => class extends Base {
   };
 
   root.getElementById("status-pill").addEventListener("click", () => this._handleRefreshClick());
+  const settingsBtn = root.getElementById("settings-btn");
+  if (settingsBtn) settingsBtn.addEventListener("click", () => this._openSettingsSheet());
   root.getElementById("lock-badge").addEventListener("click", () => {
     const lid = this._eff("lock_entity");
     if (lid) this._openMoreInfo(lid);
@@ -36,6 +38,8 @@ export const DomEvents1Mixin = (Base) => class extends Base {
   }
   this._bindClose(root, "sheet-stats", "close-stats");
   this._bindClose(root, "sheet-climate", "close-climate");
+  this._bindClose(root, "sheet-settings", "close-settings");
+  if (typeof this._bindSettingsEvents === "function") this._bindSettingsEvents(root);
   this._bindClose(root, "sheet-tag-color", "close-tag-color");
   this._bindClose(root, "popup-bat-range", "close-popup-bat-range");
   this._bindClose(root, "popup-bat-standby", "close-popup-bat-standby");
@@ -48,7 +52,6 @@ export const DomEvents1Mixin = (Base) => class extends Base {
   this._bindClose(root, "popup-cost-ice", "close-popup-cost-ice");
   this._bindClose(root, "popup-cost-abos", "close-popup-cost-abos");
   this._bindClose(root, "popup-climate-usage", "close-popup-climate-usage");
-  this._bindClose(root, "popup-climate-extras", "close-popup-climate-extras");
   this._bindClose(root, "popup-charge-edit", "close-popup-charge-edit");
   this._bindClose(root, "popup-trip-score", "close-popup-trip-score");
   this._bindClose(root, "popup-trip-meta", "close-popup-trip-meta");
@@ -177,12 +180,18 @@ export const DomEvents1Mixin = (Base) => class extends Base {
   this._bindPopupTrigger(root, "st-ice-card", "popup-cost-ice", () => this._renderStatsSheet());
   this._bindPopupTrigger(root, "st-abo-open-btn", "popup-cost-abos", () => this._renderStatsSheet());
   this._bindPopupTrigger(root, "sh-climate-usage-card", "popup-climate-usage", () => this._updateValues());
-  this._bindPopupTrigger(root, "sh-clim-extras-open-btn", "popup-climate-extras", () => this._updateValues());
   this._bindPopupTrigger(root, "td-score-tile", "popup-trip-score", () => {
     if (this._selectedTrip) this._renderTripScoreCard(this._selectedTrip);
   });
   this._bindPopupTrigger(root, "td-meta-open-btn", "popup-trip-meta", () => {
     if (this._selectedTrip) this._renderTripMetaCard(this._selectedTrip);
+  });
+
+  root.addEventListener("click", (ev) => {
+    const pill = ev.target?.closest?.(".seg-tab, .mini-pill");
+    if (!pill) return;
+    const scope = pill.closest("dialog") || root;
+    requestAnimationFrame(() => this._syncSlidePills(scope));
   });
 
   }

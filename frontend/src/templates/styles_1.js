@@ -210,6 +210,7 @@ export const DomStyles1Mixin = (Base) => class extends Base {
 
           /* Standort 1x1 */
           .tile-slot[data-tile="location"][data-size="1x1"] .loc-map-bg,
+          .tile-slot[data-tile="location"][data-size="1x1"] .loc-real-map,
           .tile-slot[data-tile="location"][data-size="1x1"] .loc-text-col,
           .tile-slot[data-tile="location"][data-size="1x1"] .route-pill { display: none; }
           .tile-slot[data-tile="location"][data-size="1x1"] .loc-left { justify-content: center; gap: 0; }
@@ -398,16 +399,23 @@ export const DomStyles1Mixin = (Base) => class extends Base {
           .tile-slot[data-tile="charge"][data-size="4x2"] .action-chevron { position: absolute; top: 16px; right: 14px; }
 
           /* Standort */
-          .tile-slot[data-tile="location"][data-size="2x1"] .loc-card { padding: 10px 12px; }
+          .tile-slot[data-tile="location"][data-size="2x1"] .loc-card { padding: 10px 12px; --loc-pin-x: 68%; --loc-pin-y: 50%; }
           .tile-slot[data-tile="location"][data-size="2x1"] .route-pill { padding: 8px; }
           .tile-slot[data-tile="location"][data-size="2x1"] .route-pill span { display: none; }
           .tile-slot[data-tile="location"][data-size="2x2"] .loc-card {
             flex-direction: column; align-items: stretch; justify-content: space-between; padding: 15px;
+            --loc-pin-x: 50%; --loc-pin-y: 54%;
           }
+          .tile-slot[data-tile="location"][data-size="2x2"] .loc-real-mask {
+            mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 30%, rgba(0, 0, 0, 0.85) 74%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.85) 30%, rgba(0, 0, 0, 0.85) 74%, transparent 100%);
+          }
+          .tile-slot[data-tile="location"][data-size="2x2"] .loc-real-tiles { opacity: 0.56; }
           .tile-slot[data-tile="location"][data-size="2x2"] .route-pill { justify-content: center; width: 100%; box-sizing: border-box; }
-          .tile-slot[data-tile="location"][data-size="4x2"] .loc-card { padding: 18px 20px; }
+          .tile-slot[data-tile="location"][data-size="4x2"] .loc-card { padding: 18px 20px; --loc-pin-x: 64%; --loc-pin-y: 50%; }
           .tile-slot[data-tile="location"][data-size="4x2"] .loc-name { font-size: 16px; }
           .tile-slot[data-tile="location"][data-size="4x2"] .loc-map-bg { width: 58%; opacity: 0.22; }
+          .tile-slot[data-tile="location"][data-size="4x2"] .loc-real-tiles { opacity: 0.62; }
 
           .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
           .hero-top-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }

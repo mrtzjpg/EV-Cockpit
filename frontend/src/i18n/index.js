@@ -3,8 +3,15 @@ import en from "./en.js";
 import fr from "./fr.js";
 import es from "./es.js";
 import pt from "./pt.js";
+import { SETTINGS_I18N } from "./settings_i18n.js";
 
-export const I18N = { de, en, fr, es, pt };
+export const I18N = {
+  de: { ...de, ...SETTINGS_I18N.de },
+  en: { ...en, ...SETTINGS_I18N.en },
+  fr: { ...fr, ...SETTINGS_I18N.fr },
+  es: { ...es, ...SETTINGS_I18N.es },
+  pt: { ...pt, ...SETTINGS_I18N.pt },
+};
 
 export function tr(lang, key, vars = null) {
   const dict = I18N[lang] || I18N.en;
