@@ -8,6 +8,7 @@ const PERS_ICONS = {
   fast_charger: "mdi:lightning-bolt",
   solar_hunter: "mdi:solar-power-variant-outline",
   comfort_captain: "mdi:snowflake-thermometer",
+  roadtrip_explorer: "mdi:compass-rose",
   balanced_ev: "mdi:car-electric",
 };
 
@@ -345,6 +346,13 @@ export const WrappedSheetMixin = (Base) => class extends Base {
                   ${pm.delta_score != null ? `<div class="wr-bench-row"><span>${escHtml(this._t("wr_score_lbl"))}</span><b>${pm.delta_score >= 0 ? "+" : ""}${pm.delta_score} ${escHtml(this._t("wr_m_pts"))}</b></div>` : ""}
                 </div>
               ` : ""}
+              ${d.explorer && ((d.explorer.cities_count || 0) >= 2 || (d.explorer.long_trips?.count || 0) > 0 || (d.explorer.vacations?.count || 0) > 0) ? `
+                <div class="wr-pill wr-anim" style="--d:4"><ha-icon icon="mdi:compass-outline"></ha-icon>${escHtml(
+                  (d.explorer.vacations?.count || 0) > 0
+                    ? this._t("wr_exp_vac_val", { c: d.explorer.vacations.count, n: d.explorer.vacations.total_nights })
+                    : this._t("wr_exp_m_hint", { c: d.explorer.cities_count || 0, l: d.explorer.long_trips?.count || 0 })
+                )}</div>
+              ` : ""}
             </div>`,
         },
         {
@@ -441,6 +449,38 @@ export const WrappedSheetMixin = (Base) => class extends Base {
         </div>`;
       },
     });
+
+    const exp = d.explorer;
+    if (exp && ((exp.cities_count || 0) >= 2 || (exp.long_trips?.count || 0) > 0 || (exp.vacations?.count || 0) > 0 || exp.farthest_from_home)) {
+      const longThrDisp = imp ? "60 mi" : `${exp.long_trips?.threshold_km || 100} km`;
+      const hasCitiesHero = (exp.cities_count || 0) >= 2;
+      const expPillTxt = (exp.countries_count || 0) >= 2
+        ? this._t("wr_exp_countries_pill", { n: exp.countries_count })
+        : (exp.states_count || 0) >= 2
+          ? this._t("wr_exp_states_pill", { n: exp.states_count })
+          : (exp.long_trips?.count || 0) > 0
+            ? this._t("wr_exp_long_pill", { n: exp.long_trips.count })
+            : "";
+      const expVacTop = exp.vacations?.longest;
+      slides.push({
+        id: "y_explorer",
+        theme: "teal",
+        render: () => `
+          <div class="wr-slide is-center">
+            <div class="wr-slide-ico wr-anim" style="--d:0"><ha-icon icon="mdi:earth"></ha-icon></div>
+            <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_exp_k"))}</div>
+            <div class="wr-hero-num wr-anim" style="--d:1">${escHtml(hasCitiesHero ? this._t("wr_exp_cities", { n: exp.cities_count }) : `${exp.long_trips?.count || 0}×`)}</div>
+            ${expPillTxt ? `<div class="wr-pill wr-anim" style="--d:2"><ha-icon icon="mdi:compass-rose"></ha-icon>${escHtml(expPillTxt)}</div>` : ""}
+            <div class="wr-stat-grid wr-anim" style="--d:3">
+              ${(exp.long_trips?.count || 0) > 0 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:road-variant"></ha-icon>${escHtml(this._t("wr_exp_long_lbl", { t: longThrDisp }))}</div><div class="wr-stat-val">${exp.long_trips.count}× · ${escHtml(this._wrDist(exp.long_trips.total_km))}</div></div>` : ""}
+              ${(exp.vacations?.count || 0) > 0 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:bag-suitcase-outline"></ha-icon>${escHtml(this._t("wr_exp_vac_lbl"))}</div><div class="wr-stat-val">${escHtml(this._t("wr_exp_vac_val", { c: exp.vacations.count, n: exp.vacations.total_nights }))}</div></div>` : ""}
+              ${exp.farthest_from_home ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:map-marker-distance"></ha-icon>${escHtml(this._t("wr_exp_farthest"))}</div><div class="wr-stat-val">${escHtml(this._wrDist(exp.farthest_from_home.km))}${exp.farthest_from_home.place ? ` · ${escHtml(exp.farthest_from_home.place)}` : ""}</div></div>` : ""}
+              ${(exp.countries_count || 0) >= 2 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:flag-outline"></ha-icon>${escHtml(this._t("wr_exp_places"))}</div><div class="wr-stat-val">${escHtml((exp.countries || []).join(" · "))}</div></div>` : (exp.states_count || 0) >= 1 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:map-outline"></ha-icon>${escHtml(this._t("wr_exp_regions"))}</div><div class="wr-stat-val">${escHtml((exp.states || []).slice(0, 3).join(", "))}</div></div>` : ""}
+              ${expVacTop ? `<div class="wr-stat is-wide"><div class="wr-stat-lbl"><ha-icon icon="mdi:airplane-takeoff"></ha-icon>${escHtml(this._t("wr_exp_vac_lbl"))}</div><div class="wr-stat-val">${escHtml(this._t("wr_exp_vac_top", { p: expVacTop.destination, n: expVacTop.nights, d: this._wrDist(expVacTop.total_km) }))}</div></div>` : ""}
+            </div>
+          </div>`,
+      });
+    }
 
     slides.push({
       id: "y_eff",

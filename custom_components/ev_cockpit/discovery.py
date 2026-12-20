@@ -31,6 +31,7 @@ from .const import (
     SENSOR_POWER,
     SENSOR_RANGE,
     SENSOR_REFRESH,
+    SENSOR_REMOTE_REFRESH,
     SENSOR_SEAT_LEFT,
     SENSOR_SEAT_RIGHT,
     SENSOR_V2X_STATUS,
@@ -379,6 +380,28 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
             return 10
         return 0
 
+    def _score_refresh_local(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("button", "script"):
+            return 0
+        txt = i["text"]
+        if not re.search(r"(refresh|update|poll|sync|aktualisier)", txt):
+            return 0
+        if re.search(r"(local|lokal|cloud)", txt):
+            return 25
+        if re.search(r"(remote|force|wake|vehicle|fahrzeug)", txt):
+            return 5
+        return 15
+
+    def _score_refresh_remote(i: dict[str, Any]) -> int:
+        if i["domain"] not in ("button", "script"):
+            return 0
+        txt = i["text"]
+        if re.search(r"(remote.*sync|remote.*refresh|force.*refresh|force.*update|wake.*sync|vehicle.*refresh)", txt):
+            return 30
+        if re.search(r"(remote|force|wake)", txt) and re.search(r"(refresh|update|poll|sync|aktualisier)", txt):
+            return 25
+        return 0
+
     candidates_map = {
         SENSOR_SOC: (sensors, _score_soc),
         SENSOR_RANGE: (sensors, _score_range),
@@ -402,10 +425,8 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
         SENSOR_SEAT_LEFT: (items, _score_seat_left),
         SENSOR_SEAT_RIGHT: (items, _score_seat_right),
         SENSOR_LOCK: (items, _score_lock),
-        SENSOR_REFRESH: (
-            items,
-            lambda i: 10 if i["domain"] == "button" and re.search(r"(refresh|update|poll|sync|aktualisier)", i["text"]) else 0,
-        ),
+        SENSOR_REFRESH: (items, _score_refresh_local),
+        SENSOR_REMOTE_REFRESH: (items, _score_refresh_remote),
         SENSOR_IMAGE: (
             items,
             lambda i: 10 if i["domain"] == "image" else (6 if i["domain"] == "camera" else 0),
@@ -422,6 +443,9 @@ def discover_vehicle_entities(hass: HomeAssistant, device_id: str) -> dict[str, 
         matched = _pick_best(pool, scorer)
         if matched:
             found[key] = matched
+
+    if found.get(SENSOR_REMOTE_REFRESH) and found.get(SENSOR_REMOTE_REFRESH) == found.get(SENSOR_REFRESH):
+        del found[SENSOR_REMOTE_REFRESH]
 
     return found
 

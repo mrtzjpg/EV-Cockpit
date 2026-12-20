@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from logic.range_telemetry import (
     blend_effective_consumption,
+    estimate_live_drive_consumption_kwh_100,
     estimate_range_implied_cons_kwh_100,
     evaluate_edge_seeking_refresh,
     fuse_sub_soc_with_range,
@@ -100,4 +101,67 @@ def test_project_live_drive_km_handles_cloud_silence() -> None:
     assert project_live_drive_km(1000.0, 1000.0, 950.0) == 1000.0
     # Missing both
     assert project_live_drive_km(None, None, None) is None
+
+
+def test_live_drive_consumption_speed_and_cold_start() -> None:
+    # 80 km/h warm -> unchanged base consumption
+    assert estimate_live_drive_consumption_kwh_100(18.0, speed_kmh=80.0, ambient_temp_c=20.0, trip_elapsed_km=2.0) == 18.0
+    # 130 km/h highway -> aerodynamic penalty applied
+    hw = estimate_live_drive_consumption_kwh_100(18.0, speed_kmh=130.0, ambient_temp_c=20.0, trip_elapsed_km=15.0)
+    assert hw > 22.0
+    # 0 C at 1 km into trip -> cold-start surcharge applied; decays by 10 km or 14 C
+    cold_early = estimate_live_drive_consumption_kwh_100(18.0, speed_kmh=50.0, ambient_temp_c=0.0, trip_elapsed_km=1.0)
+    cold_late = estimate_live_drive_consumption_kwh_100(18.0, speed_kmh=50.0, ambient_temp_c=0.0, trip_elapsed_km=10.5)
+    warm_early = estimate_live_drive_consumption_kwh_100(18.0, speed_kmh=50.0, ambient_temp_c=15.0, trip_elapsed_km=1.0)
+    assert cold_early > 22.0
+    assert cold_late == 18.0
+    assert warm_early == 18.0
+    # Combined extreme clamps cleanly at <= 48.0
+    assert estimate_live_drive_consumption_kwh_100(40.0, speed_kmh=180.0, ambient_temp_c=-15.0, trip_elapsed_km=0.0) == 48.0
+
+
+def test_edge_seeking_early_trigger_and_stale_cloud_fallback() -> None:
+    # 77 kWh / 18 kWh/100 km = 4.28 km per 1%; 0.85x = ~3.64 km -> triggers early edge_expected
+    base = dict(
+        now_ts=5000.0,
+        current_km=1003.7,
+        last_soc_raw=50.0,
+        current_sub_soc=50.28,
+        last_soc_km=1000.0,
+        last_refresh_ts=0.0,
+        last_refresh_km=None,
+        last_refresh_soc_raw=None,
+        refresh_timestamps_hour=[],
+        has_native_decimals=False,
+        estimated_cons_kwh_100=18.0,
+        battery_capacity_kwh=77.0,
+        min_refresh_interval_s=90.0,
+        max_refreshes_per_hour=12,
+    )
+    assert evaluate_edge_seeking_refresh(**base) == (True, "edge_expected")
+
+    # Early sub_soc threshold (<= raw + 0.25) triggers even before 85% distance
+    assert evaluate_edge_seeking_refresh(**{**base, "current_km": 1002.0, "current_sub_soc": 50.22}) == (True, "edge_expected")
+
+    # Mid-percent + stale cloud while moving (>= 0.8 km and >= 300s) -> stale_cloud_fallback
+    assert evaluate_edge_seeking_refresh(
+        **{
+            **base,
+            "current_km": 1001.5,
+            "current_sub_soc": 50.65,
+            "last_soc_change_ts": 4650.0,
+            "stale_cloud_fallback_s": 300.0,
+        }
+    ) == (True, "stale_cloud_fallback")
+
+    # Stationary (< 0.8 km) does NOT trigger stale_cloud_fallback
+    assert evaluate_edge_seeking_refresh(
+        **{
+            **base,
+            "current_km": 1000.4,
+            "current_sub_soc": 50.85,
+            "last_soc_change_ts": 4650.0,
+            "stale_cloud_fallback_s": 300.0,
+        }
+    ) == (False, "mid_percent")
 

@@ -22,7 +22,7 @@ const SETTINGS_FIELDS = [
   { key: "ac_poll_interval", cat: "vehicle", type: "number", l: "sf_ac_poll", d: "sf_ac_poll_d", min: 60, max: 900, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.dynamic_charge_polling) },
   { key: "_drive_poll_mode", cat: "vehicle", type: "drive_mode", l: "sf_drv_mode", d: "sf_drv_mode_d", keys: ["driving_polling", "active_drive_refresh"] },
   { key: "driving_poll_interval", cat: "vehicle", type: "number", l: "sf_drv_int", d: "sf_drv_int_d", min: 60, max: 900, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling) },
-  { key: "active_drive_refresh_min_interval", cat: "vehicle", type: "number", l: "sf_edge_min", d: "sf_edge_min_d", min: 120, max: 600, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling && d.active_drive_refresh) },
+  { key: "active_drive_refresh_min_interval", cat: "vehicle", type: "number", l: "sf_edge_min", d: "sf_edge_min_d", min: 90, max: 600, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling && d.active_drive_refresh) },
   // climate
   { key: "climate_lead_minutes", cat: "climate", type: "number", l: "sf_clim_lead", d: "sf_clim_lead_d", min: 5, max: 90, step: 5, u: "min" },
   { key: "evening_prompt_enabled", cat: "climate", type: "toggle", l: "sf_eve_en", d: "sf_eve_en_d" },

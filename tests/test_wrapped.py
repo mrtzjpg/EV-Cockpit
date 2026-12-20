@@ -339,4 +339,121 @@ def test_wrapped_uses_period_efficiency_score_for_parity() -> None:
     assert res["comparisons"]["class_ref_cons"] == expected["expected_cons"]
 
 
+def test_explorer_cities_countries_states_and_long_trips() -> None:
+    from logic.wrapped_explorer import compute_explorer_summary
+
+    home = (48.7758, 9.1829)  # Stuttgart
+    innsbruck = (47.2692, 11.4041)
+    bolzano = (46.4983, 11.3548)
+    trips = [
+        {
+            "date": "2026-06-10",
+            "km": 220.0,
+            "from": "Stuttgart",
+            "to": "Innsbruck",
+            "startCity": "Stuttgart",
+            "endCity": "Innsbruck",
+            "startCountry": "DE",
+            "endCountry": "AT",
+            "startState": "Baden-Württemberg",
+            "endState": "Tirol",
+            "track": [list(home), list(innsbruck)],
+            "stops": [{"type": "charge", "lat": 47.4, "lon": 11.1, "location": "Garmisch"}],
+        },
+        {
+            "date": "2026-06-12",
+            "km": 125.0,
+            "from": "Innsbruck",
+            "to": "Bozen",
+            "startCity": "Innsbruck",
+            "endCity": "Bozen",
+            "startCountry": "AT",
+            "endCountry": "IT",
+            "startState": "Tirol",
+            "endState": "Südtirol",
+            "track": [list(innsbruck), list(bolzano)],
+        },
+        {
+            "date": "2026-07-01",
+            "km": 12.0,
+            "from": "Schillerstraße 12",
+            "to": "Hauptstraße 4",
+        },
+    ]
+    exp = compute_explorer_summary(trips, [], home_lat=home[0], home_lon=home[1], home_country="DE")
+    # Street addresses must NOT inflate city count
+    assert exp["cities_count"] == 4  # Stuttgart, Innsbruck, Garmisch, Bozen
+    assert exp["countries"] == ["AT", "DE", "IT"]
+    assert exp["countries_count"] == 3
+    assert "Tirol" in exp["states"]
+    assert exp["long_trips"]["count"] == 2
+    assert exp["long_trips"]["total_km"] == 345.0
+    assert exp["long_trips"]["share_of_km_pct"] == 97
+    assert exp["long_trips"]["longest_roadtrip"]["charge_stops"] == 1
+    assert exp["farthest_from_home"]["place"] == "Bozen"
+    assert exp["farthest_from_home"]["km"] > 280.0
+
+
+def test_vacation_detection_overnight_vs_daytrip() -> None:
+    from logic.wrapped_explorer import detect_vacations
+
+    home = (48.7758, 9.1829)  # Stuttgart
+    munich = (48.1351, 11.5820)  # ~190 km away
+    near = (48.88, 9.20)  # ~12 km away
+    trips = [
+        # 1) Multi-day vacation (3 nights, outbound + sightseeing + return)
+        {"date": "2026-05-01", "km": 220.0, "from": "Stuttgart", "to": "München", "endCity": "München", "endCountry": "DE", "track": [list(home), list(munich)]},
+        {"date": "2026-05-02", "km": 35.0, "from": "München", "to": "Starnberg", "endCity": "Starnberg", "endCountry": "DE", "track": [list(munich), [47.997, 11.34]]},
+        {"date": "2026-05-04", "km": 218.0, "from": "München", "to": "Stuttgart", "endCity": "Stuttgart", "endCountry": "DE", "track": [list(munich), list(home)]},
+        # 2) Same-day round-trip (nights == 0 -> NOT a vacation)
+        {"date": "2026-06-10", "km": 210.0, "from": "Stuttgart", "to": "München", "track": [list(home), list(munich)]},
+        {"date": "2026-06-10", "km": 210.0, "from": "München", "to": "Stuttgart", "track": [list(munich), list(home)]},
+        # 3) Nearby overnight stay (~12 km away -> NOT a vacation)
+        {"date": "2026-07-01", "km": 14.0, "from": "Stuttgart", "to": "Ludwigsburg", "track": [list(home), list(near)]},
+        {"date": "2026-07-03", "km": 14.0, "from": "Ludwigsburg", "to": "Stuttgart", "track": [list(near), list(home)]},
+    ]
+    res = detect_vacations(trips, home_lat=home[0], home_lon=home[1], home_country="DE")
+    assert res["count"] == 1
+    assert res["total_nights"] == 3
+    assert res["longest"]["destination"] in ("München", "Starnberg")
+    assert res["longest"]["total_km"] == 473.0
+    assert res["longest"]["trips_count"] == 3
+
+    # No-GPS fallback test
+    no_gps_trips = [
+        {"date": "2026-08-10", "km": 260.0, "from": "Stuttgart", "to": "Freiburg", "endCountry": "DE"},
+        {"date": "2026-08-12", "km": 255.0, "from": "Freiburg", "to": "Stuttgart", "endCountry": "DE"},
+    ]
+    res_fb = detect_vacations(no_gps_trips, home_country="DE")
+    assert res_fb["count"] == 1
+    assert res_fb["total_nights"] == 2
+    assert res_fb["longest"]["destination"] == "Freiburg"
+
+
+def test_apply_geo_preserves_manual_name_but_adds_country_state() -> None:
+    from logic.naming_math import apply_geo_to_trip_dict, geo_cache_key
+
+    trip = {
+        "from": "Oma",
+        "to": "Ferienhaus",
+        "nameManual": True,
+        "track": [[48.7758, 9.1829], [46.4983, 11.3548]],
+    }
+    cache = {
+        geo_cache_key(48.7758, 9.1829): {"city": "Stuttgart", "district": "Mitte", "address": "Königstr. 1", "country_code": "DE", "state": "Baden-Württemberg"},
+        geo_cache_key(46.4983, 11.3548): {"city": "Bozen", "district": "Zentrum", "address": "Via Roma 5", "country_code": "IT", "state": "Südtirol"},
+    }
+    changed = apply_geo_to_trip_dict(trip, cache, force=True, include_manual=False)
+    assert changed is True
+    assert trip["from"] == "Oma"
+    assert trip["to"] == "Ferienhaus"
+    assert trip["startCity"] == "Stuttgart"
+    assert trip["startCountry"] == "DE"
+    assert trip["startState"] == "Baden-Württemberg"
+    assert trip["endCity"] == "Bozen"
+    assert trip["endCountry"] == "IT"
+    assert trip["endState"] == "Südtirol"
+
+
+
 

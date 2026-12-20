@@ -20,6 +20,7 @@ from ..const import (
     SENSOR_ODOMETER,
     SENSOR_RANGE,
     SENSOR_REFRESH,
+    SENSOR_REMOTE_REFRESH,
     SENSOR_SOC,
     CALC_ENGINE_VERSION,
     VERSION,
@@ -30,6 +31,7 @@ from ..logic.late_trip import (
 )
 from ..logic.range_telemetry import (
     blend_effective_consumption,
+    estimate_live_drive_consumption_kwh_100,
     estimate_range_implied_cons_kwh_100,
     evaluate_edge_seeking_refresh,
     project_live_drive_km,
@@ -309,16 +311,17 @@ class TripLifecycleMixin:
             raw = int(merged.get(CONF_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL, DEFAULT_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL))
         except (TypeError, ValueError):
             raw = DEFAULT_ACTIVE_DRIVE_REFRESH_MIN_INTERVAL
-        return max(120, min(600, raw))
+        return max(90, min(600, raw))
 
     async def _delayed_finish_trip(self, wait_seconds: int) -> None:
         try:
             await asyncio.sleep(wait_seconds)
         except asyncio.CancelledError:
             return
-        if self.driving_polling and self.active_drive_refresh and self.sensors.get(SENSOR_REFRESH) and not self.is_ignition_on():
+        end_refresh_eid = self.sensors.get(SENSOR_REMOTE_REFRESH) or self.sensors.get(SENSOR_REFRESH)
+        if self.driving_polling and self.active_drive_refresh and end_refresh_eid and not self.is_ignition_on():
             try:
-                await self._control_entity(self.sensors[SENSOR_REFRESH], True)
+                await self._control_entity(end_refresh_eid, True)
                 await asyncio.sleep(20)
                 targets = [e for e in (self.sensors.get(SENSOR_ODOMETER), self.sensors.get(SENSOR_SOC), self.sensors.get(SENSOR_RANGE)) if e]
                 if targets:
@@ -351,7 +354,10 @@ class TripLifecycleMixin:
         if not targets:
             return
 
-        refresh_eid = self.sensors.get(SENSOR_REFRESH)
+        local_eid = self.sensors.get(SENSOR_REFRESH)
+        remote_eid = self.sensors.get(SENSOR_REMOTE_REFRESH)
+        has_two_tier = bool(local_eid and remote_eid and local_eid != remote_eid)
+        active_eid = remote_eid if has_two_tier else local_eid
         last_update_ts = dt_util.now().timestamp()
         last_refresh_ts = 0.0
         last_refresh_km: float | None = None
@@ -361,14 +367,14 @@ class TripLifecycleMixin:
 
         try:
             while self._active_trip is not None or self.is_ignition_on():
-                sleep_s = min(int(self.driving_poll_interval), 30) if (self.active_drive_refresh and refresh_eid) else int(self.driving_poll_interval)
+                sleep_s = min(int(self.driving_poll_interval), 30) if (self.active_drive_refresh and active_eid) else int(self.driving_poll_interval)
                 await asyncio.sleep(max(15, sleep_s))
                 if self._active_trip is None and not self.is_ignition_on():
                     break
                 now_ts = dt_util.now().timestamp()
                 did_active_refresh = False
 
-                if self.active_drive_refresh and refresh_eid:
+                if self.active_drive_refresh and active_eid:
                     refresh_hour[:] = [ts for ts in refresh_hour if (now_ts - ts) <= 3600.0]
                     s = self.storage.settings
                     raw_km = self.get_odometer_km()
@@ -384,7 +390,23 @@ class TripLifecycleMixin:
                     last_soc_km = _safe_float(s.get("sub_soc_last_km_at_soc"))
                     cap_kwh = float(self.battery_capacity_kwh or 77.0)
                     range_imp = estimate_range_implied_cons_kwh_100(last_raw, cur_range, cap_kwh)
-                    eff_cons = blend_effective_consumption(self._get_learned_consumption_kwh_per_100km(), range_imp)
+                    base_eff = blend_effective_consumption(self._get_learned_consumption_kwh_per_100km(), range_imp)
+                    spd_ts = _safe_float(trip_ref.get("phone_last_speed_ts"))
+                    live_spd = _safe_float(trip_ref.get("phone_last_speed_kmh")) if (spd_ts and (now_ts - spd_ts) <= 90.0) else None
+                    live_wx = self._get_live_weather_conditions() if hasattr(self, "_get_live_weather_conditions") else {}
+                    ambient_c = _safe_float(live_wx.get("temp_c")) if isinstance(live_wx, dict) else None
+                    start_km_trip = _safe_float(trip_ref.get("start_km"))
+                    trip_elapsed_km = (
+                        max(0.0, cur_km - start_km_trip)
+                        if (cur_km is not None and start_km_trip is not None)
+                        else _safe_float(trip_ref.get("phone_gps_km"))
+                    )
+                    eff_cons = estimate_live_drive_consumption_kwh_100(
+                        base_eff,
+                        speed_kmh=live_spd,
+                        ambient_temp_c=ambient_c,
+                        trip_elapsed_km=trip_elapsed_km,
+                    )
                     proj_sub_soc = cur_sub_soc
                     if cur_sub_soc is not None and cur_km is not None and raw_km is not None and cur_km > raw_km + 0.15:
                         proj_sub_soc = max(0.0, cur_sub_soc - ((cur_km - raw_km) * eff_cons / max(10.0, cap_kwh)))
@@ -402,11 +424,22 @@ class TripLifecycleMixin:
                         estimated_cons_kwh_100=eff_cons,
                         battery_capacity_kwh=cap_kwh,
                         min_refresh_interval_s=float(self.active_drive_refresh_min_interval),
+                        max_refreshes_per_hour=(12 if has_two_tier else 14),
+                        last_soc_change_ts=_safe_float(s.get("sub_soc_last_soc_ts")),
+                        stale_cloud_fallback_s=(max(300.0, float(self.active_drive_refresh_min_interval) * 1.5) if has_two_tier else None),
                     )
                     if should_ref:
                         try:
-                            _LOGGER.debug("EV Cockpit (%s): edge-seeking refresh (%s, cons=%.1f)", self.vehicle_name, reason, eff_cons)
-                            await self._control_entity(refresh_eid, True)
+                            _LOGGER.debug(
+                                "EV Cockpit (%s): %s refresh (%s, cons=%.1f, spd=%s, temp=%s)",
+                                self.vehicle_name,
+                                "remote" if has_two_tier else "edge-seeking",
+                                reason,
+                                eff_cons,
+                                live_spd,
+                                ambient_c,
+                            )
+                            await self._control_entity(active_eid, True)
                             last_refresh_ts = now_ts
                             last_refresh_km = cur_km
                             last_refresh_soc_raw = last_raw
@@ -422,13 +455,16 @@ class TripLifecycleMixin:
 
                 if not did_active_refresh and (now_ts - last_update_ts) >= max(30, int(self.driving_poll_interval) - 2):
                     try:
+                        if has_two_tier and local_eid:
+                            await self._control_entity(local_eid, True)
+                            await asyncio.sleep(3)
                         await self.hass.services.async_call(
                             "homeassistant",
                             "update_entity",
                             {"entity_id": targets},
                             blocking=False,
                         )
-                        last_update_ts = now_ts
+                        last_update_ts = dt_util.now().timestamp()
                     except Exception:
                         pass
                 self._on_location_change()

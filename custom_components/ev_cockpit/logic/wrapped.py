@@ -8,6 +8,7 @@ from typing import Any
 
 from . import safe_float
 from .trip_stats import compute_period_efficiency_score
+from .wrapped_explorer import compute_explorer_summary
 
 EARTH_CIRCUMFERENCE_KM = 40075.0
 EVEREST_M = 8849.0
@@ -133,11 +134,22 @@ def _classify_personality(
     solar_pct: float | None,
     climate_count: int,
     camping_hours: float,
+    explorer: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if solar_pct is not None and solar_pct >= 35.0:
         return {"id": "solar_hunter", "metric_val": round(solar_pct)}
     if dc_pct >= 35.0:
         return {"id": "fast_charger", "metric_val": round(dc_pct)}
+    if explorer:
+        c_cnt = int(explorer.get("countries_count") or 0)
+        vac_cnt = int((explorer.get("vacations") or {}).get("count") or 0)
+        long_cnt = int((explorer.get("long_trips") or {}).get("count") or 0)
+        if c_cnt >= 3 or (vac_cnt >= 2 and long_cnt >= 4):
+            return {
+                "id": "roadtrip_explorer",
+                "metric_val": c_cnt if c_cnt >= 2 else long_cnt,
+                "metric_kind": "countries" if c_cnt >= 2 else "long_trips",
+            }
     if (climate_count >= 12 or camping_hours >= 2.0):
         return {"id": "comfort_captain", "metric_val": int(climate_count)}
     if float(road_mix.get("motorway_pct") or 0.0) >= 40.0 and (avg_score or 0.0) >= 65.0:
@@ -279,6 +291,9 @@ def build_wrapped_summary(
     ref_urban: float = 15.5,
     ref_rural: float = 16.5,
     ref_motorway: float = 21.5,
+    home_lat: float | None = None,
+    home_lon: float | None = None,
+    geo_cache: dict[str, dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Compute a complete, deterministic Yearly or Monthly EV Wrapped summary."""
     now = now_dt or datetime.now()
@@ -519,6 +534,16 @@ def build_wrapped_summary(
         "friends_rank": friends_rank,
     }
 
+    explorer = compute_explorer_summary(
+        p_trips,
+        p_charges,
+        home_lat=home_lat,
+        home_lon=home_lon,
+        home_country=cc_norm,
+        geo_cache=geo_cache,
+        is_imperial=is_imperial,
+    )
+
     personality = _classify_personality(
         road_mix,
         totals["avg_score"],
@@ -526,6 +551,7 @@ def build_wrapped_summary(
         solar_pct,
         comfort["climate_count"],
         comfort["camping_hours"],
+        explorer=explorer,
     )
     quizzes = (
         _build_quizzes(sel_period, totals["km"], best_month, monthly_km, cpo_counter, peak_kw, is_imperial)
@@ -629,6 +655,7 @@ def build_wrapped_summary(
             "co2_saved_kg": round(co2_saved_kg, 1),
         },
         "comfort": comfort,
+        "explorer": explorer,
         "top_destinations": top_destinations,
         "comparisons": comparisons,
         "personality": personality,

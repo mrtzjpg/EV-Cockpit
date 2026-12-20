@@ -28,7 +28,7 @@ EDITABLE_SETTINGS: dict[str, dict[str, Any]] = {
     "driving_polling": {"cat": "vehicle", "type": "bool", "default": True},
     "driving_poll_interval": {"cat": "vehicle", "type": "int", "min": 60, "max": 900, "default": 300},
     "active_drive_refresh": {"cat": "vehicle", "type": "bool", "default": False},
-    "active_drive_refresh_min_interval": {"cat": "vehicle", "type": "int", "min": 120, "max": 600, "default": 180},
+    "active_drive_refresh_min_interval": {"cat": "vehicle", "type": "int", "min": 90, "max": 600, "default": 180},
     # --- climate ---
     "climate_lead_minutes": {"cat": "climate", "type": "int", "min": 5, "max": 90, "default": 30},
     "evening_prompt_enabled": {"cat": "climate", "type": "bool", "default": False},

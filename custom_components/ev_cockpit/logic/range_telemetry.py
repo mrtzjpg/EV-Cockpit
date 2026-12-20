@@ -67,6 +67,34 @@ def fuse_sub_soc_with_range(
     return round(max(raw, min(raw + 0.99, blended)), 3)
 
 
+def estimate_live_drive_consumption_kwh_100(
+    base_cons_kwh_100: float,
+    *,
+    speed_kmh: float | None = None,
+    ambient_temp_c: float | None = None,
+    trip_elapsed_km: float | None = None,
+) -> float:
+    """Adjust base consumption for live highway speed and cold-start cabin/battery heating."""
+    cons = max(8.0, min(45.0, float(base_cons_kwh_100 or 17.5)))
+    spd = safe_float(speed_kmh)
+    if spd is not None and spd > 80.0:
+        excess = min(80.0, spd - 80.0) / 80.0
+        speed_mult = 1.0 + 0.48 * (excess ** 1.35)
+    else:
+        speed_mult = 1.0
+
+    temp_c = safe_float(ambient_temp_c)
+    cold_mult = 1.0
+    if temp_c is not None and temp_c < 14.0:
+        elapsed = max(0.0, float(trip_elapsed_km)) if trip_elapsed_km is not None else 0.0
+        if elapsed < 10.0:
+            cold_delta = min(24.0, max(0.0, 14.0 - temp_c))
+            decay = max(0.0, 1.0 - (elapsed / 10.0))
+            cold_mult = 1.0 + min(0.45, (cold_delta / 14.0) * 0.30 * decay)
+
+    return round(max(8.0, min(48.0, cons * speed_mult * cold_mult)), 2)
+
+
 def evaluate_edge_seeking_refresh(
     *,
     now_ts: float,
@@ -83,6 +111,8 @@ def evaluate_edge_seeking_refresh(
     battery_capacity_kwh: float,
     min_refresh_interval_s: float = 180.0,
     max_refreshes_per_hour: int = 14,
+    last_soc_change_ts: float | None = None,
+    stale_cloud_fallback_s: float | None = None,
 ) -> tuple[bool, str]:
     """Decide whether to trigger an active vehicle refresh right after an expected 1% SoC drop."""
     if has_native_decimals:
@@ -99,7 +129,7 @@ def evaluate_edge_seeking_refresh(
         return (False, "hourly_cap")
 
     cap = max(10.0, float(battery_capacity_kwh or 77.0))
-    cons = max(8.0, min(45.0, float(estimated_cons_kwh_100 or 17.5)))
+    cons = max(8.0, min(48.0, float(estimated_cons_kwh_100 or 17.5)))
     km_per_pct = cap / cons
     dkm_since_soc = max(0.0, float(current_km) - float(last_soc_km))
 
@@ -107,12 +137,22 @@ def evaluate_edge_seeking_refresh(
         last_refresh_soc_raw is not None
         and abs(float(last_refresh_soc_raw) - float(last_soc_raw)) < 0.25
         and last_refresh_km is not None
-        and (float(current_km) - float(last_refresh_km)) < (km_per_pct * 0.45)
+        and (float(current_km) - float(last_refresh_km)) < (km_per_pct * 0.40)
     ):
         return (False, "same_soc_backoff")
 
-    if float(current_sub_soc) <= (float(last_soc_raw) + 0.10) or dkm_since_soc >= (km_per_pct * 1.05):
+    if float(current_sub_soc) <= (float(last_soc_raw) + 0.25) or dkm_since_soc >= (km_per_pct * 0.85):
         return (True, "edge_expected")
+
+    if (
+        stale_cloud_fallback_s is not None
+        and stale_cloud_fallback_s >= 180.0
+        and last_soc_change_ts is not None
+        and last_soc_change_ts > 0.0
+        and dkm_since_soc >= 0.8
+        and (now_ts - float(last_soc_change_ts)) >= float(stale_cloud_fallback_s)
+    ):
+        return (True, "stale_cloud_fallback")
 
     return (False, "mid_percent")
 

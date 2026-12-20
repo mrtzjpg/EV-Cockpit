@@ -5774,7 +5774,23 @@
     wr_vs_class_short: ["{pct} vs. Klasse", "{pct} vs. class", "{pct} vs. catégorie", "{pct} vs. clase", "{pct} vs. classe"],
     wr_bench_soll: ["Verbrauch vs. Soll (Wetter/Reifen)", "Efficiency vs. expected (weather/tires)", "Conso vs. attendu (météo/pneus)", "Consumo vs. esperado (clima/neum.)", "Consumo vs. esperado (clima/pneus)"],
     wr_ytd_short: ["JAHRESBILANZ {y}", "YEAR-TO-DATE {y}", "BILAN ANNUEL {y}", "BALANCE ANUAL {y}", "BALANÇO ANUAL {y}"],
-    wr_fuel_saved_gal: ["~{g} gal Sprit vermieden", "~{g} gal fuel avoided", "~{g} gal carburant évités", "~{g} gal combustible evitado", "~{g} gal combustível evitado"]
+    wr_fuel_saved_gal: ["~{g} gal Sprit vermieden", "~{g} gal fuel avoided", "~{g} gal carburant évités", "~{g} gal combustible evitado", "~{g} gal combustível evitado"],
+    // Explorer, Long-Distance & Vacation detection
+    wr_p_roadtrip_explorer: ["Roadtrip-Entdecker", "Roadtrip Explorer", "Explorateur Roadtrip", "Explorador Roadtrip", "Explorador Roadtrip"],
+    wr_p_roadtrip_explorer_d: ["Unterwegs über Grenzen & weite Strecken ({v} Highlights).", "Exploring far & wide across {v} roadtrip highlights.", "À la découverte de nouveaux horizons ({v} temps forts).", "Explorando lejos en {v} grandes rutas.", "A explorar longe em {v} grandes rotas."],
+    wr_s_exp_k: ["Entdecker & Roadtrips", "Explorer & Roadtrips", "Explorateur & Roadtrips", "Explorador y Rutas", "Explorador e Rotas"],
+    wr_exp_cities: ["{n} Städte", "{n} Cities", "{n} Villes", "{n} Ciudades", "{n} Cidades"],
+    wr_exp_countries_pill: ["{n} Länder besucht", "{n} countries visited", "{n} pays visités", "{n} países visitados", "{n} países visitados"],
+    wr_exp_states_pill: ["{n} Regionen entdeckt", "{n} regions explored", "{n} régions explorées", "{n} regiones exploradas", "{n} regiões exploradas"],
+    wr_exp_long_pill: ["{n} Langstrecken", "{n} long-distance drives", "{n} longs trajets", "{n} viajes largos", "{n} viagens longas"],
+    wr_exp_long_lbl: ["Langstrecken (≥ {t})", "Long drives (≥ {t})", "Longs trajets (≥ {t})", "Viajes largos (≥ {t})", "Viagens longas (≥ {t})"],
+    wr_exp_vac_lbl: ["Urlaube & Kurztrips", "Vacations & Getaways", "Vacances & Escapades", "Vacaciones y Escapadas", "Férias e Escapadinhas"],
+    wr_exp_vac_val: ["{c}× · {n} Nächte", "{c}× · {n} nights", "{c}× · {n} nuits", "{c}× · {n} noches", "{c}× · {n} noites"],
+    wr_exp_vac_top: ["Längster Trip: {p} ({n} Nächte · {d})", "Longest getaway: {p} ({n} nights · {d})", "Plus longue escapade : {p} ({n} nuits · {d})", "Mayor escapada: {p} ({n} noches · {d})", "Maior escapadinha: {p} ({n} noites · {d})"],
+    wr_exp_farthest: ["Weitester Punkt", "Farthest from home", "Point le plus loin", "Punto más lejano", "Ponto mais distante"],
+    wr_exp_places: ["Besuchte Länder", "Countries visited", "Pays visités", "Países visitados", "Países visitados"],
+    wr_exp_regions: ["Besuchte Regionen", "Regions visited", "Régions visitées", "Regiones visitadas", "Regiões visitadas"],
+    wr_exp_m_hint: ["{c} Städte · {l} Langstrecken", "{c} cities · {l} long drives", "{c} villes · {l} longs trajets", "{c} ciudades · {l} viajes largos", "{c} cidades · {l} viagens longas"]
   };
   var LANGS2 = ["de", "en", "fr", "es", "pt"];
   var WRAPPED_I18N = { de: {}, en: {}, fr: {}, es: {}, pt: {} };
@@ -19888,7 +19904,7 @@ ${jsonStr}
     { key: "ac_poll_interval", cat: "vehicle", type: "number", l: "sf_ac_poll", d: "sf_ac_poll_d", min: 60, max: 900, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.dynamic_charge_polling) },
     { key: "_drive_poll_mode", cat: "vehicle", type: "drive_mode", l: "sf_drv_mode", d: "sf_drv_mode_d", keys: ["driving_polling", "active_drive_refresh"] },
     { key: "driving_poll_interval", cat: "vehicle", type: "number", l: "sf_drv_int", d: "sf_drv_int_d", min: 60, max: 900, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling) },
-    { key: "active_drive_refresh_min_interval", cat: "vehicle", type: "number", l: "sf_edge_min", d: "sf_edge_min_d", min: 120, max: 600, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling && d.active_drive_refresh) },
+    { key: "active_drive_refresh_min_interval", cat: "vehicle", type: "number", l: "sf_edge_min", d: "sf_edge_min_d", min: 90, max: 600, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling && d.active_drive_refresh) },
     // climate
     { key: "climate_lead_minutes", cat: "climate", type: "number", l: "sf_clim_lead", d: "sf_clim_lead_d", min: 5, max: 90, step: 5, u: "min" },
     { key: "evening_prompt_enabled", cat: "climate", type: "toggle", l: "sf_eve_en", d: "sf_eve_en_d" },
@@ -20383,6 +20399,7 @@ ${jsonStr}
     highway_glider: "ocean",
     solar_hunter: "sunset",
     comfort_captain: "frost",
+    roadtrip_explorer: "ocean",
     city_regen: "emerald",
     balanced_ev: "emerald"
   };
@@ -20391,6 +20408,7 @@ ${jsonStr}
     highway_glider: "road",
     solar_hunter: "sun",
     comfort_captain: "snowflake",
+    roadtrip_explorer: "earth",
     city_regen: "leaf",
     balanced_ev: "car"
   };
@@ -20982,6 +21000,7 @@ ${jsonStr}
     fast_charger: "mdi:lightning-bolt",
     solar_hunter: "mdi:solar-power-variant-outline",
     comfort_captain: "mdi:snowflake-thermometer",
+    roadtrip_explorer: "mdi:compass-rose",
     balanced_ev: "mdi:car-electric"
   };
   var WrappedSheetMixin = (Base) => class extends Base {
@@ -21285,6 +21304,11 @@ ${jsonStr}
                   ${pm.delta_score != null ? `<div class="wr-bench-row"><span>${escHtml(this._t("wr_score_lbl"))}</span><b>${pm.delta_score >= 0 ? "+" : ""}${pm.delta_score} ${escHtml(this._t("wr_m_pts"))}</b></div>` : ""}
                 </div>
               ` : ""}
+              ${d.explorer && ((d.explorer.cities_count || 0) >= 2 || (d.explorer.long_trips?.count || 0) > 0 || (d.explorer.vacations?.count || 0) > 0) ? `
+                <div class="wr-pill wr-anim" style="--d:4"><ha-icon icon="mdi:compass-outline"></ha-icon>${escHtml(
+              (d.explorer.vacations?.count || 0) > 0 ? this._t("wr_exp_vac_val", { c: d.explorer.vacations.count, n: d.explorer.vacations.total_nights }) : this._t("wr_exp_m_hint", { c: d.explorer.cities_count || 0, l: d.explorer.long_trips?.count || 0 })
+            )}</div>
+              ` : ""}
             </div>`
           },
           {
@@ -21377,6 +21401,31 @@ ${jsonStr}
         </div>`;
         }
       });
+      const exp = d.explorer;
+      if (exp && ((exp.cities_count || 0) >= 2 || (exp.long_trips?.count || 0) > 0 || (exp.vacations?.count || 0) > 0 || exp.farthest_from_home)) {
+        const longThrDisp = imp ? "60 mi" : `${exp.long_trips?.threshold_km || 100} km`;
+        const hasCitiesHero = (exp.cities_count || 0) >= 2;
+        const expPillTxt = (exp.countries_count || 0) >= 2 ? this._t("wr_exp_countries_pill", { n: exp.countries_count }) : (exp.states_count || 0) >= 2 ? this._t("wr_exp_states_pill", { n: exp.states_count }) : (exp.long_trips?.count || 0) > 0 ? this._t("wr_exp_long_pill", { n: exp.long_trips.count }) : "";
+        const expVacTop = exp.vacations?.longest;
+        slides.push({
+          id: "y_explorer",
+          theme: "teal",
+          render: () => `
+          <div class="wr-slide is-center">
+            <div class="wr-slide-ico wr-anim" style="--d:0"><ha-icon icon="mdi:earth"></ha-icon></div>
+            <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_exp_k"))}</div>
+            <div class="wr-hero-num wr-anim" style="--d:1">${escHtml(hasCitiesHero ? this._t("wr_exp_cities", { n: exp.cities_count }) : `${exp.long_trips?.count || 0}×`)}</div>
+            ${expPillTxt ? `<div class="wr-pill wr-anim" style="--d:2"><ha-icon icon="mdi:compass-rose"></ha-icon>${escHtml(expPillTxt)}</div>` : ""}
+            <div class="wr-stat-grid wr-anim" style="--d:3">
+              ${(exp.long_trips?.count || 0) > 0 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:road-variant"></ha-icon>${escHtml(this._t("wr_exp_long_lbl", { t: longThrDisp }))}</div><div class="wr-stat-val">${exp.long_trips.count}× · ${escHtml(this._wrDist(exp.long_trips.total_km))}</div></div>` : ""}
+              ${(exp.vacations?.count || 0) > 0 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:bag-suitcase-outline"></ha-icon>${escHtml(this._t("wr_exp_vac_lbl"))}</div><div class="wr-stat-val">${escHtml(this._t("wr_exp_vac_val", { c: exp.vacations.count, n: exp.vacations.total_nights }))}</div></div>` : ""}
+              ${exp.farthest_from_home ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:map-marker-distance"></ha-icon>${escHtml(this._t("wr_exp_farthest"))}</div><div class="wr-stat-val">${escHtml(this._wrDist(exp.farthest_from_home.km))}${exp.farthest_from_home.place ? ` · ${escHtml(exp.farthest_from_home.place)}` : ""}</div></div>` : ""}
+              ${(exp.countries_count || 0) >= 2 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:flag-outline"></ha-icon>${escHtml(this._t("wr_exp_places"))}</div><div class="wr-stat-val">${escHtml((exp.countries || []).join(" · "))}</div></div>` : (exp.states_count || 0) >= 1 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:map-outline"></ha-icon>${escHtml(this._t("wr_exp_regions"))}</div><div class="wr-stat-val">${escHtml((exp.states || []).slice(0, 3).join(", "))}</div></div>` : ""}
+              ${expVacTop ? `<div class="wr-stat is-wide"><div class="wr-stat-lbl"><ha-icon icon="mdi:airplane-takeoff"></ha-icon>${escHtml(this._t("wr_exp_vac_lbl"))}</div><div class="wr-stat-val">${escHtml(this._t("wr_exp_vac_top", { p: expVacTop.destination, n: expVacTop.nights, d: this._wrDist(expVacTop.total_km) }))}</div></div>` : ""}
+            </div>
+          </div>`
+        });
+      }
       slides.push({
         id: "y_eff",
         theme: "amber",
@@ -24126,6 +24175,7 @@ ${jsonStr}
           .wr-story-shell[data-wr-theme="forest"]   { --wr-g1: #052e16; --wr-g2: #15803d; --wr-orb1: #86efac; --wr-orb2: #22c55e; --wr-pop: #bbf7d0; }
           .wr-story-shell[data-wr-theme="frost"]    { --wr-g1: #0f172a; --wr-g2: #1d4ed8; --wr-orb1: #60a5fa; --wr-orb2: #a5f3fc; --wr-pop: #93c5fd; }
           .wr-story-shell[data-wr-theme="indigo"]   { --wr-g1: #1e1b4b; --wr-g2: #4338ca; --wr-orb1: #818cf8; --wr-orb2: #34e887; --wr-pop: #a5b4fc; }
+          .wr-story-shell[data-wr-theme="teal"]     { --wr-g1: #042f2e; --wr-g2: #0f766e; --wr-orb1: #2dd4bf; --wr-orb2: #34e887; --wr-pop: #5eead4; }
           .wr-story-shell[data-wr-theme="midnight"] { --wr-g1: #0b1116; --wr-g2: #1f2937; --wr-orb1: #34e887; --wr-orb2: #6366f1; --wr-pop: #5ef2a0; }
 
           .wr-bg-orb {

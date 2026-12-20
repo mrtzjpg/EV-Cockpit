@@ -104,6 +104,22 @@ const D = {
   wr_bench_soll: ["Verbrauch vs. Soll (Wetter/Reifen)", "Efficiency vs. expected (weather/tires)", "Conso vs. attendu (météo/pneus)", "Consumo vs. esperado (clima/neum.)", "Consumo vs. esperado (clima/pneus)"],
   wr_ytd_short: ["JAHRESBILANZ {y}", "YEAR-TO-DATE {y}", "BILAN ANNUEL {y}", "BALANCE ANUAL {y}", "BALANÇO ANUAL {y}"],
   wr_fuel_saved_gal: ["~{g} gal Sprit vermieden", "~{g} gal fuel avoided", "~{g} gal carburant évités", "~{g} gal combustible evitado", "~{g} gal combustível evitado"],
+  // Explorer, Long-Distance & Vacation detection
+  wr_p_roadtrip_explorer: ["Roadtrip-Entdecker", "Roadtrip Explorer", "Explorateur Roadtrip", "Explorador Roadtrip", "Explorador Roadtrip"],
+  wr_p_roadtrip_explorer_d: ["Unterwegs über Grenzen & weite Strecken ({v} Highlights).", "Exploring far & wide across {v} roadtrip highlights.", "À la découverte de nouveaux horizons ({v} temps forts).", "Explorando lejos en {v} grandes rutas.", "A explorar longe em {v} grandes rotas."],
+  wr_s_exp_k: ["Entdecker & Roadtrips", "Explorer & Roadtrips", "Explorateur & Roadtrips", "Explorador y Rutas", "Explorador e Rotas"],
+  wr_exp_cities: ["{n} Städte", "{n} Cities", "{n} Villes", "{n} Ciudades", "{n} Cidades"],
+  wr_exp_countries_pill: ["{n} Länder besucht", "{n} countries visited", "{n} pays visités", "{n} países visitados", "{n} países visitados"],
+  wr_exp_states_pill: ["{n} Regionen entdeckt", "{n} regions explored", "{n} régions explorées", "{n} regiones exploradas", "{n} regiões exploradas"],
+  wr_exp_long_pill: ["{n} Langstrecken", "{n} long-distance drives", "{n} longs trajets", "{n} viajes largos", "{n} viagens longas"],
+  wr_exp_long_lbl: ["Langstrecken (≥ {t})", "Long drives (≥ {t})", "Longs trajets (≥ {t})", "Viajes largos (≥ {t})", "Viagens longas (≥ {t})"],
+  wr_exp_vac_lbl: ["Urlaube & Kurztrips", "Vacations & Getaways", "Vacances & Escapades", "Vacaciones y Escapadas", "Férias e Escapadinhas"],
+  wr_exp_vac_val: ["{c}× · {n} Nächte", "{c}× · {n} nights", "{c}× · {n} nuits", "{c}× · {n} noches", "{c}× · {n} noites"],
+  wr_exp_vac_top: ["Längster Trip: {p} ({n} Nächte · {d})", "Longest getaway: {p} ({n} nights · {d})", "Plus longue escapade : {p} ({n} nuits · {d})", "Mayor escapada: {p} ({n} noches · {d})", "Maior escapadinha: {p} ({n} noites · {d})"],
+  wr_exp_farthest: ["Weitester Punkt", "Farthest from home", "Point le plus loin", "Punto más lejano", "Ponto mais distante"],
+  wr_exp_places: ["Besuchte Länder", "Countries visited", "Pays visités", "Países visitados", "Países visitados"],
+  wr_exp_regions: ["Besuchte Regionen", "Regions visited", "Régions visitées", "Regiones visitadas", "Regiões visitadas"],
+  wr_exp_m_hint: ["{c} Städte · {l} Langstrecken", "{c} cities · {l} long drives", "{c} villes · {l} longs trajets", "{c} ciudades · {l} viajes largos", "{c} cidades · {l} viagens longas"],
 };
 
 const LANGS = ["de", "en", "fr", "es", "pt"];

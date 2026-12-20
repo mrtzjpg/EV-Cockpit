@@ -55,6 +55,7 @@ export const DomStyles5Mixin = (Base) => class extends Base {
           .wr-story-shell[data-wr-theme="forest"]   { --wr-g1: #052e16; --wr-g2: #15803d; --wr-orb1: #86efac; --wr-orb2: #22c55e; --wr-pop: #bbf7d0; }
           .wr-story-shell[data-wr-theme="frost"]    { --wr-g1: #0f172a; --wr-g2: #1d4ed8; --wr-orb1: #60a5fa; --wr-orb2: #a5f3fc; --wr-pop: #93c5fd; }
           .wr-story-shell[data-wr-theme="indigo"]   { --wr-g1: #1e1b4b; --wr-g2: #4338ca; --wr-orb1: #818cf8; --wr-orb2: #34e887; --wr-pop: #a5b4fc; }
+          .wr-story-shell[data-wr-theme="teal"]     { --wr-g1: #042f2e; --wr-g2: #0f766e; --wr-orb1: #2dd4bf; --wr-orb2: #34e887; --wr-pop: #5eead4; }
           .wr-story-shell[data-wr-theme="midnight"] { --wr-g1: #0b1116; --wr-g2: #1f2937; --wr-orb1: #34e887; --wr-orb2: #6366f1; --wr-pop: #5ef2a0; }
 
           .wr-bg-orb {

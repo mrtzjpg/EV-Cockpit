@@ -59,4 +59,9 @@ def test_apply_geo_to_trip_dict_same_vs_different_city() -> None:
     assert "Stuttgart" in diff_city_trip["to"]
 
     manual_trip: dict = {"nameManual": True, "track": [[48.8261, 9.0671], [48.7758, 9.1829]], "from": "Custom"}
+    assert apply_geo_to_trip_dict(manual_trip, cache, include_manual=False) is True
+    assert manual_trip["from"] == "Custom"
+    assert "to" not in manual_trip
+    assert manual_trip["startCity"] == "Ditzingen"
+    assert manual_trip["endCity"] == "Stuttgart"
     assert apply_geo_to_trip_dict(manual_trip, cache, include_manual=False) is False

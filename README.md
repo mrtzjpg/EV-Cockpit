@@ -66,6 +66,7 @@ Understand *why* your consumption changes from trip to trip — and what cruisin
 
 * **Automatic Trip Detection:** Tracks trips via ignition state or odometer fallback, enhanced by **Sub-Percent SoC** and **Sub-Odometer** estimation between coarse vehicle updates.
 * **Hybrid Phone-GPS & OSRM Map-Matching:** Optionally pair Home Assistant Companion App trackers (gated by car Bluetooth connection) for high-frequency GPS routes, synced map/elevation scrubbing, and automatic road-class detection.
+* **2-Tier Driving Sync & Speed/Cold-Start Edge-Seeking:** Automatically separates lightweight **Local/Cloud Sync** (interval polling) from targeted **Remote Sync** (only fired right before expected 1% SoC drops and on trip end) — dynamically accounting for live GPS speed and cold-start cabin heating (`< 14 °C`) to minimize API & 12V load.
 * **Physics Breakdown & "What-If" Savings:** Tap any trip's efficiency score to inspect exact weather/tire factors and concrete savings (e.g. capping motorway speed at 120 km/h).
 * **Mergeable Multi-Stage Road Trips:** Combine individual legs into long-distance road trips with charging stops, breaks, custom `#tags`, extra costs (tolls/parking), and a **Passenger Cost Split** calculator.
 
@@ -101,12 +102,13 @@ Understand *why* your consumption changes from trip to trip — and what cruisin
 
 ---
 
-### 5. Customizable Bento Card, Visual Editor & Responsive Desktop Layout
+### 5. Customizable Bento Card, Visual Editor, Themes & In-Card Admin Settings
 
 * **7 Modular Tiles:** Vehicle & Status, Battery & Range, Consumption, Trip Log, Climate, Charging, and Location.
 * **Interactive 4-Column Visual Editor:** Reorder, toggle, and resize any tile (`1×1`, `2×1`, `2×2`, `4×1`, `4×2`) with live grid preview — zero YAML editing required.
 * **Responsive Layouts:** Seamlessly adapts between vertical mobile dashboards and wide horizontal desktop/tablet views (`Auto`, `Vertical`, or `Wide`).
-* **Polished Concentric Design & Themes:** Concentric rounded surfaces, optical typography, Auto Light/Dark/System modes, customizable **Design Themes & JSON Theme Importer**, a searchable **In-Card Admin Settings Sheet**, custom parked & charging vehicle images, smooth animations with gliding tab indicators (`enable_animations`, respects `prefers-reduced-motion`), and pure color-matched MDI vector icons (zero emojis).
+* **Polished Concentric Design & Themes:** Concentric rounded surfaces, optical typography, Auto Light/Dark/System modes, customizable **Design Themes & JSON Theme Importer**, custom parked & charging vehicle images, smooth animations with gliding tab indicators (`enable_animations`, respects `prefers-reduced-motion`), and pure color-matched MDI vector icons (zero emojis).
+* **New In-Card Admin Settings Menu (Gear Icon):** Configure EV Cockpit directly inside the **EV Hero Card** (visible to Home Assistant admins only) — featuring instant **live search** across all options, **8 clear icon-grouped categories** (Vehicle & Polling, Driving & GPS, Climate & Frost Check, Charging & Tariffs, Notifications, Efficiency & Tires, Maps & APIs, Community & Friends), a unified **Driving Polling Mode** selector (`Off`, `Basic Interval`, `Dynamic Edge-Seeking`) with contextual sub-options, vehicle profile auto-fill, and one-tap **Re-detect Vehicle Sensors**. *(Home Assistant entity pickers remain cleanly under **Settings → Devices & Services → EV Cockpit → Configure**.)*
 
 <div align="center">
   <img src="docs/showcase/readme/08-desktop-bento.png" alt="EV Cockpit Responsive Wide Bento Dashboard on Desktop and Tablet" width="92%" />
@@ -140,8 +142,9 @@ Share milestones, crowd-source real-world vehicle profiles, and compare monthly 
 
 Relive your EV year — or check in on last month — in an animated, Spotify/Instagram-inspired Story Deck rendered **100% locally** inside Home Assistant.
 
-* **Responsive Story Deck:** Edge-to-edge fullscreen on mobile (swipe or tap left/right), centered Story frame on desktop, and adaptive landscape layout with side-by-side poster controls on wall tablets — styled with 9 vibrant per-slide palettes and interactive **Yearly Mini-Quizzes** (`distance`, `top_month`, `top_cpo` / `peak_kw`).
-* **Compact 3-Slide Monthly Recap:** Fast overview with **Prior-Month Comparison** (`km`, consumption, Score deltas) and **Year-to-Date (YTD)** balance strictly up to the selected month.
+* **Responsive Story Deck:** Edge-to-edge fullscreen on mobile (swipe or tap left/right), centered Story frame on desktop, and adaptive landscape layout with side-by-side poster controls on wall tablets — styled with 10 vibrant per-slide palettes and interactive **Yearly Mini-Quizzes** (`distance`, `top_month`, `top_cpo` / `peak_kw`).
+* **Explorer, Long-Distance & Vacation Detection:** Tracks visited **cities, regions/states, and countries** (retroactively enriched from GPS tracks while preserving manual names), **long-distance drives (`≥ 100 km` / `≥ 60 mi`)**, **farthest point from home**, automatic **overnight vacation & getaway detection (`≥ 1 night`)**, and the **Roadtrip Explorer** personality.
+* **Compact 3-Slide Monthly Recap:** Fast overview with **Prior-Month Comparison** (`km`, consumption, Score deltas), **Year-to-Date (YTD)** balance strictly up to the selected month, and a concise Explorer highlight.
 * **Exact Efficiency Score Parity & Benchmarks:** Reuses the same period efficiency engine as Statistics & Costs (Discharge-Block Aggregation + weather/tire-adjusted expected consumption), paired with official national mileage & household benchmarks (`DE`/KBA, `AT`, `CH`, `FR`, `ES`, `PT`, `GB`/UK DfT, `US`/FHWA, `EU`/Eurostat), Earth laps, Mount Everest elevation, and CO₂ tree equivalents.
 * **100% Local Branded PNG Share Poster:** Export high-resolution `9:16` Story or `4:5` Post PNGs with 5 colorway swatches, a privacy toggle (hiding places & costs), EV Cockpit branding, and full 5-language (`DE`/`EN`/`FR`/`ES`/`PT`) + metric/imperial unit support.
 * **Automatic Banner & Push Delivery:** Surfaces a dismissible hero banner and optional one-time push notifications (`wrapped_notify`) for the **Dec 15 Yearly Preview**, **Jan 1 Final Review**, and **1st-of-month Monthly Recap** — tapping opens the Wrapped Story Deck directly.
@@ -211,7 +214,7 @@ Or open the repository directly with one click:
 1. Go to **Settings → Devices & Services → Add Integration → EV Cockpit**.
 2. Pick your vehicle device, confirm its net battery capacity and fallback electricity price, and review the auto-detected sensors.
 3. Open any dashboard → **Edit Dashboard → Add Card → EV Hero Card** and select your EV Cockpit vehicle.
-4. Fine-tune optional modules anytime via the **In-Card Admin Settings Sheet** (gear icon on the card) or **Settings → Devices & Services → EV Cockpit → Configure**:
+4. Fine-tune everything directly in the **In-Card Admin Settings Menu** (gear icon on the EV Hero Card — admin-only, with instant search and 8 icon categories) or under **Settings → Devices & Services → EV Cockpit → Configure** (entity pickers). *(After upgrading to `v0.15.1`, tap **Re-detect Vehicle Sensors** once if your car exposes both Local Sync and Remote Sync buttons.)*
    * **Map Keys & Hybrid Phone-GPS** (Bluetooth-gated Companion App tracking, OSRM / CARTO / HERE)
    * **Home Electricity Tariff & EVCC Solar**
    * **ICE Fuel & CO₂ Comparison**

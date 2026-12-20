@@ -203,6 +203,8 @@ class PhoneTrackingMixin:
             phone_samples.append(sample_rec)
         trip["phone_last_pt"] = pt
         trip["phone_last_ts"] = now_ts
+        trip["phone_last_speed_kmh"] = round(spd_kmh, 1)
+        trip["phone_last_speed_ts"] = now_ts
         trip["phone_gps_km"] = round(float(trip.get("phone_gps_km") or 0.0) + d_km, 4)
 
         if spd_kmh > float(trip.get("phone_max_speed_kmh") or 0.0) and d_m >= 15.0:

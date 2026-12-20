@@ -67,6 +67,31 @@ async def ws_get_wrapped(
     except Exception:
         friends_peers = []
 
+    home_lat: float | None = None
+    home_lon: float | None = None
+    try:
+        z_home = hass.states.get("zone.home")
+        if z_home is not None:
+            hl = z_home.attributes.get("latitude")
+            ho = z_home.attributes.get("longitude")
+            if hl is not None and ho is not None:
+                home_lat, home_lon = float(hl), float(ho)
+    except (TypeError, ValueError):
+        home_lat = home_lon = None
+    if home_lat is None or home_lon is None:
+        cfg_lat = getattr(hass.config, "latitude", None)
+        cfg_lon = getattr(hass.config, "longitude", None)
+        if cfg_lat is not None and cfg_lon is not None:
+            try:
+                home_lat, home_lon = float(cfg_lat), float(cfg_lon)
+            except (TypeError, ValueError):
+                home_lat = home_lon = None
+    geo_cache = (
+        mgr.storage.settings.get("geo_cache")
+        if isinstance(getattr(mgr.storage, "settings", None), dict)
+        else None
+    )
+
     summary = build_wrapped_summary(
         mgr.storage.trips,
         mgr.storage.charges,
@@ -84,5 +109,8 @@ async def ws_get_wrapped(
         ref_urban=float(getattr(mgr, "ref_urban_kwh_100", 15.5) or 15.5),
         ref_rural=float(getattr(mgr, "ref_rural_kwh_100", 16.5) or 16.5),
         ref_motorway=float(getattr(mgr, "ref_motorway_kwh_100", 21.5) or 21.5),
+        home_lat=home_lat,
+        home_lon=home_lon,
+        geo_cache=geo_cache if isinstance(geo_cache, dict) else None,
     )
     connection.send_result(msg["id"], {"ok": True, "wrapped": summary})

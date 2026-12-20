@@ -223,7 +223,12 @@ class GeoNamingMixin:
         cache = self._get_geo_cache()
         key = self._geo_cache_key(lat, lon)
         cached = cache.get(key)
-        if isinstance(cached, dict) and "district" in cached and (cached.get("city") or cached.get("address")):
+        if (
+            isinstance(cached, dict)
+            and "district" in cached
+            and "country_code" in cached
+            and (cached.get("city") or cached.get("address"))
+        ):
             return cached
 
         lang = str(getattr(self.hass.config, "language", "de") or "de").split("-")[0].lower()
@@ -288,7 +293,15 @@ class GeoNamingMixin:
         house = str(addr.get("house_number") or "").strip()
         address_full = f"{street} {house}".strip() if street else (district or city)
 
-        res = {"city": city, "district": district, "address": address_full}
+        country_code = str(addr.get("country_code") or "").strip().upper()[:2]
+        state = str(addr.get("state") or addr.get("region") or addr.get("province") or "").strip()
+        res = {
+            "city": city,
+            "district": district,
+            "address": address_full,
+            "country_code": country_code,
+            "state": state,
+        }
         if city or address_full:
             cache[key] = res
             if len(cache) > 600:
@@ -621,7 +634,12 @@ class GeoNamingMixin:
                 if k in seen_keys:
                     return
                 c_hit = cache.get(k)
-                if isinstance(c_hit, dict) and "district" in c_hit and (c_hit.get("city") or c_hit.get("address")):
+                if (
+                    isinstance(c_hit, dict)
+                    and "district" in c_hit
+                    and "country_code" in c_hit
+                    and (c_hit.get("city") or c_hit.get("address"))
+                ):
                     return
                 seen_keys.add(k)
                 needed_coords.append((la, lo))
@@ -633,8 +651,9 @@ class GeoNamingMixin:
                     or self._is_placeholder_place(tr.get("from"))
                     or self._is_placeholder_place(tr.get("to"))
                 )
+                needs_meta = force_trips or not tr.get("endCountry")
                 trk = tr.get("track") if isinstance(tr.get("track"), list) else []
-                if needs_this and len(trk) >= 2:
+                if (needs_this or needs_meta) and len(trk) >= 2:
                     if isinstance(trk[0], (list, tuple)) and len(trk[0]) >= 2:
                         _enqueue(trk[0][0], trk[0][1])
                     if isinstance(trk[-1], (list, tuple)) and len(trk[-1]) >= 2:

@@ -153,10 +153,9 @@ def apply_geo_to_trip_dict(
     force: bool = True,
     include_manual: bool = False,
 ) -> bool:
-    """Apply cached reverse-geocoded start/end names onto a trip, its legs, and its stops."""
-    if trip.get("nameManual") and not include_manual:
-        return False
+    """Apply cached reverse-geocoded start/end names and city/state/country metadata onto a trip, its legs, and its stops."""
     changed = False
+    can_rename = (not trip.get("nameManual")) or include_manual
     trk = trip.get("track") if isinstance(trip.get("track"), list) else []
     if len(trk) >= 2:
         s_pt, e_pt = trk[0], trk[-1]
@@ -173,7 +172,19 @@ def apply_geo_to_trip_dict(
                 e_geo = cache.get(geo_cache_key(e_lat, e_lon))
                 s_ok = isinstance(s_geo, dict) and "district" in s_geo
                 e_ok = isinstance(e_geo, dict) and "district" in e_geo
-                if s_ok and e_ok:
+                if s_ok:
+                    for src_k, dst_k in (("city", "startCity"), ("country_code", "startCountry"), ("state", "startState")):
+                        val = str(s_geo.get(src_k) or "").strip()
+                        if val and trip.get(dst_k) != val:
+                            trip[dst_k] = val
+                            changed = True
+                if e_ok:
+                    for src_k, dst_k in (("city", "endCity"), ("country_code", "endCountry"), ("state", "endState")):
+                        val = str(e_geo.get(src_k) or "").strip()
+                        if val and trip.get(dst_k) != val:
+                            trip[dst_k] = val
+                            changed = True
+                if s_ok and e_ok and can_rename:
                     new_from, new_to = format_trip_pair_names(s_geo, e_geo)
                     can_update = force or not trip.get("geoNamedV2")
                     if new_from and (can_update or is_placeholder_place(trip.get("from"))):
@@ -195,7 +206,7 @@ def apply_geo_to_trip_dict(
             ):
                 changed = True
 
-    if isinstance(trip.get("stops"), list):
+    if can_rename and isinstance(trip.get("stops"), list):
         for st in trip["stops"]:
             if not isinstance(st, dict):
                 continue

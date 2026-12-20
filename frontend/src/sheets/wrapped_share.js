@@ -15,6 +15,7 @@ const PERS_TO_PALETTE = {
   highway_glider: "ocean",
   solar_hunter: "sunset",
   comfort_captain: "frost",
+  roadtrip_explorer: "ocean",
   city_regen: "emerald",
   balanced_ev: "emerald",
 };
@@ -24,6 +25,7 @@ const PERS_ICON = {
   highway_glider: "road",
   solar_hunter: "sun",
   comfort_captain: "snowflake",
+  roadtrip_explorer: "earth",
   city_regen: "leaf",
   balanced_ev: "car",
 };

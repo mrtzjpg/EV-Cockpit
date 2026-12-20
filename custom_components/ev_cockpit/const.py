@@ -4,14 +4,14 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.15.0"
+VERSION = "0.15.1"
 DATA_SCHEMA_VERSION = 5
 # Bump CALC_ENGINE_VERSION, TRIP_NAMING_VERSION, or CHARGE_NAMING_VERSION whenever
 # an update changes calculation or naming logic so existing history updates once automatically on startup.
 CALC_ENGINE_VERSION = 23
-TRIP_NAMING_VERSION = 2
+TRIP_NAMING_VERSION = 3
 CHARGE_NAMING_VERSION = 8
-FRONTEND_CACHE_BUST = "0.15.0"
+FRONTEND_CACHE_BUST = "0.15.1"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
@@ -286,6 +286,7 @@ SENSOR_SEAT_LEFT = "seat_left_entity"
 SENSOR_SEAT_RIGHT = "seat_right_entity"
 SENSOR_LOCK = "lock_entity"
 SENSOR_REFRESH = "refresh_entity"
+SENSOR_REMOTE_REFRESH = "remote_refresh_entity"
 SENSOR_IMAGE = "image_entity"
 
 # V2L / V2X (Vehicle-to-Load / Home / Grid) & Battery Cycles keys
@@ -327,6 +328,7 @@ SENSOR_KEYS: tuple[str, ...] = (
     SENSOR_SEAT_RIGHT,
     SENSOR_LOCK,
     SENSOR_REFRESH,
+    SENSOR_REMOTE_REFRESH,
     SENSOR_IMAGE,
     SENSOR_V2X_STATUS,
     SENSOR_V2X_POWER,
@@ -498,6 +500,13 @@ SENSOR_META: dict[str, dict] = {
         "domains": ["button", "script"],
         "effect_de": "Aktives Polling beim Tippen auf Datenstand",
         "effect_en": "Active poll on status pill tap",
+    },
+    SENSOR_REMOTE_REFRESH: {
+        "label_de": "Remote-Sync / Fahrzeug aufwecken (Button)",
+        "label_en": "Remote Sync / Wake Vehicle (Button)",
+        "domains": ["button", "script"],
+        "effect_de": "Gezielter Fahrzeug-Abruf beim Edge-Seeking & Fahrtende",
+        "effect_en": "Targeted vehicle wake-poll on edge-seeking & trip end",
     },
     SENSOR_IMAGE: {
         "label_de": "Fahrzeugbild",
