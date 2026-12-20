@@ -43,6 +43,7 @@ const SETTINGS_FIELDS = [
   { key: "dc_corridor_pct", cat: "alerts", type: "number", l: "sf_dc_cor_p", d: "sf_dc_cor_pd", min: 10, max: 50, step: 5, u: "%", indent: true, showWhen: (d) => Boolean(d.dc_corridor_alert) },
   { key: "unlocked_alert", cat: "alerts", type: "toggle", l: "sf_unlock", d: "sf_unlock_d" },
   { key: "unlocked_alert_minutes", cat: "alerts", type: "number", l: "sf_unlock_m", d: "sf_unlock_md", min: 1, max: 60, step: 1, u: "min", indent: true, showWhen: (d) => Boolean(d.unlocked_alert) },
+  { key: "wrapped_notify", cat: "alerts", type: "toggle", l: "sf_wrap_n", d: "sf_wrap_nd" },
   // costs
   { key: "home_tariff_surcharge", cat: "costs", type: "number", l: "sf_sur", d: "sf_sur_d", min: -1, max: 2, step: 0.001, u: "cur_kwh" },
   { key: "home_smart_charge_enabled", cat: "costs", type: "toggle", l: "sf_smart", d: "sf_smart_d" },

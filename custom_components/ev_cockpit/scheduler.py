@@ -8,13 +8,16 @@ import logging
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_WRAPPED_NOTIFY,
     DEFAULT_EVENING_PROMPT_TIME,
+    DEFAULT_WRAPPED_NOTIFY,
     SENSOR_CHARGE_SWITCH,
     SENSOR_LOCK,
     SENSOR_REFRESH,
     SENSOR_SOC,
 )
 from .logic.climate_scheduler import evaluate_climate_timer_trigger
+from .logic.wrapped import evaluate_wrapped_schedule
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -58,6 +61,10 @@ class SchedulerMixin:
         # 0b. 5-minute parked unlocked-vehicle alert
         if self.unlocked_alert and self.notify_service and self.sensors.get(SENSOR_LOCK):
             await self._async_check_unlocked_vehicle_alert()
+
+        # 0c. EV Wrapped (Variante B) push notification check (Dec 15 preview, Jan 1 final, monthly 1-3)
+        if self.notify_service and local_now.minute % 15 == 0 and local_now.hour >= 9:
+            await self._async_check_wrapped_notifications(local_now)
 
         # 1. Evening weather check prompt (at user's configured evening_prompt_time)
         if (
@@ -449,6 +456,59 @@ class SchedulerMixin:
                         sheet="charge",
                         tab="plan",
                     )
+
+    async def _async_check_wrapped_notifications(self, local_now: datetime) -> None:
+        entry = getattr(self, "entry", None)
+        merged = {**(entry.data if entry else {}), **(entry.options if entry else {})}
+        if not bool(merged.get(CONF_WRAPPED_NOTIFY, DEFAULT_WRAPPED_NOTIFY)):
+            return
+        seen = list(self.storage.settings.get("wrapped_notified_keys") or [])
+        sched = evaluate_wrapped_schedule(local_now, self.storage.trips, self.storage.charges, notified_keys=seen)
+        push = sched.get("push")
+        if not push:
+            return
+        raw_lang = str(getattr(self.hass.config, "language", "en") or "en").strip().lower()[:2]
+        lang = raw_lang if raw_lang in ("de", "en", "fr", "es", "pt") else "en"
+        p = str(push["period"])
+        is_year = push["mode"] == "year"
+        is_prev = bool(push.get("is_preview"))
+        if is_year and is_prev:
+            copy = {
+                "de": (f"Dein EV-Jahr {p} (Vorschau)", "Dein persönlicher Jahresrückblick mit Quiz & Vergleichen ist bereit."),
+                "en": (f"Your EV Year {p} (Preview)", "Your personal year in review with quizzes & benchmarks is ready."),
+                "fr": (f"Votre année EV {p} (Aperçu)", "Votre rétrospective annuelle avec quiz et comparatifs est prête."),
+                "es": (f"Tu año EV {p} (Avance)", "Tu resumen anual con quiz y comparativas está listo."),
+                "pt": (f"O seu ano EV {p} (Prévia)", "O seu resumo anual com quiz e comparações está pronto."),
+            }[lang]
+        elif is_year:
+            copy = {
+                "de": (f"Dein finales EV-Jahr {p}", "Alle Fahrten bis 31.12. sind drin – entdecke dein Jahres-Wrapped!"),
+                "en": (f"Your Final EV Year {p}", "Every drive through Dec 31 is included – explore your Wrapped!"),
+                "fr": (f"Votre année EV {p} finale", "Tous vos trajets jusqu'au 31/12 sont inclus – découvrez votre bilan !"),
+                "es": (f"Tu año EV {p} final", "Todos los viajes hasta el 31/12 están incluidos – ¡mira tu resumen!"),
+                "pt": (f"O seu ano EV {p} final", "Todas as viagens até 31/12 incluídas – veja o seu resumo!"),
+            }[lang]
+        else:
+            copy = {
+                "de": (f"Dein Monatsrückblick {p}", "Kurz & kompakt: Strecke, Verbrauch, Laden & Highlights in 3 Slides."),
+                "en": (f"Your Monthly Recap {p}", "Short & crisp: distance, efficiency, charging & highlights in 3 slides."),
+                "fr": (f"Votre bilan du mois {p}", "Compact : distance, conso, recharge et temps forts en 3 slides."),
+                "es": (f"Tu resumen mensual {p}", "Compacto: distancia, consumo, carga y destacados en 3 slides."),
+                "pt": (f"O seu resumo mensal {p}", "Compacto: distância, consumo, carga e destaques em 3 slides."),
+            }[lang]
+
+        tag = f"ev_cockpit_wrapped_{self.entry.entry_id[:8]}"
+        sent = await self._async_send_notify(
+            copy[0],
+            copy[1],
+            {"tag": tag, "notification_icon": "mdi:creation"},
+            sheet="wrapped",
+            tab=f"{push['mode']}:{p}",
+        )
+        if sent:
+            seen.append(str(push["key"]))
+            self.storage.settings["wrapped_notified_keys"] = seen[-24:]
+            await self.storage.async_save()
 
     @staticmethod
     def _parse_today_time(local_now: datetime, hhmmss: str) -> datetime | None:

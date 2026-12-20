@@ -4,13 +4,14 @@ import fr from "./fr.js";
 import es from "./es.js";
 import pt from "./pt.js";
 import { SETTINGS_I18N } from "./settings_i18n.js";
+import { WRAPPED_I18N } from "./wrapped_i18n.js";
 
 export const I18N = {
-  de: { ...de, ...SETTINGS_I18N.de },
-  en: { ...en, ...SETTINGS_I18N.en },
-  fr: { ...fr, ...SETTINGS_I18N.fr },
-  es: { ...es, ...SETTINGS_I18N.es },
-  pt: { ...pt, ...SETTINGS_I18N.pt },
+  de: { ...de, ...SETTINGS_I18N.de, ...WRAPPED_I18N.de },
+  en: { ...en, ...SETTINGS_I18N.en, ...WRAPPED_I18N.en },
+  fr: { ...fr, ...SETTINGS_I18N.fr, ...WRAPPED_I18N.fr },
+  es: { ...es, ...SETTINGS_I18N.es, ...WRAPPED_I18N.es },
+  pt: { ...pt, ...SETTINGS_I18N.pt, ...WRAPPED_I18N.pt },
 };
 
 export function tr(lang, key, vars = null) {

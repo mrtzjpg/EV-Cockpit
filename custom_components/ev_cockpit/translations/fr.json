@@ -156,7 +156,11 @@
           "dc_corridor_alert": "Alerte corridor courbe DC (charge rapide)",
           "dc_corridor_pct": "Seuil d'alerte DC (sous la courbe attendue ≥)",
           "unlocked_alert": "Alerte si le véhicule reste déverrouillé contact coupé",
-          "unlocked_alert_minutes": "Délai alerte déverrouillage (minutes)"
+          "unlocked_alert_minutes": "Délai alerte déverrouillage (minutes)",
+          "wrapped_notify": "Notifications EV Wrapped (aperçu 15/12, bilan 01/01, mensuel)"
+        },
+        "data_description": {
+          "wrapped_notify": "Envoie une notification unique pour l’aperçu du 15 déc., le bilan final du 1er janv. et le résumé mensuel."
         }
       },
       "efficiency_profile": {
@@ -349,9 +353,12 @@
           "dc_corridor_alert": "Alerte corridor courbe DC (charge rapide)",
           "dc_corridor_pct": "Seuil d'alerte DC (sous la courbe attendue ≥)",
           "unlocked_alert": "Alerte si le véhicule reste déverrouillé contact coupé",
-          "unlocked_alert_minutes": "Délai alerte déverrouillage (minutes)"
+          "unlocked_alert_minutes": "Délai alerte déverrouillage (minutes)",
+          "wrapped_notify": "Notifications EV Wrapped (aperçu 15/12, bilan 01/01, mensuel)"
         },
-        "data_description": {}
+        "data_description": {
+          "wrapped_notify": "Envoie une notification unique pour l’aperçu du 15 déc., le bilan final du 1er janv. et le résumé mensuel."
+        }
       },
       "integrations_sync": {
         "title": "ABRP & Comparaison Amis",

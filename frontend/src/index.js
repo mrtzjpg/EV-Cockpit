@@ -32,10 +32,13 @@ import { CommunityShareMixin } from "./sheets/community_share.js";
 import { CommunityFriendsMixin } from "./sheets/community_friends.js";
 import { ClimateControlsMixin } from "./sheets/climate_controls.js";
 import { SettingsSheetMixin } from "./sheets/settings_sheet.js";
+import { WrappedShareMixin } from "./sheets/wrapped_share.js";
+import { WrappedSheetMixin } from "./sheets/wrapped.js";
 import { DomStyles1Mixin } from "./templates/styles_1.js";
 import { DomStyles2Mixin } from "./templates/styles_2.js";
 import { DomStyles3Mixin } from "./templates/styles_3.js";
 import { DomStyles4Mixin } from "./templates/styles_4.js";
+import { DomStyles5Mixin } from "./templates/styles_5.js";
 import { DomHtml1Mixin } from "./templates/html_1.js";
 import { DomHtml2Mixin } from "./templates/html_2.js";
 import { DomHtml3Mixin } from "./templates/html_3.js";
@@ -85,12 +88,15 @@ class EvHeroCard extends composeMixins(
   HeroComponentMixin,
   ClimateControlsMixin,
   SettingsSheetMixin,
+  WrappedShareMixin,
+  WrappedSheetMixin,
   CommunityShareMixin,
   CommunityFriendsMixin,
   DomStyles1Mixin,
   DomStyles2Mixin,
   DomStyles3Mixin,
   DomStyles4Mixin,
+  DomStyles5Mixin,
   DomHtml1Mixin,
   DomHtml2Mixin,
   DomHtml3Mixin,

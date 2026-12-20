@@ -187,7 +187,8 @@
           "dc_corridor_alert": "Alerta de desvio da curva de carregamento DC",
           "dc_corridor_pct": "Limiar do alerta DC (Abaixo da curva esperada ≥)",
           "unlocked_alert": "Alertar se o veículo ficar destrancado com ignição desligada",
-          "unlocked_alert_minutes": "Atraso do alerta destrancado (minutos)"
+          "unlocked_alert_minutes": "Atraso do alerta destrancado (minutos)",
+          "wrapped_notify": "Notificações EV Wrapped (prévia 15/12, final 01/01, mensal)"
         },
         "data_description": {
           "notify_service": "Partilhado com a Verificação Meteorológica Noturna. Escolha um serviço HA Companion App para Live Updates.",
@@ -195,7 +196,8 @@
           "charge_notify_target_soc": "Usado quando não há limite ativo no carro, EVCC ou HA. Muda automaticamente para 100 % se o carregamento continuar.",
           "ac_power_drop_pct": "Predefinição: 25 %. Silenciado automaticamente em carregamento solar EVCC e com SoC ≥ 88 %.",
           "dc_corridor_pct": "Predefinição: 20 % abaixo da sua curva DC aprendida (entre 5 % e 85 % SoC).",
-          "unlocked_alert_minutes": "Predefinição: 5 minutos. Requer um sensor de fechadura associado."
+          "unlocked_alert_minutes": "Predefinição: 5 minutos. Requer um sensor de fechadura associado.",
+          "wrapped_notify": "Envia uma notificação única para a prévia de 15 dez., o resumo final de 1 jan. e o resumo mensal."
         }
       },
       "efficiency_profile": {
@@ -413,7 +415,8 @@
           "dc_corridor_alert": "Alerta de desvio da curva de carregamento DC",
           "dc_corridor_pct": "Limiar do alerta DC (Abaixo da curva esperada ≥)",
           "unlocked_alert": "Alertar se o veículo ficar destrancado com ignição desligada",
-          "unlocked_alert_minutes": "Atraso do alerta destrancado (minutos)"
+          "unlocked_alert_minutes": "Atraso do alerta destrancado (minutos)",
+          "wrapped_notify": "Notificações EV Wrapped (prévia 15/12, final 01/01, mensal)"
         },
         "data_description": {
           "weather_entity": "Selecione uma entidade meteorológica com previsão horária (ex. Met.no, IPMA, Open-Meteo).",
@@ -424,7 +427,8 @@
           "charge_notify_target_soc": "Usado quando não há limite ativo no carro, EVCC ou HA. Muda automaticamente para 100 % se o carregamento continuar.",
           "ac_power_drop_pct": "Predefinição: 25 %. Silenciado automaticamente em carregamento solar EVCC e com SoC ≥ 88 %.",
           "dc_corridor_pct": "Predefinição: 20 % abaixo da sua curva DC aprendida (entre 5 % e 85 % SoC).",
-          "unlocked_alert_minutes": "Predefinição: 5 minutos. Requer um sensor de fechadura associado."
+          "unlocked_alert_minutes": "Predefinição: 5 minutos. Requer um sensor de fechadura associado.",
+          "wrapped_notify": "Envia uma notificação única para a prévia de 15 dez., o resumo final de 1 jan. e o resumo mensal."
         }
       },
       "integrations_sync": {

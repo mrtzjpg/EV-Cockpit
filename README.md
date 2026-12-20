@@ -22,7 +22,7 @@
 
 *No manual YAML · No custom template sensors · No paid cloud subscriptions · 100% local storage*
 
-[Features](#feature-tour) · [Community](#7-zero-server-community) · [Compatibility](#brand-agnostic-capability-detection) · [Installation](#installation) · [Quick Start](#quick-start) · [Optional APIs](#optional-free-api-keys--integrations) · [Actions](#home-assistant-actions-services)
+[Features](#feature-tour) · [Community](#7-zero-server-community) · [EV Wrapped](#8-ev-wrapped-yearly--monthly-story-recap) · [Compatibility](#brand-agnostic-capability-detection) · [Installation](#installation) · [Quick Start](#quick-start) · [Optional APIs](#optional-free-api-keys--integrations) · [Actions](#home-assistant-actions-services)
 
 <br />
 
@@ -106,7 +106,7 @@ Understand *why* your consumption changes from trip to trip — and what cruisin
 * **7 Modular Tiles:** Vehicle & Status, Battery & Range, Consumption, Trip Log, Climate, Charging, and Location.
 * **Interactive 4-Column Visual Editor:** Reorder, toggle, and resize any tile (`1×1`, `2×1`, `2×2`, `4×1`, `4×2`) with live grid preview — zero YAML editing required.
 * **Responsive Layouts:** Seamlessly adapts between vertical mobile dashboards and wide horizontal desktop/tablet views (`Auto`, `Vertical`, or `Wide`).
-* **Polished Concentric Design:** Concentric rounded surfaces, optical typography, Auto Light/Dark/System themes, custom parked & charging vehicle images, smooth animations with gliding tab indicators (`enable_animations`, respects `prefers-reduced-motion`), and pure color-matched MDI vector icons (zero emojis).
+* **Polished Concentric Design & Themes:** Concentric rounded surfaces, optical typography, Auto Light/Dark/System modes, customizable **Design Themes & JSON Theme Importer**, a searchable **In-Card Admin Settings Sheet**, custom parked & charging vehicle images, smooth animations with gliding tab indicators (`enable_animations`, respects `prefers-reduced-motion`), and pure color-matched MDI vector icons (zero emojis).
 
 <div align="center">
   <img src="docs/showcase/readme/08-desktop-bento.png" alt="EV Cockpit Responsive Wide Bento Dashboard on Desktop and Tablet" width="92%" />
@@ -136,6 +136,18 @@ Share milestones, crowd-source real-world vehicle profiles, and compare monthly 
 
 ---
 
+### 8. EV Wrapped (Yearly & Monthly Story Recap)
+
+Relive your EV year — or check in on last month — in an animated, Spotify/Instagram-inspired Story Deck rendered **100% locally** inside Home Assistant.
+
+* **Responsive Story Deck:** Edge-to-edge fullscreen on mobile (swipe or tap left/right), centered Story frame on desktop, and adaptive landscape layout with side-by-side poster controls on wall tablets — styled with 9 vibrant per-slide palettes and interactive **Yearly Mini-Quizzes** (`distance`, `top_month`, `top_cpo` / `peak_kw`).
+* **Compact 3-Slide Monthly Recap:** Fast overview with **Prior-Month Comparison** (`km`, consumption, Score deltas) and **Year-to-Date (YTD)** balance strictly up to the selected month.
+* **Exact Efficiency Score Parity & Benchmarks:** Reuses the same period efficiency engine as Statistics & Costs (Discharge-Block Aggregation + weather/tire-adjusted expected consumption), paired with official national mileage & household benchmarks (`DE`/KBA, `AT`, `CH`, `FR`, `ES`, `PT`, `GB`/UK DfT, `US`/FHWA, `EU`/Eurostat), Earth laps, Mount Everest elevation, and CO₂ tree equivalents.
+* **100% Local Branded PNG Share Poster:** Export high-resolution `9:16` Story or `4:5` Post PNGs with 5 colorway swatches, a privacy toggle (hiding places & costs), EV Cockpit branding, and full 5-language (`DE`/`EN`/`FR`/`ES`/`PT`) + metric/imperial unit support.
+* **Automatic Banner & Push Delivery:** Surfaces a dismissible hero banner and optional one-time push notifications (`wrapped_notify`) for the **Dec 15 Yearly Preview**, **Jan 1 Final Review**, and **1st-of-month Monthly Recap** — tapping opens the Wrapped Story Deck directly.
+
+---
+
 ## Brand-Agnostic Capability Detection
 
 EV Cockpit works out of the box with **any Home Assistant integration** that exposes standard EV sensors. Only entities your car actually supports are enabled:
@@ -149,6 +161,7 @@ EV Cockpit works out of the box with **any Home Assistant integration** that exp
 | **EVCC / Dynamic Tariffs** | Optional EVCC entities / HA price sensor | Solar Share Tracking, EVCC Mode Control, Time-Weighted Costs & Smart Charge |
 | **Live Notifications** | Home Assistant Companion App (`notify.mobile_app_*`) | Separate Live Updates for Charging and Climate/Camping + Power Alerts |
 | **Zero-Server Community Sync** | Local HA Webhook (`POST`) or MQTT integration | P2P Friends Leaderboard, Frontend PNG/SVG Share-Cards & Catalog JSON Export |
+| **EV Wrapped (Story Recap)** | Local trip & charge history (no extra sensors) | Animated Yearly/Monthly Story Deck, Mini-Quizzes, Benchmarks & Local PNG Poster |
 
 ### Tested Integrations & Help Wanted
 
@@ -198,7 +211,7 @@ Or open the repository directly with one click:
 1. Go to **Settings → Devices & Services → Add Integration → EV Cockpit**.
 2. Pick your vehicle device, confirm its net battery capacity and fallback electricity price, and review the auto-detected sensors.
 3. Open any dashboard → **Edit Dashboard → Add Card → EV Hero Card** and select your EV Cockpit vehicle.
-4. Fine-tune optional modules anytime via **Settings → Devices & Services → EV Cockpit → Configure**:
+4. Fine-tune optional modules anytime via the **In-Card Admin Settings Sheet** (gear icon on the card) or **Settings → Devices & Services → EV Cockpit → Configure**:
    * **Map Keys & Hybrid Phone-GPS** (Bluetooth-gated Companion App tracking, OSRM / CARTO / HERE)
    * **Home Electricity Tariff & EVCC Solar**
    * **ICE Fuel & CO₂ Comparison**

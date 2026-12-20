@@ -100,6 +100,50 @@ export const DomHtml5Mixin = (Base) => class extends Base {
               </div>
             </div>
           </dialog>
+
+          <!-- SHEET: EV WRAPPED (FULLSCREEN INSTAGRAM/SPOTIFY STORY DECK) -->
+          <dialog class="ev-sheet wr-story-dialog" id="sheet-wrapped">
+            <div class="wr-story-shell" id="wr-story-shell" data-wr-theme="emerald">
+              <div class="wr-bg-orb orb-a"></div>
+              <div class="wr-bg-orb orb-b"></div>
+              <div class="wr-story-hud">
+                <div class="wr-progress" id="wr-progress"></div>
+                <div class="wr-hud-row">
+                  <div class="wr-hud-brand">
+                    <span class="wr-hud-badge"><ha-icon icon="mdi:creation"></ha-icon></span>
+                    <div class="wr-hud-meta">
+                      <span class="wr-hud-title" data-i18n="wr_title">EV Wrapped</span>
+                      <span class="wr-hud-sub" id="wr-sub">EV Cockpit</span>
+                    </div>
+                  </div>
+                  <div class="wr-hud-actions">
+                    <div class="wr-mode-toggle" id="wr-mode-toggle">
+                      <button type="button" class="mini-pill active" data-wrmode="year" data-i18n="wr_mode_year">Jahr</button>
+                      <button type="button" class="mini-pill" data-wrmode="month" data-i18n="wr_mode_month">Monat</button>
+                    </div>
+                    <select class="wr-period-sel" id="wr-period-sel" aria-label="Period"></select>
+                    <button class="wr-close-btn" id="close-wrapped" type="button" aria-label="Schließen" data-i18n-aria="close">
+                      <ha-icon icon="mdi:close"></ha-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="wr-stage" id="wr-stage">
+                <div id="wr-slide-content"></div>
+              </div>
+              <div class="wr-nav">
+                <button type="button" class="wr-nav-btn clickable" id="wr-prev-btn">
+                  <ha-icon icon="mdi:chevron-left"></ha-icon>
+                  <span data-i18n="wr_prev">Zurück</span>
+                </button>
+                <span class="wr-counter" id="wr-counter">– / –</span>
+                <button type="button" class="wr-nav-btn is-primary clickable" id="wr-next-btn">
+                  <span id="wr-next-lbl" data-i18n="wr_next">Weiter</span>
+                  <ha-icon icon="mdi:chevron-right"></ha-icon>
+                </button>
+              </div>
+            </div>
+          </dialog>
         </div>`;
   }
 };

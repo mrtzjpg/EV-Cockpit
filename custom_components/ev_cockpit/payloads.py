@@ -17,6 +17,7 @@ from .const import (
 from .logic.charging_math import (
     compute_measured_loss_pct,
 )
+from .logic.wrapped import evaluate_wrapped_schedule
 
 from .util import _safe_float
 
@@ -269,6 +270,11 @@ class PayloadMixin:
         payload["consumption_baseline"] = self.get_consumption_baseline_dict()
         payload["geo_refresh_running"] = bool(self._geo_running)
         payload["battery_price_eur_kwh"] = round(float(self._current_battery_price_eur_kwh or self.avg_price_per_kwh), 4)
+        payload["wrapped_banner"] = evaluate_wrapped_schedule(
+            dt_util.as_local(dt_util.now()),
+            self.storage.trips,
+            self.storage.charges,
+        ).get("banner")
         return payload
 
     async def async_admin_clear_caches(self) -> dict[str, int]:

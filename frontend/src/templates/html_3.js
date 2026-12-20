@@ -13,6 +13,9 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   </div>
                 </div>
                 <div class="sheet-header-actions">
+                  <button class="sheet-close" id="st-wrapped-btn" type="button" aria-label="EV Wrapped" title="EV Wrapped" data-i18n-title="wr_open_btn">
+                    <ha-icon icon="mdi:creation"></ha-icon>
+                  </button>
                   <button class="sheet-close" id="st-share-btn" type="button" aria-label="Share" title="Share Card">
                     <ha-icon icon="mdi:share-variant-outline"></ha-icon>
                   </button>

@@ -187,7 +187,8 @@
           "dc_corridor_alert": "DC-Ladekurven-Korridor-Alarm (Abweichung von Sollkurve)",
           "dc_corridor_pct": "DC-Alarm ab Unterschreitung des Soll-Korridors um ≥",
           "unlocked_alert": "Warnung wenn Auto bei Zündung aus aufgeschlossen bleibt",
-          "unlocked_alert_minutes": "Erinnerung wenn unverschlossen nach (Minuten)"
+          "unlocked_alert_minutes": "Erinnerung wenn unverschlossen nach (Minuten)",
+          "wrapped_notify": "EV-Wrapped Push-Benachrichtigung (Vorschau 15.12., Final 01.01., Monatsrückblick)"
         },
         "data_description": {
           "notify_service": "Wird mit dem Abend-Wettercheck geteilt. Für Live-Updates die HA Companion App wählen.",
@@ -195,7 +196,8 @@
           "charge_notify_target_soc": "Wird verwendet, falls kein Fahrzeug-, EVCC- oder HA-Ladelimit aktiv ist. Lädst du darüber hinaus, wechselt das Ziel automatisch auf 100 %.",
           "ac_power_drop_pct": "Standard: 25 %. Automatisch pausiert bei EVCC-PV-Laden und ab 88 % SoC.",
           "dc_corridor_pct": "Standard: 20 % unterhalb deiner gelernten DC-Ladekurve (zwischen 5 % und 85 % SoC).",
-          "unlocked_alert_minutes": "Standard: 5 Minuten. Erfordert einen verknüpften Türverriegelungs-Sensor (Schloss)."
+          "unlocked_alert_minutes": "Standard: 5 Minuten. Erfordert einen verknüpften Türverriegelungs-Sensor (Schloss).",
+          "wrapped_notify": "Sendet einmalig eine Benachrichtigung zur Jahresvorschau ab 15. Dez., zum finalen Jahresrückblick ab 1. Jan. und zum Monatsrückblick am Monatsanfang."
         }
       },
       "efficiency_profile": {
@@ -413,7 +415,8 @@
           "dc_corridor_alert": "DC-Ladekurven-Korridor-Alarm (Abweichung von Sollkurve)",
           "dc_corridor_pct": "DC-Alarm ab Unterschreitung des Soll-Korridors um ≥",
           "unlocked_alert": "Warnung wenn Auto bei Zündung aus aufgeschlossen bleibt",
-          "unlocked_alert_minutes": "Erinnerung wenn unverschlossen nach (Minuten)"
+          "unlocked_alert_minutes": "Erinnerung wenn unverschlossen nach (Minuten)",
+          "wrapped_notify": "EV-Wrapped Push-Benachrichtigung (Vorschau 15.12., Final 01.01., Monatsrückblick)"
         },
         "data_description": {
           "weather_entity": "Wähle eine Wetter-Entität mit stündlicher Vorhersage (z. B. DWD, Met.no oder Open-Meteo).",
@@ -424,7 +427,8 @@
           "charge_notify_target_soc": "Wird verwendet, falls kein Fahrzeug-, EVCC- oder HA-Ladelimit aktiv ist. Lädst du darüber hinaus, wechselt das Ziel automatisch auf 100 %.",
           "ac_power_drop_pct": "Standard: 25 %. Automatisch pausiert bei EVCC-PV-Laden und ab 88 % SoC.",
           "dc_corridor_pct": "Standard: 20 % unterhalb deiner gelernten DC-Ladekurve (zwischen 5 % und 85 % SoC).",
-          "unlocked_alert_minutes": "Standard: 5 Minuten. Erfordert einen verknüpften Türverriegelungs-Sensor (Schloss)."
+          "unlocked_alert_minutes": "Standard: 5 Minuten. Erfordert einen verknüpften Türverriegelungs-Sensor (Schloss).",
+          "wrapped_notify": "Sendet einmalig eine Benachrichtigung zur Jahresvorschau ab 15. Dez., zum finalen Jahresrückblick ab 1. Jan. und zum Monatsrückblick am Monatsanfang."
         }
       },
       "integrations_sync": {

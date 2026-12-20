@@ -40,6 +40,8 @@ export const DomEvents1Mixin = (Base) => class extends Base {
   this._bindClose(root, "sheet-climate", "close-climate");
   this._bindClose(root, "sheet-settings", "close-settings");
   if (typeof this._bindSettingsEvents === "function") this._bindSettingsEvents(root);
+  this._bindClose(root, "sheet-wrapped", "close-wrapped");
+  if (typeof this._bindWrappedEvents === "function") this._bindWrappedEvents(root);
   this._bindClose(root, "sheet-tag-color", "close-tag-color");
   this._bindClose(root, "popup-bat-range", "close-popup-bat-range");
   this._bindClose(root, "popup-bat-standby", "close-popup-bat-standby");

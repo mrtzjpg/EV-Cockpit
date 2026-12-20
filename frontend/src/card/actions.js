@@ -709,6 +709,9 @@ export const CardActionsMixin = (Base) => class extends Base {
       this._openSheet("sheet-battery");
     } else if (req.sheet === "stats") {
       this._openStatsSheet(["usage", "trips", "costs"].includes(req.tab) ? req.tab : "usage");
+    } else if (req.sheet === "wrapped" && typeof this._openWrappedSheet === "function") {
+      const [wMode, wPeriod] = String(req.tab || "year:").split(":");
+      this._openWrappedSheet(wMode === "month" ? "month" : "year", wPeriod || "");
     }
   }
 

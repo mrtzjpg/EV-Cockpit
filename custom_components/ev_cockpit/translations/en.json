@@ -187,7 +187,8 @@
           "dc_corridor_alert": "DC Charging Curve Corridor Alert",
           "dc_corridor_pct": "DC Alert Trigger Threshold (Below Expected Curve ≥)",
           "unlocked_alert": "Alert when vehicle stays unlocked with ignition off",
-          "unlocked_alert_minutes": "Unlocked alert delay (minutes)"
+          "unlocked_alert_minutes": "Unlocked alert delay (minutes)",
+          "wrapped_notify": "EV Wrapped push notifications (Dec 15 preview, Jan 1 final, monthly recap)"
         },
         "data_description": {
           "notify_service": "Shared with Evening Weather Check. Pick an HA Companion App service for Live Updates.",
@@ -195,7 +196,8 @@
           "charge_notify_target_soc": "Used when no vehicle, EVCC, or HA charge limit is active. Automatically switches to 100% if charging continues past this target.",
           "ac_power_drop_pct": "Default: 25%. Automatically muted during EVCC solar charging and at SoC ≥ 88%.",
           "dc_corridor_pct": "Default: 20% below your learned DC charging curve (between 5% and 85% SoC).",
-          "unlocked_alert_minutes": "Default: 5 minutes. Requires a linked door lock sensor."
+          "unlocked_alert_minutes": "Default: 5 minutes. Requires a linked door lock sensor.",
+          "wrapped_notify": "Sends a one-time notification for the Dec 15 yearly preview, Jan 1 final review, and monthly recap at the start of each month."
         }
       },
       "efficiency_profile": {
@@ -413,7 +415,8 @@
           "dc_corridor_alert": "DC Charging Curve Corridor Alert",
           "dc_corridor_pct": "DC Alert Trigger Threshold (Below Expected Curve ≥)",
           "unlocked_alert": "Alert when vehicle stays unlocked with ignition off",
-          "unlocked_alert_minutes": "Unlocked alert delay (minutes)"
+          "unlocked_alert_minutes": "Unlocked alert delay (minutes)",
+          "wrapped_notify": "EV Wrapped push notifications (Dec 15 preview, Jan 1 final, monthly recap)"
         },
         "data_description": {
           "weather_entity": "Pick a weather entity supporting hourly forecasts (e.g. Met.no, DWD, Open-Meteo).",
@@ -424,7 +427,8 @@
           "charge_notify_target_soc": "Used when no vehicle, EVCC, or HA charge limit is active. Automatically switches to 100% if charging continues past this target.",
           "ac_power_drop_pct": "Default: 25%. Automatically muted during EVCC solar charging and at SoC ≥ 88%.",
           "dc_corridor_pct": "Default: 20% below your learned DC charging curve (between 5% and 85% SoC).",
-          "unlocked_alert_minutes": "Default: 5 minutes. Requires a linked door lock sensor."
+          "unlocked_alert_minutes": "Default: 5 minutes. Requires a linked door lock sensor.",
+          "wrapped_notify": "Sends a one-time notification for the Dec 15 yearly preview, Jan 1 final review, and monthly recap at the start of each month."
         }
       },
       "integrations_sync": {

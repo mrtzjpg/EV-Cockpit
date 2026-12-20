@@ -5583,6 +5583,8 @@
     sf_unlock_d: ["Bei Zündung aus & offen", "When ignition off & unlocked", "Contact coupé et non verrouillé", "Contacto apagado y abierto", "Ignição desligada e aberto"],
     sf_unlock_m: ["Warnung nach Minuten", "Alert delay (minutes)", "Délai avant alerte (min)", "Retraso alerta (min)", "Atraso alerta (min)"],
     sf_unlock_md: ["Standard: 5 Minuten", "Default: 5 minutes", "Défaut : 5 minutes", "Defecto: 5 minutos", "Padrão: 5 minutos"],
+    sf_wrap_n: ["EV-Wrapped Push-Nachricht", "EV Wrapped push alerts", "Notifications EV Wrapped", "Avisos EV Wrapped", "Notificações EV Wrapped"],
+    sf_wrap_nd: ["Vorschau 15.12., Final 01.01. & Monat", "Dec 15 preview, Jan 1 final & monthly", "15/12 aperçu, 01/01 final & mensuel", "15/12 avance, 01/01 final y mensual", "15/12 prévia, 01/01 final e mensal"],
     // Fields: costs
     sf_sur: ["Tarif-Aufschlag", "Tariff surcharge", "Majoration tarifaire", "Recargo de tarifa", "Sobretaxa tarifa"],
     sf_sur_d: ["Nur bei reinem Börsenpreis", "Only for raw spot price sensors", "Uniquement pour prix spot", "Solo para precio de mercado", "Apenas preço de mercado"],
@@ -5667,13 +5669,128 @@
     });
   }
 
+  // frontend/src/i18n/wrapped_i18n.js
+  var D2 = {
+    wr_title: ["EV Wrapped", "EV Wrapped", "EV Wrapped", "EV Wrapped", "EV Wrapped"],
+    wr_mode_year: ["Jahr", "Year", "Année", "Año", "Ano"],
+    wr_mode_month: ["Monat", "Month", "Mois", "Mes", "Mês"],
+    wr_preview_badge: ["Vorschau", "Preview", "Aperçu", "Avance", "Prévia"],
+    wr_final_badge: ["Final", "Final", "Final", "Final", "Final"],
+    wr_loading: ["Rückblick wird erstellt…", "Building your recap…", "Préparation du bilan…", "Generando resumen…", "A preparar resumo…"],
+    wr_load_err: ["Rückblick konnte nicht geladen werden.", "Could not load recap.", "Impossible de charger le bilan.", "No se pudo cargar.", "Não foi possível carregar."],
+    wr_no_data: ["Noch zu wenige Fahrten in diesem Zeitraum.", "Not enough drives in this period yet.", "Pas encore assez de trajets sur cette période.", "Aún no hay suficientes viajes en este periodo.", "Ainda não há viagens suficientes neste período."],
+    wr_prev: ["Zurück", "Back", "Retour", "Atrás", "Voltar"],
+    wr_next: ["Weiter", "Next", "Suivant", "Siguiente", "Seguinte"],
+    wr_done: ["Fertig", "Done", "Terminé", "Listo", "Concluir"],
+    wr_banner_year_prev: ["Dein EV-Jahr {p} (Vorschau) ist bereit", "Your EV Year {p} (Preview) is ready", "Votre année EV {p} (Aperçu) est prête", "Tu año EV {p} (Avance) está listo", "O seu ano EV {p} (Prévia) está pronto"],
+    wr_banner_year_fin: ["Dein finales EV-Jahr {p} ist da", "Your final EV Year {p} is here", "Votre année EV {p} finale est là", "Tu año EV {p} final ya está aquí", "O seu ano EV {p} final chegou"],
+    wr_banner_month: ["Dein Monatsrückblick {p} ist bereit", "Your monthly recap {p} is ready", "Votre bilan du mois {p} est prêt", "Tu resumen mensual {p} está listo", "O seu resumo mensal {p} está pronto"],
+    wr_banner_cta: ["Ansehen", "Open", "Ouvrir", "Abrir", "Abrir"],
+    wr_open_btn: ["EV Wrapped", "EV Wrapped", "EV Wrapped", "EV Wrapped", "EV Wrapped"],
+    // Quizzes
+    wr_quiz_tag: ["Mini-Quiz", "Mini Quiz", "Mini Quiz", "Mini Quiz", "Mini Quiz"],
+    wr_quiz_dist_q: ["Wie weit bist du {p} elektrisch gefahren?", "How far did you drive electric in {p}?", "Quelle distance avez-vous parcourue en {p} ?", "¿Cuánto condujiste en eléctrico en {p}?", "Qual foi a distância elétrica em {p}?"],
+    wr_quiz_top_month_q: ["Welcher Monat war dein fahrintensivster?", "Which month had the most driving?", "Quel mois avez-vous le plus roulé ?", "¿Qué mes condujiste más?", "Em que mês conduziu mais?"],
+    wr_quiz_top_cpo_q: ["Wo hast du am häufigsten geladen?", "Where did you charge most often?", "Où avez-vous rechargé le plus souvent ?", "¿Dónde cargaste con más frecuencia?", "Onde carregou mais vezes?"],
+    wr_quiz_peak_q: ["Was war deine höchste Ladeleistung?", "What was your highest charging peak?", "Quelle a été votre puissance de charge max ?", "¿Cuál fue tu pico de carga más alto?", "Qual foi o seu pico de carga mais alto?"],
+    wr_quiz_peak_kw_q: ["Was war deine höchste Ladeleistung?", "What was your highest charging peak?", "Quelle a été votre puissance de charge max ?", "¿Cuál fue tu pico de carga más alto?", "Qual foi o seu pico de carga mais alto?"],
+    wr_skip_quiz: ["Auflösen", "Reveal", "Révéler", "Revelar", "Revelar"],
+    wr_tap_hint: ["Links/Rechts tippen oder wischen", "Tap sides or swipe", "Touchez ou glissez", "Toca o desliza", "Toque ou deslize"],
+    wr_quiz_ok: ["Volltreffer!", "Spot on!", "Bien joué !", "¡Exacto!", "Acertou!"],
+    wr_quiz_miss: ["Knapp daneben – richtig:", "Close! Correct answer:", "Presque ! Bonne réponse :", "Casi – respuesta correcta:", "Quase! Resposta certa:"],
+    wr_quiz_score: ["Quiz-Ergebnis: {ok}/{tot} richtig", "Quiz score: {ok}/{tot} correct", "Score quiz : {ok}/{tot}", "Resultado quiz: {ok}/{tot}", "Pontuação quiz: {ok}/{tot}"],
+    // Slides
+    wr_s_dist_k: ["Gesamtstrecke", "Total Distance", "Distance totale", "Distancia total", "Distância total"],
+    wr_s_trips_sub: ["{n} Fahrten · {h} h im Auto", "{n} drives · {h} h on the road", "{n} trajets · {h} h de route", "{n} viajes · {h} h al volante", "{n} viagens · {h} h na estrada"],
+    wr_earth_laps: ["{x}× um die Erde", "{x}× around Earth", "{x}× le tour de la Terre", "{x}× la vuelta a la Tierra", "{x}× à volta da Terra"],
+    wr_vs_country: ["{pct} vs. {cc}-Schnitt ({avg}, {src})", "{pct} vs. {cc} avg ({avg}, {src})", "{pct} vs. moy. {cc} ({avg}, {src})", "{pct} vs. media {cc} ({avg}, {src})", "{pct} vs. média {cc} ({avg}, {src})"],
+    wr_s_pers_k: ["Deine EV-Persönlichkeit", "Your EV Personality", "Votre profil EV", "Tu personalidad EV", "O seu perfil EV"],
+    wr_p_highway_glider: ["Autobahn-Gleiter", "Highway Glider", "Planeur d'Autoroute", "Planeador de Autopista", "Planador de Autoestrada"],
+    wr_p_highway_glider_d: ["{v} % Autobahn bei starker Effizienz.", "{v}% highway driving with strong efficiency.", "{v} % d'autoroute avec une belle efficacité.", "{v}% autopista con gran eficiencia.", "{v}% autoestrada com grande eficiência."],
+    wr_p_city_regen: ["City-Rekuperierer", "City Regen Master", "As de la Ville", "Maestro Urbano", "Mestre da Cidade"],
+    wr_p_city_regen_d: ["{v} % deiner Strecke waren Innerorts.", "{v}% of your driving was in the city.", "{v} % de vos trajets étaient urbains.", "{v}% de tus viajes fueron urbanos.", "{v}% dos seus percursos foram urbanos."],
+    wr_p_fast_charger: ["Langstrecken-Blitz", "Fast-Charge Explorer", "Voyageur Rapide", "Explorador Rápido", "Explorador Rápido"],
+    wr_p_fast_charger_d: ["{v} % deiner Energie kam per Schnellladen (DC).", "{v}% of your energy came from DC fast charging.", "{v} % de votre énergie venait du DC rapide.", "{v}% de tu energía fue carga rápida DC.", "{v}% da sua energia veio de carga rápida DC."],
+    wr_p_solar_hunter: ["Sonnen-Sammler", "Solar Driver", "Chasseur de Soleil", "Conductor Solar", "Condutor Solar"],
+    wr_p_solar_hunter_d: ["Ø {v} % Sonnenstrom bei deinen Ladungen.", "Avg {v}% solar energy across your charges.", "Moy. {v} % solaire sur vos recharges.", "Prom. {v}% solar en tus cargas.", "Méd. {v}% solar nos carregamentos."],
+    wr_p_comfort_captain: ["Komfort-Kapitän", "Comfort Captain", "Capitaine Confort", "Capitán Confort", "Capitão Conforto"],
+    wr_p_comfort_captain_d: ["{v}× vorgewärmt oder gecampt – immer angenehm.", "{v}× preheated or camped – always cozy.", "{v}× préchauffé ou campé – toujours prêt.", "{v}× precalentado o camping – siempre cómodo.", "{v}× pré-aquecido ou campismo – sempre pronto."],
+    wr_p_balanced_ev: ["Allround-Stromer", "All-Round EV Driver", "Conducteur Équilibré", "Conductor Equilibrado", "Condutor Equilibrado"],
+    wr_p_balanced_ev_d: ["Ausgewogener Mix mit Score {v}/100.", "Balanced driving mix with score {v}/100.", "Profil équilibré avec un score de {v}/100.", "Mix equilibrado con puntuación {v}/100.", "Mix equilibrado com pontuação {v}/100."],
+    wr_s_month_k: ["Stärkster Monat & Straßen", "Top Month & Roads", "Meilleur mois & routes", "Mejor mes y vías", "Melhor mês e vias"],
+    wr_best_month_lbl: ["Peak: {m} ({d})", "Peak: {m} ({d})", "Pic : {m} ({d})", "Pico: {m} ({d})", "Pico: {m} ({d})"],
+    wr_road_u: ["Innerorts", "Urban", "Urbain", "Urbano", "Urbano"],
+    wr_road_r: ["Überland", "Rural", "Route", "Carretera", "Estrada"],
+    wr_road_m: ["Autobahn", "Highway", "Autoroute", "Autopista", "Autoestrada"],
+    wr_s_eff_k: ["Effizienz & Rekorde", "Efficiency & Records", "Efficacité & Records", "Eficiencia y Récords", "Eficiência e Recordes"],
+    wr_rec_best: ["Sparsamste Fahrt", "Most efficient drive", "Trajet le plus sobre", "Viaje más eficiente", "Viagem mais eficiente"],
+    wr_rec_long: ["Längster Trip", "Longest trip", "Plus long trajet", "Viaje más largo", "Viagem mais longa"],
+    wr_rec_elev: ["Höhenmeter gesammelt", "Elevation climbed", "Dénivelé positif", "Desnivel acumulado", "Subida acumulada"],
+    wr_everest: ["{x}× Mount Everest", "{x}× Mount Everest", "{x}× Mont Everest", "{x}× Monte Everest", "{x}× Monte Evereste"],
+    wr_vs_class: ["{pct} vs. Klasse ({ref})", "{pct} vs. class ({ref})", "{pct} vs. catégorie ({ref})", "{pct} vs. clase ({ref})", "{pct} vs. classe ({ref})"],
+    wr_s_chg_k: ["Deine Lade-Welt", "Your Charging World", "Votre recharge", "Tu mundo de carga", "O seu mundo de carga"],
+    wr_top_cpo: ["Lieblings-Anbieter", "Top network", "Réseau favori", "Red favorita", "Rede favorita"],
+    wr_peak_kw: ["Peak-Ladeleistung", "Peak charging power", "Puissance max", "Potencia máxima", "Potência máxima"],
+    wr_ac_dc_mix: ["AC {ac} % · DC {dc} % (Schnitt ~78/22)", "AC {ac}% · DC {dc}% (avg ~78/22)", "AC {ac} % · DC {dc} % (moy. ~78/22)", "AC {ac}% · DC {dc}% (media ~78/22)", "AC {ac}% · DC {dc}% (média ~78/22)"],
+    wr_hh_equiv: ["{x}× ein Haushalt ({src})", "{x}× a home ({src})", "{x}× un foyer ({src})", "{x}× un hogar ({src})", "{x}× uma casa ({src})"],
+    wr_s_eco_k: ["Geldbeutel & Umwelt", "Savings & Planet", "Économies & Planète", "Ahorro y Planeta", "Poupança e Planeta"],
+    wr_saved_ice: ["Gespart vs. Verbrenner", "Saved vs. gas car", "Économisé vs. thermique", "Ahorrado vs. combustión", "Poupado vs. combustão"],
+    wr_fuel_saved: ["~{l} L Sprit vermieden", "~{l} L fuel avoided", "~{l} L carburant évités", "~{l} L combustible evitado", "~{l} L combustível evitado"],
+    wr_co2_saved: ["CO₂ eingespart", "CO₂ saved", "CO₂ économisé", "CO₂ ahorrado", "CO₂ poupado"],
+    wr_trees_eq: ["~{t} Bäume / Jahr", "~{t} trees / year", "~{t} arbres / an", "~{t} árboles / año", "~{t} árvores / ano"],
+    wr_s_comf_k: ["Wetter & Komfort", "Weather & Comfort", "Météo & Confort", "Clima y Confort", "Clima e Conforto"],
+    wr_coldest: ["Kälteste Fahrt", "Coldest drive", "Trajet le plus froid", "Viaje más frío", "Viagem mais fria"],
+    wr_warmest: ["Wärmste Fahrt", "Warmest drive", "Trajet le plus chaud", "Viaje más cálido", "Viagem mais quente"],
+    wr_season_cmp: ["Sommer vs. Winter", "Summer vs. winter", "Été vs. hiver", "Verano vs. invierno", "Verão vs. inverno"],
+    wr_clim_cnt: ["Vorklimatisierungen", "Preconditioning sessions", "Préchauffages", "Preacondicionamientos", "Pré-aquecimentos"],
+    wr_camp_h: ["Camping-Stunden", "Camping hours", "Heures camping", "Horas camping", "Horas campismo"],
+    wr_s_bench_k: ["Du & die Bevölkerung", "You vs. Benchmark", "Vous vs. Moyenne", "Tú vs. Promedio", "Você vs. Média"],
+    wr_bench_km: ["Jahresstrecke ({src})", "Annual distance ({src})", "Distance annuelle ({src})", "Distancia anual ({src})", "Distância anual ({src})"],
+    wr_bench_cons: ["Verbrauch vs. Fahrzeugklasse", "Efficiency vs. class", "Conso vs. catégorie", "Consumo vs. clase", "Consumo vs. classe"],
+    wr_bench_hh: ["Ladestrom vs. Haushalt ({src})", "Charged vs. household ({src})", "Recharge vs. foyer ({src})", "Cargado vs. hogar ({src})", "Carregado vs. casa ({src})"],
+    wr_bench_friends: ["Freunde-Runde", "Friends leaderboard", "Classement amis", "Ranking amigos", "Ranking amigos"],
+    wr_rank_val: ["Platz {r} von {t}", "#{r} of {t}", "{r}e sur {t}", "#{r} de {t}", "{r}º de {t}"],
+    wr_top_dest: ["Top-Ziele", "Top destinations", "Destinations phares", "Destinos top", "Destinos principais"],
+    // Monthly compact slides
+    wr_m_overview_k: ["Monat auf einen Blick", "Month at a Glance", "Aperçu du mois", "Resumen del mes", "Resumo do mês"],
+    wr_m_delta_km: ["{d} vs. Vormonat", "{d} vs. prior month", "{d} vs. mois préc.", "{d} vs. mes ant.", "{d} vs. mês ant."],
+    wr_m_chg_k: ["Laden & Highlight", "Charging & Highlight", "Recharge & Temps fort", "Carga y Destacado", "Carga e Destaque"],
+    wr_m_cost_lbl: ["Ladekosten", "Charging cost", "Coût de recharge", "Coste de carga", "Custo de carga"],
+    wr_m_vs_prev: ["Vergleich zum Vormonat ({p})", "vs. Prior Month ({p})", "vs. Mois préc. ({p})", "vs. Mes ant. ({p})", "vs. Mês ant. ({p})"],
+    wr_m_ytd_title: ["Jahresbilanz {y} (bis {m})", "Year-to-Date {y} (thru {m})", "Bilan annuel {y} (jusqu'à {m})", "Balance anual {y} (hasta {m})", "Balanço anual {y} (até {m})"],
+    wr_m_ytd_share: ["{pct} % der Jahresstrecke in diesem Monat", "{pct}% of YTD distance this month", "{pct} % de la distance annuelle ce mois-ci", "{pct}% de la distancia anual este mes", "{pct}% da distância anual neste mês"],
+    wr_m_pts: ["Pkt.", "pts", "pts", "pts", "pts"],
+    // Share
+    wr_share_k: ["Teilen & Export", "Share & Export", "Partager & Exporter", "Compartir y Exportar", "Partilhar e Exportar"],
+    wr_share_title_y: ["Dein EV-Jahr {p}", "Your EV Year {p}", "Votre année EV {p}", "Tu año EV {p}", "O seu ano EV {p}"],
+    wr_share_title_m: ["EV-Monat {p}", "EV Month {p}", "Mois EV {p}", "Mes EV {p}", "Mês EV {p}"],
+    wr_share_priv: ["Orte & Kosten ausblenden", "Hide places & costs", "Masquer lieux & coûts", "Ocultar lugares y costes", "Ocultar locais e custos"],
+    wr_dl_png: ["PNG speichern", "Save PNG", "Télécharger PNG", "Guardar PNG", "Guardar PNG"],
+    wr_share_native: ["Teilen", "Share", "Partager", "Compartir", "Partilhar"],
+    wr_score_lbl: ["Score", "Score", "Score", "Puntuación", "Pontuação"],
+    wr_peak_short: ["Peak", "Peak", "Pic", "Pico", "Pico"],
+    wr_vs_soll: ["{pct} vs. Soll ({ref})", "{pct} vs. expected ({ref})", "{pct} vs. attendu ({ref})", "{pct} vs. esperado ({ref})", "{pct} vs. esperado ({ref})"],
+    wr_vs_soll_short: ["{pct} vs. Soll", "{pct} vs. expected", "{pct} vs. attendu", "{pct} vs. esperado", "{pct} vs. esperado"],
+    wr_vs_class_short: ["{pct} vs. Klasse", "{pct} vs. class", "{pct} vs. catégorie", "{pct} vs. clase", "{pct} vs. classe"],
+    wr_bench_soll: ["Verbrauch vs. Soll (Wetter/Reifen)", "Efficiency vs. expected (weather/tires)", "Conso vs. attendu (météo/pneus)", "Consumo vs. esperado (clima/neum.)", "Consumo vs. esperado (clima/pneus)"],
+    wr_ytd_short: ["JAHRESBILANZ {y}", "YEAR-TO-DATE {y}", "BILAN ANNUEL {y}", "BALANCE ANUAL {y}", "BALANÇO ANUAL {y}"],
+    wr_fuel_saved_gal: ["~{g} gal Sprit vermieden", "~{g} gal fuel avoided", "~{g} gal carburant évités", "~{g} gal combustible evitado", "~{g} gal combustível evitado"]
+  };
+  var LANGS2 = ["de", "en", "fr", "es", "pt"];
+  var WRAPPED_I18N = { de: {}, en: {}, fr: {}, es: {}, pt: {} };
+  for (const [k, vals] of Object.entries(D2)) {
+    LANGS2.forEach((l, i) => {
+      WRAPPED_I18N[l][k] = vals[i];
+    });
+  }
+
   // frontend/src/i18n/index.js
   var I18N = {
-    de: { ...de_default, ...SETTINGS_I18N.de },
-    en: { ...en_default, ...SETTINGS_I18N.en },
-    fr: { ...fr_default, ...SETTINGS_I18N.fr },
-    es: { ...es_default, ...SETTINGS_I18N.es },
-    pt: { ...pt_default, ...SETTINGS_I18N.pt }
+    de: { ...de_default, ...SETTINGS_I18N.de, ...WRAPPED_I18N.de },
+    en: { ...en_default, ...SETTINGS_I18N.en, ...WRAPPED_I18N.en },
+    fr: { ...fr_default, ...SETTINGS_I18N.fr, ...WRAPPED_I18N.fr },
+    es: { ...es_default, ...SETTINGS_I18N.es, ...WRAPPED_I18N.es },
+    pt: { ...pt_default, ...SETTINGS_I18N.pt, ...WRAPPED_I18N.pt }
   };
   function tr(lang, key, vars = null) {
     const dict = I18N[lang] || I18N.en;
@@ -12672,6 +12789,9 @@
         this._openSheet("sheet-battery");
       } else if (req.sheet === "stats") {
         this._openStatsSheet(["usage", "trips", "costs"].includes(req.tab) ? req.tab : "usage");
+      } else if (req.sheet === "wrapped" && typeof this._openWrappedSheet === "function") {
+        const [wMode, wPeriod] = String(req.tab || "year:").split(":");
+        this._openWrappedSheet(wMode === "month" ? "month" : "year", wPeriod || "");
       }
     }
     _reportDashboardUrl() {
@@ -18206,6 +18326,7 @@
         const canAdmin = Boolean(this._hass?.user?.is_admin && this._integrationEntry?.entry_id);
         setBtn.classList.toggle("hidden", !canAdmin);
       }
+      if (typeof this._syncWrappedBanner === "function") this._syncWrappedBanner();
       const lockBadge = root.getElementById("lock-badge");
       const lockBadgeIcon = root.getElementById("lock-badge-icon");
       if (lockBadge && lockBadgeIcon) {
@@ -19788,6 +19909,7 @@ ${jsonStr}
     { key: "dc_corridor_pct", cat: "alerts", type: "number", l: "sf_dc_cor_p", d: "sf_dc_cor_pd", min: 10, max: 50, step: 5, u: "%", indent: true, showWhen: (d) => Boolean(d.dc_corridor_alert) },
     { key: "unlocked_alert", cat: "alerts", type: "toggle", l: "sf_unlock", d: "sf_unlock_d" },
     { key: "unlocked_alert_minutes", cat: "alerts", type: "number", l: "sf_unlock_m", d: "sf_unlock_md", min: 1, max: 60, step: 1, u: "min", indent: true, showWhen: (d) => Boolean(d.unlocked_alert) },
+    { key: "wrapped_notify", cat: "alerts", type: "toggle", l: "sf_wrap_n", d: "sf_wrap_nd" },
     // costs
     { key: "home_tariff_surcharge", cat: "costs", type: "number", l: "sf_sur", d: "sf_sur_d", min: -1, max: 2, step: 1e-3, u: "cur_kwh" },
     { key: "home_smart_charge_enabled", cat: "costs", type: "toggle", l: "sf_smart", d: "sf_smart_d" },
@@ -20245,6 +20367,1189 @@ ${jsonStr}
       } finally {
         if (btn) btn.disabled = false;
       }
+    }
+  };
+
+  // frontend/src/sheets/wrapped_share.js
+  var WR_PALETTES = {
+    emerald: { g1: "#021a16", g2: "#0a4f3b", g3: "#0d7a58", a1: "#34e887", a2: "#22d3ee", a3: "#fde047", badgeText: "#052019" },
+    violet: { g1: "#16092d", g2: "#4c1d95", g3: "#7e22ce", a1: "#f472b6", a2: "#38bdf8", a3: "#fde047", badgeText: "#1f0938" },
+    sunset: { g1: "#270d06", g2: "#9a3412", g3: "#c2410c", a1: "#fbbf24", a2: "#fb7185", a3: "#fef08a", badgeText: "#2b1106" },
+    ocean: { g1: "#04162c", g2: "#0c4a6e", g3: "#0284c7", a1: "#38bdf8", a2: "#34e887", a3: "#a5f3fc", badgeText: "#041e32" },
+    frost: { g1: "#0a1228", g2: "#1e3a8a", g3: "#1d4ed8", a1: "#60a5fa", a2: "#67e8f9", a3: "#e0f2fe", badgeText: "#081430" }
+  };
+  var PERS_TO_PALETTE = {
+    fast_charger: "violet",
+    highway_glider: "ocean",
+    solar_hunter: "sunset",
+    comfort_captain: "frost",
+    city_regen: "emerald",
+    balanced_ev: "emerald"
+  };
+  var PERS_ICON = {
+    fast_charger: "bolt",
+    highway_glider: "road",
+    solar_hunter: "sun",
+    comfort_captain: "snowflake",
+    city_regen: "leaf",
+    balanced_ev: "car"
+  };
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+  function drawCanvasIcon(ctx, kind, cx, cy, size, color) {
+    const s = size * 0.5;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(2.5, size * 0.11);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (kind === "sparkle") {
+      ctx.beginPath();
+      ctx.moveTo(0, -s);
+      ctx.quadraticCurveTo(s * 0.18, -s * 0.18, s, 0);
+      ctx.quadraticCurveTo(s * 0.18, s * 0.18, 0, s);
+      ctx.quadraticCurveTo(-s * 0.18, s * 0.18, -s, 0);
+      ctx.quadraticCurveTo(-s * 0.18, -s * 0.18, 0, -s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      const ox = s * 0.72, oy = -s * 0.68, sr = s * 0.34;
+      ctx.moveTo(ox, oy - sr);
+      ctx.quadraticCurveTo(ox + sr * 0.2, oy - sr * 0.2, ox + sr, oy);
+      ctx.quadraticCurveTo(ox + sr * 0.2, oy + sr * 0.2, ox, oy + sr);
+      ctx.quadraticCurveTo(ox - sr * 0.2, oy + sr * 0.2, ox - sr, oy);
+      ctx.quadraticCurveTo(ox - sr * 0.2, oy - sr * 0.2, ox, oy - sr);
+      ctx.fill();
+    } else if (kind === "bolt") {
+      ctx.beginPath();
+      ctx.moveTo(s * 0.18, -s * 0.95);
+      ctx.lineTo(-s * 0.62, s * 0.1);
+      ctx.lineTo(s * 0.02, s * 0.1);
+      ctx.lineTo(-s * 0.22, s * 0.95);
+      ctx.lineTo(s * 0.64, -s * 0.14);
+      ctx.lineTo(0, -s * 0.14);
+      ctx.closePath();
+      ctx.fill();
+    } else if (kind === "leaf") {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.75, s * 0.75);
+      ctx.quadraticCurveTo(-s * 0.85, -s * 0.65, s * 0.78, -s * 0.78);
+      ctx.quadraticCurveTo(s * 0.68, s * 0.78, -s * 0.75, s * 0.75);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.28)";
+      ctx.lineWidth = Math.max(2, size * 0.08);
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.65, s * 0.65);
+      ctx.quadraticCurveTo(0, 0, s * 0.42, -s * 0.42);
+      ctx.stroke();
+    } else if (kind === "trophy") {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.56, -s * 0.75);
+      ctx.lineTo(s * 0.56, -s * 0.75);
+      ctx.lineTo(s * 0.42, s * 0.05);
+      ctx.quadraticCurveTo(0, s * 0.38, -s * 0.42, s * 0.05);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.24);
+      ctx.lineTo(0, s * 0.66);
+      ctx.moveTo(-s * 0.42, s * 0.7);
+      ctx.lineTo(s * 0.42, s * 0.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-s * 0.56, -s * 0.4, s * 0.26, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(s * 0.56, -s * 0.4, s * 0.26, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.stroke();
+    } else if (kind === "tree") {
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.92);
+      ctx.lineTo(s * 0.68, s * 0.05);
+      ctx.lineTo(s * 0.3, s * 0.05);
+      ctx.lineTo(s * 0.78, s * 0.56);
+      ctx.lineTo(-s * 0.78, s * 0.56);
+      ctx.lineTo(-s * 0.3, s * 0.05);
+      ctx.lineTo(-s * 0.68, s * 0.05);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(-s * 0.16, s * 0.52, s * 0.32, s * 0.38);
+    } else if (kind === "coin") {
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.78, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(s * 0.26, -s * 0.3);
+      ctx.arc(s * 0.06, 0, s * 0.34, -0.65, 0.65, true);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.38, -s * 0.1);
+      ctx.lineTo(s * 0.18, -s * 0.1);
+      ctx.moveTo(-s * 0.38, s * 0.12);
+      ctx.lineTo(s * 0.18, s * 0.12);
+      ctx.stroke();
+    } else if (kind === "earth") {
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.78, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, s * 0.36, s * 0.78, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.76, 0);
+      ctx.lineTo(s * 0.76, 0);
+      ctx.stroke();
+    } else if (kind === "road") {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.32, -s * 0.85);
+      ctx.lineTo(-s * 0.76, s * 0.85);
+      ctx.moveTo(s * 0.32, -s * 0.85);
+      ctx.lineTo(s * 0.76, s * 0.85);
+      ctx.stroke();
+      for (const dy of [-0.55, 0, 0.55]) {
+        ctx.beginPath();
+        ctx.moveTo(0, s * (dy - 0.12));
+        ctx.lineTo(0, s * (dy + 0.12));
+        ctx.stroke();
+      }
+    } else if (kind === "sun") {
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * s * 0.62, Math.sin(a) * s * 0.62);
+        ctx.lineTo(Math.cos(a) * s * 0.88, Math.sin(a) * s * 0.88);
+        ctx.stroke();
+      }
+    } else if (kind === "snowflake") {
+      for (let i = 0; i < 3; i++) {
+        const a = i * Math.PI / 3;
+        ctx.beginPath();
+        ctx.moveTo(-Math.cos(a) * s * 0.82, -Math.sin(a) * s * 0.82);
+        ctx.lineTo(Math.cos(a) * s * 0.82, Math.sin(a) * s * 0.82);
+        ctx.stroke();
+      }
+    } else if (kind === "car") {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.78, s * 0.18);
+      ctx.lineTo(-s * 0.62, -s * 0.38);
+      ctx.lineTo(s * 0.48, -s * 0.38);
+      ctx.lineTo(s * 0.82, s * 0.08);
+      ctx.lineTo(s * 0.82, s * 0.44);
+      ctx.lineTo(-s * 0.78, s * 0.44);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-s * 0.42, s * 0.48, s * 0.22, 0, Math.PI * 2);
+      ctx.arc(s * 0.44, s * 0.48, s * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawEvCockpitLogo(ctx, x, y, size) {
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const rad = size * 0.23;
+    ctx.save();
+    const bg = ctx.createRadialGradient(cx, cy - size * 0.08, size * 0.05, cx, cy, size * 0.72);
+    bg.addColorStop(0, "#0b2419");
+    bg.addColorStop(1, "#040f0a");
+    ctx.fillStyle = bg;
+    drawRoundRect(ctx, x, y, size, size, rad);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(52, 232, 135, 0.34)";
+    ctx.lineWidth = Math.max(1.5, size * 0.025);
+    drawRoundRect(ctx, x + 1, y + 1, size - 2, size - 2, rad - 1);
+    ctx.stroke();
+    const arcR = size * 0.31;
+    const startA = Math.PI * 0.78;
+    const endFull = Math.PI * 2.22;
+    const activeEnd = Math.PI * 1.94;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(52, 232, 135, 0.18)";
+    ctx.lineWidth = Math.max(3, size * 0.068);
+    ctx.beginPath();
+    ctx.arc(cx, cy + size * 0.02, arcR, startA, endFull);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(52, 232, 135, 0.42)";
+    ctx.lineWidth = Math.max(1.2, size * 0.022);
+    const tickR1 = arcR - size * 0.085;
+    const tickR2 = arcR - size * 0.055;
+    for (let i = 0; i <= 6; i++) {
+      const a = startA + i / 6 * (endFull - startA);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * tickR1, cy + size * 0.02 + Math.sin(a) * tickR1);
+      ctx.lineTo(cx + Math.cos(a) * tickR2, cy + size * 0.02 + Math.sin(a) * tickR2);
+      ctx.stroke();
+    }
+    const ag = ctx.createLinearGradient(cx - arcR, cy + arcR * 0.4, cx + arcR, cy - arcR * 0.4);
+    ag.addColorStop(0, "#10b981");
+    ag.addColorStop(0.6, "#34e887");
+    ag.addColorStop(1, "#a7f3d0");
+    ctx.strokeStyle = ag;
+    ctx.lineWidth = Math.max(3.2, size * 0.072);
+    ctx.shadowColor = "#34e887";
+    ctx.shadowBlur = size * 0.14;
+    ctx.beginPath();
+    ctx.arc(cx, cy + size * 0.02, arcR, startA, activeEnd);
+    ctx.stroke();
+    const dx = cx + Math.cos(activeEnd) * arcR;
+    const dy = cy + size * 0.02 + Math.sin(activeEnd) * arcR;
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowBlur = size * 0.16;
+    ctx.beginPath();
+    ctx.arc(dx, dy, size * 0.048, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#10b981";
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.arc(dx, dy, size * 0.024, 0, Math.PI * 2);
+    ctx.fill();
+    const bs = size * 0.21;
+    const bgBolt = ctx.createLinearGradient(cx, cy - bs, cx, cy + bs);
+    bgBolt.addColorStop(0, "#e6fff2");
+    bgBolt.addColorStop(1, "#34e887");
+    ctx.fillStyle = bgBolt;
+    ctx.shadowColor = "#34e887";
+    ctx.shadowBlur = size * 0.12;
+    ctx.beginPath();
+    ctx.moveTo(cx + bs * 0.22, cy - bs * 0.92);
+    ctx.lineTo(cx - bs * 0.56, cy + bs * 0.08);
+    ctx.lineTo(cx + bs * 0.02, cy + bs * 0.08);
+    ctx.lineTo(cx - bs * 0.22, cy + bs * 0.96);
+    ctx.lineTo(cx + bs * 0.58, cy - bs * 0.12);
+    ctx.lineTo(cx + bs * 0.02, cy - bs * 0.12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = size * 0.08;
+    ctx.strokeStyle = "rgba(110, 231, 183, 0.72)";
+    ctx.lineWidth = Math.max(1.4, size * 0.024);
+    ctx.beginPath();
+    ctx.arc(cx, cy + size * 0.72, size * 0.46, Math.PI * 1.38, Math.PI * 1.62);
+    ctx.stroke();
+    ctx.restore();
+  }
+  var WrappedShareMixin = (Base) => class extends Base {
+    _renderWrappedCanvas(data, { aspect = "9:16", privacy = true, palette = "auto" } = {}) {
+      const isStory = aspect === "9:16";
+      const W = 1080;
+      const H = isStory ? 1920 : 1350;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+      const pId = data.personality?.id || "balanced_ev";
+      const palKey = palette && palette !== "auto" && WR_PALETTES[palette] ? palette : PERS_TO_PALETTE[pId] || "emerald";
+      const pal = WR_PALETTES[palKey];
+      const fontFamily = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, pal.g1);
+      bg.addColorStop(0.55, pal.g2);
+      bg.addColorStop(1, pal.g3);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      const blooms = [
+        [W * 0.88, H * 0.12, 540, pal.a1, 0.36],
+        [W * 0.12, H * 0.88, 520, pal.a2, 0.3],
+        [W * 0.5, H * 0.42, 460, pal.a3, 0.1]
+      ];
+      blooms.forEach(([bx, by, br, col, alpha]) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const rg = ctx.createRadialGradient(bx, by, 20, bx, by, br);
+        rg.addColorStop(0, col);
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      });
+      ctx.save();
+      ctx.translate(W * 0.72, H * 0.18);
+      ctx.rotate(-0.34);
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      drawRoundRect(ctx, -420, -48, 860, 96, 48);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.045)";
+      drawRoundRect(ctx, -280, 74, 720, 62, 31);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(W * 0.22, H * 0.84);
+      ctx.rotate(-0.28);
+      ctx.fillStyle = "rgba(255,255,255,0.05)";
+      drawRoundRect(ctx, -380, -40, 760, 80, 40);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      for (let rx = 0; rx < 6; rx++) {
+        for (let ry = 0; ry < 4; ry++) {
+          ctx.beginPath();
+          ctx.arc(68 + rx * 28, 72 + ry * 28, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)";
+      ctx.lineWidth = 3;
+      drawRoundRect(ctx, 30, 30, W - 60, H - 60, 48);
+      ctx.stroke();
+      const pad = 74;
+      let y = isStory ? 116 : 74;
+      ctx.fillStyle = pal.a1;
+      drawRoundRect(ctx, pad, y, 300, 56, 28);
+      ctx.fill();
+      drawCanvasIcon(ctx, "sparkle", pad + 34, y + 28, 28, pal.badgeText);
+      ctx.fillStyle = pal.badgeText;
+      ctx.font = `900 24px ${fontFamily}`;
+      ctx.textBaseline = "middle";
+      ctx.fillText(`WRAPPED · ${data.period || ""}`, pad + 58, y + 29);
+      const vName = String(data.vehicle_name || "EV Cockpit").slice(0, 22);
+      ctx.font = `700 24px ${fontFamily}`;
+      const vw = Math.min(380, ctx.measureText(vName).width + 44);
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      drawRoundRect(ctx, W - pad - vw, y, vw, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "right";
+      ctx.fillText(vName, W - pad - 22, y + 29);
+      ctx.textAlign = "left";
+      y += isStory ? 108 : 88;
+      const embSize = isStory ? 118 : 96;
+      const embGrad = ctx.createLinearGradient(pad, y, pad + embSize, y + embSize);
+      embGrad.addColorStop(0, pal.a1);
+      embGrad.addColorStop(1, pal.a2);
+      ctx.fillStyle = embGrad;
+      drawRoundRect(ctx, pad, y, embSize, embSize, 34);
+      ctx.fill();
+      drawCanvasIcon(ctx, PERS_ICON[pId] || "car", pad + embSize / 2, y + embSize / 2, embSize * 0.6, pal.badgeText);
+      const tx = pad + embSize + 30;
+      const titleText = data.mode === "year" ? this._t("wr_share_title_y", { p: data.period || "" }) : this._t("wr_share_title_m", { p: data.period || "" });
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `900 ${isStory ? 62 : 52}px ${fontFamily}`;
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(titleText, tx, y + (isStory ? 56 : 46));
+      ctx.fillStyle = pal.a1;
+      ctx.font = `800 ${isStory ? 34 : 30}px ${fontFamily}`;
+      ctx.fillText(this._t(`wr_p_${pId}`), tx, y + (isStory ? 100 : 84));
+      const imp = Boolean(data.is_imperial);
+      const distNum = imp ? (data.totals?.km || 0) / KM_PER_MILE : data.totals?.km || 0;
+      const distStr = `${fmtNum(distNum, 0)} ${imp ? "mi" : "km"}`;
+      y += isStory ? 236 : 186;
+      const numGrad = ctx.createLinearGradient(pad, y - 90, pad + 680, y);
+      numGrad.addColorStop(0, "#ffffff");
+      numGrad.addColorStop(1, pal.a3);
+      ctx.fillStyle = numGrad;
+      ctx.font = `900 ${isStory ? 124 : 98}px ${fontFamily}`;
+      ctx.fillText(distStr, pad, y);
+      y += isStory ? 46 : 38;
+      const hours = fmtNum((data.totals?.drive_min || 0) / 60, 1);
+      const subStr = this._t("wr_s_trips_sub", { n: data.totals?.trips || 0, h: hours });
+      ctx.fillStyle = "rgba(255,255,255,0.86)";
+      ctx.font = `700 ${isStory ? 30 : 25}px ${fontFamily}`;
+      ctx.fillText(subStr, pad, y);
+      y += isStory ? 28 : 20;
+      let pillTxt = this._t("wr_earth_laps", { x: fmtNum(data.comparisons?.earth_laps || 0, 2) });
+      let pillIcon = "earth";
+      if (data.mode === "month" && data.prev_month_compare?.delta_km_pct != null) {
+        const pct = data.prev_month_compare.delta_km_pct;
+        pillTxt = `${pct >= 0 ? "+" : ""}${Math.round(pct)} % vs. ${data.prev_month_compare.prev_period}`;
+        pillIcon = "sparkle";
+      } else if (data.comparisons?.pct_vs_country_km != null) {
+        const pct = data.comparisons.pct_vs_country_km;
+        pillTxt = `${pct >= 0 ? "+" : ""}${Math.round(pct)} % vs. ${data.comparisons.country_code} (${data.comparisons.benchmark?.km_source || ""})`;
+      }
+      ctx.font = `800 24px ${fontFamily}`;
+      const pillW = Math.min(W - pad * 2, ctx.measureText(pillTxt).width + 82);
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      drawRoundRect(ctx, pad, y, pillW, 50, 25);
+      ctx.fill();
+      drawCanvasIcon(ctx, pillIcon, pad + 30, y + 25, 26, pal.a1);
+      ctx.fillStyle = "#ffffff";
+      ctx.textBaseline = "middle";
+      ctx.fillText(pillTxt, pad + 56, y + 26);
+      ctx.textBaseline = "alphabetic";
+      const avgKwh = data.totals?.avg_cons_kwh_100;
+      const effStr = avgKwh != null ? imp ? `${fmtNum(100 / (avgKwh / KM_PER_MILE), 2)} mi/kWh` : `${fmtNum(avgKwh, 1)} kWh/100` : "–";
+      const scoreStr = data.totals?.avg_score != null ? `${data.totals.avg_score}/100` : "–";
+      const chStr = `${fmtNum(data.charging?.kwh || 0, 0)} kWh`;
+      const cur = data.currency_symbol || "€";
+      const lastTile = privacy ? ["tree", pal.a1, this._t("wr_co2_saved"), `${fmtNum(data.charging?.co2_saved_kg || 0, 0)} kg`, this._t("wr_trees_eq", { t: fmtNum(data.comparisons?.trees_equiv || 0, 0) })] : ["coin", pal.a3, this._t("wr_saved_ice"), `${fmtNum(data.charging?.ice_savings || 0, 0)} ${cur}`, imp ? this._t("wr_fuel_saved_gal", { g: fmtNum((data.charging?.ice_fuel_l || 0) / 3.785411784, 0) }) : this._t("wr_fuel_saved", { l: fmtNum(data.charging?.ice_fuel_l || 0, 0) })];
+      const kpis = [
+        ["leaf", pal.a1, this._t("avg_cons_lbl"), effStr, data.comparisons?.pct_vs_class_cons != null ? this._t(data.comparisons?.is_weather_adjusted ? "wr_vs_soll_short" : "wr_vs_class_short", {
+          pct: `${data.comparisons.pct_vs_class_cons >= 0 ? "+" : ""}${Math.round(data.comparisons.pct_vs_class_cons)} %`
+        }) : ""],
+        ["trophy", pal.a3, this._t("wr_score_lbl"), scoreStr, data.comparisons?.friends_rank ? `#${data.comparisons.friends_rank.rank}/${data.comparisons.friends_rank.total}` : ""],
+        ["bolt", pal.a2, this._t("tile_charge"), chStr, data.charging?.peak_kw > 0 ? `${this._t("wr_peak_short")} ${fmtNum(data.charging.peak_kw, 0)} kW` : ""],
+        lastTile
+      ];
+      y += isStory ? 96 : 74;
+      const gap = 24;
+      const cw = (W - pad * 2 - gap) / 2;
+      const chH = isStory ? 248 : 196;
+      kpis.forEach(([ico, tint, lbl, val, sub], idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = pad + col * (cw + gap);
+        const cy = y + row * (chH + gap);
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 2;
+        drawRoundRect(ctx, x, cy, cw, chH, 34);
+        ctx.fill();
+        ctx.stroke();
+        ctx.save();
+        ctx.fillStyle = tint;
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        ctx.arc(x + 56, cy + 56, 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        drawCanvasIcon(ctx, ico, x + 56, cy + 56, 32, tint);
+        ctx.fillStyle = "rgba(255,255,255,0.78)";
+        ctx.font = `700 22px ${fontFamily}`;
+        ctx.fillText(String(lbl).slice(0, 20), x + 102, cy + 63);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `900 ${isStory ? 54 : 44}px ${fontFamily}`;
+        ctx.fillText(String(val).slice(0, 14), x + 32, cy + (isStory ? 166 : 138));
+        if (sub) {
+          ctx.fillStyle = tint;
+          ctx.font = `700 21px ${fontFamily}`;
+          ctx.fillText(String(sub).slice(0, 26), x + 32, cy + (isStory ? 210 : 172));
+        }
+      });
+      y += 2 * (chH + gap) + 12;
+      const lang = this._lang ? this._lang() : "de";
+      const mShort = getLocalizedMonths(lang, true);
+      if (data.mode === "year" && Array.isArray(data.monthly_km) && data.monthly_km.some((v) => v > 0)) {
+        const boxH = isStory ? 290 : 196;
+        ctx.fillStyle = "rgba(0,0,0,0.22)";
+        ctx.strokeStyle = "rgba(255,255,255,0.18)";
+        drawRoundRect(ctx, pad, y, W - pad * 2, boxH, 34);
+        ctx.fill();
+        ctx.stroke();
+        const maxKm = Math.max(1, ...data.monthly_km);
+        const innerW = W - pad * 2 - 68;
+        const bw = innerW / 12 - 12;
+        const chartH = boxH - 96;
+        data.monthly_km.forEach((km, i) => {
+          const bh = Math.max(10, km / maxKm * chartH);
+          const bx = pad + 34 + i * (innerW / 12) + 6;
+          const by = y + 32 + (chartH - bh);
+          const isBest = data.best_month?.month_idx === i;
+          ctx.fillStyle = isBest ? pal.a1 : "rgba(255,255,255,0.28)";
+          drawRoundRect(ctx, bx, by, bw, bh, 8);
+          ctx.fill();
+          ctx.fillStyle = isBest ? pal.a1 : "rgba(255,255,255,0.68)";
+          ctx.font = `800 18px ${fontFamily}`;
+          ctx.textAlign = "center";
+          ctx.fillText((mShort[i] || "").slice(0, 1), bx + bw / 2, y + boxH - 28);
+        });
+        ctx.textAlign = "left";
+        y += boxH + 22;
+        const rm = data.road_mix || {};
+        const rmSum = (rm.urban_pct || 0) + (rm.rural_pct || 0) + (rm.motorway_pct || 0);
+        if (isStory && rmSum > 0) {
+          const barW = W - pad * 2;
+          const segs = [
+            [rm.urban_pct || 0, pal.a1, this._t("wr_road_u")],
+            [rm.rural_pct || 0, pal.a2, this._t("wr_road_r")],
+            [rm.motorway_pct || 0, pal.a3, this._t("wr_road_m")]
+          ];
+          let sx = pad;
+          segs.forEach(([pct, col]) => {
+            if (pct <= 0) return;
+            const sw = Math.max(16, pct / 100 * barW - 4);
+            ctx.fillStyle = col;
+            drawRoundRect(ctx, sx, y, sw, 20, 10);
+            ctx.fill();
+            sx += sw + 6;
+          });
+          ctx.font = `700 22px ${fontFamily}`;
+          let lx = pad;
+          segs.forEach(([pct, col, name]) => {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(lx + 9, y + 48, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255,0.88)";
+            const txt = `${name} ${pct}%`;
+            ctx.fillText(txt, lx + 26, y + 55);
+            lx += ctx.measureText(txt).width + 62;
+          });
+        }
+      } else if (data.mode === "month" && data.ytd && data.ytd.km > 0) {
+        const boxH = isStory ? 196 : 150;
+        ctx.fillStyle = "rgba(0,0,0,0.24)";
+        ctx.strokeStyle = "rgba(255,255,255,0.20)";
+        drawRoundRect(ctx, pad, y, W - pad * 2, boxH, 32);
+        ctx.fill();
+        ctx.stroke();
+        const yDist = imp ? data.ytd.km / KM_PER_MILE : data.ytd.km;
+        ctx.fillStyle = pal.a1;
+        ctx.font = `800 22px ${fontFamily}`;
+        ctx.fillText(this._t("wr_ytd_short", { y: data.ytd.year }), pad + 34, y + 48);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `900 ${isStory ? 44 : 38}px ${fontFamily}`;
+        ctx.fillText(`${fmtNum(yDist, 0)} ${imp ? "mi" : "km"}  ·  ${fmtNum(data.ytd.charged_kwh || 0, 0)} kWh`, pad + 34, y + (isStory ? 114 : 98));
+        ctx.fillStyle = "rgba(255,255,255,0.78)";
+        ctx.font = `700 22px ${fontFamily}`;
+        ctx.fillText(this._t("wr_m_ytd_share", { pct: data.ytd.share_of_year_km_pct || 0 }), pad + 34, y + (isStory ? 160 : 132));
+      }
+      const logoSize = isStory ? 74 : 66;
+      const ly = H - logoSize - (isStory ? 48 : 38);
+      drawEvCockpitLogo(ctx, pad, ly, logoSize);
+      const wtx = pad + logoSize + 20;
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `800 ${isStory ? 31 : 28}px ${fontFamily}`;
+      ctx.fillText("EV Cockpit", wtx, ly + logoSize * 0.47);
+      ctx.fillStyle = "#34e887";
+      drawRoundRect(ctx, wtx, ly + logoSize * 0.67, 24, 4, 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(167, 243, 208, 0.90)";
+      ctx.font = `700 ${isStory ? 14 : 13}px ${fontFamily}`;
+      ctx.fillText("L O C A L   E V   T E L E M E T R Y", wtx + 34, ly + logoSize * 0.75);
+      if (!privacy && data.charging?.top_cpo?.name) {
+        ctx.textAlign = "right";
+        ctx.fillStyle = pal.a3;
+        ctx.font = `800 ${isStory ? 24 : 22}px ${fontFamily}`;
+        ctx.fillText(`#1 ${data.charging.top_cpo.name}`, W - pad, ly + logoSize * 0.56);
+        ctx.textAlign = "left";
+      }
+      return canvas;
+    }
+    _downloadWrappedPng() {
+      if (!this._wrappedData) return;
+      const canvas = this._renderWrappedCanvas(this._wrappedData, {
+        aspect: this._wrappedAspect || "9:16",
+        privacy: this._wrappedPrivacy !== false,
+        palette: this._wrappedPosterPalette || "auto"
+      });
+      if (!canvas) return;
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ev-wrapped-${this._wrappedData.period || "summary"}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4e3);
+      }, "image/png");
+    }
+    async _nativeShareWrappedPng() {
+      if (!this._wrappedData) return;
+      const canvas = this._renderWrappedCanvas(this._wrappedData, {
+        aspect: this._wrappedAspect || "9:16",
+        privacy: this._wrappedPrivacy !== false,
+        palette: this._wrappedPosterPalette || "auto"
+      });
+      if (!canvas) return;
+      const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+      if (!blob) return;
+      const file = new File([blob], `ev-wrapped-${this._wrappedData.period || "summary"}.png`, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: `EV Wrapped ${this._wrappedData.period || ""}` });
+          return;
+        } catch {
+        }
+      }
+      this._downloadWrappedPng();
+    }
+  };
+
+  // frontend/src/sheets/wrapped.js
+  var PERS_ICONS = {
+    highway_glider: "mdi:highway",
+    city_regen: "mdi:city-variant-outline",
+    fast_charger: "mdi:lightning-bolt",
+    solar_hunter: "mdi:solar-power-variant-outline",
+    comfort_captain: "mdi:snowflake-thermometer",
+    balanced_ev: "mdi:car-electric"
+  };
+  var WrappedSheetMixin = (Base) => class extends Base {
+    _bindWrappedEvents(root) {
+      root.getElementById("st-wrapped-btn")?.addEventListener("click", () => this._openWrappedSheet("year", ""));
+      root.getElementById("wrapped-hero-open")?.addEventListener("click", () => {
+        const b = this._integrationEntry?.wrapped_banner;
+        if (b) this._openWrappedSheet(b.mode, b.period);
+      });
+      root.getElementById("wrapped-hero-dismiss")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const b = this._integrationEntry?.wrapped_banner;
+        if (b?.key) {
+          try {
+            localStorage.setItem(`ev_wrapped_dismissed_${b.key}`, "1");
+          } catch {
+          }
+        }
+        root.getElementById("wrapped-hero-banner")?.classList.add("hidden");
+      });
+      root.querySelectorAll("#wr-mode-toggle .mini-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.wrmode === "month" ? "month" : "year";
+          if (mode !== this._wrappedMode) this._openWrappedSheet(mode, "");
+        });
+      });
+      root.getElementById("wr-period-sel")?.addEventListener("change", (e) => {
+        this._openWrappedSheet(this._wrappedMode || "year", e.target.value);
+      });
+      root.getElementById("wr-prev-btn")?.addEventListener("click", () => this._stepWrappedSlide(-1));
+      root.getElementById("wr-next-btn")?.addEventListener("click", () => this._stepWrappedSlide(1));
+      const stage = root.getElementById("wr-stage");
+      if (stage) {
+        let sx = 0;
+        let sy = 0;
+        stage.addEventListener("touchstart", (e) => {
+          sx = e.touches?.[0]?.clientX || 0;
+          sy = e.touches?.[0]?.clientY || 0;
+        }, { passive: true });
+        stage.addEventListener("touchend", (e) => {
+          const dx = (e.changedTouches?.[0]?.clientX || 0) - sx;
+          const dy = (e.changedTouches?.[0]?.clientY || 0) - sy;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            this._stepWrappedSlide(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+        stage.addEventListener("click", (e) => {
+          if (e.target.closest("button, select, input, label, a, canvas, .wr-quiz-card")) return;
+          const rect = stage.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+          if (relX < 0.28) this._stepWrappedSlide(-1);
+          else if (relX > 0.72) this._stepWrappedSlide(1);
+        });
+      }
+      const dlg = root.getElementById("sheet-wrapped");
+      if (dlg) {
+        dlg.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") this._stepWrappedSlide(1);
+          else if (e.key === "ArrowLeft") this._stepWrappedSlide(-1);
+        });
+      }
+    }
+    _syncWrappedBanner() {
+      const bannerEl = this.shadowRoot?.getElementById("wrapped-hero-banner");
+      const txtEl = this.shadowRoot?.getElementById("wrapped-hero-text");
+      if (!bannerEl || !txtEl) return;
+      const b = this._integrationEntry?.wrapped_banner;
+      if (!b || !b.key) {
+        bannerEl.classList.add("hidden");
+        return;
+      }
+      let dismissed = false;
+      try {
+        dismissed = localStorage.getItem(`ev_wrapped_dismissed_${b.key}`) === "1";
+      } catch {
+      }
+      if (dismissed) {
+        bannerEl.classList.add("hidden");
+        return;
+      }
+      const key = b.mode === "year" ? b.is_preview ? "wr_banner_year_prev" : "wr_banner_year_fin" : "wr_banner_month";
+      txtEl.textContent = this._t(key, { p: b.period });
+      bannerEl.classList.remove("hidden");
+    }
+    async _openWrappedSheet(mode = "year", period = "") {
+      const dlg = this.shadowRoot?.getElementById("sheet-wrapped");
+      if (!dlg || !this._integrationEntry?.entry_id) return;
+      this._wrappedMode = mode === "month" ? "month" : "year";
+      this._wrappedSlideIdx = 0;
+      this._wrappedQuizAnswers = {};
+      this._wrappedAspect = this._wrappedAspect || (this._wrappedMode === "year" ? "9:16" : "4:5");
+      this._wrappedPrivacy = this._wrappedPrivacy !== false;
+      this._wrappedPosterPalette = this._wrappedPosterPalette || "auto";
+      this.shadowRoot.querySelectorAll("#wr-mode-toggle .mini-pill").forEach((b) => {
+        b.classList.toggle("active", b.dataset.wrmode === this._wrappedMode);
+      });
+      if (!dlg.open) this._showSheetModal(dlg);
+      const content = this.shadowRoot.getElementById("wr-slide-content");
+      const prog = this.shadowRoot.getElementById("wr-progress");
+      const shell = this.shadowRoot.getElementById("wr-story-shell");
+      if (shell) shell.setAttribute("data-wr-theme", "emerald");
+      if (content) {
+        content.innerHTML = `<div class="wr-empty"><ha-icon icon="mdi:loading" class="set-spin"></ha-icon><span>${escHtml(this._t("wr_loading"))}</span></div>`;
+      }
+      if (prog) prog.innerHTML = "";
+      try {
+        const res = await this._hass.callWS({
+          type: "ev_cockpit/get_wrapped",
+          entry_id: this._integrationEntry.entry_id,
+          mode: this._wrappedMode,
+          period: String(period || "")
+        });
+        this._wrappedData = res?.wrapped || null;
+        const subEl = this.shadowRoot.getElementById("wr-sub");
+        if (subEl && this._wrappedData?.vehicle_name) {
+          subEl.textContent = this._wrappedData.vehicle_name;
+        }
+        this._populateWrappedPeriods();
+        this._wrappedSlides = this._buildWrappedSlides(this._wrappedData);
+        this._renderWrappedSlide();
+      } catch (err) {
+        if (content) content.innerHTML = `<div class="wr-empty">${escHtml(this._t("wr_load_err"))}</div>`;
+        console.warn("[ev-hero-card] get_wrapped failed:", err);
+      }
+    }
+    _populateWrappedPeriods() {
+      const sel = this.shadowRoot?.getElementById("wr-period-sel");
+      const d = this._wrappedData;
+      if (!sel || !d) return;
+      const list = d.mode === "month" ? d.available_months || [] : d.available_years || [];
+      sel.innerHTML = list.map((p) => `<option value="${escHtml(p)}" ${p === d.period ? "selected" : ""}>${escHtml(p)}</option>`).join("");
+    }
+    _wrDist(km) {
+      const imp = Boolean(this._wrappedData?.is_imperial);
+      return `${fmtNum(imp ? (km || 0) / KM_PER_MILE : km || 0, 0)} ${imp ? "mi" : "km"}`;
+    }
+    _wrCons(kwh100) {
+      if (kwh100 == null || !Number.isFinite(Number(kwh100))) return "–";
+      const imp = Boolean(this._wrappedData?.is_imperial);
+      if (imp) return `${fmtNum(100 / (Number(kwh100) / KM_PER_MILE), 2)} mi/kWh`;
+      return `${fmtNum(Number(kwh100), 1)} kWh/100 km`;
+    }
+    _wrTemp(c) {
+      if (c == null || !Number.isFinite(Number(c))) return "–";
+      const isF = this._isFahrenheit ? this._isFahrenheit() : Boolean(this._wrappedData?.is_imperial);
+      return isF ? `${fmtNum(Number(c) * 1.8 + 32, 1)} °F` : `${fmtNum(Number(c), 1)} °C`;
+    }
+    _wrSignedPct(v) {
+      if (v == null || !Number.isFinite(Number(v))) return "–";
+      return `${v >= 0 ? "+" : ""}${Math.round(v)} %`;
+    }
+    _stepWrappedSlide(delta) {
+      const slides = this._wrappedSlides || [];
+      if (!slides.length) return;
+      const nxt = this._wrappedSlideIdx + delta;
+      if (nxt >= slides.length) {
+        this.shadowRoot?.getElementById("sheet-wrapped")?.close();
+        return;
+      }
+      this._wrappedSlideIdx = Math.max(0, nxt);
+      this._renderWrappedSlide();
+    }
+    _animateWrappedNumbers(container) {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+      container.querySelectorAll("[data-wr-count]").forEach((el) => {
+        const target = Number(el.dataset.wrCount);
+        const suffix = el.dataset.wrSuffix || "";
+        const digits = Number(el.dataset.wrDigits || 0);
+        if (!Number.isFinite(target) || target === 0) return;
+        const dur = 540;
+        const t0 = performance.now();
+        const step = (now) => {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = `${fmtNum(target * eased, digits)}${suffix}`;
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+    _renderQuizBox(quizId) {
+      const d = this._wrappedData;
+      const q = (d?.quizzes || []).find((x) => x.id === quizId);
+      if (!q) return "";
+      const lang = this._lang ? this._lang() : "de";
+      const monthsFull = getLocalizedMonths(lang, false);
+      const chosen = this._wrappedQuizAnswers[quizId];
+      const qTitle = quizId === "distance" ? this._t("wr_quiz_dist_q", { p: d.period }) : this._t(`wr_quiz_${quizId}_q`);
+      const btns = (q.options || []).map((opt, idx) => {
+        const lbl = quizId === "top_month" ? monthsFull[opt.month_idx] || opt.label : opt.label;
+        let cls = "wr-quiz-btn clickable";
+        let icon = "mdi:checkbox-blank-circle-outline";
+        if (chosen !== void 0) {
+          if (idx === q.correct_idx) {
+            cls += " is-correct";
+            icon = "mdi:check-circle";
+          } else if (idx === chosen) {
+            cls += " is-wrong";
+            icon = "mdi:close-circle";
+          }
+        }
+        return `<button type="button" class="${cls}" data-wr-quiz="${escHtml(quizId)}" data-wr-opt="${idx}" ${chosen !== void 0 ? "disabled" : ""}>
+        <ha-icon icon="${icon}"></ha-icon><span>${escHtml(lbl)}</span>
+      </button>`;
+      }).join("");
+      let fb = "";
+      if (chosen !== void 0) {
+        const ok = chosen === q.correct_idx;
+        const corrOpt = q.options[q.correct_idx];
+        const corrLbl = quizId === "top_month" ? monthsFull[corrOpt?.month_idx] || corrOpt?.label : corrOpt?.label;
+        fb = `<div class="wr-quiz-fb ${ok ? "is-ok" : ""}">
+        <ha-icon icon="${ok ? "mdi:party-popper" : "mdi:lightbulb-on-outline"}"></ha-icon>
+        <span>${escHtml(ok ? this._t("wr_quiz_ok") : `${this._t("wr_quiz_miss")} ${corrLbl}`)}</span>
+      </div>`;
+      }
+      const skipBtn = chosen === void 0 ? `<button type="button" class="wr-quiz-skip clickable" data-wr-reveal="${escHtml(quizId)}">${escHtml(this._t("wr_skip_quiz"))}</button>` : "";
+      return `<div class="wr-quiz-card wr-anim" style="--d:1">
+      <div class="wr-quiz-head">
+        <span class="wr-quiz-tag"><ha-icon icon="mdi:help-circle-outline"></ha-icon>${escHtml(this._t("wr_quiz_tag"))}</span>
+        ${skipBtn}
+      </div>
+      <div class="wr-quiz-q">${escHtml(qTitle)}</div>
+      <div class="wr-quiz-opts">${btns}</div>
+      ${fb}
+    </div>`;
+    }
+    _buildWrappedSlides(d) {
+      if (!d || (d.totals?.trips || 0) === 0 && (d.charging?.count || 0) === 0) {
+        return [{ id: "empty", theme: "emerald", render: () => `<div class="wr-empty"><ha-icon icon="mdi:car-outline"></ha-icon><span>${escHtml(this._t("wr_no_data"))}</span></div>` }];
+      }
+      const lang = this._lang ? this._lang() : "de";
+      const monthsFull = getLocalizedMonths(lang, false);
+      const monthsShort = getLocalizedMonths(lang, true);
+      const cur = d.currency_symbol || "€";
+      const imp = Boolean(d.is_imperial);
+      const b = d.comparisons?.benchmark || {};
+      const t = d.totals || {};
+      const ch = d.charging || {};
+      const rec = d.records || {};
+      const cmp = d.comparisons || {};
+      const heroDistVal = imp ? (t.km || 0) / KM_PER_MILE : t.km || 0;
+      const distUnit = imp ? " mi" : " km";
+      const renderShare = () => `
+      <div class="wr-slide is-center is-share">
+        <div class="wr-kicker wr-anim" style="--d:0"><ha-icon icon="mdi:share-variant-outline"></ha-icon>${escHtml(this._t("wr_share_k"))}</div>
+        <div class="wr-share-layout">
+          <div class="wr-share-preview wr-anim" style="--d:1"><canvas id="wr-preview-canvas"></canvas></div>
+          <div class="wr-share-side">
+            <div class="wr-share-controls wr-anim" style="--d:2">
+              <div class="wr-mode-toggle" id="wr-aspect-toggle">
+                <button type="button" class="mini-pill ${this._wrappedAspect === "9:16" ? "active" : ""}" data-wraspect="9:16">9:16 Story</button>
+                <button type="button" class="mini-pill ${this._wrappedAspect === "4:5" ? "active" : ""}" data-wraspect="4:5">4:5 Post</button>
+              </div>
+              <div class="wr-swatches" id="wr-palette-swatches">
+                ${[["auto", "linear-gradient(135deg,#34e887,#8b5cf6,#fbbf24)"], ["emerald", "#34e887"], ["violet", "#ec4899"], ["sunset", "#fbbf24"], ["ocean", "#38bdf8"]].map(
+        ([id, bg]) => `<button type="button" class="wr-swatch clickable ${this._wrappedPosterPalette === id ? "active" : ""}" data-wrpal="${id}" style="background:${bg}" aria-label="${id}"></button>`
+      ).join("")}
+              </div>
+              <label class="wr-priv-row">
+                <input type="checkbox" id="wr-priv-cb" ${this._wrappedPrivacy ? "checked" : ""} />
+                <span>${escHtml(this._t("wr_share_priv"))}</span>
+              </label>
+            </div>
+            <div class="wr-share-btns wr-anim" style="--d:3">
+              <button type="button" class="wr-nav-btn is-primary clickable" id="wr-dl-btn">
+                <ha-icon icon="mdi:download"></ha-icon><span>${escHtml(this._t("wr_dl_png"))}</span>
+              </button>
+              <button type="button" class="wr-nav-btn clickable" id="wr-share-btn">
+                <ha-icon icon="mdi:share-variant-outline"></ha-icon><span>${escHtml(this._t("wr_share_native"))}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+      if (d.mode === "month") {
+        const pm = d.prev_month_compare;
+        const ytd = d.ytd;
+        const mIdx = Math.max(0, Math.min(11, parseInt(String(d.period || "").slice(5, 7), 10) - 1 || 0));
+        const mShort = monthsShort[mIdx] || String(d.period || "").slice(5, 7);
+        const pmDeltaCons = pm?.delta_cons != null ? imp ? `${pm.delta_cons <= 0 ? "+" : ""}${fmtNum(pm.prev_cons && t.avg_cons_kwh_100 ? 100 / (t.avg_cons_kwh_100 / KM_PER_MILE) - 100 / (pm.prev_cons / KM_PER_MILE) : 0, 2)} mi/kWh` : `${pm.delta_cons >= 0 ? "+" : ""}${fmtNum(pm.delta_cons, 1)} kWh/100` : "–";
+        const pmDeltaKm = pm?.delta_km != null ? `${pm.delta_km >= 0 ? "+" : "-"}${this._wrDist(Math.abs(pm.delta_km))}${pm.delta_km_pct != null ? ` (${this._wrSignedPct(pm.delta_km_pct)})` : ""}` : "–";
+        return [
+          {
+            id: "m_overview",
+            theme: "emerald",
+            render: () => `
+            <div class="wr-slide is-center">
+              <div class="wr-slide-ico sm wr-anim" style="--d:0"><ha-icon icon="mdi:map-marker-distance"></ha-icon></div>
+              <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_m_overview_k"))} · ${escHtml(d.period)}</div>
+              <div class="wr-hero-num wr-anim" style="--d:1" data-wr-count="${heroDistVal}" data-wr-suffix="${distUnit}" data-wr-digits="0">${escHtml(this._wrDist(t.km))}</div>
+              <div class="wr-sub wr-anim" style="--d:1">${escHtml(this._t("wr_s_trips_sub", { n: t.trips, h: fmtNum((t.drive_min || 0) / 60, 1) }))}</div>
+              <div class="wr-stat-grid wr-anim" style="--d:2">
+                <div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:leaf"></ha-icon>${escHtml(this._t("avg_cons_lbl"))}</div><div class="wr-stat-val">${escHtml(this._wrCons(t.avg_cons_kwh_100))}</div></div>
+                <div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:medal-outline"></ha-icon>${escHtml(this._t("wr_score_lbl"))}</div><div class="wr-stat-val">${t.avg_score != null ? `${t.avg_score}/100` : "–"}</div></div>
+              </div>
+              ${pm?.has_data ? `
+                <div class="wr-bench-list wr-anim" style="--d:3">
+                  <div class="wr-stat-lbl" style="padding:0 2px;"><ha-icon icon="mdi:compare-horizontal"></ha-icon>${escHtml(this._t("wr_m_vs_prev", { p: pm.prev_period }))}</div>
+                  <div class="wr-bench-row"><span>${escHtml(this._t("wr_s_dist_k"))}</span><b>${escHtml(pmDeltaKm)}</b></div>
+                  <div class="wr-bench-row"><span>${escHtml(this._t("avg_cons_lbl"))}</span><b>${escHtml(pmDeltaCons)}</b></div>
+                  ${pm.delta_score != null ? `<div class="wr-bench-row"><span>${escHtml(this._t("wr_score_lbl"))}</span><b>${pm.delta_score >= 0 ? "+" : ""}${pm.delta_score} ${escHtml(this._t("wr_m_pts"))}</b></div>` : ""}
+                </div>
+              ` : ""}
+            </div>`
+          },
+          {
+            id: "m_chg",
+            theme: "cyan",
+            render: () => `
+            <div class="wr-slide is-center">
+              <div class="wr-slide-ico sm wr-anim" style="--d:0"><ha-icon icon="mdi:ev-station"></ha-icon></div>
+              <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_m_chg_k"))}</div>
+              <div class="wr-hero-num wr-anim" style="--d:1" data-wr-count="${ch.kwh || 0}" data-wr-suffix=" kWh" data-wr-digits="0">${escHtml(fmtNum(ch.kwh || 0, 0))} kWh</div>
+              <div class="wr-stat-grid wr-anim" style="--d:2">
+                <div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:cash"></ha-icon>${escHtml(this._t("wr_m_cost_lbl"))}</div><div class="wr-stat-val">${escHtml(fmtNum(ch.cost || 0, 2))} ${escHtml(cur)}</div></div>
+                <div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:piggy-bank-outline"></ha-icon>${escHtml(this._t("wr_saved_ice"))}</div><div class="wr-stat-val">${escHtml(fmtNum(ch.ice_savings || 0, 2))} ${escHtml(cur)}</div></div>
+                ${ch.top_cpo ? `<div class="wr-stat is-wide"><div class="wr-stat-lbl"><ha-icon icon="mdi:map-marker-star-outline"></ha-icon>${escHtml(this._t("wr_top_cpo"))}</div><div class="wr-stat-val">${escHtml(ch.top_cpo.name)} (${ch.top_cpo.count}×)</div></div>` : ""}
+              </div>
+              ${ytd && ytd.km > 0 ? `
+                <div class="wr-bench-list wr-anim" style="--d:3">
+                  <div class="wr-stat-lbl" style="padding:0 2px;"><ha-icon icon="mdi:calendar-check-outline"></ha-icon>${escHtml(this._t("wr_m_ytd_title", { y: ytd.year, m: mShort }))}</div>
+                  <div class="wr-stat-grid">
+                    <div class="wr-stat"><div class="wr-stat-lbl">${escHtml(this._t("wr_s_dist_k"))}</div><div class="wr-stat-val">${escHtml(this._wrDist(ytd.km))}</div></div>
+                    <div class="wr-stat"><div class="wr-stat-lbl">${escHtml(this._t("avg_cons_lbl"))}</div><div class="wr-stat-val">${escHtml(this._wrCons(ytd.avg_cons_kwh_100))}</div></div>
+                    <div class="wr-stat"><div class="wr-stat-lbl">${escHtml(this._t("tile_charge"))}</div><div class="wr-stat-val">${escHtml(fmtNum(ytd.charged_kwh || 0, 0))} kWh</div></div>
+                    <div class="wr-stat"><div class="wr-stat-lbl">${escHtml(this._t("wr_saved_ice"))}</div><div class="wr-stat-val">${escHtml(fmtNum(ytd.ice_savings || 0, 0))} ${escHtml(cur)}</div></div>
+                  </div>
+                </div>
+                <div class="wr-pill wr-anim" style="--d:4"><ha-icon icon="mdi:chart-donut"></ha-icon>${escHtml(this._t("wr_m_ytd_share", { pct: ytd.share_of_year_km_pct || 0 }))}</div>
+              ` : ""}
+            </div>`
+          },
+          { id: "m_share", theme: "midnight", isShare: true, render: renderShare }
+        ];
+      }
+      const slides = [];
+      slides.push({
+        id: "y_dist",
+        theme: "emerald",
+        render: () => {
+          const revealed = this._wrappedQuizAnswers.distance !== void 0 || !(d.quizzes || []).some((q) => q.id === "distance");
+          return `<div class="wr-slide is-center">
+          <div class="wr-slide-ico wr-anim" style="--d:0"><ha-icon icon="mdi:road-variant"></ha-icon></div>
+          <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_dist_k"))} · ${escHtml(d.period)}${d.is_preview ? ` · ${escHtml(this._t("wr_preview_badge"))}` : ""}</div>
+          ${this._renderQuizBox("distance")}
+          ${revealed ? `
+            <div class="wr-hero-num wr-anim" style="--d:1" data-wr-count="${heroDistVal}" data-wr-suffix="${distUnit}" data-wr-digits="0">${escHtml(this._wrDist(t.km))}</div>
+            <div class="wr-sub wr-anim" style="--d:2">${escHtml(this._t("wr_s_trips_sub", { n: t.trips, h: fmtNum((t.drive_min || 0) / 60, 1) }))}</div>
+            <div class="wr-pill wr-anim" style="--d:3"><ha-icon icon="mdi:earth"></ha-icon>${escHtml(this._t("wr_earth_laps", { x: fmtNum(cmp.earth_laps || 0, 2) }))}</div>
+            ${cmp.pct_vs_country_km != null ? `<div class="wr-note wr-anim" style="--d:4">${escHtml(this._t("wr_vs_country", { pct: this._wrSignedPct(cmp.pct_vs_country_km), cc: cmp.country_code, avg: this._wrDist(b.annual_km), src: b.km_source }))}</div>` : ""}
+          ` : `<div class="wr-tap-hint wr-anim" style="--d:3">${escHtml(this._t("wr_tap_hint"))}</div>`}
+        </div>`;
+        }
+      });
+      const pId = d.personality?.id || "balanced_ev";
+      slides.push({
+        id: "y_pers",
+        theme: "violet",
+        render: () => `
+        <div class="wr-slide is-center">
+          <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_pers_k"))}</div>
+          <div class="wr-pers-badge wr-anim" style="--d:1"><ha-icon icon="${escHtml(PERS_ICONS[pId] || "mdi:car-electric")}"></ha-icon></div>
+          <div class="wr-pers-title wr-anim" style="--d:2">${escHtml(this._t(`wr_p_${pId}`))}</div>
+          <div class="wr-sub wr-anim" style="--d:3">${escHtml(this._t(`wr_p_${pId}_d`, { v: d.personality?.metric_val ?? 0 }))}</div>
+        </div>`
+      });
+      const maxM = Math.max(1, ...d.monthly_km || [1]);
+      const bars12 = (d.monthly_km || []).map((km, i) => `
+      <div class="wr-bar-col">
+        <div class="wr-bar ${d.best_month?.month_idx === i ? "is-best" : ""}" style="--h:${Math.max(6, Math.round(km / maxM * 100))}%;--i:${i}"></div>
+        <span>${escHtml((monthsShort[i] || "").slice(0, 1))}</span>
+      </div>`).join("");
+      slides.push({
+        id: "y_month",
+        theme: "ocean",
+        render: () => {
+          const revealed = this._wrappedQuizAnswers.top_month !== void 0 || !(d.quizzes || []).some((q) => q.id === "top_month");
+          return `<div class="wr-slide">
+          <div class="wr-slide-head">
+            <div class="wr-slide-ico sm wr-anim" style="--d:0"><ha-icon icon="mdi:calendar-star"></ha-icon></div>
+            <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_month_k"))}</div>
+          </div>
+          ${this._renderQuizBox("top_month")}
+          ${revealed ? `
+            ${d.best_month ? `<div class="wr-pill wr-anim" style="--d:1"><ha-icon icon="mdi:trophy-outline"></ha-icon>${escHtml(this._t("wr_best_month_lbl", { m: monthsFull[d.best_month.month_idx] || "", d: this._wrDist(d.best_month.km) }))}</div>` : ""}
+            <div class="wr-bars-12 wr-anim" style="--d:2">${bars12}</div>
+            <div class="wr-road-row wr-anim" style="--d:3">
+              <span>${escHtml(this._t("wr_road_u"))}: <b>${d.road_mix?.urban_pct || 0}%</b></span>
+              <span>${escHtml(this._t("wr_road_r"))}: <b>${d.road_mix?.rural_pct || 0}%</b></span>
+              <span>${escHtml(this._t("wr_road_m"))}: <b>${d.road_mix?.motorway_pct || 0}%</b></span>
+            </div>
+          ` : ""}
+        </div>`;
+        }
+      });
+      slides.push({
+        id: "y_eff",
+        theme: "amber",
+        render: () => `
+        <div class="wr-slide is-center">
+          <div class="wr-slide-ico wr-anim" style="--d:0"><ha-icon icon="mdi:trophy-outline"></ha-icon></div>
+          <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_eff_k"))}</div>
+          <div class="wr-hero-num wr-anim" style="--d:1"${t.avg_score != null ? ` data-wr-count="${t.avg_score}" data-wr-suffix=" / 100" data-wr-digits="0"` : ""}>${t.avg_score != null ? `${t.avg_score} / 100` : escHtml(this._wrCons(t.avg_cons_kwh_100))}</div>
+          ${cmp.pct_vs_class_cons != null ? `<div class="wr-pill wr-anim" style="--d:2"><ha-icon icon="mdi:leaf"></ha-icon>${escHtml(this._t(cmp.is_weather_adjusted ? "wr_vs_soll" : "wr_vs_class", { pct: this._wrSignedPct(cmp.pct_vs_class_cons), ref: this._wrCons(cmp.class_ref_cons) }))}</div>` : ""}
+          <div class="wr-stat-grid wr-anim" style="--d:3">
+            ${rec.best_eff_trip ? `<div class="wr-stat is-wide"><div class="wr-stat-lbl"><ha-icon icon="mdi:speedometer-slow"></ha-icon>${escHtml(this._t("wr_rec_best"))}</div><div class="wr-stat-val">${escHtml(this._wrCons(rec.best_eff_trip.cons_kwh_100))} · ${escHtml(this._wrDist(rec.best_eff_trip.km))}</div></div>` : ""}
+            ${rec.longest_trip ? `<div class="wr-stat is-wide"><div class="wr-stat-lbl"><ha-icon icon="mdi:map-marker-path"></ha-icon>${escHtml(this._t("wr_rec_long"))}</div><div class="wr-stat-val">${escHtml(this._wrDist(rec.longest_trip.km))}</div></div>` : ""}
+            ${t.ascent_m > 50 ? `<div class="wr-stat is-wide"><div class="wr-stat-lbl"><ha-icon icon="mdi:image-filter-hdr"></ha-icon>${escHtml(this._t("wr_rec_elev"))}</div><div class="wr-stat-val">${escHtml(fmtNum(imp ? t.ascent_m * 3.28084 : t.ascent_m, 0))} ${imp ? "ft" : "m"} · ${escHtml(this._t("wr_everest", { x: fmtNum(cmp.everest_climbs || 0, 1) }))}</div></div>` : ""}
+          </div>
+        </div>`
+      });
+      if (ch.count > 0) {
+        const q3 = (d.quizzes || []).some((q) => q.id === "top_cpo") ? "top_cpo" : "peak_kw";
+        slides.push({
+          id: "y_chg",
+          theme: "cyan",
+          render: () => {
+            const revealed = this._wrappedQuizAnswers[q3] !== void 0 || !(d.quizzes || []).some((q) => q.id === q3);
+            return `<div class="wr-slide">
+            <div class="wr-slide-head">
+              <div class="wr-slide-ico sm wr-anim" style="--d:0"><ha-icon icon="mdi:flash"></ha-icon></div>
+              <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_chg_k"))}</div>
+            </div>
+            ${this._renderQuizBox(q3)}
+            ${revealed ? `
+              <div class="wr-hero-num wr-anim" style="--d:1" data-wr-count="${ch.kwh || 0}" data-wr-suffix=" kWh" data-wr-digits="0">${escHtml(fmtNum(ch.kwh || 0, 0))} kWh</div>
+              <div class="wr-stat-grid wr-anim" style="--d:2">
+                ${ch.top_cpo ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:ev-station"></ha-icon>${escHtml(this._t("wr_top_cpo"))}</div><div class="wr-stat-val">${escHtml(ch.top_cpo.name)} (${ch.top_cpo.count}×)</div></div>` : ""}
+                <div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:lightning-bolt"></ha-icon>${escHtml(this._t("wr_peak_kw"))}</div><div class="wr-stat-val">${escHtml(fmtNum(ch.peak_kw || 0, 0))} kW</div></div>
+              </div>
+              <div class="wr-note wr-anim" style="--d:3">${escHtml(this._t("wr_ac_dc_mix", { ac: ch.ac_pct || 0, dc: ch.dc_pct || 0 }))}</div>
+              <div class="wr-pill wr-anim" style="--d:4"><ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon>${escHtml(this._t("wr_hh_equiv", { x: fmtNum(cmp.households_equiv || 0, 2), src: b.hh_source || "" }))}</div>
+            ` : ""}
+          </div>`;
+          }
+        });
+      }
+      slides.push({
+        id: "y_eco",
+        theme: "forest",
+        render: () => `
+        <div class="wr-slide is-center">
+          <div class="wr-slide-ico wr-anim" style="--d:0"><ha-icon icon="mdi:pine-tree"></ha-icon></div>
+          <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_eco_k"))}</div>
+          <div class="wr-hero-num wr-anim" style="--d:1" data-wr-count="${ch.ice_savings || 0}" data-wr-suffix=" ${escHtml(cur)}" data-wr-digits="0">${escHtml(fmtNum(ch.ice_savings || 0, 0))} ${escHtml(cur)}</div>
+          <div class="wr-sub wr-anim" style="--d:2">${escHtml(imp ? this._t("wr_fuel_saved_gal", { g: fmtNum((ch.ice_fuel_l || 0) / 3.785411784, 0) }) : this._t("wr_fuel_saved", { l: fmtNum(ch.ice_fuel_l || 0, 0) }))}</div>
+          <div class="wr-stat-grid wr-anim" style="--d:3">
+            <div class="wr-stat is-wide"><div class="wr-stat-lbl"><ha-icon icon="mdi:molecule-co2"></ha-icon>${escHtml(this._t("wr_co2_saved"))}</div><div class="wr-stat-val">${escHtml(fmtNum(ch.co2_saved_kg || 0, 0))} kg · ${escHtml(this._t("wr_trees_eq", { t: fmtNum(cmp.trees_equiv || 0, 0) }))}</div></div>
+          </div>
+        </div>`
+      });
+      const comf = d.comfort || {};
+      if (rec.coldest_trip || rec.warmest_trip || comf.climate_count > 0 || comf.camping_hours > 0) {
+        slides.push({
+          id: "y_comf",
+          theme: "frost",
+          render: () => `
+          <div class="wr-slide is-center">
+            <div class="wr-slide-ico wr-anim" style="--d:0"><ha-icon icon="mdi:snowflake-thermometer"></ha-icon></div>
+            <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_comf_k"))}</div>
+            <div class="wr-stat-grid wr-anim" style="--d:2">
+              ${rec.coldest_trip ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:snowflake"></ha-icon>${escHtml(this._t("wr_coldest"))}</div><div class="wr-stat-val">${escHtml(this._wrTemp(rec.coldest_trip.temp_c))}</div></div>` : ""}
+              ${rec.warmest_trip ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:weather-sunny"></ha-icon>${escHtml(this._t("wr_warmest"))}</div><div class="wr-stat-val">${escHtml(this._wrTemp(rec.warmest_trip.temp_c))}</div></div>` : ""}
+              ${rec.summer_cons != null && rec.winter_cons != null ? `<div class="wr-stat is-wide"><div class="wr-stat-lbl"><ha-icon icon="mdi:thermometer-lines"></ha-icon>${escHtml(this._t("wr_season_cmp"))}</div><div class="wr-stat-val">${escHtml(this._wrCons(rec.summer_cons))} / ${escHtml(this._wrCons(rec.winter_cons))}</div></div>` : ""}
+              ${comf.climate_count > 0 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:fan"></ha-icon>${escHtml(this._t("wr_clim_cnt"))}</div><div class="wr-stat-val">${comf.climate_count}×</div></div>` : ""}
+              ${comf.camping_hours > 0 ? `<div class="wr-stat"><div class="wr-stat-lbl"><ha-icon icon="mdi:tent"></ha-icon>${escHtml(this._t("wr_camp_h"))}</div><div class="wr-stat-val">${escHtml(fmtNum(comf.camping_hours, 1))} h</div></div>` : ""}
+            </div>
+          </div>`
+        });
+      }
+      const qs = d.quizzes || [];
+      const qOk = qs.filter((q) => this._wrappedQuizAnswers[q.id] === q.correct_idx).length;
+      slides.push({
+        id: "y_bench",
+        theme: "indigo",
+        render: () => `
+        <div class="wr-slide">
+          <div class="wr-slide-head">
+            <div class="wr-slide-ico sm wr-anim" style="--d:0"><ha-icon icon="mdi:account-group-outline"></ha-icon></div>
+            <div class="wr-kicker wr-anim" style="--d:0">${escHtml(this._t("wr_s_bench_k"))}</div>
+          </div>
+          <div class="wr-bench-list wr-anim" style="--d:1">
+            <div class="wr-bench-row"><span>${escHtml(this._t("wr_bench_km", { src: b.km_source || "" }))}</span><b>${escHtml(this._wrSignedPct(cmp.pct_vs_country_km))}</b></div>
+            <div class="wr-bench-row"><span>${escHtml(this._t(cmp.is_weather_adjusted ? "wr_bench_soll" : "wr_bench_cons"))}</span><b>${escHtml(this._wrSignedPct(cmp.pct_vs_class_cons))}</b></div>
+            <div class="wr-bench-row"><span>${escHtml(this._t("wr_bench_hh", { src: b.hh_source || "" }))}</span><b>${escHtml(fmtNum(cmp.households_equiv || 0, 2))}×</b></div>
+            ${cmp.friends_rank ? `<div class="wr-bench-row"><span>${escHtml(this._t("wr_bench_friends"))}</span><b>${escHtml(this._t("wr_rank_val", { r: cmp.friends_rank.rank, t: cmp.friends_rank.total }))}</b></div>` : ""}
+          </div>
+          ${(d.top_destinations || []).length ? `<div class="wr-dest-list wr-anim" style="--d:2"><div class="wr-stat-lbl">${escHtml(this._t("wr_top_dest"))}</div>${d.top_destinations.map((x, i) => `<div class="wr-dest-item"><span>#${i + 1} ${escHtml(x.name)}</span><b>${x.count}×</b></div>`).join("")}</div>` : ""}
+          ${qs.length ? `<div class="wr-pill wr-anim" style="--d:3"><ha-icon icon="mdi:check-decagram"></ha-icon>${escHtml(this._t("wr_quiz_score", { ok: qOk, tot: qs.length }))}</div>` : ""}
+        </div>`
+      });
+      slides.push({ id: "y_share", theme: "midnight", isShare: true, render: renderShare });
+      return slides;
+    }
+    _renderWrappedSlide() {
+      const slides = this._wrappedSlides || [];
+      const idx = Math.max(0, Math.min(slides.length - 1, this._wrappedSlideIdx || 0));
+      this._wrappedSlideIdx = idx;
+      const root = this.shadowRoot;
+      if (!root || !slides.length) return;
+      const shell = root.getElementById("wr-story-shell");
+      if (shell) shell.setAttribute("data-wr-theme", slides[idx].theme || "emerald");
+      const prog = root.getElementById("wr-progress");
+      if (prog) {
+        prog.innerHTML = slides.map((_, i) => `<span class="wr-prog-seg ${i < idx ? "done" : i === idx ? "active" : ""}"></span>`).join("");
+      }
+      const content = root.getElementById("wr-slide-content");
+      if (content) {
+        content.innerHTML = slides[idx].render();
+        this._animateWrappedNumbers(content);
+        content.querySelectorAll("[data-wr-quiz]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const qid = btn.dataset.wrQuiz;
+            if (this._wrappedQuizAnswers[qid] !== void 0) return;
+            this._wrappedQuizAnswers[qid] = Number(btn.dataset.wrOpt);
+            this._renderWrappedSlide();
+          });
+        });
+        content.querySelectorAll("[data-wr-reveal]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const qid = btn.dataset.wrReveal;
+            this._wrappedQuizAnswers[qid] = -1;
+            this._renderWrappedSlide();
+          });
+        });
+        if (slides[idx].isShare) {
+          const drawPrev = () => {
+            const target = content.querySelector("#wr-preview-canvas");
+            const src = this._renderWrappedCanvas(this._wrappedData, {
+              aspect: this._wrappedAspect,
+              privacy: this._wrappedPrivacy,
+              palette: this._wrappedPosterPalette || "auto"
+            });
+            if (target && src) {
+              target.width = src.width;
+              target.height = src.height;
+              target.getContext("2d")?.drawImage(src, 0, 0);
+            }
+          };
+          drawPrev();
+          content.querySelectorAll("[data-wrpal]").forEach((sw) => {
+            sw.addEventListener("click", () => {
+              this._wrappedPosterPalette = sw.dataset.wrpal || "auto";
+              content.querySelectorAll("[data-wrpal]").forEach((x) => x.classList.toggle("active", x === sw));
+              drawPrev();
+            });
+          });
+          content.querySelectorAll("[data-wraspect]").forEach((b) => {
+            b.addEventListener("click", () => {
+              this._wrappedAspect = b.dataset.wraspect === "4:5" ? "4:5" : "9:16";
+              content.querySelectorAll("[data-wraspect]").forEach((x) => x.classList.toggle("active", x === b));
+              drawPrev();
+            });
+          });
+          content.querySelector("#wr-priv-cb")?.addEventListener("change", (e) => {
+            this._wrappedPrivacy = Boolean(e.target.checked);
+            drawPrev();
+          });
+          content.querySelector("#wr-dl-btn")?.addEventListener("click", () => this._downloadWrappedPng());
+          content.querySelector("#wr-share-btn")?.addEventListener("click", () => this._nativeShareWrappedPng());
+        }
+      }
+      const prevBtn = root.getElementById("wr-prev-btn");
+      const nextLbl = root.getElementById("wr-next-lbl");
+      const cntEl = root.getElementById("wr-counter");
+      if (prevBtn) prevBtn.disabled = idx === 0;
+      if (cntEl) cntEl.textContent = `${idx + 1} / ${slides.length}`;
+      if (nextLbl) nextLbl.textContent = idx === slides.length - 1 ? this._t("wr_done") : this._t("wr_next");
     }
   };
 
@@ -22763,12 +24068,317 @@ ${jsonStr}
     }
   };
 
+  // frontend/src/templates/styles_5.js
+  var DomStyles5Mixin = (Base) => class extends Base {
+    _domStylesPart5() {
+      return `<style>
+          /* ===== EV WRAPPED HERO BANNER ===== */
+          .wr-hero-banner {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            margin-bottom: 10px; padding: 9px 12px; border-radius: 14px;
+            background: color-mix(in srgb, var(--ev-accent) 16%, var(--ev-tile-bg));
+            border: 1px solid color-mix(in srgb, var(--ev-accent) 45%, var(--ev-tile-border));
+            color: var(--ev-text); font: inherit; font-size: 12px; font-weight: 700; box-sizing: border-box;
+          }
+          .wr-hero-banner-main {
+            flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
+            border: none; background: transparent; color: inherit; font: inherit;
+            cursor: pointer; text-align: left; padding: 0;
+          }
+          .wr-hero-banner-main ha-icon { --mdc-icon-size: 17px; color: var(--ev-accent-fg); flex-shrink: 0; }
+          .wr-hero-banner-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .wr-hero-dismiss {
+            width: 24px; height: 24px; border-radius: 999px; border: none;
+            background: transparent; color: var(--ev-muted); cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; --mdc-icon-size: 15px;
+          }
+
+          /* ===== FULLSCREEN INSTAGRAM / SPOTIFY STORY DECK ===== */
+          dialog#sheet-wrapped.wr-story-dialog {
+            inset: 0; padding: 0; margin: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+            border: none; background: transparent; box-sizing: border-box;
+          }
+          dialog#sheet-wrapped.wr-story-dialog[open] {
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+          }
+          dialog#sheet-wrapped.wr-story-dialog::backdrop {
+            background: rgba(4, 8, 12, 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+          }
+
+          .wr-story-shell {
+            --wr-g1: #042f2e; --wr-g2: #065f46; --wr-orb1: #34e887; --wr-orb2: #10b981; --wr-pop: #34e887;
+            position: relative; overflow: hidden;
+            width: min(460px, 92vw); height: min(88dvh, 800px);
+            display: flex; flex-direction: column;
+            border-radius: 28px; padding: 14px 16px 16px; box-sizing: border-box;
+            color: #ffffff;
+            background: linear-gradient(155deg, var(--wr-g1) 0%, var(--wr-g2) 100%);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+            transition: background 0.45s ease;
+          }
+
+          /* 9 vibrant Spotify-Wrapped palettes */
+          .wr-story-shell[data-wr-theme="emerald"]  { --wr-g1: #03221c; --wr-g2: #0b6e4f; --wr-orb1: #34e887; --wr-orb2: #0ea5e9; --wr-pop: #5ef2a0; }
+          .wr-story-shell[data-wr-theme="violet"]   { --wr-g1: #1e103d; --wr-g2: #6d28d9; --wr-orb1: #ec4899; --wr-orb2: #8b5cf6; --wr-pop: #f472b6; }
+          .wr-story-shell[data-wr-theme="ocean"]    { --wr-g1: #08203e; --wr-g2: #0e7490; --wr-orb1: #38bdf8; --wr-orb2: #22d3ee; --wr-pop: #7dd3fc; }
+          .wr-story-shell[data-wr-theme="amber"]    { --wr-g1: #331607; --wr-g2: #b45309; --wr-orb1: #fbbf24; --wr-orb2: #f97316; --wr-pop: #fde047; }
+          .wr-story-shell[data-wr-theme="cyan"]     { --wr-g1: #042430; --wr-g2: #0284c7; --wr-orb1: #2dd4bf; --wr-orb2: #38bdf8; --wr-pop: #5eead4; }
+          .wr-story-shell[data-wr-theme="forest"]   { --wr-g1: #052e16; --wr-g2: #15803d; --wr-orb1: #86efac; --wr-orb2: #22c55e; --wr-pop: #bbf7d0; }
+          .wr-story-shell[data-wr-theme="frost"]    { --wr-g1: #0f172a; --wr-g2: #1d4ed8; --wr-orb1: #60a5fa; --wr-orb2: #a5f3fc; --wr-pop: #93c5fd; }
+          .wr-story-shell[data-wr-theme="indigo"]   { --wr-g1: #1e1b4b; --wr-g2: #4338ca; --wr-orb1: #818cf8; --wr-orb2: #34e887; --wr-pop: #a5b4fc; }
+          .wr-story-shell[data-wr-theme="midnight"] { --wr-g1: #0b1116; --wr-g2: #1f2937; --wr-orb1: #34e887; --wr-orb2: #6366f1; --wr-pop: #5ef2a0; }
+
+          .wr-bg-orb {
+            position: absolute; border-radius: 50%; filter: blur(62px); opacity: 0.42; pointer-events: none; z-index: 0;
+            animation: wrOrbFloat 9s ease-in-out infinite alternate;
+          }
+          .wr-bg-orb.orb-a { width: 260px; height: 260px; top: -80px; right: -70px; background: var(--wr-orb1); }
+          .wr-bg-orb.orb-b { width: 240px; height: 240px; bottom: -70px; left: -80px; background: var(--wr-orb2); animation-delay: -4s; }
+
+          .wr-story-hud, .wr-stage, .wr-nav { position: relative; z-index: 2; }
+          .wr-story-hud { display: flex; flex-direction: column; gap: 10px; }
+          .wr-progress { display: flex; gap: 4px; width: 100%; }
+          .wr-prog-seg { flex: 1; height: 3.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.28); overflow: hidden; }
+          .wr-prog-seg.done { background: #ffffff; }
+          .wr-prog-seg.active { background: #ffffff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.65); }
+
+          .wr-hud-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+          .wr-hud-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+          .wr-hud-badge {
+            width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.18); color: #ffffff; --mdc-icon-size: 17px;
+          }
+          .wr-hud-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+          .wr-hud-title { font-size: 13px; font-weight: 800; color: #ffffff; }
+          .wr-hud-sub { font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, 0.72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .wr-hud-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+          .wr-mode-toggle {
+            display: inline-flex; padding: 2px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(8px);
+          }
+          .wr-mode-toggle .mini-pill {
+            color: rgba(255, 255, 255, 0.8); padding: 4px 9px; font-size: 10.5px; font-weight: 700;
+            border-radius: 999px; border: none; background: transparent; cursor: pointer;
+          }
+          .wr-mode-toggle .mini-pill.active { background: #ffffff; color: #0b1116; }
+          .wr-period-sel {
+            padding: 4px 6px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(0, 0, 0, 0.22); color: #ffffff; font: inherit; font-size: 11px; font-weight: 700;
+          }
+          .wr-period-sel option { color: #0d1210; background: #ffffff; }
+          .wr-close-btn {
+            width: 30px; height: 30px; border-radius: 999px; border: none;
+            background: rgba(255, 255, 255, 0.16); color: #ffffff; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; --mdc-icon-size: 17px;
+          }
+          .wr-close-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+          .wr-stage {
+            flex: 1; min-height: 0; display: flex; flex-direction: column;
+            overflow-y: auto; padding: 14px 4px; cursor: pointer;
+            scrollbar-width: none;
+          }
+          .wr-stage::-webkit-scrollbar { display: none; }
+          #wr-slide-content { margin: auto 0; width: 100%; }
+          .wr-slide { display: flex; flex-direction: column; gap: 13px; width: 100%; }
+          .wr-slide.is-center { align-items: center; text-align: center; }
+          .wr-slide-head { display: flex; align-items: center; gap: 10px; }
+
+          .wr-slide-ico {
+            width: 66px; height: 66px; border-radius: 22px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.16); color: var(--wr-pop);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            --mdc-icon-size: 34px; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+          }
+          .wr-slide-ico.sm { width: 42px; height: 42px; border-radius: 14px; --mdc-icon-size: 22px; }
+          .wr-kicker {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 11px; font-weight: 800; letter-spacing: 0.10em; text-transform: uppercase;
+            color: var(--wr-pop); --mdc-icon-size: 14px;
+          }
+          .wr-hero-num {
+            font-size: clamp(36px, min(10.5vw, 7.2dvh), 54px); font-weight: 800; letter-spacing: -0.035em;
+            line-height: 1.02; color: #ffffff; font-variant-numeric: tabular-nums;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+          }
+          .wr-sub { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.86); line-height: 1.4; }
+          .wr-note {
+            font-size: 12px; color: rgba(255, 255, 255, 0.9);
+            background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px; padding: 10px 12px; line-height: 1.38;
+          }
+          .wr-pill {
+            align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 800;
+            background: var(--wr-pop); color: #09130f; --mdc-icon-size: 15px;
+          }
+          .wr-slide.is-center .wr-pill { align-self: center; }
+          .wr-tap-hint { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.56); letter-spacing: 0.04em; }
+
+          .wr-pers-badge {
+            width: 96px; height: 96px; border-radius: 30px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #ffffff; color: #0d1210; --mdc-icon-size: 48px;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
+          }
+          .wr-pers-title { font-size: clamp(28px, 8vw, 36px); font-weight: 800; color: #ffffff; letter-spacing: -0.025em; }
+
+          .wr-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: 100%; }
+          .wr-stat {
+            background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(10px); border-radius: 16px; padding: 11px 13px; text-align: left;
+          }
+          .wr-stat.is-wide { grid-column: 1 / -1; }
+          .wr-stat-lbl { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.78); --mdc-icon-size: 14px; }
+          .wr-stat-val { font-size: 16px; font-weight: 800; color: #ffffff; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+          .wr-quiz-card {
+            width: 100%; box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(12px); border-radius: 18px; padding: 14px;
+            display: flex; flex-direction: column; gap: 9px; text-align: left;
+          }
+          .wr-quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+          .wr-quiz-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wr-pop); --mdc-icon-size: 14px; }
+          .wr-quiz-skip { border: none; background: rgba(255, 255, 255, 0.14); color: #ffffff; font: inherit; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; cursor: pointer; }
+          .wr-quiz-q { font-size: 15px; font-weight: 800; color: #ffffff; line-height: 1.3; }
+          .wr-quiz-opts { display: flex; flex-direction: column; gap: 7px; }
+          .wr-quiz-btn {
+            width: 100%; display: flex; align-items: center; gap: 8px;
+            padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.10); color: #ffffff;
+            font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; --mdc-icon-size: 17px;
+          }
+          .wr-quiz-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.20); }
+          .wr-quiz-btn.is-correct { background: var(--wr-pop); color: #09130f; border-color: var(--wr-pop); animation: wrQuizPop 0.35s ease; }
+          .wr-quiz-btn.is-wrong { background: rgba(239, 68, 68, 0.30); color: #fecaca; border-color: rgba(248, 113, 113, 0.65); }
+          .wr-quiz-fb { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.88); --mdc-icon-size: 16px; }
+          .wr-quiz-fb.is-ok { color: var(--wr-pop); }
+
+          .wr-bars-12 {
+            display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; height: 112px;
+            align-items: end; padding: 10px 8px; border-radius: 16px;
+            background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.18);
+          }
+          .wr-bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
+          .wr-bar {
+            width: 100%; height: var(--h, 10%); border-radius: 5px;
+            background: rgba(255, 255, 255, 0.34); transform-origin: bottom;
+            animation: wrBarGrow 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: calc(var(--i, 0) * 32ms);
+          }
+          .wr-bar.is-best { background: var(--wr-pop); box-shadow: 0 0 12px var(--wr-pop); }
+          .wr-bar-col span { font-size: 9px; font-weight: 700; color: rgba(255, 255, 255, 0.75); }
+          .wr-road-row { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: rgba(255, 255, 255, 0.82); flex-wrap: wrap; }
+          .wr-road-row b { color: #ffffff; }
+
+          .wr-bench-list, .wr-dest-list { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+          .wr-bench-row, .wr-dest-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 10px 12px; border-radius: 13px;
+            background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: 12.5px; color: #ffffff;
+          }
+          .wr-bench-row b, .wr-dest-item b { color: var(--wr-pop); font-variant-numeric: tabular-nums; }
+
+          .wr-share-layout { display: flex; flex-direction: column; align-items: center; gap: 11px; width: 100%; }
+          .wr-share-side { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+          .wr-share-preview { display: flex; justify-content: center; width: 100%; }
+          .wr-share-preview canvas { max-height: 44vh; max-width: 100%; width: auto; height: auto; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.24); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42); }
+          .wr-share-controls { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+          .wr-swatches { display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
+          .wr-swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; }
+          .wr-swatch.active { border-color: #ffffff; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35); }
+          .wr-share-btns { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+          .wr-priv-row { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.85); cursor: pointer; }
+
+          .wr-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; }
+          .wr-nav-btn {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.14); color: #ffffff;
+            font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; --mdc-icon-size: 17px;
+          }
+          .wr-nav-btn.is-primary { background: #ffffff; color: #0b1116; border-color: #ffffff; }
+          .wr-nav-btn:disabled { opacity: 0.35; cursor: default; }
+          .wr-counter { font-size: 12px; font-weight: 800; color: rgba(255, 255, 255, 0.78); font-variant-numeric: tabular-nums; }
+          .wr-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 240px; color: rgba(255, 255, 255, 0.82); font-size: 13.5px; font-weight: 700; --mdc-icon-size: 32px; }
+
+          /* Choreographed Spotify-style slide animations (scoped strictly to #sheet-wrapped!) */
+          .wr-anim {
+            animation: wrSlideIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation-delay: calc(var(--d, 0) * 68ms);
+          }
+          @keyframes wrSlideIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+          }
+          @keyframes wrOrbFloat {
+            from { transform: translate(0, 0) scale(1); }
+            to   { transform: translate(-24px, 28px) scale(1.14); }
+          }
+          @keyframes wrBarGrow {
+            from { transform: scaleY(0.05); opacity: 0.3; }
+            to   { transform: scaleY(1); opacity: 1; }
+          }
+          @keyframes wrQuizPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.035); }
+            100% { transform: scale(1); }
+          }
+          @media (min-width: 641px) and (orientation: landscape) and (max-height: 860px) {
+            .wr-story-shell { width: min(680px, 90vw); height: min(92dvh, 660px); border-radius: 26px; padding: 12px 20px 14px; }
+            .wr-story-hud { gap: 7px; }
+            .wr-stage { padding: 8px 4px; }
+            .wr-slide { gap: 9px; }
+            .wr-slide-ico { width: 52px; height: 52px; border-radius: 17px; --mdc-icon-size: 27px; }
+            .wr-pers-badge { width: 72px; height: 72px; border-radius: 22px; --mdc-icon-size: 36px; }
+            .wr-hero-num { font-size: clamp(32px, 6.4dvh, 48px); }
+            .wr-pers-title { font-size: clamp(24px, 4.5dvh, 32px); }
+            .wr-bars-12 { height: 90px; padding: 8px; }
+            .wr-stat { padding: 9px 11px; }
+            .wr-bench-row, .wr-dest-item { padding: 8px 11px; }
+            .wr-quiz-card { padding: 11px 13px; gap: 7px; }
+            .wr-quiz-btn { padding: 8px 11px; }
+            .wr-share-layout { flex-direction: row; align-items: center; justify-content: center; gap: 22px; }
+            .wr-share-preview { width: auto; flex: 0 0 auto; }
+            .wr-share-preview canvas { max-height: min(58dvh, 410px); max-width: 42vw; }
+            .wr-share-side { align-items: flex-start; text-align: left; width: auto; flex: 1; min-width: 210px; max-width: 280px; gap: 12px; }
+            .wr-share-controls { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .wr-share-btns { justify-content: flex-start; }
+          }
+          @media (max-width: 640px), (max-height: 500px) {
+            dialog#sheet-wrapped.wr-story-dialog[open] { padding: 0; align-items: stretch; justify-content: stretch; }
+            .wr-story-shell {
+              width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+              border-radius: 0;
+              padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .wr-anim, .wr-bg-orb, .wr-bar, .wr-quiz-btn.is-correct { animation: none !important; }
+          }
+</style>`;
+    }
+  };
+
   // frontend/src/templates/html_1.js
   var DomHtml1Mixin = (Base) => class extends Base {
     _domHtmlPart1({ layoutClass, posClass, accent, fontStack }) {
       return `
         <div class="ev-root" id="ev-root" part="root">
           <div class="card ${layoutClass} ${posClass}" id="ev-card-frame" part="card">
+            <div class="wr-hero-banner hidden" id="wrapped-hero-banner">
+              <button type="button" class="wr-hero-banner-main" id="wrapped-hero-open">
+                <ha-icon icon="mdi:creation"></ha-icon>
+                <span id="wrapped-hero-text"></span>
+              </button>
+              <button type="button" class="wr-hero-dismiss" id="wrapped-hero-dismiss" aria-label="Close">
+                <ha-icon icon="mdi:close"></ha-icon>
+              </button>
+            </div>
             <div class="tiles-grid" id="tiles-grid" part="grid">
               <!-- KACHEL: HERO -->
               <div class="tile-slot" id="slot-hero" data-tile="hero" data-size="4x2" part="tile-hero">
@@ -23686,6 +25296,9 @@ ${jsonStr}
                   </div>
                 </div>
                 <div class="sheet-header-actions">
+                  <button class="sheet-close" id="st-wrapped-btn" type="button" aria-label="EV Wrapped" title="EV Wrapped" data-i18n-title="wr_open_btn">
+                    <ha-icon icon="mdi:creation"></ha-icon>
+                  </button>
                   <button class="sheet-close" id="st-share-btn" type="button" aria-label="Share" title="Share Card">
                     <ha-icon icon="mdi:share-variant-outline"></ha-icon>
                   </button>
@@ -25049,6 +26662,50 @@ ${jsonStr}
               </div>
             </div>
           </dialog>
+
+          <!-- SHEET: EV WRAPPED (FULLSCREEN INSTAGRAM/SPOTIFY STORY DECK) -->
+          <dialog class="ev-sheet wr-story-dialog" id="sheet-wrapped">
+            <div class="wr-story-shell" id="wr-story-shell" data-wr-theme="emerald">
+              <div class="wr-bg-orb orb-a"></div>
+              <div class="wr-bg-orb orb-b"></div>
+              <div class="wr-story-hud">
+                <div class="wr-progress" id="wr-progress"></div>
+                <div class="wr-hud-row">
+                  <div class="wr-hud-brand">
+                    <span class="wr-hud-badge"><ha-icon icon="mdi:creation"></ha-icon></span>
+                    <div class="wr-hud-meta">
+                      <span class="wr-hud-title" data-i18n="wr_title">EV Wrapped</span>
+                      <span class="wr-hud-sub" id="wr-sub">EV Cockpit</span>
+                    </div>
+                  </div>
+                  <div class="wr-hud-actions">
+                    <div class="wr-mode-toggle" id="wr-mode-toggle">
+                      <button type="button" class="mini-pill active" data-wrmode="year" data-i18n="wr_mode_year">Jahr</button>
+                      <button type="button" class="mini-pill" data-wrmode="month" data-i18n="wr_mode_month">Monat</button>
+                    </div>
+                    <select class="wr-period-sel" id="wr-period-sel" aria-label="Period"></select>
+                    <button class="wr-close-btn" id="close-wrapped" type="button" aria-label="Schließen" data-i18n-aria="close">
+                      <ha-icon icon="mdi:close"></ha-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="wr-stage" id="wr-stage">
+                <div id="wr-slide-content"></div>
+              </div>
+              <div class="wr-nav">
+                <button type="button" class="wr-nav-btn clickable" id="wr-prev-btn">
+                  <ha-icon icon="mdi:chevron-left"></ha-icon>
+                  <span data-i18n="wr_prev">Zurück</span>
+                </button>
+                <span class="wr-counter" id="wr-counter">– / –</span>
+                <button type="button" class="wr-nav-btn is-primary clickable" id="wr-next-btn">
+                  <span id="wr-next-lbl" data-i18n="wr_next">Weiter</span>
+                  <ha-icon icon="mdi:chevron-right"></ha-icon>
+                </button>
+              </div>
+            </div>
+          </dialog>
         </div>`;
     }
   };
@@ -25139,6 +26796,8 @@ ${jsonStr}
       this._bindClose(root, "sheet-climate", "close-climate");
       this._bindClose(root, "sheet-settings", "close-settings");
       if (typeof this._bindSettingsEvents === "function") this._bindSettingsEvents(root);
+      this._bindClose(root, "sheet-wrapped", "close-wrapped");
+      if (typeof this._bindWrappedEvents === "function") this._bindWrappedEvents(root);
       this._bindClose(root, "sheet-tag-color", "close-tag-color");
       this._bindClose(root, "popup-bat-range", "close-popup-bat-range");
       this._bindClose(root, "popup-bat-standby", "close-popup-bat-standby");
@@ -26267,6 +27926,7 @@ ${[
         this._domStylesPart2(),
         this._domStylesPart3(),
         this._domStylesPart4(),
+        this._domStylesPart5(),
         `<style id="ev-design-theme-style"></style>`,
         this._domHtmlPart1({ layoutClass, posClass, accent, fontStack }),
         this._domHtmlPart2(),
@@ -28646,12 +30306,15 @@ ${body}
     HeroComponentMixin,
     ClimateControlsMixin,
     SettingsSheetMixin,
+    WrappedShareMixin,
+    WrappedSheetMixin,
     CommunityShareMixin,
     CommunityFriendsMixin,
     DomStyles1Mixin,
     DomStyles2Mixin,
     DomStyles3Mixin,
     DomStyles4Mixin,
+    DomStyles5Mixin,
     DomHtml1Mixin,
     DomHtml2Mixin,
     DomHtml3Mixin,

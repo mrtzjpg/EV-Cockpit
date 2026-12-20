@@ -156,7 +156,11 @@
           "dc_corridor_alert": "Alerta de corredor curva DC (carga rápida)",
           "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)",
           "unlocked_alert": "Aviso si el coche sigue abierto con contacto apagado",
-          "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)"
+          "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)",
+          "wrapped_notify": "Notificaciones EV Wrapped (avance 15/12, final 01/01, mensual)"
+        },
+        "data_description": {
+          "wrapped_notify": "Envía un aviso único para el avance del 15 dic., el resumen final del 1 ene. y el resumen mensual."
         }
       },
       "efficiency_profile": {
@@ -349,9 +353,12 @@
           "dc_corridor_alert": "Alerta de corredor curva DC (carga rápida)",
           "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)",
           "unlocked_alert": "Aviso si el coche sigue abierto con contacto apagado",
-          "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)"
+          "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)",
+          "wrapped_notify": "Notificaciones EV Wrapped (avance 15/12, final 01/01, mensual)"
         },
-        "data_description": {}
+        "data_description": {
+          "wrapped_notify": "Envía un aviso único para el avance del 15 dic., el resumen final del 1 ene. y el resumen mensual."
+        }
       },
       "integrations_sync": {
         "title": "ABRP y Comparativa con Amigos",

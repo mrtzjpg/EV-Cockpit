@@ -110,6 +110,8 @@ const D = {
   sf_unlock_d: ["Bei Zündung aus & offen", "When ignition off & unlocked", "Contact coupé et non verrouillé", "Contacto apagado y abierto", "Ignição desligada e aberto"],
   sf_unlock_m: ["Warnung nach Minuten", "Alert delay (minutes)", "Délai avant alerte (min)", "Retraso alerta (min)", "Atraso alerta (min)"],
   sf_unlock_md: ["Standard: 5 Minuten", "Default: 5 minutes", "Défaut : 5 minutes", "Defecto: 5 minutos", "Padrão: 5 minutos"],
+  sf_wrap_n: ["EV-Wrapped Push-Nachricht", "EV Wrapped push alerts", "Notifications EV Wrapped", "Avisos EV Wrapped", "Notificações EV Wrapped"],
+  sf_wrap_nd: ["Vorschau 15.12., Final 01.01. & Monat", "Dec 15 preview, Jan 1 final & monthly", "15/12 aperçu, 01/01 final & mensuel", "15/12 avance, 01/01 final y mensual", "15/12 prévia, 01/01 final e mensal"],
   // Fields: costs
   sf_sur: ["Tarif-Aufschlag", "Tariff surcharge", "Majoration tarifaire", "Recargo de tarifa", "Sobretaxa tarifa"],
   sf_sur_d: ["Nur bei reinem Börsenpreis", "Only for raw spot price sensors", "Uniquement pour prix spot", "Solo para precio de mercado", "Apenas preço de mercado"],

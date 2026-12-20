@@ -4,9 +4,9 @@ from __future__ import annotations
 from logic.ice_math import (
     compute_ice_comparison_summary,
     default_fuel_price_per_liter,
+    extract_board_fuel_price,
     fuel_price_from_display,
     fuel_price_to_display,
-    extract_board_fuel_price,
     lookup_history_price_for_date,
     parse_sensor_fuel_price_per_liter,
     parse_sensor_grid_co2_g_kwh,

@@ -179,6 +179,7 @@ export const HeroComponentMixin = (Base) => class extends Base {
       const canAdmin = Boolean(this._hass?.user?.is_admin && this._integrationEntry?.entry_id);
       setBtn.classList.toggle("hidden", !canAdmin);
     }
+    if (typeof this._syncWrappedBanner === "function") this._syncWrappedBanner();
 
     const lockBadge = root.getElementById("lock-badge");
     const lockBadgeIcon = root.getElementById("lock-badge-icon");

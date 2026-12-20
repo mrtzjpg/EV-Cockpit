@@ -3,6 +3,15 @@ export const DomHtml1Mixin = (Base) => class extends Base {
     return `
         <div class="ev-root" id="ev-root" part="root">
           <div class="card ${layoutClass} ${posClass}" id="ev-card-frame" part="card">
+            <div class="wr-hero-banner hidden" id="wrapped-hero-banner">
+              <button type="button" class="wr-hero-banner-main" id="wrapped-hero-open">
+                <ha-icon icon="mdi:creation"></ha-icon>
+                <span id="wrapped-hero-text"></span>
+              </button>
+              <button type="button" class="wr-hero-dismiss" id="wrapped-hero-dismiss" aria-label="Close">
+                <ha-icon icon="mdi:close"></ha-icon>
+              </button>
+            </div>
             <div class="tiles-grid" id="tiles-grid" part="grid">
               <!-- KACHEL: HERO -->
               <div class="tile-slot" id="slot-hero" data-tile="hero" data-size="4x2" part="tile-hero">

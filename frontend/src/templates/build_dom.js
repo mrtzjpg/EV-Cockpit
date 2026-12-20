@@ -16,6 +16,7 @@ ${[
       this._domStylesPart2(),
       this._domStylesPart3(),
       this._domStylesPart4(),
+      this._domStylesPart5(),
       `<style id="ev-design-theme-style"></style>`,
       this._domHtmlPart1({ layoutClass, posClass, accent, fontStack }),
       this._domHtmlPart2(),
