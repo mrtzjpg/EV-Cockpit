@@ -12,6 +12,15 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                 <ha-icon icon="mdi:close"></ha-icon>
               </button>
             </div>
+            <div class="wr-hero-banner is-wn hidden" id="whats-new-banner">
+              <button type="button" class="wr-hero-banner-main" id="whats-new-open">
+                <ha-icon icon="mdi:bullhorn-variant-outline"></ha-icon>
+                <span id="whats-new-text"></span>
+              </button>
+              <button type="button" class="wr-hero-dismiss" id="whats-new-dismiss" aria-label="Close">
+                <ha-icon icon="mdi:close"></ha-icon>
+              </button>
+            </div>
             <div class="tiles-grid" id="tiles-grid" part="grid">
               <!-- KACHEL: HERO -->
               <div class="tile-slot" id="slot-hero" data-tile="hero" data-size="4x2" part="tile-hero">
@@ -28,6 +37,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                       <button class="settings-badge clickable hidden" id="settings-btn" type="button" title="Einstellungen" data-i18n-title="set_sheet_title" aria-label="Einstellungen" data-i18n-aria="set_sheet_title">
                         <ha-icon icon="mdi:cog-outline"></ha-icon>
                       </button>
+                      <div class="hero-status-rail hidden" id="hero-status-rail"></div>
                       <button class="lock-badge clickable hidden" id="lock-badge" type="button" title="Verriegelungsstatus" aria-label="Verriegelungsstatus">
                         <ha-icon id="lock-badge-icon" icon="mdi:lock"></ha-icon>
                       </button>
@@ -185,7 +195,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   </div>
                 </button>
               </div>
-                        <span class="ev-card-ver-badge" id="ev-card-ver-badge">v0.12.2</span>
+                        <button type="button" class="ev-card-ver-badge" id="ev-card-ver-badge" title="Was ist neu?" data-i18n-title="wn_ver_tip">v0.15.1</button>
           </div>
           </div>
 

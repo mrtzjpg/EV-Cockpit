@@ -44,6 +44,10 @@ export const DomHtml5Mixin = (Base) => class extends Base {
                     <ha-icon icon="mdi:open-in-new"></ha-icon>
                     <span data-i18n="set_open_ha">Sensoren &amp; Entitäten in HA öffnen</span>
                   </button>
+                  <button type="button" class="set-ha-link clickable" id="set-whats-new-btn">
+                    <ha-icon icon="mdi:bullhorn-variant-outline"></ha-icon>
+                    <span data-i18n="wn_title">Was ist neu?</span>
+                  </button>
                 </div>
               </div>
 
@@ -142,6 +146,53 @@ export const DomHtml5Mixin = (Base) => class extends Base {
                   <ha-icon icon="mdi:chevron-right"></ha-icon>
                 </button>
               </div>
+            </div>
+          </dialog>
+
+          <!-- POPUP: WHAT'S NEW (UPDATE CHANGELOG) -->
+          <dialog class="ev-sheet is-popup" id="popup-whats-new">
+            <div class="sheet-box wn-box">
+              <div class="sheet-handle"></div>
+              <div class="sheet-header">
+                <div class="sheet-title-wrap">
+                  <span class="sheet-badge"><ha-icon icon="mdi:bullhorn-variant-outline"></ha-icon></span>
+                  <div>
+                    <div class="sheet-title" id="wn-title" data-i18n="wn_title">Was ist neu?</div>
+                    <div class="sheet-sub" id="wn-sub">EV Cockpit</div>
+                  </div>
+                </div>
+                <button class="sheet-close" id="close-popup-whats-new" type="button" aria-label="Schließen" data-i18n-aria="close">
+                  <ha-icon icon="mdi:close"></ha-icon>
+                </button>
+              </div>
+              <div class="wn-list" id="wn-list"></div>
+              <div class="wn-actions hidden" id="wn-actions"></div>
+              <div class="wn-footer">
+                <a class="wn-gh-link" id="wn-github-link" href="https://github.com/mrtzjpg/EV-Cockpit/releases" target="_blank" rel="noopener noreferrer">
+                  <ha-icon icon="mdi:open-in-new"></ha-icon>
+                  <span data-i18n="wn_github">Alle Release-Notes</span>
+                </a>
+                <button type="button" class="wn-ok-btn clickable" id="wn-ok-btn" data-i18n="wn_ok">Verstanden</button>
+              </div>
+            </div>
+          </dialog>
+
+          <!-- POPUP: VEHICLE STATUS & TOP-DOWN EV DIAGRAM -->
+          <dialog class="ev-sheet is-popup" id="popup-vehicle-status">
+            <div class="sheet-box vs-popup-box">
+              <div class="sheet-handle"></div>
+              <div class="sheet-header">
+                <div class="sheet-title-wrap">
+                  <span class="sheet-badge"><ha-icon icon="mdi:car-info"></ha-icon></span>
+                  <div>
+                    <div class="sheet-title" id="vs-popup-title">Fahrzeugstatus &amp; Warnungen</div>
+                  </div>
+                </div>
+                <button class="sheet-close" id="close-popup-vehicle-status" type="button" aria-label="Schließen" data-i18n-aria="close">
+                  <ha-icon icon="mdi:close"></ha-icon>
+                </button>
+              </div>
+              <div class="vs-popup-body" id="vs-popup-body"></div>
             </div>
           </dialog>
         </div>`;

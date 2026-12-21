@@ -24,7 +24,13 @@ export const DomEvents1Mixin = (Base) => class extends Base {
   root.getElementById("btn-charge").addEventListener("click", () => this._handleChargeClick("plan"));
   root.getElementById("loc-btn").addEventListener("click", () => this._handleLocationClick());
 
-  this._bindClose(root, "sheet-battery", "close-battery", () => this._destroyRangeMap());
+  this._bindClose(root, "sheet-battery", "close-battery", () => {
+    this._destroyRangeMap();
+    const sync = this._integrationEntry?.charge_limit_sync;
+    if (sync?.is_cloud && sync?.state === "pending" && sync.target != null && typeof this._sendChargeLimitWs === "function") {
+      this._sendChargeLimitWs(sync.target, { immediate: true });
+    }
+  });
   this._bindClose(root, "sheet-charge", "close-charge");
   this._bindClose(root, "sheet-charge-curve", "close-charge-curve");
   this._bindClose(root, "sheet-trip-detail", "close-trip-detail", () => {
@@ -42,6 +48,9 @@ export const DomEvents1Mixin = (Base) => class extends Base {
   if (typeof this._bindSettingsEvents === "function") this._bindSettingsEvents(root);
   this._bindClose(root, "sheet-wrapped", "close-wrapped");
   if (typeof this._bindWrappedEvents === "function") this._bindWrappedEvents(root);
+  this._bindClose(root, "popup-whats-new", "close-popup-whats-new");
+  if (typeof this._bindWhatsNewEvents === "function") this._bindWhatsNewEvents(root);
+  this._bindClose(root, "popup-vehicle-status", "close-popup-vehicle-status");
   this._bindClose(root, "sheet-tag-color", "close-tag-color");
   this._bindClose(root, "popup-bat-range", "close-popup-bat-range");
   this._bindClose(root, "popup-bat-standby", "close-popup-bat-standby");

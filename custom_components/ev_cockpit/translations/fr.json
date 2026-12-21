@@ -158,9 +158,13 @@
           "dc_corridor_pct": "Seuil d'alerte DC (sous la courbe attendue ≥)",
           "unlocked_alert": "Alerte si le véhicule reste déverrouillé contact coupé",
           "unlocked_alert_minutes": "Délai alerte déverrouillage (minutes)",
+          "window_rain_alert": "Alerte pluie fenêtre / toit ouvrant ouvert",
+          "charge_limit_debounce_sec": "Délai d’envoi limite de charge cloud (s, 0 = immédiat)",
           "wrapped_notify": "Notifications EV Wrapped (aperçu 15/12, bilan 01/01, mensuel)"
         },
         "data_description": {
+          "window_rain_alert": "Alerte immédiatement si le véhicule est garé avec une vitre ou le toit ouvrant ouvert sous la pluie ou la neige.",
+          "charge_limit_debounce_sec": "Courte pause avant l’envoi vers une limite de charge cloud du véhicule (les limites locales HA/EVCC restent immédiates).",
           "wrapped_notify": "Envoie une notification unique pour l’aperçu du 15 déc., le bilan final du 1er janv. et le résumé mensuel."
         }
       },
@@ -356,9 +360,13 @@
           "dc_corridor_pct": "Seuil d'alerte DC (sous la courbe attendue ≥)",
           "unlocked_alert": "Alerte si le véhicule reste déverrouillé contact coupé",
           "unlocked_alert_minutes": "Délai alerte déverrouillage (minutes)",
+          "window_rain_alert": "Alerte pluie fenêtre / toit ouvrant ouvert",
+          "charge_limit_debounce_sec": "Délai d’envoi limite de charge cloud (s, 0 = immédiat)",
           "wrapped_notify": "Notifications EV Wrapped (aperçu 15/12, bilan 01/01, mensuel)"
         },
         "data_description": {
+          "window_rain_alert": "Alerte immédiatement si le véhicule est garé avec une vitre ou le toit ouvrant ouvert sous la pluie ou la neige.",
+          "charge_limit_debounce_sec": "Courte pause avant l’envoi vers une limite de charge cloud du véhicule (les limites locales HA/EVCC restent immédiates).",
           "wrapped_notify": "Envoie une notification unique pour l’aperçu du 15 déc., le bilan final du 1er janv. et le résumé mensuel."
         }
       },

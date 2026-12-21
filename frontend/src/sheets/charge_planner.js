@@ -143,13 +143,21 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
       if (bannerEl && bannerTxt) {
         const isChg = this._isCharging();
         const isPlugged = this._isPlugged();
-        const timerActive = Boolean(st.charge_timer_active);
+        const timerActive = Boolean(st.charge_timer_active || this._isActive(this._eff("charge_timer_switch")));
         if (hasBackend && plan && timerActive) {
           const ph = String(plan.phase || "continuous");
           const pCount = Number(plan.pauseCount || 0);
           const pMax = Number(plan.maxPauses || 2);
           const climNote = plan.climateSyncActive && plan.climateStartTime ? ` · ${this._t("cp_climate_at", { t: plan.climateStartTime })}` : "";
           const redNote = plan.reducedAcActive ? ` · ${this._t("cp_reduced_active")}` : "";
+          const noPauseNote =
+            plan.noPauseReason === "gap_too_small"
+              ? this._t("cp_no_pause_gap", { gap: plan.idleGapMin ?? 0, min: plan.minPauseGapMin ?? 45 })
+              : plan.noPauseReason === "mode_continuous"
+              ? this._t("cp_no_pause_mode")
+              : plan.noPauseReason === "max_pauses_reached"
+              ? this._t("cp_no_pause_max")
+              : "";
           let txt = "";
           let isWarn = false;
           if (plan.retryFailed) {
@@ -163,7 +171,14 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
           } else if (plan.manualOverride) {
             txt = `${this._t("cp_manual_resumed", { soc: plan.targetSoc ?? 80, end: plan.endTime || "--:--" })}${climNote}`;
           } else if (ph === "phase1_reserve") {
-            txt = this._t("cp_phase1_reserve", { soc: plan.phase1StopSoc ?? 40, end: plan.phase1EndTime || "--:--" });
+            txt = plan.startTime && plan.endTime
+              ? this._t("cp_phase1_reserve_next", {
+                  soc: plan.phase1StopSoc ?? 40,
+                  end: plan.phase1EndTime || "--:--",
+                  start: plan.startTime,
+                  fin: plan.endTime,
+                })
+              : this._t("cp_phase1_reserve", { soc: plan.phase1StopSoc ?? 40, end: plan.phase1EndTime || "--:--" });
           } else if (ph === "paused_waiting") {
             const pLbl = pCount > 0 ? ` (${pCount}/${pMax})` : "";
             txt = `${this._t("cp_paused_until", { pl: pLbl, start: plan.startTime || "--:--", end: plan.endTime || "--:--" })}${climNote}`;
@@ -171,10 +186,10 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
             txt = this._t("cp_late_charging", { kw: plan.refKw, late: plan.lateMin, soc: plan.reachableSocAtDep ?? plan.targetSoc, dep: plan.depTime });
             isWarn = true;
           } else if (ph === "phase2_charging") {
-            const nextP = pCount > 0 && plan.nextPauseSoc ? this._t("cp_next_pause_note", { c: pCount, m: pMax, soc: plan.nextPauseSoc }) : "";
+            const nextP = pCount > 0 && plan.nextPauseSoc ? this._t("cp_next_pause_note", { c: pCount, m: pMax, soc: plan.nextPauseSoc }) : noPauseNote;
             txt = `${this._t("cp_charging_to", { soc: plan.targetSoc ?? 80, end: plan.endTime || "--:--" })}${nextP}${redNote}${climNote}`;
           } else {
-            txt = `${this._t("cp_charging_cont", { soc: plan.targetSoc ?? 80, end: plan.endTime || "--:--" })}${redNote}${climNote}`;
+            txt = `${this._t("cp_charging_cont", { soc: plan.targetSoc ?? 80, end: plan.endTime || "--:--" })}${noPauseNote}${redNote}${climNote}`;
           }
           bannerTxt.textContent = txt;
           bannerEl.classList.toggle("is-warn", isWarn);

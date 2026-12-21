@@ -2038,6 +2038,12 @@
     cp_next_pause_note: " (Pause {c}/{m}, ggf. wieder ab {soc} %)",
     cp_charging_to: "Lädt bis {soc} % · fertig ca. {end}",
     cp_charging_cont: "Lädt durchgehend bis {soc} % · fertig ca. {end}",
+    cp_phase1_reserve_next: "Lädt Sofort-Reserve bis {soc} % (ca. {end}) → Pause bis {start} (Ziel {fin})",
+    cp_no_pause_gap: " · keine Pause (Puffer {gap} Min. < {min} Min.)",
+    cp_no_pause_mode: " · Modus: Durchgehend",
+    cp_no_pause_max: " · max. Pausen (2/2) erreicht",
+    eta_incl_pause: "inkl. Pause",
+    eta_paused_sub: "Pause bis {start} · {s0} → {s1} %",
     cp_paused_limit: "Pausiert / Limit {soc} % erreicht",
     cp_cable_ready: "Kabel angeschlossen · bereit",
     cp_rec_22: "22 kW empfohlen",
@@ -2861,6 +2867,12 @@
     cp_next_pause_note: " (pause {c}/{m}, possibly again at {soc}%)",
     cp_charging_to: "Charging to {soc}% · done approx. {end}",
     cp_charging_cont: "Charging continuously to {soc}% · done approx. {end}",
+    cp_phase1_reserve_next: "Charging reserve to {soc}% (~{end}) → pause until {start} (done {fin})",
+    cp_no_pause_gap: " · no pause (buffer {gap} min < {min} min)",
+    cp_no_pause_mode: " · mode: continuous",
+    cp_no_pause_max: " · max pauses (2/2) reached",
+    eta_incl_pause: "incl. pause",
+    eta_paused_sub: "Paused until {start} · {s0} → {s1}%",
     cp_paused_limit: "Paused / limit {soc}% reached",
     cp_cable_ready: "Cable connected · ready",
     cp_rec_22: "22 kW recommended",
@@ -3678,6 +3690,12 @@
     cp_next_pause_note: " (pause {c}/{m}, peut-être à {soc} %)",
     cp_charging_to: "Charge à {soc} % · fin ~{end}",
     cp_charging_cont: "Charge continue à {soc} % · fin ~{end}",
+    cp_phase1_reserve_next: "Charge réserve à {soc} % (~{end}) → pause jusqu’à {start} (fin {fin})",
+    cp_no_pause_gap: " · pas de pause (marge {gap} min < {min} min)",
+    cp_no_pause_mode: " · mode : continu",
+    cp_no_pause_max: " · max pauses (2/2) atteint",
+    eta_incl_pause: "pause incl.",
+    eta_paused_sub: "Pause jusqu’à {start} · {s0} → {s1} %",
     cp_paused_limit: "En pause / limite {soc} % atteinte",
     cp_cable_ready: "Câble branché · prêt",
     cp_rec_22: "22 kW recommandé",
@@ -4495,6 +4513,12 @@
     cp_next_pause_note: " (pausa {c}/{m}, quizá en {soc}%)",
     cp_charging_to: "Cargando a {soc}% · fin ~{end}",
     cp_charging_cont: "Carga continua a {soc}% · fin ~{end}",
+    cp_phase1_reserve_next: "Cargando reserva al {soc}% (~{end}) → pausa hasta {start} (fin {fin})",
+    cp_no_pause_gap: " · sin pausa (margen {gap} min < {min} min)",
+    cp_no_pause_mode: " · modo: continuo",
+    cp_no_pause_max: " · máx. pausas (2/2) alcanzadas",
+    eta_incl_pause: "incl. pausa",
+    eta_paused_sub: "Pausa hasta {start} · {s0} → {s1}%",
     cp_paused_limit: "En pausa / límite {soc}% alcanzado",
     cp_cable_ready: "Cable conectado · listo",
     cp_rec_22: "22 kW recomendado",
@@ -5318,6 +5342,12 @@
     cp_next_pause_note: " (pausa {c}/{m}, talvez aos {soc}%)",
     cp_charging_to: "A carregar até {soc}% · fim ~{end}",
     cp_charging_cont: "Carga contínua até {soc}% · fim ~{end}",
+    cp_phase1_reserve_next: "A carregar reserva até {soc}% (~{end}) → pausa até {start} (fim {fin})",
+    cp_no_pause_gap: " · sem pausa (margem {gap} min < {min} min)",
+    cp_no_pause_mode: " · modo: contínuo",
+    cp_no_pause_max: " · máx. pausas (2/2) atingidas",
+    eta_incl_pause: "incl. pausa",
+    eta_paused_sub: "Pausa até {start} · {s0} → {s1}%",
     cp_paused_limit: "Em pausa / limite {soc}% atingido",
     cp_cable_ready: "Cabo ligado · pronto",
     cp_rec_22: "22 kW recomendado",
@@ -5539,12 +5569,14 @@
     sf_drv_edge: ["Edge-Seeking", "Edge-Seeking", "Edge-Seeking", "Edge-Seeking", "Edge-Seeking"],
     sf_drv_poll: ["Fahrt-Polling aktiv", "Driving polling", "Polling pendant la conduite", "Polling en conducción", "Polling em condução"],
     sf_drv_poll_d: ["GPS-Wegpunkte bei Zündung an", "GPS waypoints while driving", "Points GPS en roulant", "Puntos GPS al conducir", "Pontos GPS ao conduzir"],
-    sf_drv_int: ["Basis-Intervall", "Base interval", "Intervalle de base", "Intervalo base", "Intervalo base"],
-    sf_drv_int_d: ["Sekunden zwischen Abfragen", "Seconds between polls", "Secondes entre relevés", "Segundos entre consultas", "Segundos entre consultas"],
+    sf_drv_int: ["Basis-Intervall (Lokal / Cloud)", "Base interval (Local / Cloud)", "Intervalle de base (Local / Cloud)", "Intervalo base (Local / Nube)", "Intervalo base (Local / Cloud)"],
+    sf_drv_int_d: ["Empfohlen: 120 s · leichter Cloud-Abruf", "Recommended: 120 s · light cloud poll", "Recommandé : 120 s · relevé cloud léger", "Recomendado: 120 s · consulta ligera", "Recomendado: 120 s · consulta leve"],
     sf_edge_ref: ["Aktiver Edge-Seeking-Refresh", "Active edge-seeking refresh", "Rafraîchissement actif (opt-in)", "Refresco activo (opt-in)", "Atualização ativa (opt-in)"],
     sf_edge_ref_d: ["Fordert vor 1-%-Sprung frische Daten an", "Requests fresh poll before 1% SoC drop", "Actualise avant baisse de 1 % SoC", "Actualiza antes de bajar 1 % SoC", "Atualiza antes de descer 1 % SoC"],
-    sf_edge_min: ["Mindestabstand Refresh", "Min refresh spacing", "Délai min. rafraîchissement", "Intervalo mín. refresco", "Intervalo mín. atualização"],
-    sf_edge_min_d: ["Rate-Limit-Schutz (Sekunden)", "Rate-limit guard (seconds)", "Protection limite API (s)", "Protección límite API (s)", "Proteção limite API (s)"],
+    sf_edge_min: ["Mindestabstand (Remote / Edge)", "Min spacing (Remote / Edge)", "Délai min. (Distant / Edge)", "Intervalo mín. (Remoto / Edge)", "Intervalo mín. (Remoto / Edge)"],
+    sf_edge_min_d: ["Empfohlen: 180–240 s · Rate-Limit-Schutz", "Recommended: 180–240 s · rate-limit guard", "Recommandé : 180–240 s · protection API", "Recomendado: 180–240 s · límite API", "Recomendado: 180–240 s · limite API"],
+    sf_cl_deb: ["Cloud-Ladelimit Verzögerung", "Cloud charge limit delay", "Délai limite charge cloud", "Retraso límite carga nube", "Atraso limite carga cloud"],
+    sf_cl_deb_d: ["0 = sofort · nur für Auto-Cloud-Limits", "0 = instant · car cloud limits only", "0 = immédiat · limites cloud auto", "0 = inmediato · límites nube coche", "0 = imediato · limites cloud carro"],
     // Fields: climate
     sf_clim_lead: ["Vorheiz-Vorlaufzeit vor Abfahrt", "Preheating lead time before departure", "Délai préchauffage avant départ", "Antelación precalentamiento", "Antecedência pré-aquecimento"],
     sf_clim_lead_d: ["Minuten vor Timer-Start (z. B. 15–30)", "Minutes before timer time (e.g. 15–30)", "Minutes avant l'heure (ex. 15–30)", "Minutos antes de salir (ej. 15–30)", "Minutos antes de partir (ex. 15–30)"],
@@ -5583,6 +5615,8 @@
     sf_unlock_d: ["Bei Zündung aus & offen", "When ignition off & unlocked", "Contact coupé et non verrouillé", "Contacto apagado y abierto", "Ignição desligada e aberto"],
     sf_unlock_m: ["Warnung nach Minuten", "Alert delay (minutes)", "Délai avant alerte (min)", "Retraso alerta (min)", "Atraso alerta (min)"],
     sf_unlock_md: ["Standard: 5 Minuten", "Default: 5 minutes", "Défaut : 5 minutes", "Defecto: 5 minutos", "Padrão: 5 minutos"],
+    sf_win_rain: ["Regen-Warnung (Fenster/Dach)", "Open window rain alert", "Alerte pluie vitres/toit", "Alerta lluvia ventanillas/techo", "Alerta chuva janelas/teto"],
+    sf_win_rain_d: ["Alarm bei Regen & offenem Fenster", "Alerts on rain with open window", "Alerte si pluie et vitre ouverte", "Avisa si llueve con ventana abierta", "Avisa se chove com janela aberta"],
     sf_wrap_n: ["EV-Wrapped Push-Nachricht", "EV Wrapped push alerts", "Notifications EV Wrapped", "Avisos EV Wrapped", "Notificações EV Wrapped"],
     sf_wrap_nd: ["Vorschau 15.12., Final 01.01. & Monat", "Dec 15 preview, Jan 1 final & monthly", "15/12 aperçu, 01/01 final & mensuel", "15/12 avance, 01/01 final y mensual", "15/12 prévia, 01/01 final e mensal"],
     // Fields: costs
@@ -5800,13 +5834,228 @@
     });
   }
 
+  // frontend/src/i18n/whats_new.js
+  var LANGS3 = ["de", "en", "fr", "es", "pt"];
+  var UI_TUPLES = {
+    wn_banner: [
+      "Neu in v{v} – Was ist neu?",
+      "New in v{v} – What's new?",
+      "Nouveau en v{v} – Nouveautés",
+      "Nuevo en v{v} – Novedades",
+      "Novo na v{v} – Novidades"
+    ],
+    wn_title: ["Was ist neu?", "What's New", "Nouveautés", "Novedades", "Novidades"],
+    wn_sub: [
+      "EV Cockpit v{v} · Highlights",
+      "EV Cockpit v{v} · Highlights",
+      "EV Cockpit v{v} · Nouveautés",
+      "EV Cockpit v{v} · Destacados",
+      "EV Cockpit v{v} · Destaques"
+    ],
+    wn_github: ["Alle Release-Notes", "Full release notes", "Notes complètes", "Notas completas", "Notas completas"],
+    wn_ok: ["Verstanden", "Got it", "Compris", "Entendido", "Entendido"],
+    wn_ver_tip: [
+      "Was ist neu? (Changelog öffnen)",
+      "What's new? (Open changelog)",
+      "Nouveautés (Ouvrir)",
+      "Novedades (Abrir)",
+      "Novidades (Abrir)"
+    ],
+    wn_act_wrapped: ["EV Wrapped öffnen", "Open EV Wrapped", "Ouvrir EV Wrapped", "Abrir EV Wrapped", "Abrir EV Wrapped"],
+    wn_act_settings: ["Einstellungen öffnen", "Open Settings", "Ouvrir paramètres", "Abrir ajustes", "Abrir definições"]
+  };
+  var WHATS_NEW_UI = { de: {}, en: {}, fr: {}, es: {}, pt: {} };
+  for (const [k, vals] of Object.entries(UI_TUPLES)) {
+    LANGS3.forEach((l, i) => {
+      WHATS_NEW_UI[l][k] = vals[i];
+    });
+  }
+  var WHATS_NEW_RELEASES = [
+    {
+      version: "0.15.2",
+      items: [
+        {
+          icon: "mdi:car-info",
+          title: [
+            "Fahrzeugstatus- & Schloss-Pille",
+            "Vehicle Status & Lock Pill",
+            "Pilule d'état & verrouillage",
+            "Píldora de estado y bloqueo",
+            "Botão de estado e fecho"
+          ],
+          desc: [
+            "Kompakte Kopfzeilen-Pille mit 90° gedrehter Auto-Silhouette (SUV, Limousine, Kompakt, Coupé 2T) und Schloss. Pop-up mit Push-to-Lock, Slide-to-Unlock, Reifendruck, 12V, Warnmeldungen/DTC und Regen-Warnung.",
+            "Compact header pill combining a 90° top-down silhouette (SUV, Sedan, Hatchback, 2-door Coupé) and lock icon. Pop-up with Push-to-Lock, Slide-to-Unlock, tires, 12V, DTC/warnings, and rain alert.",
+            "Pilule compacte combinant silhouette vue de dessus (SUV, berline, compacte, coupé 2P) et cadenas. Pop-up avec verrouillage, glissière de déverrouillage, pneus, 12V, alertes et alerte pluie.",
+            "Píldora compacta con silueta cenital (SUV, sedán, compacto, coupé 2P) y bloqueo. Ventana con botón de bloqueo, deslizar para desbloquear, neumáticos, 12V, alertas y aviso de lluvia.",
+            "Botão compacto com silhueta superior (SUV, sedan, compacto, coupé 2P) e fecho. Pop-up com botão de trancar, deslizar para destrancar, pneus, 12V, alertas e aviso de chuva."
+          ]
+        },
+        {
+          icon: "mdi:battery-charging-80",
+          action: "settings",
+          adminOnly: true,
+          title: [
+            "Smarte Cloud-Ladelimit-Synchronisierung",
+            "Smart Cloud Charge-Limit Sync",
+            "Sync intelligente limite de charge",
+            "Sincronización inteligente del límite",
+            "Sincronização inteligente do limite"
+          ],
+          desc: [
+            "Bündelt Änderungen an Cloud-Ladelimits (0–15 s, Standard 5 s) mit sofortigem Versand beim Schließen und 30-s-Bestätigung. Lokale HA-/EVCC-Limits bleiben verzögerungsfrei (0 s).",
+            "Debounces external cloud charge-limit writes (0–15 s, default 5 s) with instant flush on sheet close and 30 s confirmation. Local HA/EVCC limits stay instant (0 s).",
+            "Regroupe les envois de limite cloud (0–15 s, défaut 5 s) avec envoi immédiat à la fermeture et confirmation 30 s. Les limites locales HA/EVCC restent instantanées.",
+            "Agrupa envíos del límite cloud (0–15 s, defecto 5 s) con envío inmediato al cerrar y confirmación 30 s. Los límites locales HA/EVCC siguen siendo instantáneos.",
+            "Agrupa envios do limite cloud (0–15 s, padrão 5 s) com envio imediato ao fechar e confirmação 30 s. Os limites locais HA/EVCC continuam instantâneos."
+          ]
+        },
+        {
+          icon: "mdi:clock-check-outline",
+          title: [
+            "Ladeplaner-Banner, ETA & Timer-Speicherung",
+            "Charge Planner Banner, ETA & Persistent Timers",
+            "Bandeau planificateur, ETA & minuteurs persistants",
+            "Banner del planificador, ETA y temporizadores",
+            "Banner do planeador, ETA e temporizadores"
+          ],
+          desc: [
+            "Status-Banner zeigt wieder alle Schritte und warum ggf. nicht pausiert wird. Netto-Fahrzeugleistung stimmt exakt mit der Live-ETA überein, und alle Timer überleben HA-Neustarts.",
+            "Planner banner reliably shows the next step and any no-pause reason. Net vehicle BMS power aligns with live ETA, and all runtime timers persist across HA restarts.",
+            "Le bandeau affiche de nouveau la prochaine étape et la raison sans pause. La puissance nette s'aligne sur l'ETA et tous les minuteurs survivent aux redémarrages.",
+            "El banner muestra el siguiente paso y el motivo sin pausa. La potencia neta coincide con la ETA y todos los temporizadores persisten tras reiniciar HA.",
+            "O banner mostra o próximo passo e o motivo sem pausa. A potência líquida alinha-se com a ETA e todos os temporizadores persistem após reiniciar o HA."
+          ]
+        },
+        {
+          icon: "mdi:map-marker-path",
+          title: [
+            "Tiefgaragen-GPS & Live-Countdown-Fix",
+            "Underground-Garage GPS & Chronometer Fix",
+            "GPS parking souterrain & correctif chrono",
+            "GPS en garaje subterráneo y cronómetro",
+            "GPS em garagem subterrânea e cronómetro"
+          ],
+          desc: [
+            "Veraltetes Auto-GPS aus Tiefgaragen verwirft keine Handy-GPS-Tracks mehr; fehlende Tracks der letzten 10 Tage werden automatisch aus dem HA-Recorder repariert. Korrigiert zudem den Android-Live-Countdown.",
+            "Stale garage car GPS no longer drops valid phone tracks; missing tracks from the last 10 days auto-recover from HA Recorder. Also fixes the Android live notification countdown.",
+            "Un GPS voiture figé en sous-sol ne rejette plus les tracés smartphone ; récupération auto sur 10 jours via l'enregistreur HA. Corrige aussi le compte à rebours Android.",
+            "Un GPS de coche obsoleto en garaje ya no descarta rutas del móvil; recuperación automática de 10 días desde el grabador de HA. Corrige también la cuenta atrás en Android.",
+            "Um GPS automóvel antigo em garagem já não descarta rotas do telemóvel; recuperação automática de 10 dias do gravador HA. Corrige também a contagem decrescente no Android."
+          ]
+        }
+      ]
+    },
+    {
+      version: "0.15.1",
+      items: [
+        {
+          icon: "mdi:earth",
+          action: "wrapped",
+          title: [
+            "EV Wrapped: Entdecker & Urlaube",
+            "EV Wrapped: Explorer & Vacations",
+            "EV Wrapped : Explorateur & Vacances",
+            "EV Wrapped: Explorador y Vacaciones",
+            "EV Wrapped: Explorador e Férias"
+          ],
+          desc: [
+            "Neue Slide mit besuchten Städten, Ländern/Regionen, Langstrecken (≥ 100 km), weitestem Punkt und automatischer Urlaubs-Erkennung ab 1 Nacht.",
+            "New slide tracking visited cities, countries/regions, long drives (≥ 60 mi / 100 km), farthest point from home, and overnight vacations.",
+            "Nouvelle slide : villes, pays/régions visités, longs trajets (≥ 100 km), point le plus éloigné et détection auto des vacances.",
+            "Nueva diapositiva con ciudades, países/regiones visitados, viajes largos (≥ 100 km), punto más lejano y detección de vacaciones.",
+            "Novo slide com cidades, países/regiões visitados, viagens longas (≥ 100 km), ponto mais distante e deteção de férias."
+          ]
+        },
+        {
+          icon: "mdi:sync",
+          action: "settings",
+          adminOnly: true,
+          title: [
+            "2-Stufen-Sync & Speed-Edge-Seeking",
+            "2-Tier Sync & Speed Edge-Seeking",
+            "Sync 2 niveaux & Edge-Seeking",
+            "Sync en 2 niveles y Edge-Seeking",
+            "Sync em 2 níveis e Edge-Seeking"
+          ],
+          desc: [
+            "Trennt leichten Lokalen Sync vom gezielten Remote Sync – mit Live-Tempo- & Kaltstart-Zuschlag (< 14 °C). Einmal „Sensoren neu erkennen“ ausführen.",
+            "Separates lightweight Local Sync from targeted Remote Sync with live GPS speed & cold-start heating (< 14 °C). Run Re-detect Sensors once.",
+            "Sépare la Sync locale légère de la Sync distante ciblée avec vitesse GPS et surcoût à froid (< 14 °C). Relancez la détection des capteurs.",
+            "Separa Sync local ligera de Sync remota dirigida con velocidad GPS y extra en frío (< 14 °C). Ejecuta Re-detectar sensores una vez.",
+            "Separa Sync local leve de Sync remota dirigida com velocidade GPS e extra a frio (< 14 °C). Execute Detetar sensores novamente."
+          ]
+        },
+        {
+          icon: "mdi:cog-outline",
+          action: "settings",
+          adminOnly: true,
+          title: [
+            "Neues Einstellungsmenü in der Karte",
+            "New In-Card Admin Settings",
+            "Nouveaux paramètres dans la carte",
+            "Nuevo menú de ajustes en la tarjeta",
+            "Novo menu de definições no cartão"
+          ],
+          desc: [
+            "Alle Einstellungen direkt über das Zahnrad-Icon (nur Admins): Live-Suche, 8 Kategorien, Fahrt-Polling-Umschalter und Sensor-Neuerkennung.",
+            "Configure EV Cockpit via the gear icon (admins only): instant search, 8 icon categories, unified driving poll mode, and sensor re-discovery.",
+            "Configurez EV Cockpit via l'icône d'engrenage (admins) : recherche instantanée, 8 catégories et redétection des capteurs.",
+            "Configura EV Cockpit desde el icono de engranaje (solo admins): búsqueda instantánea, 8 categorías y redetección de sensores.",
+            "Configure o EV Cockpit no ícone de engrenagem (apenas admins): pesquisa rápida, 8 categorias e nova deteção de sensores."
+          ]
+        },
+        {
+          icon: "mdi:bullhorn-variant-outline",
+          title: [
+            "Update-Hinweise direkt in der Karte",
+            "In-Card Update Highlights",
+            "Infos de mise à jour dans la carte",
+            "Aviso de novedades en la tarjeta",
+            "Destaques de atualização no cartão"
+          ],
+          desc: [
+            "Dezentes Banner nach jedem Update für alle Nutzer. Jederzeit erneut über die Versionsnummer unten rechts aufrufbar.",
+            "Subtle What's New banner after every update for all users. Reopen anytime by tapping the version stamp in the bottom-right corner.",
+            "Bandeau discret après chaque mise à jour pour tous les utilisateurs. Rouvrable à tout moment via la version en bas à droite.",
+            "Banner discreto tras cada actualización para todos los usuarios. Reábrelo en cualquier momento pulsando la versión abajo a la derecha.",
+            "Banner discreto após cada atualização para todos os utilizadores. Reabra a qualquer momento tocando na versão em baixo à direita."
+          ]
+        }
+      ]
+    },
+    {
+      version: "0.15.0",
+      items: [
+        {
+          icon: "mdi:creation",
+          action: "wrapped",
+          title: [
+            "EV Wrapped: Jahres- & Monatsrückblick",
+            "EV Wrapped: Yearly & Monthly Recap",
+            "EV Wrapped : Bilan annuel & mensuel",
+            "EV Wrapped: Resumen anual y mensual",
+            "EV Wrapped: Resumo anual e mensal"
+          ],
+          desc: [
+            "Animierte Story-Ansicht im Spotify/Instagram-Stil mit Mini-Quizzes, Ländervergleichen und lokalem PNG-Poster zum Teilen.",
+            "Animated Spotify/Instagram-style Story Deck with mini quizzes, national benchmarks, and a local branded PNG share poster.",
+            "Story animée façon Spotify/Instagram avec mini-quiz, comparatifs nationaux et poster PNG local à partager.",
+            "Historia animada estilo Spotify/Instagram con mini-quiz, comparativas nacionales y póster PNG local para compartir.",
+            "História animada estilo Spotify/Instagram com mini-quiz, comparações nacionais e póster PNG local para partilhar."
+          ]
+        }
+      ]
+    }
+  ];
+
   // frontend/src/i18n/index.js
   var I18N = {
-    de: { ...de_default, ...SETTINGS_I18N.de, ...WRAPPED_I18N.de },
-    en: { ...en_default, ...SETTINGS_I18N.en, ...WRAPPED_I18N.en },
-    fr: { ...fr_default, ...SETTINGS_I18N.fr, ...WRAPPED_I18N.fr },
-    es: { ...es_default, ...SETTINGS_I18N.es, ...WRAPPED_I18N.es },
-    pt: { ...pt_default, ...SETTINGS_I18N.pt, ...WRAPPED_I18N.pt }
+    de: { ...de_default, ...SETTINGS_I18N.de, ...WRAPPED_I18N.de, ...WHATS_NEW_UI.de },
+    en: { ...en_default, ...SETTINGS_I18N.en, ...WRAPPED_I18N.en, ...WHATS_NEW_UI.en },
+    fr: { ...fr_default, ...SETTINGS_I18N.fr, ...WRAPPED_I18N.fr, ...WHATS_NEW_UI.fr },
+    es: { ...es_default, ...SETTINGS_I18N.es, ...WRAPPED_I18N.es, ...WHATS_NEW_UI.es },
+    pt: { ...pt_default, ...SETTINGS_I18N.pt, ...WRAPPED_I18N.pt, ...WHATS_NEW_UI.pt }
   };
   function tr(lang, key, vars = null) {
     const dict = I18N[lang] || I18N.en;
@@ -11845,7 +12094,18 @@
           etaFromVehicle = true;
         }
       }
-      const etaDate = etaFromVehicle ? new Date(effVehEndTs) : minsRemaining !== null && minsRemaining > 0 ? new Date(Date.now() + minsRemaining * 6e4) : null;
+      let etaDate = etaFromVehicle ? new Date(effVehEndTs) : minsRemaining !== null && minsRemaining > 0 ? new Date(Date.now() + minsRemaining * 6e4) : null;
+      const plan = this._integrationEntry?.smart_charge_plan || null;
+      const timerActive = Boolean(
+        this._integrationEntry?.settings?.charge_timer_active || this._isActive(this._eff("charge_timer_switch"))
+      );
+      const usePlannedPauseEta = Boolean(
+        timerActive && plan && soc < target && Number(plan.pauseMinutes) > 0 && (plan.phase === "paused_waiting" || plan.phase === "phase1_reserve") && Number.isFinite(Number(plan.endTs)) && Number(plan.endTs) > Date.now()
+      );
+      if (usePlannedPauseEta) {
+        etaDate = new Date(Number(plan.endTs));
+        minsRemaining = Math.max(0, Math.round((Number(plan.endTs) - Date.now()) / 6e4));
+      }
       const etaTimeStr = soc >= target ? this._t("target_reached") : etaDate ? this._t("time_oclock", { t: toHHMM(etaDate) }) : "–";
       const consInfo = this._getLastConsumptionInfo();
       const refCons = Math.max(6, consInfo.value);
@@ -11880,6 +12140,7 @@
         taperingHistCount: est.histCount,
         taperingUsedHistory: est.usedHistory,
         etaTimeStr,
+        etaIncludesPause: usePlannedPauseEta,
         type,
         consInfo,
         curve
@@ -12300,14 +12561,17 @@
       if (m >= 60) return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
       return `${m} ${this._t("min_unit")}`;
     }
-    _formatLastUpdated() {
+    _formatLastUpdated(compact = false) {
       const socObj = this._getStateObj(this._eff("soc_entity"));
       const odoObj = this._getStateObj(this._eff("odometer_entity"));
       const rawTs = socObj?.last_updated || odoObj?.last_updated || "";
       const ts = Date.parse(rawTs);
-      if (!Number.isFinite(ts)) return this._t("refresh");
+      if (!Number.isFinite(ts)) return compact ? "" : this._t("refresh");
       const dt = new Date(ts);
       const today = toIsoDate(/* @__PURE__ */ new Date());
+      if (compact) {
+        return toIsoDate(dt) === today ? toHHMM(dt) : `${toDDMM(dt)} ${toHHMM(dt)}`;
+      }
       if (toIsoDate(dt) === today) {
         return this._t("updated_at", { t: toHHMM(dt) });
       }
@@ -13547,7 +13811,10 @@
       }
       if (!this._built) return;
       const root = this.shadowRoot;
-      if (root.getElementById("sheet-battery")?.open) this._renderBatterySheet();
+      if (root.getElementById("sheet-battery")?.open) {
+        this._renderBatterySheet();
+        if (typeof this._renderChargeLimitSyncBar === "function") this._renderChargeLimitSyncBar();
+      }
       if (root.getElementById("sheet-charge")?.open) this._renderChargeSheet();
       if (root.getElementById("sheet-charge-curve")?.open) this._renderChargeCurveSheet();
       if (root.getElementById("sheet-trip-detail")?.open) this._renderTripDetailSheet();
@@ -14122,13 +14389,14 @@
         if (bannerEl && bannerTxt) {
           const isChg = this._isCharging();
           const isPlugged = this._isPlugged();
-          const timerActive = Boolean(st.charge_timer_active);
+          const timerActive = Boolean(st.charge_timer_active || this._isActive(this._eff("charge_timer_switch")));
           if (hasBackend && plan && timerActive) {
             const ph = String(plan.phase || "continuous");
             const pCount = Number(plan.pauseCount || 0);
             const pMax = Number(plan.maxPauses || 2);
             const climNote = plan.climateSyncActive && plan.climateStartTime ? ` · ${this._t("cp_climate_at", { t: plan.climateStartTime })}` : "";
             const redNote = plan.reducedAcActive ? ` · ${this._t("cp_reduced_active")}` : "";
+            const noPauseNote = plan.noPauseReason === "gap_too_small" ? this._t("cp_no_pause_gap", { gap: plan.idleGapMin ?? 0, min: plan.minPauseGapMin ?? 45 }) : plan.noPauseReason === "mode_continuous" ? this._t("cp_no_pause_mode") : plan.noPauseReason === "max_pauses_reached" ? this._t("cp_no_pause_max") : "";
             let txt = "";
             let isWarn = false;
             if (plan.retryFailed) {
@@ -14142,7 +14410,12 @@
             } else if (plan.manualOverride) {
               txt = `${this._t("cp_manual_resumed", { soc: plan.targetSoc ?? 80, end: plan.endTime || "--:--" })}${climNote}`;
             } else if (ph === "phase1_reserve") {
-              txt = this._t("cp_phase1_reserve", { soc: plan.phase1StopSoc ?? 40, end: plan.phase1EndTime || "--:--" });
+              txt = plan.startTime && plan.endTime ? this._t("cp_phase1_reserve_next", {
+                soc: plan.phase1StopSoc ?? 40,
+                end: plan.phase1EndTime || "--:--",
+                start: plan.startTime,
+                fin: plan.endTime
+              }) : this._t("cp_phase1_reserve", { soc: plan.phase1StopSoc ?? 40, end: plan.phase1EndTime || "--:--" });
             } else if (ph === "paused_waiting") {
               const pLbl = pCount > 0 ? ` (${pCount}/${pMax})` : "";
               txt = `${this._t("cp_paused_until", { pl: pLbl, start: plan.startTime || "--:--", end: plan.endTime || "--:--" })}${climNote}`;
@@ -14150,10 +14423,10 @@
               txt = this._t("cp_late_charging", { kw: plan.refKw, late: plan.lateMin, soc: plan.reachableSocAtDep ?? plan.targetSoc, dep: plan.depTime });
               isWarn = true;
             } else if (ph === "phase2_charging") {
-              const nextP = pCount > 0 && plan.nextPauseSoc ? this._t("cp_next_pause_note", { c: pCount, m: pMax, soc: plan.nextPauseSoc }) : "";
+              const nextP = pCount > 0 && plan.nextPauseSoc ? this._t("cp_next_pause_note", { c: pCount, m: pMax, soc: plan.nextPauseSoc }) : noPauseNote;
               txt = `${this._t("cp_charging_to", { soc: plan.targetSoc ?? 80, end: plan.endTime || "--:--" })}${nextP}${redNote}${climNote}`;
             } else {
-              txt = `${this._t("cp_charging_cont", { soc: plan.targetSoc ?? 80, end: plan.endTime || "--:--" })}${redNote}${climNote}`;
+              txt = `${this._t("cp_charging_cont", { soc: plan.targetSoc ?? 80, end: plan.endTime || "--:--" })}${noPauseNote}${redNote}${climNote}`;
             }
             bannerTxt.textContent = txt;
             bannerEl.classList.toggle("is-warn", isWarn);
@@ -18343,11 +18616,13 @@
         setBtn.classList.toggle("hidden", !canAdmin);
       }
       if (typeof this._syncWrappedBanner === "function") this._syncWrappedBanner();
+      if (typeof this._syncWhatsNewBanner === "function") this._syncWhatsNewBanner();
+      const lockState = this._getLockState(this._eff("lock_entity"));
+      const railShown = typeof this._renderHeroStatusRail === "function" ? Boolean(this._renderHeroStatusRail(lockState)) : false;
       const lockBadge = root.getElementById("lock-badge");
       const lockBadgeIcon = root.getElementById("lock-badge-icon");
       if (lockBadge && lockBadgeIcon) {
-        const lockState = this._getLockState(this._eff("lock_entity"));
-        if (lockState) {
+        if (lockState && !railShown) {
           lockBadge.classList.remove("hidden", "is-locked", "is-unlocked");
           lockBadge.classList.add(lockState.status === "unlocked" ? "is-unlocked" : "is-locked");
           lockBadgeIcon.setAttribute("icon", lockState.icon);
@@ -18365,17 +18640,21 @@
         if (isCharging) {
           pill.classList.add("pill-charging");
           pillIcon.setAttribute("icon", "mdi:lightning-bolt");
-          pillText.textContent = kwNum > 0 ? this._t("charging_kw", { kw: kwStr }) : this._t("charging_short");
+          pillText.textContent = kwNum > 0 ? `${kwStr} kW` : "";
+          pill.title = kwNum > 0 ? this._t("charging_kw", { kw: kwStr }) : this._t("charging_short");
         } else if (isPlugged) {
           pill.classList.add("pill-plugged");
           pillIcon.setAttribute("icon", "mdi:refresh");
           const tsShort = toHHMM(Date.parse(this._getStateObj(socId)?.last_updated || "") || Date.now());
-          pillText.textContent = this._t("plugged_short", { t: tsShort });
+          pillText.textContent = tsShort;
+          pill.title = this._t("plugged_short", { t: tsShort });
         } else {
           pill.classList.add("pill-idle");
           pillIcon.setAttribute("icon", "mdi:refresh");
-          pillText.textContent = this._formatLastUpdated();
+          pillText.textContent = this._formatLastUpdated(true);
+          pill.title = this._formatLastUpdated(false);
         }
+        pillText.classList.toggle("hidden", !pillText.textContent);
       } else {
         pill.classList.add("hidden");
       }
@@ -18650,13 +18929,20 @@
         root.getElementById("sh-charge-eta").textContent = `Max ${fmtNum(liveChg.peakKw, 1)} · ${this._avgMark()} ${fmtNum(liveChg.avgKw, 1)} kW`;
         root.getElementById("sh-charge-right-kicker").textContent = this._t("expected_end");
         root.getElementById("sh-charge-limit-read").textContent = liveChg.etaTimeStr;
-        const tapTag = liveChg.taperingApplied ? " (Tapering)" : "";
+        const tapTag = liveChg.etaIncludesPause ? ` (${this._t("eta_incl_pause")})` : liveChg.taperingApplied ? " (Tapering)" : "";
         root.getElementById("sh-charge-soc-read").textContent = liveChg.minsRemaining !== null && liveChg.socCurrent < liveChg.target ? this._t("remaining_eta", { dur: this._formatDuration(liveChg.minsRemaining), tap: tapTag, s0: liveChg.socCurrent, s1: liveChg.target }) : this._t("soc_target", { s0: liveChg.socCurrent, s1: liveChg.target });
       } else {
+        const plan = this._integrationEntry?.smart_charge_plan || null;
         root.getElementById("sh-charge-eta").textContent = isPlugged ? this._t("cable_connected") : this._t("not_plugged");
-        root.getElementById("sh-charge-right-kicker").textContent = this._t("target_limit");
-        root.getElementById("sh-charge-limit-read").textContent = `${effLimit} %`;
-        root.getElementById("sh-charge-soc-read").textContent = socId ? this._t("current_soc", { v: soc }) : this._t("soc_unknown");
+        if (chargeTimerOn && plan?.phase === "paused_waiting" && plan.endTime) {
+          root.getElementById("sh-charge-right-kicker").textContent = this._t("expected_end");
+          root.getElementById("sh-charge-limit-read").textContent = this._t("time_oclock", { t: plan.endTime });
+          root.getElementById("sh-charge-soc-read").textContent = this._t("eta_paused_sub", { start: plan.startTime || "--:--", s0: soc, s1: plan.targetSoc ?? effLimit });
+        } else {
+          root.getElementById("sh-charge-right-kicker").textContent = this._t("target_limit");
+          root.getElementById("sh-charge-limit-read").textContent = `${effLimit} %`;
+          root.getElementById("sh-charge-soc-read").textContent = socId ? this._t("current_soc", { v: soc }) : this._t("soc_unknown");
+        }
       }
       if (root.getElementById("sheet-charge")?.open && this._chargeTab === "plan") {
         this._renderLiveChargeSection();
@@ -18878,6 +19164,423 @@
       root.getElementById("sh-climate-hint").classList.toggle("hidden", hasAnyClimate);
       root.getElementById("sh-climate-more").classList.toggle("hidden", !climateId);
       if (typeof this._renderClimateRuntimeAndCamping === "function") this._renderClimateRuntimeAndCamping();
+    }
+  };
+
+  // frontend/src/components/vehicle_status.js
+  var VS_LANG_IDX = { de: 0, en: 1, fr: 2, es: 3, pt: 4 };
+  var VS_TXT = {
+    title: ["Fahrzeugstatus & Warnungen", "Vehicle Status & Warnings", "État & Alertes du véhicule", "Estado y Alertas", "Estado e Alertas"],
+    ok_all: ["Alles geschlossen & OK", "All closed & OK", "Tout fermé & OK", "Todo cerrado y OK", "Tudo fechado e OK"],
+    rain_warn: ["Fenster / Schiebedach offen bei Regen!", "Window / sunroof open in rain!", "Vitre / toit ouvrant ouvert sous la pluie !", "¡Ventanilla / techo abierto con lluvia!", "Janela / teto aberto com chuva!"],
+    openings: ["Türen, Fenster & Hauben", "Doors, Windows & Hatches", "Portes, vitres & coffres", "Puertas, ventanas y tapas", "Portas, janelas e tampas"],
+    warnings: ["Warnungen & Diagnose", "Warnings & Diagnostics", "Alertes & diagnostic", "Alertas y diagnóstico", "Alertas e diagnóstico"],
+    open: ["Offen", "Open", "Ouvert", "Abierto", "Aberto"],
+    closed: ["Geschlossen", "Closed", "Fermé", "Cerrado", "Fechado"],
+    ok: ["OK", "OK", "OK", "OK", "OK"],
+    unknown: ["Unbekannt", "Unknown", "Inconnu", "Desconocido", "Desconhecido"],
+    cl_pending: ["Sende {v} % in {s} s…", "Sending {v}% in {s}s…", "Envoi de {v} % dans {s} s…", "Enviando {v}% en {s} s…", "A enviar {v}% em {s} s…"],
+    cl_sending: ["Sende {v} % ans Fahrzeug…", "Sending {v}% to vehicle…", "Envoi de {v} % au véhicule…", "Enviando {v}% al vehículo…", "A enviar {v}% ao veículo…"],
+    cl_confirmed: ["Bestätigt: {v} %", "Confirmed: {v}%", "Confirmé : {v} %", "Confirmado: {v}%", "Confirmado: {v}%"],
+    cl_timeout: ["Nicht übernommen ({v} %)", "Not applied ({v}%)", "Non appliqué ({v} %)", "No aplicado ({v}%)", "Não aplicado ({v}%)"],
+    cl_now: ["Jetzt", "Now", "Envoyer", "Ahora", "Agora"],
+    cl_retry: ["Erneut", "Retry", "Réessayer", "Reintentar", "Repetir"],
+    lock_btn: ["Fahrzeug verriegeln", "Lock vehicle", "Verrouiller le véhicule", "Bloquear vehículo", "Trancar veículo"],
+    unlock_slide: ["Zum Entriegeln schieben", "Slide to unlock", "Glisser pour déverrouiller", "Desliza para desbloquear", "Deslize para destrancar"],
+    locking: ["Verriegelt…", "Locking…", "Verrouillage…", "Bloqueando…", "A trancar…"],
+    unlocking: ["Entriegelt…", "Unlocking…", "Déverrouillage…", "Desbloqueando…", "A destrancar…"],
+    locked_lbl: ["Verriegelt", "Locked", "Verrouillé", "Bloqueado", "Trancado"],
+    unlocked_lbl: ["Entriegelt", "Unlocked", "Déverrouillé", "Desbloqueado", "Destrancado"]
+  };
+  function vsT(card, key, vars = null) {
+    const idx = VS_LANG_IDX[card._lang ? card._lang() : "de"] ?? 1;
+    let out = VS_TXT[key]?.[idx] ?? VS_TXT[key]?.[1] ?? key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v ?? ""));
+    }
+    return out;
+  }
+  var CAR_SHAPES = {
+    suv: {
+      doors: 4,
+      body: "M19 10 C24 5, 40 5, 45 10 C51 16, 53 26, 53 56 C53 86, 52 98, 46 105 C42 109, 22 109, 18 105 C12 98, 11 86, 11 56 C11 26, 13 16, 19 10 Z",
+      mirrorL: "M11 33 L4 36.5 L5.5 40 L11.5 38 Z",
+      mirrorR: "M53 33 L60 36.5 L58.5 40 L52.5 38 Z",
+      lightL: "M17 12 C19.5 9.2, 23 8.2, 25 9 L23.5 14 L15.5 17 Z",
+      lightR: "M47 12 C44.5 9.2, 41 8.2, 39 9 L40.5 14 L48.5 17 Z",
+      windshield: "M16 33 C22 28, 42 28, 48 33 L45 46 C38 43.5, 26 43.5, 19 46 Z",
+      rearGlass: "M19 92 C26 94.5, 38 94.5, 45 92 L47 100 C40 104, 24 104, 17 100 Z",
+      winFL: "M14.5 38 L18.2 44.5 L18.2 59 L14.2 59 Z",
+      winFR: "M49.5 38 L45.8 44.5 L45.8 59 L49.8 59 Z",
+      winRL: "M14.2 62 L18.2 62 L18.8 83 L14.8 88 Z",
+      winRR: "M49.8 62 L45.8 62 L45.2 83 L49.2 88 Z",
+      hood: "M16 14 C23 9, 41 9, 48 14 L46.5 31 C40 27.5, 24 27.5, 17.5 31 Z",
+      trunk: "M18 93 C25 95, 39 95, 46 93 L45 104 C40 107.5, 24 107.5, 19 104 Z",
+      roof: "M21 48 C27 46, 37 46, 43 48 L43 87 C37 89, 27 89, 21 87 Z",
+      doorWings: {
+        fl: "M11 38 L2 49",
+        fr: "M53 38 L62 49",
+        rl: "M11 62 L2 74",
+        rr: "M53 62 L62 74"
+      },
+      aggArcs: ["M7.5 39 C4.5 52, 4.5 68, 7.5 83", "M56.5 39 C59.5 52, 59.5 68, 56.5 83"],
+      tires: [[2.5, 21], [55.5, 21], [2.5, 78], [55.5, 78]]
+    },
+    sedan: {
+      doors: 4,
+      body: "M20 9 C25 4, 39 4, 44 9 C50 15, 52 27, 52 58 C52 87, 51 101, 45 107 C40 111, 24 111, 19 107 C13 101, 12 87, 12 58 C12 27, 14 15, 20 9 Z",
+      mirrorL: "M12 34 L5 37.5 L6.5 41 L12.5 39 Z",
+      mirrorR: "M52 34 L59 37.5 L57.5 41 L51.5 39 Z",
+      lightL: "M18 11 C20.5 8, 23.5 7, 25.5 8 L24 13.5 L16 16 Z",
+      lightR: "M46 11 C43.5 8, 40.5 7, 38.5 8 L40 13.5 L48 16 Z",
+      windshield: "M17 34 C23 29, 41 29, 47 34 L44 47 C38 44.5, 26 44.5, 20 47 Z",
+      rearGlass: "M20 79 C26 81.5, 38 81.5, 44 79 L47 93 C40 97, 24 97, 17 93 Z",
+      winFL: "M15.2 39 L19 45.5 L19 59.5 L15 59.5 Z",
+      winFR: "M48.8 39 L45 45.5 L45 59.5 L49 59.5 Z",
+      winRL: "M15 62.5 L19 62.5 L19.2 76.5 L15.5 81 Z",
+      winRR: "M49 62.5 L45 62.5 L44.8 76.5 L48.5 81 Z",
+      hood: "M17 14 C23 8.5, 41 8.5, 47 14 L46 32 C40 28.5, 24 28.5, 18 32 Z",
+      trunk: "M17 94 C24 97, 40 97, 47 94 L45 106 C40 109.5, 24 109.5, 19 106 Z",
+      roof: "M21.5 49 C27 47, 37 47, 42.5 49 L42.5 77 C37 79, 27 79, 21.5 77 Z",
+      doorWings: {
+        fl: "M12 39 L3 50",
+        fr: "M52 39 L61 50",
+        rl: "M12 62 L3 73",
+        rr: "M52 62 L61 73"
+      },
+      aggArcs: ["M8 40 C5.5 52, 5.5 66, 8 78", "M56 40 C58.5 52, 58.5 66, 56 78"],
+      tires: [[3, 21], [55, 21], [3, 79], [55, 79]]
+    },
+    hatch: {
+      doors: 4,
+      body: "M20 13 C25 8, 39 8, 44 13 C50 19, 52 29, 52 58 C52 84, 51 95, 46 101 C41 105, 23 105, 18 101 C13 95, 12 84, 12 58 C12 29, 14 19, 20 13 Z",
+      mirrorL: "M12 35 L5 38.5 L6.5 42 L12.5 40 Z",
+      mirrorR: "M52 35 L59 38.5 L57.5 42 L51.5 40 Z",
+      lightL: "M17.5 15 C20 12, 23 11, 25 12 L23.5 17 L16 20 Z",
+      lightR: "M46.5 15 C44 12, 41 11, 39 12 L40.5 17 L48 20 Z",
+      windshield: "M17 34 C23 29.5, 41 29.5, 47 34 L44 47 C38 44.5, 26 44.5, 20 47 Z",
+      rearGlass: "M19 88 C26 90.5, 38 90.5, 45 88 L47 97 C40 100.5, 24 100.5, 17 97 Z",
+      winFL: "M15.2 39.5 L19 45.5 L19 60 L15 60 Z",
+      winFR: "M48.8 39.5 L45 45.5 L45 60 L49 60 Z",
+      winRL: "M15 63 L19 63 L19.2 80 L15.5 85 Z",
+      winRR: "M49 63 L45 63 L44.8 80 L48.5 85 Z",
+      hood: "M17 17 C23 12, 41 12, 47 17 L46 32 C40 29, 24 29, 18 32 Z",
+      trunk: "M18 90 C25 92.5, 39 92.5, 46 90 L45 101 C40 103.5, 24 103.5, 19 101 Z",
+      roof: "M21.5 49 C27 47, 37 47, 42.5 49 L42.5 84 C37 86, 27 86, 21.5 84 Z",
+      doorWings: {
+        fl: "M12 39 L3 50",
+        fr: "M52 39 L61 50",
+        rl: "M12 63 L3 74",
+        rr: "M52 63 L61 74"
+      },
+      aggArcs: ["M8 40 C5.5 53, 5.5 67, 8 81", "M56 40 C58.5 53, 58.5 67, 56 81"],
+      tires: [[3, 23], [55, 23], [3, 76], [55, 76]]
+    },
+    coupe: {
+      doors: 2,
+      body: "M21 9 C26 4, 38 4, 43 9 C49 16, 52 28, 52 46 C52 57, 54 66, 53 84 C52 97, 49 104, 44 107 C39 110, 25 110, 20 107 C15 104, 12 97, 11 84 C10 66, 12 57, 12 46 C12 28, 15 16, 21 9 Z",
+      mirrorL: "M12 39 L4.5 42.5 L6 45.5 L12.5 43.5 Z",
+      mirrorR: "M52 39 L59.5 42.5 L58 45.5 L51.5 43.5 Z",
+      lightL: "M18.5 11 C21 8, 24 7, 25.5 8.5 L24 14 L16 17 Z",
+      lightR: "M45.5 11 C43 8, 40 7, 38.5 8.5 L40 14 L48 17 Z",
+      windshield: "M17.5 39 C23.5 33.5, 40.5 33.5, 46.5 39 L43.5 53 C37.5 50.5, 26.5 50.5, 20.5 53 Z",
+      rearGlass: "M20.5 76 C26 78.5, 38 78.5, 43.5 76 L46.5 92 C40 97, 24 97, 17.5 92 Z",
+      winFL: "M15.2 44.5 L19.2 51.5 L19.2 72.5 L15.2 79 Z",
+      winFR: "M48.8 44.5 L44.8 51.5 L44.8 72.5 L48.8 79 Z",
+      hood: "M17.5 14 C24 8.5, 40 8.5, 46.5 14 L45.5 37 C39.5 33, 24.5 33, 18.5 37 Z",
+      trunk: "M18 93 C24 96.5, 40 96.5, 46 93 L44 106 C39 109, 25 109, 20 106 Z",
+      roof: "M22 55 C27 53, 37 53, 42 55 L42 74 C37 76, 27 76, 22 74 Z",
+      doorWings: { fl: "M12 45 L1.5 60", fr: "M52 45 L62.5 60" },
+      aggArcs: ["M7.5 47 C4 58, 4 68, 7.5 79", "M56.5 47 C60 58, 60 68, 56.5 79"],
+      tires: [[2.5, 23], [55.5, 23], [2.5, 79], [55.5, 79]]
+    }
+  };
+  var VehicleStatusMixin = (Base) => class extends Base {
+    _renderTopDownCarSvg(diag = {}, size = "rail") {
+      const d = diag || {};
+      const styleKey = String(this._config?.status_rail_car_style || "suv");
+      const shape = CAR_SHAPES[styleKey] || CAR_SHAPES.suv;
+      const isTwoDoor = shape.doors === 2;
+      const winRisk = d.rain_risk ? " is-rain" : "";
+      const hasSpecificDoor = Boolean(d.door_fl || d.door_fr || d.door_rl || d.door_rr || d.hood || d.trunk);
+      const hasSpecificWin = Boolean(d.window_fl || d.window_fr || d.window_rl || d.window_rr || d.sunroof);
+      const hasSpecificTire = Boolean(d.tire_fl || d.tire_fr || d.tire_rl || d.tire_rr);
+      const genericDoors = !hasSpecificDoor && Boolean(d.doors_any);
+      const genericWins = !hasSpecificWin && Boolean(d.windows_any);
+      const doorFl = Boolean(d.door_fl || isTwoDoor && d.door_rl);
+      const doorFr = Boolean(d.door_fr || isTwoDoor && d.door_rr);
+      const doorRl = !isTwoDoor && Boolean(d.door_rl);
+      const doorRr = !isTwoDoor && Boolean(d.door_rr);
+      const winCls = (on) => `td-win${on || genericWins ? ` is-open${winRisk}` : ""}`;
+      const zoneCls = (on, extra = "") => `td-zone${on ? ` is-open${extra}` : ""}`;
+      const tireCls = (t) => `td-wheel${t || !hasSpecificTire && d.tire_any ? " is-alert" : ""}`;
+      const bodyCls = d.rain_risk || d.tire_any || hasSpecificTire ? " is-alert" : d.any_open || genericDoors || genericWins ? " is-warn" : "";
+      const wingsSvg = [
+        doorFl ? `<path class="td-door-wing" d="${shape.doorWings.fl}"></path>` : "",
+        doorFr ? `<path class="td-door-wing" d="${shape.doorWings.fr}"></path>` : "",
+        doorRl && shape.doorWings.rl ? `<path class="td-door-wing" d="${shape.doorWings.rl}"></path>` : "",
+        doorRr && shape.doorWings.rr ? `<path class="td-door-wing" d="${shape.doorWings.rr}"></path>` : "",
+        genericDoors ? shape.aggArcs.map((p) => `<path class="td-door-arc" d="${p}"></path>`).join("") : ""
+      ].join("");
+      const rearWinsSvg = !isTwoDoor && shape.winRL && shape.winRR ? `<path class="${winCls(d.window_rl)}" d="${shape.winRL}"></path>
+         <path class="${winCls(d.window_rr)}" d="${shape.winRR}"></path>` : "";
+      const [tfl, tfr, trl, trr] = shape.tires;
+      const w = size === "popup" ? 104 : 15;
+      const h = size === "popup" ? 188 : 26;
+      return `<svg class="td-car-svg is-${size}${bodyCls}" viewBox="0 0 64 116" width="${w}" height="${h}" aria-hidden="true">
+      <rect class="${tireCls(d.tire_fl)}" x="${tfl[0]}" y="${tfl[1]}" width="6" height="16" rx="2.5"></rect>
+      <rect class="${tireCls(d.tire_fr)}" x="${tfr[0]}" y="${tfr[1]}" width="6" height="16" rx="2.5"></rect>
+      <rect class="${tireCls(d.tire_rl)}" x="${trl[0]}" y="${trl[1]}" width="6" height="16" rx="2.5"></rect>
+      <rect class="${tireCls(d.tire_rr)}" x="${trr[0]}" y="${trr[1]}" width="6" height="16" rx="2.5"></rect>
+      <path class="td-mirror" d="${shape.mirrorL}"></path>
+      <path class="td-mirror" d="${shape.mirrorR}"></path>
+      <path class="td-body" d="${shape.body}"></path>
+      <path class="td-light" d="${shape.lightL}"></path>
+      <path class="td-light" d="${shape.lightR}"></path>
+      <path class="${zoneCls(d.hood)}" d="${shape.hood}"></path>
+      <path class="td-glass" d="${shape.windshield}"></path>
+      <path class="td-glass" d="${shape.rearGlass}"></path>
+      <path class="${winCls(d.window_fl || isTwoDoor && d.window_rl)}" d="${shape.winFL}"></path>
+      <path class="${winCls(d.window_fr || isTwoDoor && d.window_rr)}" d="${shape.winFR}"></path>
+      ${rearWinsSvg}
+      <path class="${zoneCls(d.sunroof, winRisk)}" d="${shape.roof}"></path>
+      <path class="${zoneCls(d.trunk)}" d="${shape.trunk}"></path>
+      ${wingsSvg}
+    </svg>`;
+    }
+    _renderHeroStatusRail(lockState = null) {
+      const rail = this.shadowRoot?.getElementById("hero-status-rail");
+      if (!rail) return false;
+      const mode = String(this._config?.status_rail_mode || "always");
+      const vs = this._integrationEntry?.vehicle_status;
+      if (mode === "off" || !vs || !vs.has_any) {
+        rail.classList.add("hidden");
+        rail.innerHTML = "";
+        return false;
+      }
+      if (mode === "only_active" && vs.overall === "ok" && lockState?.status !== "unlocked") {
+        rail.classList.add("hidden");
+        rail.innerHTML = "";
+        return false;
+      }
+      const diag = vs.car_diagram || {};
+      let activeCount = 0;
+      for (const it of vs.items || []) {
+        if (it?.status === "warn" || it?.status === "alert") {
+          activeCount += it.slot === "dtc_count" ? Math.max(1, Number(it.count) || 1) : 1;
+        }
+      }
+      const effOverall = vs.overall === "alert" ? "alert" : vs.overall === "warn" || lockState?.status === "unlocked" ? "warn" : vs.overall || "unknown";
+      const lockHtml = lockState ? `<span class="hsr-sep"></span><ha-icon class="hsr-lock-ico is-${escHtml(lockState.status || "locked")}" icon="${escHtml(lockState.icon || "mdi:lock")}"></ha-icon>` : "";
+      const cntHtml = activeCount > 0 ? `<span class="hsr-cnt is-${escHtml(effOverall)}">${escHtml(String(activeCount))}</span>` : "";
+      rail.innerHTML = `<button type="button" class="hsr-car-btn is-${escHtml(effOverall)}${lockState ? " has-lock" : ""} clickable" id="hero-topdown-btn" title="${escHtml(vsT(this, "title"))}" aria-label="${escHtml(vsT(this, "title"))}">
+      <span class="hsr-car-rot">${this._renderTopDownCarSvg(diag, "rail")}</span>${lockHtml}${cntHtml}
+    </button>`;
+      rail.classList.remove("hidden");
+      rail.querySelector("#hero-topdown-btn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._openVehicleStatusPopup();
+      });
+      if (this.shadowRoot?.getElementById("popup-vehicle-status")?.open && !this._vsSlideDragging) {
+        this._renderVehicleStatusPopupBody();
+      }
+      return true;
+    }
+    _bindVsUnlockSlider(track, lockEid) {
+      const thumb = track?.querySelector("#vs-unlock-thumb");
+      const fill = track?.querySelector("#vs-unlock-fill");
+      const lbl = track?.querySelector("#vs-unlock-lbl");
+      if (!track || !thumb || !fill) return;
+      let dragging = false;
+      let startX = 0;
+      let curX = 0;
+      let maxX = 1;
+      let done = false;
+      const reset = () => {
+        curX = 0;
+        thumb.style.transform = "translateX(0px)";
+        fill.style.width = "0px";
+      };
+      const onDown = (e) => {
+        if (done) return;
+        dragging = true;
+        this._vsSlideDragging = true;
+        track.classList.add("is-dragging");
+        startX = e.clientX;
+        maxX = Math.max(1, track.getBoundingClientRect().width - thumb.getBoundingClientRect().width - 8);
+        try {
+          thumb.setPointerCapture(e.pointerId);
+        } catch {
+        }
+      };
+      const onMove = (e) => {
+        if (!dragging || done) return;
+        curX = Math.max(0, Math.min(maxX, e.clientX - startX));
+        thumb.style.transform = `translateX(${curX}px)`;
+        fill.style.width = `${curX + thumb.getBoundingClientRect().width + 4}px`;
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        this._vsSlideDragging = false;
+        track.classList.remove("is-dragging");
+        if (curX / maxX >= 0.82) {
+          done = true;
+          track.classList.add("is-done");
+          thumb.style.transform = `translateX(${maxX}px)`;
+          fill.style.width = "100%";
+          if (lbl) lbl.textContent = vsT(this, "unlocking");
+          this._callService("lock", "unlock", { entity_id: lockEid });
+        } else {
+          reset();
+        }
+      };
+      thumb.addEventListener("pointerdown", onDown);
+      thumb.addEventListener("pointermove", onMove);
+      thumb.addEventListener("pointerup", onUp);
+      thumb.addEventListener("pointercancel", onUp);
+    }
+    _renderVehicleStatusPopupBody() {
+      const body = this.shadowRoot?.getElementById("vs-popup-body");
+      const titleEl = this.shadowRoot?.getElementById("vs-popup-title");
+      const vs = this._integrationEntry?.vehicle_status;
+      if (!body || !vs) return;
+      if (titleEl) titleEl.textContent = vsT(this, "title");
+      const diag = vs.car_diagram || {};
+      const openings = (vs.items || []).filter((i) => i.group === "opening");
+      const warnings = (vs.items || []).filter((i) => i.group === "warning");
+      const lockEid = this._eff("lock_entity");
+      const lockState = this._getLockState(lockEid);
+      const canControlLock = Boolean(lockEid && lockEid.startsWith("lock."));
+      let lockHtml = "";
+      if (canControlLock && lockState?.status === "unlocked") {
+        lockHtml = `<button type="button" class="vs-lock-push clickable" id="vs-lock-push-btn">
+        <ha-icon icon="mdi:lock"></ha-icon>
+        <span>${escHtml(vsT(this, "lock_btn"))}</span>
+      </button>`;
+      } else if (canControlLock && lockState) {
+        lockHtml = `<div class="vs-slide-track" id="vs-unlock-slider" role="slider" aria-label="${escHtml(vsT(this, "unlock_slide"))}">
+        <div class="vs-slide-fill" id="vs-unlock-fill"></div>
+        <span class="vs-slide-lbl" id="vs-unlock-lbl">${escHtml(vsT(this, "unlock_slide"))}</span>
+        <div class="vs-slide-thumb" id="vs-unlock-thumb"><ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
+      </div>`;
+      } else if (lockState && lockEid) {
+        const isUnl = lockState.status === "unlocked";
+        lockHtml = `<button type="button" class="vs-row is-${isUnl ? "warn" : "ok"} clickable" data-vs-more="${escHtml(lockEid)}">
+        <div class="vs-row-l">
+          <span class="vs-dot"></span>
+          <div class="vs-row-txt"><div class="vs-row-name">${escHtml(lockState.label)}</div></div>
+        </div>
+        <span class="vs-row-val">${escHtml(vsT(this, isUnl ? "unlocked_lbl" : "locked_lbl"))}</span>
+      </button>`;
+      }
+      const renderRow = (it) => {
+        const stTxt = it.group === "opening" ? it.is_open === true ? vsT(this, "open") : it.is_open === false ? vsT(this, "closed") : vsT(this, "unknown") : it.slot === "dtc_count" && it.count > 0 ? `${it.count}` : it.status === "ok" ? vsT(this, "ok") : it.status === "unknown" ? vsT(this, "unknown") : "!";
+        return `<button type="button" class="vs-row is-${escHtml(it.status || "unknown")} clickable" data-vs-more="${escHtml(it.entity_id)}">
+        <div class="vs-row-l">
+          <span class="vs-dot"></span>
+          <div class="vs-row-txt">
+            <div class="vs-row-name">${escHtml(it.name)}</div>
+            ${it.detail ? `<div class="vs-row-det">${escHtml(it.detail)}</div>` : ""}
+          </div>
+        </div>
+        <span class="vs-row-val">${escHtml(stTxt)}</span>
+      </button>`;
+      };
+      const rainBanner = diag.rain_risk ? `<div class="vs-rain-banner"><ha-icon icon="mdi:weather-pouring"></ha-icon><span>${escHtml(vsT(this, "rain_warn"))}</span></div>` : "";
+      const statusPill = vs.overall === "ok" ? `<div class="vs-all-ok"><ha-icon icon="mdi:check-circle-outline"></ha-icon><span>${escHtml(vsT(this, "ok_all"))}</span></div>` : "";
+      body.innerHTML = `
+      ${rainBanner}
+      <div class="vs-hero-preview">${this._renderTopDownCarSvg(diag, "popup")}</div>
+      ${statusPill}
+      ${lockHtml}
+      ${openings.length ? `<div class="vs-sec-lbl">${escHtml(vsT(this, "openings"))}</div><div class="vs-list">${openings.map(renderRow).join("")}</div>` : ""}
+      ${warnings.length ? `<div class="vs-sec-lbl">${escHtml(vsT(this, "warnings"))}</div><div class="vs-list">${warnings.map(renderRow).join("")}</div>` : ""}
+    `;
+      const pushBtn = body.querySelector("#vs-lock-push-btn");
+      if (pushBtn && lockEid) {
+        pushBtn.addEventListener("click", () => {
+          pushBtn.disabled = true;
+          const sp = pushBtn.querySelector("span");
+          if (sp) sp.textContent = vsT(this, "locking");
+          this._callService("lock", "lock", { entity_id: lockEid });
+        });
+      }
+      const slider = body.querySelector("#vs-unlock-slider");
+      if (slider && lockEid) this._bindVsUnlockSlider(slider, lockEid);
+      body.querySelectorAll("[data-vs-more]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.vsMore) this._openMoreInfo(btn.dataset.vsMore);
+        });
+      });
+    }
+    _openVehicleStatusPopup() {
+      const dlg = this.shadowRoot?.getElementById("popup-vehicle-status");
+      if (!dlg || !this._integrationEntry?.vehicle_status) return;
+      this._renderVehicleStatusPopupBody();
+      this._showSheetModal(dlg);
+    }
+    _sendChargeLimitWs(value, { immediate = false, cancel = false } = {}) {
+      const entryId = this._integrationEntry?.entry_id || "";
+      if (!this._hass || !entryId) return Promise.resolve(null);
+      return this._hass.callWS({
+        type: "ev_cockpit/set_charge_limit",
+        entry_id: entryId,
+        ...value != null ? { value: Number(value) } : {},
+        immediate: Boolean(immediate),
+        cancel: Boolean(cancel)
+      }).then((res) => {
+        if (res?.charge_limit_sync && this._integrationEntry) {
+          this._integrationEntry.charge_limit_sync = res.charge_limit_sync;
+          this._renderChargeLimitSyncBar();
+        }
+        return res;
+      }).catch(() => null);
+    }
+    _renderChargeLimitSyncBar() {
+      const bar = this.shadowRoot?.getElementById("sh-limit-sync-bar");
+      if (!bar) return;
+      const sync = this._integrationEntry?.charge_limit_sync;
+      if (this._clSyncTimer) {
+        clearInterval(this._clSyncTimer);
+        this._clSyncTimer = null;
+      }
+      if (!sync || !sync.is_cloud || !sync.state || sync.state === "idle") {
+        bar.classList.add("hidden");
+        bar.innerHTML = "";
+        return;
+      }
+      const tgt = Math.round(Number(sync.target ?? 0));
+      bar.className = `cl-sync-bar is-${escHtml(sync.state)}`;
+      if (sync.state === "pending") {
+        const rem = Math.max(1, Math.ceil((Number(sync.send_at_ts || 0) * 1e3 - Date.now()) / 1e3));
+        bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:timer-sand"></ha-icon><span id="cl-sync-rem">${escHtml(vsT(this, "cl_pending", { v: tgt, s: rem }))}</span></span>
+        <span class="cl-sync-btns">
+          <button type="button" class="cl-sync-btn is-go clickable" id="cl-sync-now">${escHtml(vsT(this, "cl_now"))}</button>
+          <button type="button" class="cl-sync-btn clickable" id="cl-sync-cancel" aria-label="Cancel"><ha-icon icon="mdi:close"></ha-icon></button>
+        </span>`;
+        bar.querySelector("#cl-sync-now")?.addEventListener("click", () => this._sendChargeLimitWs(tgt, { immediate: true }));
+        bar.querySelector("#cl-sync-cancel")?.addEventListener("click", () => this._sendChargeLimitWs(null, { cancel: true }));
+        this._clSyncTimer = setInterval(() => {
+          const remEl = this.shadowRoot?.getElementById("cl-sync-rem");
+          const s = this._integrationEntry?.charge_limit_sync;
+          if (!remEl || !s || s.state !== "pending") {
+            clearInterval(this._clSyncTimer);
+            this._clSyncTimer = null;
+            return;
+          }
+          const left = Math.max(0, Math.ceil((Number(s.send_at_ts || 0) * 1e3 - Date.now()) / 1e3));
+          remEl.textContent = vsT(this, "cl_pending", { v: Math.round(Number(s.target ?? tgt)), s: left });
+        }, 500);
+      } else if (sync.state === "sending") {
+        bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:loading" class="set-spin"></ha-icon><span>${escHtml(vsT(this, "cl_sending", { v: tgt }))}</span></span>`;
+      } else if (sync.state === "confirmed") {
+        bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:check-circle-outline"></ha-icon><span>${escHtml(vsT(this, "cl_confirmed", { v: tgt }))}</span></span>`;
+      } else if (sync.state === "timeout") {
+        bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${escHtml(vsT(this, "cl_timeout", { v: tgt }))}</span></span>
+        <button type="button" class="cl-sync-btn is-go clickable" id="cl-sync-retry">${escHtml(vsT(this, "cl_retry"))}</button>`;
+        bar.querySelector("#cl-sync-retry")?.addEventListener("click", () => this._sendChargeLimitWs(tgt, { immediate: true }));
+      }
     }
   };
 
@@ -19905,6 +20608,7 @@ ${jsonStr}
     { key: "_drive_poll_mode", cat: "vehicle", type: "drive_mode", l: "sf_drv_mode", d: "sf_drv_mode_d", keys: ["driving_polling", "active_drive_refresh"] },
     { key: "driving_poll_interval", cat: "vehicle", type: "number", l: "sf_drv_int", d: "sf_drv_int_d", min: 60, max: 900, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling) },
     { key: "active_drive_refresh_min_interval", cat: "vehicle", type: "number", l: "sf_edge_min", d: "sf_edge_min_d", min: 90, max: 600, step: 30, u: "s", indent: true, showWhen: (d) => Boolean(d.driving_polling && d.active_drive_refresh) },
+    { key: "charge_limit_debounce_sec", cat: "vehicle", type: "number", l: "sf_cl_deb", d: "sf_cl_deb_d", min: 0, max: 15, step: 1, u: "s" },
     // climate
     { key: "climate_lead_minutes", cat: "climate", type: "number", l: "sf_clim_lead", d: "sf_clim_lead_d", min: 5, max: 90, step: 5, u: "min" },
     { key: "evening_prompt_enabled", cat: "climate", type: "toggle", l: "sf_eve_en", d: "sf_eve_en_d" },
@@ -19925,6 +20629,7 @@ ${jsonStr}
     { key: "dc_corridor_pct", cat: "alerts", type: "number", l: "sf_dc_cor_p", d: "sf_dc_cor_pd", min: 10, max: 50, step: 5, u: "%", indent: true, showWhen: (d) => Boolean(d.dc_corridor_alert) },
     { key: "unlocked_alert", cat: "alerts", type: "toggle", l: "sf_unlock", d: "sf_unlock_d" },
     { key: "unlocked_alert_minutes", cat: "alerts", type: "number", l: "sf_unlock_m", d: "sf_unlock_md", min: 1, max: 60, step: 1, u: "min", indent: true, showWhen: (d) => Boolean(d.unlocked_alert) },
+    { key: "window_rain_alert", cat: "alerts", type: "toggle", l: "sf_win_rain", d: "sf_win_rain_d" },
     { key: "wrapped_notify", cat: "alerts", type: "toggle", l: "sf_wrap_n", d: "sf_wrap_nd" },
     // costs
     { key: "home_tariff_surcharge", cat: "costs", type: "number", l: "sf_sur", d: "sf_sur_d", min: -1, max: 2, step: 1e-3, u: "cur_kwh" },
@@ -21599,6 +22304,148 @@ ${jsonStr}
       if (prevBtn) prevBtn.disabled = idx === 0;
       if (cntEl) cntEl.textContent = `${idx + 1} / ${slides.length}`;
       if (nextLbl) nextLbl.textContent = idx === slides.length - 1 ? this._t("wr_done") : this._t("wr_next");
+    }
+  };
+
+  // frontend/src/sheets/whats_new.js
+  var WN_STORAGE_KEY = "ev_cockpit_seen_version_v1";
+  var WN_LANGS = ["de", "en", "fr", "es", "pt"];
+  function cmpSemver(a, b) {
+    const parse = (s) => String(s || "").trim().replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+    const pa = parse(a);
+    const pb = parse(b);
+    for (let i = 0; i < 3; i++) {
+      const d = (pa[i] || 0) - (pb[i] || 0);
+      if (d !== 0) return d > 0 ? 1 : -1;
+    }
+    return 0;
+  }
+  var WhatsNewMixin = (Base) => class extends Base {
+    _currentCockpitVersion() {
+      const raw = String(this._integrationEntry?.version || this._integrationEntry?.sw_version || "").trim();
+      return raw.replace(/^v/i, "");
+    }
+    _resolveWhatsNewEntry(curVer) {
+      const target = String(curVer || "").replace(/^v/i, "");
+      return WHATS_NEW_RELEASES.find((r) => r.version === target) || WHATS_NEW_RELEASES[0];
+    }
+    _bindWhatsNewEvents(root) {
+      root.getElementById("whats-new-open")?.addEventListener("click", () => this._openWhatsNewPopup());
+      root.getElementById("whats-new-dismiss")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._markWhatsNewSeen();
+      });
+      root.getElementById("ev-card-ver-badge")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._openWhatsNewPopup();
+      });
+      root.getElementById("wn-ok-btn")?.addEventListener("click", () => {
+        root.getElementById("popup-whats-new")?.close();
+      });
+      root.getElementById("set-whats-new-btn")?.addEventListener("click", () => {
+        root.getElementById("sheet-settings")?.close();
+        this._openWhatsNewPopup();
+      });
+    }
+    _markWhatsNewSeen() {
+      const curVer = this._currentCockpitVersion();
+      if (curVer) {
+        try {
+          localStorage.setItem(WN_STORAGE_KEY, curVer);
+        } catch {
+        }
+      }
+      this.shadowRoot?.getElementById("whats-new-banner")?.classList.add("hidden");
+    }
+    _syncWhatsNewBanner() {
+      const bannerEl = this.shadowRoot?.getElementById("whats-new-banner");
+      const txtEl = this.shadowRoot?.getElementById("whats-new-text");
+      if (!bannerEl || !txtEl) return;
+      const curVer = this._currentCockpitVersion();
+      if (!curVer || !this._integrationLoadedAt) {
+        bannerEl.classList.add("hidden");
+        return;
+      }
+      let seenVer = "";
+      try {
+        seenVer = localStorage.getItem(WN_STORAGE_KEY) || "";
+      } catch {
+      }
+      if (!seenVer) {
+        const hasHistory = Boolean(this._integrationTrips?.length) || Boolean(this._integrationCharges?.length) || Boolean(this._trips?.length) || Boolean(this._charges?.length) || Boolean(this._integrationEntry?.trips?.length) || Boolean(this._integrationEntry?.charges?.length);
+        if (!hasHistory) {
+          try {
+            localStorage.setItem(WN_STORAGE_KEY, curVer);
+          } catch {
+          }
+          bannerEl.classList.add("hidden");
+          return;
+        }
+      } else if (cmpSemver(curVer, seenVer) <= 0) {
+        bannerEl.classList.add("hidden");
+        return;
+      }
+      txtEl.textContent = this._t("wn_banner", { v: curVer });
+      bannerEl.classList.remove("hidden");
+    }
+    _openWhatsNewPopup() {
+      const dlg = this.shadowRoot?.getElementById("popup-whats-new");
+      if (!dlg) return;
+      const curVer = this._currentCockpitVersion();
+      this._markWhatsNewSeen();
+      const rel = this._resolveWhatsNewEntry(curVer);
+      const dispVer = curVer || rel?.version || "0.15.1";
+      const langCode = this._lang ? this._lang() : "de";
+      const rawIdx = WN_LANGS.indexOf(langCode);
+      const langIdx = rawIdx >= 0 ? rawIdx : 1;
+      const isAdmin = Boolean(this._hass?.user?.is_admin);
+      const titleEl = this.shadowRoot.getElementById("wn-title");
+      const subEl = this.shadowRoot.getElementById("wn-sub");
+      const ghLink = this.shadowRoot.getElementById("wn-github-link");
+      const listEl = this.shadowRoot.getElementById("wn-list");
+      const actsEl = this.shadowRoot.getElementById("wn-actions");
+      if (titleEl) titleEl.textContent = this._t("wn_title");
+      if (subEl) subEl.textContent = this._t("wn_sub", { v: dispVer });
+      if (ghLink) ghLink.href = `https://github.com/mrtzjpg/EV-Cockpit/releases/tag/v${encodeURIComponent(dispVer)}`;
+      const items = rel?.items || [];
+      if (listEl) {
+        listEl.innerHTML = items.map((it) => {
+          const tTxt = it.title?.[langIdx] || it.title?.[1] || it.title?.[0] || "";
+          const dTxt = it.desc?.[langIdx] || it.desc?.[1] || it.desc?.[0] || "";
+          return `<div class="wn-item">
+          <span class="wn-ico"><ha-icon icon="${escHtml(it.icon || "mdi:creation")}"></ha-icon></span>
+          <div class="wn-item-body">
+            <div class="wn-item-title">${escHtml(tTxt)}</div>
+            <div class="wn-item-desc">${escHtml(dTxt)}</div>
+          </div>
+        </div>`;
+        }).join("");
+      }
+      if (actsEl) {
+        const seenActs = /* @__PURE__ */ new Set();
+        const btns = [];
+        for (const it of items) {
+          if (!it.action || seenActs.has(it.action)) continue;
+          if (it.adminOnly && !isAdmin) continue;
+          seenActs.add(it.action);
+          if (it.action === "wrapped" && typeof this._openWrappedSheet === "function") {
+            btns.push(`<button type="button" class="wn-act-btn clickable" data-wn-act="wrapped"><ha-icon icon="mdi:creation"></ha-icon><span>${escHtml(this._t("wn_act_wrapped"))}</span></button>`);
+          } else if (it.action === "settings" && typeof this._openSettingsSheet === "function") {
+            btns.push(`<button type="button" class="wn-act-btn clickable" data-wn-act="settings"><ha-icon icon="mdi:cog-outline"></ha-icon><span>${escHtml(this._t("wn_act_settings"))}</span></button>`);
+          }
+        }
+        actsEl.innerHTML = btns.join("");
+        actsEl.classList.toggle("hidden", btns.length === 0);
+        actsEl.querySelectorAll("[data-wn-act]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.dataset.wnAct;
+            dlg.close();
+            if (act === "wrapped") this._openWrappedSheet("year", "");
+            else if (act === "settings") this._openSettingsSheet();
+          });
+        });
+      }
+      this._showSheetModal(dlg);
     }
   };
 
@@ -23553,9 +24400,20 @@ ${jsonStr}
             letter-spacing: 0.02em;
             color: var(--ev-muted);
             opacity: 0.65;
-            pointer-events: none;
+            pointer-events: auto;
+            border: none;
+            background: transparent;
+            padding: 2px 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            line-height: 1.2;
             user-select: none;
             z-index: 2;
+          }
+          .ev-card-ver-badge:hover {
+            opacity: 0.95;
+            color: var(--ev-text);
           }
           .sheet-header-actions {
             display: inline-flex;
@@ -24410,6 +25268,202 @@ ${jsonStr}
           @media (prefers-reduced-motion: reduce) {
             .wr-anim, .wr-bg-orb, .wr-bar, .wr-quiz-btn.is-correct { animation: none !important; }
           }
+
+          /* ===== WHAT'S NEW BANNER & POPUP (ALL USERS, THEME-AWARE) ===== */
+          .wr-hero-banner.is-wn {
+            background: var(--ev-tile-bg);
+            border-color: var(--ev-tile-border);
+          }
+          .wn-list { display: flex; flex-direction: column; gap: 9px; }
+          .wn-item {
+            display: flex; align-items: flex-start; gap: 11px;
+            padding: 11px 12px; border-radius: 15px;
+            background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border);
+          }
+          .wn-ico {
+            width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: color-mix(in srgb, var(--ev-accent) 16%, transparent);
+            color: var(--ev-accent-fg); --mdc-icon-size: 18px;
+          }
+          .wn-item-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+          .wn-item-title { font-size: 13px; font-weight: 700; color: var(--ev-text); line-height: 1.25; }
+          .wn-item-desc { font-size: 12px; color: var(--ev-muted); line-height: 1.38; }
+          .wn-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+          .wn-act-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 12px; border-radius: 999px;
+            border: 1px solid var(--ev-tile-border); background: var(--ev-tile-bg);
+            color: var(--ev-text); font: inherit; font-size: 12px; font-weight: 700;
+            cursor: pointer; --mdc-icon-size: 16px;
+          }
+          .wn-act-btn ha-icon { color: var(--ev-accent-fg); }
+          .wn-footer {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding-top: 4px; border-top: 1px solid var(--ev-tile-border);
+          }
+          .wn-gh-link {
+            display: inline-flex; align-items: center; gap: 5px;
+            font-size: 12px; font-weight: 600; color: var(--ev-muted);
+            text-decoration: none; --mdc-icon-size: 14px;
+          }
+          .wn-gh-link:hover { color: var(--ev-text); }
+          .wn-ok-btn {
+            padding: 8px 18px; border-radius: 999px; border: none;
+            background: var(--ev-accent); color: var(--ev-accent-text, #0d1210);
+            font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+          }
+
+          /* ===== HEADER VEHICLE STATUS ICON & TOP-DOWN EV DIAGRAM (ISSUE #7) ===== */
+          .hero-status-rail {
+            display: inline-flex; align-items: center; flex-shrink: 0;
+          }
+          .tile-slot[data-tile="hero"][data-size="2x1"] .hero-status-rail { display: none !important; }
+          .hsr-car-btn {
+            position: relative; height: 30px; min-width: 34px; padding: 0 7px; gap: 6px;
+            border-radius: 999px; border: 1px solid var(--ev-tile-border); background: var(--ev-tile-bg);
+            margin: 0; cursor: pointer; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            box-sizing: border-box;
+            transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+          }
+          .hsr-car-rot {
+            width: 26px; height: 15px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+          }
+          .hsr-car-rot .td-car-svg { transform: rotate(90deg); display: block; }
+          .hsr-sep { width: 1px; height: 14px; background: var(--ev-tile-border); flex-shrink: 0; }
+          .hsr-lock-ico {
+            --mdc-icon-size: 14px; width: 14px; height: 14px;
+            color: var(--ev-accent-fg); display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+          }
+          .hsr-lock-ico.is-unlocked { color: #f59e0b; }
+          .hsr-car-btn:hover { background: var(--ev-tile-hover); }
+          .hsr-car-btn.is-ok {
+            border-color: color-mix(in srgb, var(--ev-accent) 26%, var(--ev-tile-border));
+          }
+          .hsr-car-btn.is-warn {
+            border-color: rgba(245, 158, 11, 0.55);
+            background: rgba(245, 158, 11, 0.16);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.22);
+          }
+          .hsr-car-btn.is-alert {
+            border-color: rgba(239, 68, 68, 0.62);
+            background: rgba(239, 68, 68, 0.18);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.28);
+          }
+          .td-car-svg .td-body {
+            fill: color-mix(in srgb, var(--ev-text) 82%, transparent);
+            stroke: color-mix(in srgb, var(--ev-text) 25%, transparent); stroke-width: 1.2;
+          }
+          .td-car-svg .td-mirror { fill: color-mix(in srgb, var(--ev-text) 82%, transparent); }
+          .td-car-svg .td-glass { fill: var(--ev-card-bg, #f8fafc); opacity: 0.92; }
+          .td-car-svg .td-light { fill: var(--ev-card-bg, #ffffff); opacity: 0.72; }
+          .td-car-svg .td-win { fill: var(--ev-card-bg, #f8fafc); opacity: 0.85; stroke: transparent; stroke-width: 0.9; }
+          .td-car-svg .td-zone { fill: transparent; stroke: transparent; stroke-width: 1.3; }
+          .td-car-svg .td-wheel { fill: color-mix(in srgb, var(--ev-muted) 55%, transparent); opacity: 0; }
+          .td-car-svg.is-popup .td-wheel { opacity: 0.28; }
+          .td-car-svg .td-wheel.is-alert { fill: #ef4444; opacity: 1; }
+          .td-car-svg.is-warn .td-body { stroke: #f59e0b; stroke-width: 2; }
+          .td-car-svg.is-alert .td-body { stroke: #ef4444; stroke-width: 2; }
+          .td-car-svg .td-win.is-open { fill: #f59e0b; opacity: 1; stroke: #f59e0b; }
+          .td-car-svg .td-win.is-open.is-rain { fill: #ef4444; opacity: 1; stroke: #ef4444; }
+          .td-car-svg .td-zone.is-open { fill: rgba(245, 158, 11, 0.55); stroke: #f59e0b; }
+          .td-car-svg .td-zone.is-open.is-rain { fill: rgba(239, 68, 68, 0.58); stroke: #ef4444; }
+          .td-car-svg .td-door-wing { fill: none; stroke: #f59e0b; stroke-width: 3; stroke-linecap: round; }
+          .td-car-svg .td-door-arc { fill: none; stroke: #f59e0b; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 4 3; opacity: 0.92; }
+          .hsr-cnt {
+            position: absolute; top: -4px; right: -4px; min-width: 14px; height: 14px; padding: 0 3px;
+            border-radius: 999px; background: #ef4444; color: #ffffff;
+            font-size: 9px; font-weight: 800; line-height: 1;
+            display: inline-flex; align-items: center; justify-content: center;
+          }
+          .hsr-cnt.is-warn { background: #f59e0b; color: #0d1210; }
+          .vs-popup-body { display: flex; flex-direction: column; gap: 10px; }
+          .vs-hero-preview { display: flex; justify-content: center; padding: 6px 0; }
+          .vs-rain-banner {
+            display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px;
+            background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45);
+            color: #ef4444; font-size: 12px; font-weight: 700; --mdc-icon-size: 18px;
+          }
+          .vs-all-ok {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            font-size: 12px; font-weight: 700; color: #22c55e; --mdc-icon-size: 16px;
+          }
+          .vs-sec-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-muted); }
+          .vs-list { display: flex; flex-direction: column; gap: 6px; }
+          .vs-row {
+            width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 9px 11px; border-radius: 12px; text-align: left; font: inherit;
+            background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border); cursor: pointer;
+          }
+          .vs-row-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+          .vs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ev-muted); flex-shrink: 0; }
+          .vs-row.is-ok .vs-dot { background: #22c55e; }
+          .vs-row.is-warn .vs-dot { background: #f59e0b; }
+          .vs-row.is-alert .vs-dot { background: #ef4444; }
+          .vs-row-txt { display: flex; flex-direction: column; min-width: 0; }
+          .vs-row-name { font-size: 12.5px; font-weight: 700; color: var(--ev-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .vs-row-det { font-size: 11px; color: var(--ev-muted); }
+          .vs-row-val { font-size: 11.5px; font-weight: 800; color: var(--ev-muted); flex-shrink: 0; }
+          .vs-row.is-ok .vs-row-val { color: #22c55e; }
+          .vs-row.is-warn .vs-row-val { color: #f59e0b; }
+          .vs-row.is-alert .vs-row-val { color: #ef4444; }
+          .vs-lock-push {
+            width: 100%; height: 44px; border-radius: 999px; border: none;
+            background: var(--ev-accent); color: var(--ev-accent-text, #0d1210);
+            font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            --mdc-icon-size: 18px;
+          }
+          .vs-lock-push:disabled { opacity: 0.65; cursor: default; }
+          .vs-slide-track {
+            position: relative; width: 100%; height: 46px; border-radius: 999px;
+            background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border);
+            overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+            display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+          }
+          .vs-slide-fill {
+            position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+            background: rgba(245, 158, 11, 0.24); pointer-events: none;
+            transition: width 0.2s ease;
+          }
+          .vs-slide-track.is-dragging .vs-slide-fill,
+          .vs-slide-track.is-dragging .vs-slide-thumb { transition: none; }
+          .vs-slide-lbl {
+            position: relative; z-index: 1; font-size: 12.5px; font-weight: 700;
+            color: var(--ev-muted); pointer-events: none; padding-left: 28px;
+          }
+          .vs-slide-track.is-done .vs-slide-lbl { color: #f59e0b; padding-left: 0; }
+          .vs-slide-thumb {
+            position: absolute; left: 4px; top: 4px; width: 38px; height: 38px;
+            border-radius: 50%; z-index: 2; cursor: grab;
+            background: #f59e0b; color: #0d1210;
+            display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); --mdc-icon-size: 18px;
+            transition: transform 0.2s ease;
+          }
+          .vs-slide-thumb:active { cursor: grabbing; }
+
+          /* ===== CLOUD CHARGE LIMIT SYNC BAR (ISSUE #6) ===== */
+          .cl-sync-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            margin-top: 8px; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 700;
+            background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border); color: var(--ev-text);
+          }
+          .cl-sync-bar.is-pending { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+          .cl-sync-bar.is-confirmed { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); color: #22c55e; }
+          .cl-sync-bar.is-timeout { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+          .cl-sync-txt { display: inline-flex; align-items: center; gap: 6px; --mdc-icon-size: 15px; }
+          .cl-sync-btns { display: inline-flex; align-items: center; gap: 5px; }
+          .cl-sync-btn {
+            padding: 4px 9px; border-radius: 999px; border: 1px solid currentColor;
+            background: transparent; color: inherit; font: inherit; font-size: 11px; font-weight: 800;
+            cursor: pointer; display: inline-flex; align-items: center; --mdc-icon-size: 14px;
+          }
+          .cl-sync-bar.is-pending .cl-sync-btn.is-go { background: #f59e0b; border-color: #f59e0b; color: #0d1210; }
+          .cl-sync-bar.is-timeout .cl-sync-btn.is-go { background: #ef4444; border-color: #ef4444; color: #ffffff; }
 </style>`;
     }
   };
@@ -24429,6 +25483,15 @@ ${jsonStr}
                 <ha-icon icon="mdi:close"></ha-icon>
               </button>
             </div>
+            <div class="wr-hero-banner is-wn hidden" id="whats-new-banner">
+              <button type="button" class="wr-hero-banner-main" id="whats-new-open">
+                <ha-icon icon="mdi:bullhorn-variant-outline"></ha-icon>
+                <span id="whats-new-text"></span>
+              </button>
+              <button type="button" class="wr-hero-dismiss" id="whats-new-dismiss" aria-label="Close">
+                <ha-icon icon="mdi:close"></ha-icon>
+              </button>
+            </div>
             <div class="tiles-grid" id="tiles-grid" part="grid">
               <!-- KACHEL: HERO -->
               <div class="tile-slot" id="slot-hero" data-tile="hero" data-size="4x2" part="tile-hero">
@@ -24445,6 +25508,7 @@ ${jsonStr}
                       <button class="settings-badge clickable hidden" id="settings-btn" type="button" title="Einstellungen" data-i18n-title="set_sheet_title" aria-label="Einstellungen" data-i18n-aria="set_sheet_title">
                         <ha-icon icon="mdi:cog-outline"></ha-icon>
                       </button>
+                      <div class="hero-status-rail hidden" id="hero-status-rail"></div>
                       <button class="lock-badge clickable hidden" id="lock-badge" type="button" title="Verriegelungsstatus" aria-label="Verriegelungsstatus">
                         <ha-icon id="lock-badge-icon" icon="mdi:lock"></ha-icon>
                       </button>
@@ -24602,7 +25666,7 @@ ${jsonStr}
                   </div>
                 </button>
               </div>
-                        <span class="ev-card-ver-badge" id="ev-card-ver-badge">v0.12.2</span>
+                        <button type="button" class="ev-card-ver-badge" id="ev-card-ver-badge" title="Was ist neu?" data-i18n-title="wn_ver_tip">v0.15.1</button>
           </div>
           </div>
 
@@ -24950,6 +26014,7 @@ ${jsonStr}
                     <button class="chip-btn clickable" data-limit="90" type="button">90 %</button>
                     <button class="chip-btn clickable" data-limit="100" type="button">100 %</button>
                   </div>
+                  <div class="cl-sync-bar hidden" id="sh-limit-sync-bar"></div>
                 </div>
                 <div class="sheet-hint hidden" id="sh-limit-hint" data-i18n-html="limit_hint_html">
                   <span data-i18n-html="charge_limit_missing_html">Hinterlege unter <b>Laden, Limit & Timer</b> eine <b>Ladelimit-Entität</b>, um das generelle Limit hier per Slider anzupassen.</span>
@@ -26656,6 +27721,10 @@ ${jsonStr}
                     <ha-icon icon="mdi:open-in-new"></ha-icon>
                     <span data-i18n="set_open_ha">Sensoren &amp; Entitäten in HA öffnen</span>
                   </button>
+                  <button type="button" class="set-ha-link clickable" id="set-whats-new-btn">
+                    <ha-icon icon="mdi:bullhorn-variant-outline"></ha-icon>
+                    <span data-i18n="wn_title">Was ist neu?</span>
+                  </button>
                 </div>
               </div>
 
@@ -26756,6 +27825,53 @@ ${jsonStr}
               </div>
             </div>
           </dialog>
+
+          <!-- POPUP: WHAT'S NEW (UPDATE CHANGELOG) -->
+          <dialog class="ev-sheet is-popup" id="popup-whats-new">
+            <div class="sheet-box wn-box">
+              <div class="sheet-handle"></div>
+              <div class="sheet-header">
+                <div class="sheet-title-wrap">
+                  <span class="sheet-badge"><ha-icon icon="mdi:bullhorn-variant-outline"></ha-icon></span>
+                  <div>
+                    <div class="sheet-title" id="wn-title" data-i18n="wn_title">Was ist neu?</div>
+                    <div class="sheet-sub" id="wn-sub">EV Cockpit</div>
+                  </div>
+                </div>
+                <button class="sheet-close" id="close-popup-whats-new" type="button" aria-label="Schließen" data-i18n-aria="close">
+                  <ha-icon icon="mdi:close"></ha-icon>
+                </button>
+              </div>
+              <div class="wn-list" id="wn-list"></div>
+              <div class="wn-actions hidden" id="wn-actions"></div>
+              <div class="wn-footer">
+                <a class="wn-gh-link" id="wn-github-link" href="https://github.com/mrtzjpg/EV-Cockpit/releases" target="_blank" rel="noopener noreferrer">
+                  <ha-icon icon="mdi:open-in-new"></ha-icon>
+                  <span data-i18n="wn_github">Alle Release-Notes</span>
+                </a>
+                <button type="button" class="wn-ok-btn clickable" id="wn-ok-btn" data-i18n="wn_ok">Verstanden</button>
+              </div>
+            </div>
+          </dialog>
+
+          <!-- POPUP: VEHICLE STATUS & TOP-DOWN EV DIAGRAM -->
+          <dialog class="ev-sheet is-popup" id="popup-vehicle-status">
+            <div class="sheet-box vs-popup-box">
+              <div class="sheet-handle"></div>
+              <div class="sheet-header">
+                <div class="sheet-title-wrap">
+                  <span class="sheet-badge"><ha-icon icon="mdi:car-info"></ha-icon></span>
+                  <div>
+                    <div class="sheet-title" id="vs-popup-title">Fahrzeugstatus &amp; Warnungen</div>
+                  </div>
+                </div>
+                <button class="sheet-close" id="close-popup-vehicle-status" type="button" aria-label="Schließen" data-i18n-aria="close">
+                  <ha-icon icon="mdi:close"></ha-icon>
+                </button>
+              </div>
+              <div class="vs-popup-body" id="vs-popup-body"></div>
+            </div>
+          </dialog>
         </div>`;
     }
   };
@@ -26830,7 +27946,13 @@ ${jsonStr}
       root.getElementById("btn-climate").addEventListener("click", () => this._handleClimateClick());
       root.getElementById("btn-charge").addEventListener("click", () => this._handleChargeClick("plan"));
       root.getElementById("loc-btn").addEventListener("click", () => this._handleLocationClick());
-      this._bindClose(root, "sheet-battery", "close-battery", () => this._destroyRangeMap());
+      this._bindClose(root, "sheet-battery", "close-battery", () => {
+        this._destroyRangeMap();
+        const sync = this._integrationEntry?.charge_limit_sync;
+        if (sync?.is_cloud && sync?.state === "pending" && sync.target != null && typeof this._sendChargeLimitWs === "function") {
+          this._sendChargeLimitWs(sync.target, { immediate: true });
+        }
+      });
       this._bindClose(root, "sheet-charge", "close-charge");
       this._bindClose(root, "sheet-charge-curve", "close-charge-curve");
       this._bindClose(root, "sheet-trip-detail", "close-trip-detail", () => {
@@ -26848,6 +27970,9 @@ ${jsonStr}
       if (typeof this._bindSettingsEvents === "function") this._bindSettingsEvents(root);
       this._bindClose(root, "sheet-wrapped", "close-wrapped");
       if (typeof this._bindWrappedEvents === "function") this._bindWrappedEvents(root);
+      this._bindClose(root, "popup-whats-new", "close-popup-whats-new");
+      if (typeof this._bindWhatsNewEvents === "function") this._bindWhatsNewEvents(root);
+      this._bindClose(root, "popup-vehicle-status", "close-popup-vehicle-status");
       this._bindClose(root, "sheet-tag-color", "close-tag-color");
       this._bindClose(root, "popup-bat-range", "close-popup-bat-range");
       this._bindClose(root, "popup-bat-standby", "close-popup-bat-standby");
@@ -27086,37 +28211,34 @@ ${jsonStr}
           btn.classList.toggle("active", snapped === Number(btn.dataset.limit));
         });
       });
-      limitSlider.addEventListener("change", () => {
-        const snapped = this._snapLimit(limitSlider.value);
-        this._localChargeLimit = snapped;
+      const applyChargeLimit = (val) => {
+        this._localChargeLimit = val;
         try {
-          localStorage.setItem("ev_hero_local_limit_v1", String(snapped));
+          localStorage.setItem("ev_hero_local_limit_v1", String(val));
         } catch {
         }
         const limitId = this._eff("charge_limit_entity");
+        const sync = this._integrationEntry?.charge_limit_sync;
+        if (sync?.is_cloud && Number(sync.debounce_sec || 0) > 0 && typeof this._sendChargeLimitWs === "function") {
+          this._sendChargeLimitWs(val, { immediate: false });
+          return;
+        }
         if (limitId && (limitId.startsWith("number.") || limitId.startsWith("input_number."))) {
-          this._setNumberEntity(limitId, snapped);
+          this._setNumberEntity(limitId, val);
         } else {
           this._updateValues();
         }
+      };
+      limitSlider.addEventListener("change", () => {
+        applyChargeLimit(this._snapLimit(limitSlider.value));
       });
       root.querySelectorAll("#sh-limit-chips .chip-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const val = this._snapLimit(btn.dataset.limit);
-          this._localChargeLimit = val;
-          try {
-            localStorage.setItem("ev_hero_local_limit_v1", String(val));
-          } catch {
-          }
           limitSlider.value = String(val);
           root.getElementById("sh-limit-val").textContent = `${val} %`;
           this._paintLimitSlider(limitSlider, val);
-          const limitId = this._eff("charge_limit_entity");
-          if (limitId && (limitId.startsWith("number.") || limitId.startsWith("input_number."))) {
-            this._setNumberEntity(limitId, val);
-          } else {
-            this._updateValues();
-          }
+          applyChargeLimit(val);
         });
       });
       root.getElementById("sh-ha-limit-sw").addEventListener("click", () => {
@@ -29088,6 +30210,15 @@ ${body}
       root.querySelectorAll("#ed-layout-pills .ed-pill").forEach((b) => {
         b.classList.toggle("active", b.dataset.val === layoutMode);
       });
+      const railMode = String(this._config?.status_rail_mode || "always");
+      root.querySelectorAll("#ed-rail-pills .ed-pill").forEach((b) => {
+        b.classList.toggle("active", b.dataset.val === railMode);
+      });
+      const carStyle = String(this._config?.status_rail_car_style || "suv");
+      root.querySelectorAll("#ed-carstyle-pills .ed-pill").forEach((b) => {
+        b.classList.toggle("active", b.dataset.val === carStyle);
+      });
+      root.getElementById("ed-carstyle-row")?.classList.toggle("hidden", railMode === "off");
       root.querySelectorAll("#ed-carpos-pills .ed-pill").forEach((b) => {
         b.classList.toggle("active", b.dataset.val === carPos);
       });
@@ -29861,6 +30992,23 @@ ${body}
               <button type="button" class="ed-pill" data-val="horizontal" data-ed-i18n="ed_horizontal">Quer</button>
             </div>
           </div>
+          <div class="ed-row">
+            <span class="ed-lbl">Fahrzeugstatus-Symbol</span>
+            <div class="ed-pill-group" id="ed-rail-pills">
+              <button type="button" class="ed-pill" data-val="always">Immer</button>
+              <button type="button" class="ed-pill" data-val="only_active">Warnung</button>
+              <button type="button" class="ed-pill" data-val="off">Aus</button>
+            </div>
+          </div>
+          <div class="ed-row" id="ed-carstyle-row">
+            <span class="ed-lbl">Fahrzeug-Symbol</span>
+            <div class="ed-pill-group" id="ed-carstyle-pills">
+              <button type="button" class="ed-pill sm" data-val="suv">SUV (5T)</button>
+              <button type="button" class="ed-pill sm" data-val="sedan">Limousine</button>
+              <button type="button" class="ed-pill sm" data-val="hatch">Kompakt</button>
+              <button type="button" class="ed-pill sm" data-val="coupe">Coupé (2T)</button>
+            </div>
+          </div>
           <div class="ed-row" id="ed-carpos-row">
             <span class="ed-lbl" data-ed-i18n="ed_car_side">Fahrzeug (Querformat)</span>
             <div class="ed-pill-group" id="ed-carpos-pills">
@@ -29980,6 +31128,18 @@ ${body}
           this._emitConfig({ ...this._config, layout: btn.dataset.val });
           this._syncLayoutControls();
           this._syncForm();
+        });
+      });
+      root.querySelectorAll("#ed-rail-pills .ed-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this._emitConfig({ ...this._config, status_rail_mode: btn.dataset.val });
+          this._syncLayoutControls();
+        });
+      });
+      root.querySelectorAll("#ed-carstyle-pills .ed-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this._emitConfig({ ...this._config, status_rail_car_style: btn.dataset.val });
+          this._syncLayoutControls();
         });
       });
       root.querySelectorAll("#ed-carpos-pills .ed-pill").forEach((btn) => {
@@ -30354,10 +31514,12 @@ ${body}
     TripListSheetMixin,
     StatsRenderMixin,
     HeroComponentMixin,
+    VehicleStatusMixin,
     ClimateControlsMixin,
     SettingsSheetMixin,
     WrappedShareMixin,
     WrappedSheetMixin,
+    WhatsNewMixin,
     CommunityShareMixin,
     CommunityFriendsMixin,
     DomStyles1Mixin,

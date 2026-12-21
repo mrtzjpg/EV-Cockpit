@@ -4,14 +4,14 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.15.1"
+VERSION = "0.15.2"
 DATA_SCHEMA_VERSION = 5
 # Bump CALC_ENGINE_VERSION, TRIP_NAMING_VERSION, or CHARGE_NAMING_VERSION whenever
 # an update changes calculation or naming logic so existing history updates once automatically on startup.
-CALC_ENGINE_VERSION = 23
+CALC_ENGINE_VERSION = 24
 TRIP_NAMING_VERSION = 3
 CHARGE_NAMING_VERSION = 8
-FRONTEND_CACHE_BUST = "0.15.1"
+FRONTEND_CACHE_BUST = "0.15.2"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
@@ -76,6 +76,8 @@ CONF_DC_CORRIDOR_PCT = "dc_corridor_pct"
 CONF_UNLOCKED_ALERT = "unlocked_alert"
 CONF_UNLOCKED_ALERT_MINUTES = "unlocked_alert_minutes"
 CONF_WRAPPED_NOTIFY = "wrapped_notify"
+CONF_WINDOW_RAIN_ALERT = "window_rain_alert"
+CONF_CHARGE_LIMIT_DEBOUNCE_SEC = "charge_limit_debounce_sec"
 
 # Optional Vehicle Profile, 1-100 Efficiency Score & Winter Tire Calibration keys
 CONF_VEHICLE_PROFILE = "vehicle_profile_id"
@@ -174,6 +176,8 @@ DEFAULT_DC_CORRIDOR_PCT = 20
 DEFAULT_UNLOCKED_ALERT = True
 DEFAULT_UNLOCKED_ALERT_MINUTES = 5
 DEFAULT_WRAPPED_NOTIFY = True
+DEFAULT_WINDOW_RAIN_ALERT = True
+DEFAULT_CHARGE_LIMIT_DEBOUNCE_SEC = 5
 
 DEFAULT_VEHICLE_PROFILE = "custom"
 DEFAULT_VEHICLE_HAS_HEAT_PUMP = True

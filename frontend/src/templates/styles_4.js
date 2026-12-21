@@ -174,9 +174,20 @@ export const DomStyles4Mixin = (Base) => class extends Base {
             letter-spacing: 0.02em;
             color: var(--ev-muted);
             opacity: 0.65;
-            pointer-events: none;
+            pointer-events: auto;
+            border: none;
+            background: transparent;
+            padding: 2px 5px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            line-height: 1.2;
             user-select: none;
             z-index: 2;
+          }
+          .ev-card-ver-badge:hover {
+            opacity: 0.95;
+            color: var(--ev-text);
           }
           .sheet-header-actions {
             display: inline-flex;

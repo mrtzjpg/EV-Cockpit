@@ -335,3 +335,11 @@ class VehicleReaderMixin:
         if lat is not None and lon is not None:
             return [round(lat, 5), round(lon, 5)]
         return None
+
+    def get_gps_last_updated_ts(self) -> float | None:
+        loc_eid = self.sensors.get(SENSOR_LOCATION)
+        if not loc_eid:
+            return None
+        st = self.hass.states.get(loc_eid)
+        lu = getattr(st, "last_updated", None) if st else None
+        return lu.timestamp() if isinstance(lu, datetime) else None

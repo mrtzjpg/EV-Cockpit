@@ -158,9 +158,13 @@
           "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)",
           "unlocked_alert": "Aviso si el coche sigue abierto con contacto apagado",
           "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)",
+          "window_rain_alert": "Aviso de lluvia con ventanilla / techo abierto",
+          "charge_limit_debounce_sec": "Retraso envío límite de carga en nube (s, 0 = inmediato)",
           "wrapped_notify": "Notificaciones EV Wrapped (avance 15/12, final 01/01, mensual)"
         },
         "data_description": {
+          "window_rain_alert": "Avisa al instante si el coche está aparcado con ventanilla o techo abierto y llueve o nieva.",
+          "charge_limit_debounce_sec": "Breve pausa antes de enviar a límites de carga en nube del vehículo (los límites locales HA/EVCC se envían siempre al instante).",
           "wrapped_notify": "Envía un aviso único para el avance del 15 dic., el resumen final del 1 ene. y el resumen mensual."
         }
       },
@@ -356,9 +360,13 @@
           "dc_corridor_pct": "Umbral de alerta DC (por debajo de la curva ≥)",
           "unlocked_alert": "Aviso si el coche sigue abierto con contacto apagado",
           "unlocked_alert_minutes": "Tiempo aviso coche desbloqueado (minutos)",
+          "window_rain_alert": "Aviso de lluvia con ventanilla / techo abierto",
+          "charge_limit_debounce_sec": "Retraso envío límite de carga en nube (s, 0 = inmediato)",
           "wrapped_notify": "Notificaciones EV Wrapped (avance 15/12, final 01/01, mensual)"
         },
         "data_description": {
+          "window_rain_alert": "Avisa al instante si el coche está aparcado con ventanilla o techo abierto y llueve o nieva.",
+          "charge_limit_debounce_sec": "Breve pausa antes de enviar a límites de carga en nube del vehículo (los límites locales HA/EVCC se envían siempre al instante).",
           "wrapped_notify": "Envía un aviso único para el avance del 15 dic., el resumen final del 1 ene. y el resumen mensual."
         }
       },

@@ -180,12 +180,14 @@ export const HeroComponentMixin = (Base) => class extends Base {
       setBtn.classList.toggle("hidden", !canAdmin);
     }
     if (typeof this._syncWrappedBanner === "function") this._syncWrappedBanner();
+    if (typeof this._syncWhatsNewBanner === "function") this._syncWhatsNewBanner();
+    const lockState = this._getLockState(this._eff("lock_entity"));
+    const railShown = typeof this._renderHeroStatusRail === "function" ? Boolean(this._renderHeroStatusRail(lockState)) : false;
 
     const lockBadge = root.getElementById("lock-badge");
     const lockBadgeIcon = root.getElementById("lock-badge-icon");
     if (lockBadge && lockBadgeIcon) {
-      const lockState = this._getLockState(this._eff("lock_entity"));
-      if (lockState) {
+      if (lockState && !railShown) {
         lockBadge.classList.remove("hidden", "is-locked", "is-unlocked");
         lockBadge.classList.add(lockState.status === "unlocked" ? "is-unlocked" : "is-locked");
         lockBadgeIcon.setAttribute("icon", lockState.icon);
@@ -204,17 +206,21 @@ export const HeroComponentMixin = (Base) => class extends Base {
       if (isCharging) {
         pill.classList.add("pill-charging");
         pillIcon.setAttribute("icon", "mdi:lightning-bolt");
-        pillText.textContent = kwNum > 0 ? this._t("charging_kw", { kw: kwStr }) : this._t("charging_short");
+        pillText.textContent = kwNum > 0 ? `${kwStr} kW` : "";
+        pill.title = kwNum > 0 ? this._t("charging_kw", { kw: kwStr }) : this._t("charging_short");
       } else if (isPlugged) {
         pill.classList.add("pill-plugged");
         pillIcon.setAttribute("icon", "mdi:refresh");
         const tsShort = toHHMM(Date.parse(this._getStateObj(socId)?.last_updated || "") || Date.now());
-        pillText.textContent = this._t("plugged_short", { t: tsShort });
+        pillText.textContent = tsShort;
+        pill.title = this._t("plugged_short", { t: tsShort });
       } else {
         pill.classList.add("pill-idle");
         pillIcon.setAttribute("icon", "mdi:refresh");
-        pillText.textContent = this._formatLastUpdated();
+        pillText.textContent = this._formatLastUpdated(true);
+        pill.title = this._formatLastUpdated(false);
       }
+      pillText.classList.toggle("hidden", !pillText.textContent);
     } else {
       pill.classList.add("hidden");
     }
@@ -580,16 +586,23 @@ export const HeroComponentMixin = (Base) => class extends Base {
       root.getElementById("sh-charge-eta").textContent = `Max ${fmtNum(liveChg.peakKw, 1)} · ${this._avgMark()} ${fmtNum(liveChg.avgKw, 1)} kW`;
       root.getElementById("sh-charge-right-kicker").textContent = this._t("expected_end");
       root.getElementById("sh-charge-limit-read").textContent = liveChg.etaTimeStr;
-      const tapTag = liveChg.taperingApplied ? " (Tapering)" : "";
+      const tapTag = liveChg.etaIncludesPause ? ` (${this._t("eta_incl_pause")})` : liveChg.taperingApplied ? " (Tapering)" : "";
       root.getElementById("sh-charge-soc-read").textContent =
         liveChg.minsRemaining !== null && liveChg.socCurrent < liveChg.target
           ? this._t("remaining_eta", { dur: this._formatDuration(liveChg.minsRemaining), tap: tapTag, s0: liveChg.socCurrent, s1: liveChg.target })
           : this._t("soc_target", { s0: liveChg.socCurrent, s1: liveChg.target });
     } else {
+      const plan = this._integrationEntry?.smart_charge_plan || null;
       root.getElementById("sh-charge-eta").textContent = isPlugged ? this._t("cable_connected") : this._t("not_plugged");
-      root.getElementById("sh-charge-right-kicker").textContent = this._t("target_limit");
-      root.getElementById("sh-charge-limit-read").textContent = `${effLimit} %`;
-      root.getElementById("sh-charge-soc-read").textContent = socId ? this._t("current_soc", { v: soc }) : this._t("soc_unknown");
+      if (chargeTimerOn && plan?.phase === "paused_waiting" && plan.endTime) {
+        root.getElementById("sh-charge-right-kicker").textContent = this._t("expected_end");
+        root.getElementById("sh-charge-limit-read").textContent = this._t("time_oclock", { t: plan.endTime });
+        root.getElementById("sh-charge-soc-read").textContent = this._t("eta_paused_sub", { start: plan.startTime || "--:--", s0: soc, s1: plan.targetSoc ?? effLimit });
+      } else {
+        root.getElementById("sh-charge-right-kicker").textContent = this._t("target_limit");
+        root.getElementById("sh-charge-limit-read").textContent = `${effLimit} %`;
+        root.getElementById("sh-charge-soc-read").textContent = socId ? this._t("current_soc", { v: soc }) : this._t("soc_unknown");
+      }
     }
     if (root.getElementById("sheet-charge")?.open && this._chargeTab === "plan") {
       this._renderLiveChargeSection();

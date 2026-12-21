@@ -1,6 +1,7 @@
 """Smart Charge Planner, reduced AC power control, overnight pauses, and V2X mixin."""
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime
 import logging
 from typing import Any
@@ -9,6 +10,8 @@ from typing import Any
 from homeassistant.util import dt as dt_util
 
 from ..const import (
+    CONF_CHARGE_LIMIT_DEBOUNCE_SEC,
+    DEFAULT_CHARGE_LIMIT_DEBOUNCE_SEC,
     SENSOR_CHARGE_LIMIT,
     SENSOR_CHARGE_PAUSE,
     SENSOR_CHARGE_REDUCED,
@@ -20,10 +23,15 @@ from ..const import (
     SENSOR_BATTERY_CYCLES,
     SENSOR_SOC,
 )
+from ..logic.charge_limit_sync import (
+    evaluate_charge_limit_request,
+    is_cloud_charge_limit_entity,
+)
 from ..logic.charging_planner import (
     build_smart_charge_plan,
     compute_next_departure_dt,
     resolve_effective_planner_target_soc,
+    sanitize_runtime_timers,
     select_ac_charge_ref_kw,
 )
 
@@ -172,6 +180,64 @@ class ChargePlannerMixin:
             self.storage.async_append_charge_planner_log(entry, max_entries=250, save=save)
         )
 
+    def _build_runtime_timers_snapshot(self) -> dict[str, Any]:
+        unlocked_since = getattr(self, "_unlocked_since_ts", None)
+        return {
+            "planner_pause_dep_key": str(getattr(self, "_planner_pause_dep_key", "") or ""),
+            "planner_phase1_done_for_dep": str(getattr(self, "_planner_phase1_done_for_dep", "") or ""),
+            "planner_manual_override_dep": str(getattr(self, "_planner_manual_override_dep", "") or ""),
+            "planner_underpower_notified_dep": str(getattr(self, "_planner_underpower_notified_dep", "") or ""),
+            "last_charge_timer_day": str(getattr(self, "_last_charge_timer_day", "") or ""),
+            "last_climate_timer_key": str(getattr(self, "_last_climate_timer_key", "") or ""),
+            "last_evening_prompt_day": str(getattr(self, "_last_evening_prompt_day", "") or ""),
+            "planner_pause_count": max(0, min(2, int(getattr(self, "_planner_pause_count", 0) or 0))),
+            "planner_active_pause_until_ts": round(float(getattr(self, "_planner_active_pause_until_ts", 0.0) or 0.0), 1),
+            "planner_active_pause_ref_kw": round(float(getattr(self, "_planner_active_pause_ref_kw", 0.0) or 0.0), 2),
+            "planner_resume_soc": getattr(self, "_planner_resume_soc", None),
+            "planner_resume_ts": round(float(getattr(self, "_planner_resume_ts", 0.0) or 0.0), 1),
+            "smart_charge_paused_for_ts": round(float(getattr(self, "_smart_charge_paused_for_ts", 0.0) or 0.0), 1),
+            "last_window_rain_alert_ts": round(float(getattr(self, "_last_window_rain_alert_ts", 0.0) or 0.0), 1),
+            "planner_pre_full_notified_session_ts": round(float(getattr(self, "_planner_pre_full_notified_session_ts", 0.0) or 0.0), 1),
+            "unlocked_since_ts": round(float(unlocked_since), 1) if unlocked_since is not None else None,
+            "unlocked_alert_sent": bool(getattr(self, "_unlocked_alert_sent", False)),
+        }
+
+    def _sync_runtime_timers_to_storage(self) -> bool:
+        snap = self._build_runtime_timers_snapshot()
+        if self.storage.settings.get("runtime_timers") != snap:
+            self.storage.settings["runtime_timers"] = snap
+            return True
+        return False
+
+    def _persist_runtime_timers_async(self) -> None:
+        if self._sync_runtime_timers_to_storage():
+            self.hass.async_create_task(self.storage.async_save())
+
+    def _restore_runtime_timers_from_storage(self, now_ts: float) -> bool:
+        raw = self.storage.settings.get("runtime_timers")
+        cleaned = sanitize_runtime_timers(raw, now_ts)
+        self._planner_pause_dep_key = cleaned["planner_pause_dep_key"]
+        self._planner_phase1_done_for_dep = cleaned["planner_phase1_done_for_dep"]
+        self._planner_manual_override_dep = cleaned["planner_manual_override_dep"]
+        self._planner_underpower_notified_dep = cleaned["planner_underpower_notified_dep"]
+        self._last_charge_timer_day = cleaned["last_charge_timer_day"]
+        self._last_climate_timer_key = cleaned["last_climate_timer_key"]
+        self._last_evening_prompt_day = cleaned["last_evening_prompt_day"]
+        self._planner_pause_count = cleaned["planner_pause_count"]
+        self._planner_active_pause_until_ts = cleaned["planner_active_pause_until_ts"]
+        self._planner_active_pause_ref_kw = cleaned["planner_active_pause_ref_kw"]
+        self._planner_resume_soc = cleaned["planner_resume_soc"]
+        self._planner_resume_ts = cleaned["planner_resume_ts"]
+        self._smart_charge_paused_for_ts = cleaned["smart_charge_paused_for_ts"]
+        self._last_window_rain_alert_ts = cleaned["last_window_rain_alert_ts"]
+        self._planner_pre_full_notified_session_ts = cleaned["planner_pre_full_notified_session_ts"]
+        self._unlocked_since_ts = cleaned["unlocked_since_ts"]
+        self._unlocked_alert_sent = cleaned["unlocked_alert_sent"]
+        if isinstance(raw, dict) and raw != cleaned:
+            self.storage.settings["runtime_timers"] = cleaned
+            return True
+        return False
+
     def reset_charge_planner_runtime(self, reason: str = "user_update") -> None:
         """Reset daily lockouts and retry watchdogs when the user changes timer or plan settings."""
         self._last_charge_timer_day = ""
@@ -191,6 +257,7 @@ class ChargePlannerMixin:
         self._planner_underpower_streak = 0
         self._planner_underpower_notified_dep = ""
         self._planner_manual_override_dep = ""
+        self._persist_runtime_timers_async()
         self._log_charge_planner_event("planner_reset", "idle", f"Planer neu initialisiert ({reason})")
 
     async def async_manual_resume_charging(self) -> dict[str, Any]:
@@ -226,6 +293,7 @@ class ChargePlannerMixin:
             else:
                 await self._control_entity(pause_eid, True)
 
+        self._persist_runtime_timers_async()
         self._log_charge_planner_event(
             "manual_resume",
             "continuous",
@@ -284,7 +352,8 @@ class ChargePlannerMixin:
             return None
 
         local_now = dt_util.as_local(now_dt or dt_util.now())
-        soc = self.get_sensor_float(SENSOR_SOC)
+        live_soc = self.get_live_charging_soc() if charging else None
+        soc = live_soc if live_soc is not None else self.get_sensor_float(SENSOR_SOC)
         if soc is None:
             return None
         dep_dt = self._compute_next_departure_dt(local_now)
@@ -292,6 +361,14 @@ class ChargePlannerMixin:
             return None
 
         at_home = self.is_at_home()
+        wb_kw = self.get_home_wallbox_power_kw() if at_home else None
+        ref_kw_is_gross = bool(
+            at_home
+            and (
+                (wb_kw is not None and 1.2 <= wb_kw <= 22.5)
+                or (not charging and bool(self.home_wallbox_power_entity))
+            )
+        )
         return build_smart_charge_plan(
             local_now=local_now,
             dep_dt=dep_dt,
@@ -312,6 +389,7 @@ class ChargePlannerMixin:
             climate_lead_minutes=self.climate_lead_minutes,
             idle_limit_h=float(self.storage.settings.get("charge_plan_public_idle_limit_h", 4.0) or 4.0),
             ref_kw=self._get_ac_charge_ref_kw(local_now.timestamp()),
+            ref_kw_is_gross=ref_kw_is_gross,
             pause_dep_key=self._planner_pause_dep_key,
             pause_count=self._planner_pause_count,
             active_pause_until_ts=self._planner_active_pause_until_ts,
@@ -369,3 +447,128 @@ class ChargePlannerMixin:
         delta_kwh = max(0.0, cur_kwh - ref_kwh)
         cap = max(1.0, float(self.battery_capacity_kwh or 77.0))
         return round(baseline + (delta_kwh / cap), 1)
+
+    def _cl_sync_state(self) -> dict[str, Any]:
+        st = getattr(self, "_cl_sync_info", None)
+        if not isinstance(st, dict):
+            st = {"state": "idle", "target": None, "send_at_ts": 0.0, "updated_ts": 0.0}
+            self._cl_sync_info = st
+        return st
+
+    def get_charge_limit_sync_payload(self) -> dict[str, Any]:
+        limit_eid = self.sensors.get(SENSOR_CHARGE_LIMIT) or ""
+        entry = getattr(self, "entry", None)
+        merged = {**(entry.data if entry else {}), **(entry.options if entry else {})}
+        deb = max(0, min(15, int(merged.get(CONF_CHARGE_LIMIT_DEBOUNCE_SEC, DEFAULT_CHARGE_LIMIT_DEBOUNCE_SEC))))
+        is_cloud = is_cloud_charge_limit_entity(limit_eid)
+        st = self._cl_sync_state()
+        return {
+            "is_cloud": is_cloud,
+            "entity_id": limit_eid,
+            "debounce_sec": deb if is_cloud else 0,
+            "state": str(st.get("state") or "idle"),
+            "target": st.get("target"),
+            "send_at_ts": float(st.get("send_at_ts") or 0.0),
+            "updated_ts": float(st.get("updated_ts") or 0.0),
+        }
+
+    async def async_request_charge_limit(
+        self,
+        target: float | None,
+        *,
+        immediate: bool = False,
+        cancel: bool = False,
+    ) -> dict[str, Any]:
+        limit_eid = self.sensors.get(SENSOR_CHARGE_LIMIT) or ""
+        if not limit_eid:
+            return self.get_charge_limit_sync_payload()
+        cur_val = self.get_sensor_float(SENSOR_CHARGE_LIMIT)
+        entry = getattr(self, "entry", None)
+        merged = {**(entry.data if entry else {}), **(entry.options if entry else {})}
+        deb = max(0, min(15, int(merged.get(CONF_CHARGE_LIMIT_DEBOUNCE_SEC, DEFAULT_CHARGE_LIMIT_DEBOUNCE_SEC))))
+        is_cloud = is_cloud_charge_limit_entity(limit_eid)
+        decision = evaluate_charge_limit_request(
+            target,
+            cur_val,
+            deb,
+            is_cloud=is_cloud,
+            immediate=immediate,
+            cancel=cancel,
+        )
+        old_task = getattr(self, "_cl_sync_task", None)
+        if old_task is not None and not old_task.done():
+            old_task.cancel()
+        self._cl_sync_task = None
+        st = self._cl_sync_state()
+        now_ts = dt_util.now().timestamp()
+
+        if decision["action"] == "cancel":
+            st.update({"state": "idle", "target": None, "send_at_ts": 0.0, "updated_ts": now_ts})
+            self.notify_listeners()
+            return self.get_charge_limit_sync_payload()
+
+        tgt = round(float(target or 0.0))
+        if decision["action"] == "schedule":
+            delay = int(decision["delay_sec"])
+            st.update({"state": "pending", "target": tgt, "send_at_ts": now_ts + delay, "updated_ts": now_ts})
+            self.notify_listeners()
+            self._cl_sync_task = self.hass.async_create_task(self._async_delayed_charge_limit_send(limit_eid, tgt, delay))
+            return self.get_charge_limit_sync_payload()
+
+        st.update({"state": "sending", "target": tgt, "send_at_ts": 0.0, "updated_ts": now_ts})
+        self.notify_listeners()
+        self._cl_sync_task = self.hass.async_create_task(self._async_execute_charge_limit_send(limit_eid, tgt))
+        return self.get_charge_limit_sync_payload()
+
+    async def _async_delayed_charge_limit_send(self, limit_eid: str, target: int, delay_sec: int) -> None:
+        try:
+            await asyncio.sleep(delay_sec)
+        except asyncio.CancelledError:
+            return
+        await self._async_execute_charge_limit_send(limit_eid, target)
+
+    async def _async_execute_charge_limit_send(self, limit_eid: str, target: int) -> None:
+        st = self._cl_sync_state()
+        try:
+            st.update({"state": "sending", "target": target, "send_at_ts": 0.0, "updated_ts": dt_util.now().timestamp()})
+            self.notify_listeners()
+            await self.hass.services.async_call(
+                "number",
+                "set_value",
+                {"entity_id": limit_eid, "value": target},
+                blocking=True,
+            )
+            confirmed = False
+            for step in range(15):
+                await asyncio.sleep(2)
+                if step == 5:
+                    try:
+                        await self.hass.services.async_call(
+                            "homeassistant",
+                            "update_entity",
+                            {"entity_id": limit_eid},
+                            blocking=False,
+                        )
+                    except Exception:
+                        pass
+                cur = self.get_sensor_float(SENSOR_CHARGE_LIMIT)
+                if cur is not None and abs(cur - target) < 0.5:
+                    confirmed = True
+                    break
+            st.update({
+                "state": "confirmed" if confirmed else "timeout",
+                "target": target,
+                "send_at_ts": 0.0,
+                "updated_ts": dt_util.now().timestamp(),
+            })
+            self.notify_listeners()
+            await asyncio.sleep(6 if confirmed else 10)
+            if st.get("state") in ("confirmed", "timeout"):
+                st.update({"state": "idle", "target": None, "send_at_ts": 0.0, "updated_ts": dt_util.now().timestamp()})
+                self.notify_listeners()
+        except asyncio.CancelledError:
+            return
+        except Exception as err:
+            _LOGGER.warning("EV Cockpit (%s): charge limit send failed: %s", self.vehicle_name, err)
+            st.update({"state": "timeout", "target": target, "send_at_ts": 0.0, "updated_ts": dt_util.now().timestamp()})
+            self.notify_listeners()

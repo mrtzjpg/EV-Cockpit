@@ -3,7 +3,12 @@ from __future__ import annotations
 
 from logic.late_trip import (
     estimate_late_trip_duration_sec,
+    is_car_gps_fresh_for_trip,
+    recover_phone_trace_for_trip_window,
+    should_anchor_phone_endpoint,
+    trip_needs_phone_track_recovery,
     trips_are_duplicate_or_overlapping,
+    validate_phone_track_against_car,
     validate_recorder_phone_trace,
 )
 
@@ -75,3 +80,46 @@ def test_validate_recorder_phone_trace_rejects_phone_left_at_home() -> None:
         arrival_ts=base_ts + 400,
     )
     assert res is None
+
+
+def test_underground_garage_freshness_anchoring_and_validation() -> None:
+    start_ts = 1_700_000_000.0
+    home_pt = [48.8800, 9.1800]
+    work_pt = [48.9950, 9.2400]  # ~13.5 km away
+
+    # Stale timestamp (< trip_start_ts - 15) -> NOT fresh
+    assert is_car_gps_fresh_for_trip(start_ts - 120.0, start_ts, home_pt, work_pt, 15.0) is False
+    # Same-spot frozen car GPS after 15 km drive -> NOT fresh
+    assert is_car_gps_fresh_for_trip(start_ts + 600.0, start_ts, home_pt, home_pt, 15.0) is False
+    # Fresh moved GPS -> fresh
+    assert is_car_gps_fresh_for_trip(start_ts + 600.0, start_ts, home_pt, work_pt, 15.0) is True
+
+    # Today's Trip 2: phone already recorded 14.8 / 15 km, car start GPS stale 15 km away -> DO NOT anchor
+    assert should_anchor_phone_endpoint(14.8, 15.0, 15000.0, car_pt_is_fresh=False) is False
+    assert should_anchor_phone_endpoint(14.8, 15.0, 15000.0, car_pt_is_fresh=True) is False
+    # Genuine late BT connect: fresh car GPS 3 km away, phone 12 / 15 km -> DO anchor
+    assert should_anchor_phone_endpoint(12.0, 15.0, 3000.0, car_pt_is_fresh=True) is True
+
+    # Today's Trip 1: 15 km phone track ending at work, stale car GPS still at home -> VALID
+    assert validate_phone_track_against_car(14.7, 15.0, work_pt, home_pt, car_end_is_fresh=False) is True
+    # Fresh car GPS 15 km away (someone else drove) -> REJECT
+    assert validate_phone_track_against_car(14.7, 15.0, work_pt, home_pt, car_end_is_fresh=True) is False
+
+
+def test_trip_needs_phone_track_recovery_and_window_reconstruction() -> None:
+    assert trip_needs_phone_track_recovery({"km": 15.0, "track": []}) is True
+    assert trip_needs_phone_track_recovery({"km": 15.0, "track": [[48.8800, 9.1800], [48.8830, 9.1840]]}) is True
+    assert trip_needs_phone_track_recovery({"km": 15.0, "gpsSource": "phone_hybrid", "track": []}) is False
+    assert trip_needs_phone_track_recovery({"km": 15.0, "source": "google_timeline", "track": []}) is False
+
+    base_ts = 1_700_000_000.0
+    # 14 steps north (~1.05 km each -> ~14.7 km total)
+    samples = [
+        {"lat": round(48.8000 + i * 0.0095, 5), "lon": 9.1800, "ts": base_ts + i * 90, "acc": 15.0}
+        for i in range(15)
+    ]
+    rec = recover_phone_trace_for_trip_window(samples, base_ts, base_ts + 14 * 90, 15.0)
+    assert rec is not None
+    assert len(rec["track"]) == 15
+    assert 13.5 <= rec["distance_km"] <= 16.5
+    assert len(rec["samples"]) == 15

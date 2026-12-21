@@ -189,6 +189,8 @@
           "dc_corridor_pct": "DC Alert Trigger Threshold (Below Expected Curve ≥)",
           "unlocked_alert": "Alert when vehicle stays unlocked with ignition off",
           "unlocked_alert_minutes": "Unlocked alert delay (minutes)",
+          "window_rain_alert": "Rain alert for open window / sunroof",
+          "charge_limit_debounce_sec": "Cloud charge limit send delay (seconds, 0 = instant)",
           "wrapped_notify": "EV Wrapped push notifications (Dec 15 preview, Jan 1 final, monthly recap)"
         },
         "data_description": {
@@ -198,6 +200,8 @@
           "ac_power_drop_pct": "Default: 25%. Automatically muted during EVCC solar charging and at SoC ≥ 88%.",
           "dc_corridor_pct": "Default: 20% below your learned DC charging curve (between 5% and 85% SoC).",
           "unlocked_alert_minutes": "Default: 5 minutes. Requires a linked door lock sensor.",
+          "window_rain_alert": "Immediately alerts when parked with an open window or sunroof and rain or snow is detected.",
+          "charge_limit_debounce_sec": "Short pause before sending to vehicle cloud charge-limit entities (local HA/EVCC limits always send instantly).",
           "wrapped_notify": "Sends a one-time notification for the Dec 15 yearly preview, Jan 1 final review, and monthly recap at the start of each month."
         }
       },
@@ -418,6 +422,8 @@
           "dc_corridor_pct": "DC Alert Trigger Threshold (Below Expected Curve ≥)",
           "unlocked_alert": "Alert when vehicle stays unlocked with ignition off",
           "unlocked_alert_minutes": "Unlocked alert delay (minutes)",
+          "window_rain_alert": "Rain alert for open window / sunroof",
+          "charge_limit_debounce_sec": "Cloud charge limit send delay (seconds, 0 = instant)",
           "wrapped_notify": "EV Wrapped push notifications (Dec 15 preview, Jan 1 final, monthly recap)"
         },
         "data_description": {
@@ -430,6 +436,8 @@
           "ac_power_drop_pct": "Default: 25%. Automatically muted during EVCC solar charging and at SoC ≥ 88%.",
           "dc_corridor_pct": "Default: 20% below your learned DC charging curve (between 5% and 85% SoC).",
           "unlocked_alert_minutes": "Default: 5 minutes. Requires a linked door lock sensor.",
+          "window_rain_alert": "Immediately alerts when parked with an open window or sunroof and rain or snow is detected.",
+          "charge_limit_debounce_sec": "Short pause before sending to vehicle cloud charge-limit entities (local HA/EVCC limits always send instantly).",
           "wrapped_notify": "Sends a one-time notification for the Dec 15 yearly preview, Jan 1 final review, and monthly recap at the start of each month."
         }
       },

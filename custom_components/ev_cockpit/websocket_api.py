@@ -13,7 +13,7 @@ from .const import DOMAIN
 from .coordinator import EvCockpitManager
 from .ws_climate import ws_set_camping_duration, ws_set_climate_runtime
 from .ws_settings import ws_get_settings, ws_update_settings
-from .ws_wrapped import ws_get_wrapped
+from .ws_wrapped import ws_get_wrapped, ws_set_charge_limit
 def _get_managers(hass: HomeAssistant) -> dict[str, EvCockpitManager]:
     return hass.data.get(DOMAIN, {}).get("managers", {})
 def _resolve_manager(hass: HomeAssistant, entry_id: str | None) -> EvCockpitManager | None:
@@ -63,6 +63,7 @@ def async_register_websocket_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_admin_action)
     websocket_api.async_register_command(hass, ws_set_climate_runtime)
     websocket_api.async_register_command(hass, ws_set_camping_duration)
+    websocket_api.async_register_command(hass, ws_set_charge_limit)
     websocket_api.async_register_command(hass, ws_get_settings)
     websocket_api.async_register_command(hass, ws_update_settings)
     websocket_api.async_register_command(hass, ws_get_wrapped)

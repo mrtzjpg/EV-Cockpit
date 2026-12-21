@@ -60,6 +60,8 @@ from .const import (
     CONF_NOTIFY_SERVICE,
     CONF_UNLOCKED_ALERT,
     CONF_UNLOCKED_ALERT_MINUTES,
+    CONF_WINDOW_RAIN_ALERT,
+    CONF_CHARGE_LIMIT_DEBOUNCE_SEC,
     CONF_WRAPPED_NOTIFY,
     CONF_OSRM_MAP_MATCHING,
     CONF_PHONE_BT_SENSORS,
@@ -119,6 +121,8 @@ from .const import (
     DEFAULT_NOTIFICATION_URL,
     DEFAULT_UNLOCKED_ALERT,
     DEFAULT_UNLOCKED_ALERT_MINUTES,
+    DEFAULT_WINDOW_RAIN_ALERT,
+    DEFAULT_CHARGE_LIMIT_DEBOUNCE_SEC,
     DEFAULT_WRAPPED_NOTIFY,
     DEFAULT_OSRM_MAP_MATCHING,
     DEFAULT_SHOW_CO2_SAVINGS,
@@ -182,6 +186,8 @@ def _default_extras() -> dict[str, Any]:
         CONF_DC_CORRIDOR_PCT: DEFAULT_DC_CORRIDOR_PCT,
         CONF_UNLOCKED_ALERT: DEFAULT_UNLOCKED_ALERT,
         CONF_UNLOCKED_ALERT_MINUTES: DEFAULT_UNLOCKED_ALERT_MINUTES,
+        CONF_WINDOW_RAIN_ALERT: DEFAULT_WINDOW_RAIN_ALERT,
+        CONF_CHARGE_LIMIT_DEBOUNCE_SEC: DEFAULT_CHARGE_LIMIT_DEBOUNCE_SEC,
         CONF_WRAPPED_NOTIFY: DEFAULT_WRAPPED_NOTIFY,
         CONF_VEHICLE_PROFILE: DEFAULT_VEHICLE_PROFILE,
         CONF_VEHICLE_HAS_HEAT_PUMP: DEFAULT_VEHICLE_HAS_HEAT_PUMP,
@@ -686,6 +692,16 @@ def _build_charge_alerts_schema(hass: HomeAssistant, current: dict[str, Any]) ->
                 selector.NumberSelectorConfig(min=1, max=60, step=1, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
             ),
             vol.Optional(
+                CONF_WINDOW_RAIN_ALERT,
+                default=bool(current.get(CONF_WINDOW_RAIN_ALERT, DEFAULT_WINDOW_RAIN_ALERT)),
+            ): selector.BooleanSelector(),
+            vol.Optional(
+                CONF_CHARGE_LIMIT_DEBOUNCE_SEC,
+                default=int(current.get(CONF_CHARGE_LIMIT_DEBOUNCE_SEC, DEFAULT_CHARGE_LIMIT_DEBOUNCE_SEC)),
+            ): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=15, step=1, unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)
+            ),
+            vol.Optional(
                 CONF_WRAPPED_NOTIFY,
                 default=bool(current.get(CONF_WRAPPED_NOTIFY, DEFAULT_WRAPPED_NOTIFY)),
             ): selector.BooleanSelector(),
@@ -718,6 +734,10 @@ def _extract_charge_alerts(user_input: dict[str, Any]) -> dict[str, Any]:
         CONF_UNLOCKED_ALERT_MINUTES: max(
             1,
             min(60, int(user_input.get(CONF_UNLOCKED_ALERT_MINUTES, DEFAULT_UNLOCKED_ALERT_MINUTES) or DEFAULT_UNLOCKED_ALERT_MINUTES)),
+        ),
+        CONF_WINDOW_RAIN_ALERT: bool(user_input.get(CONF_WINDOW_RAIN_ALERT, DEFAULT_WINDOW_RAIN_ALERT)),
+        CONF_CHARGE_LIMIT_DEBOUNCE_SEC: max(
+            0, min(15, int(user_input.get(CONF_CHARGE_LIMIT_DEBOUNCE_SEC, DEFAULT_CHARGE_LIMIT_DEBOUNCE_SEC)))
         ),
         CONF_WRAPPED_NOTIFY: bool(user_input.get(CONF_WRAPPED_NOTIFY, DEFAULT_WRAPPED_NOTIFY)),
     }

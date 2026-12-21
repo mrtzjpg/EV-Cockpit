@@ -8,15 +8,18 @@ from typing import Any
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    SENSOR_LOCK,
     SENSOR_POWER,
     CALC_ENGINE_VERSION,
     CHARGE_NAMING_VERSION,
     TRIP_NAMING_VERSION,
     VERSION,
 )
+from .discovery import discover_vehicle_status_entities
 from .logic.charging_math import (
     compute_measured_loss_pct,
 )
+from .logic.vehicle_status import build_vehicle_status_payload
 from .logic.wrapped import evaluate_wrapped_schedule
 
 from .util import _safe_float
@@ -127,6 +130,10 @@ class PayloadMixin:
                 "charge_plan_pre_full_alert_min": int(self.storage.settings.get("charge_plan_pre_full_alert_min", 15) or 0),
                 "charge_plan_auto_reduce_ac": bool(self.storage.settings.get("charge_plan_auto_reduce_ac", False)),
                 "charge_plan_sync_climate": bool(self.storage.settings.get("charge_plan_sync_climate", False)),
+                "charge_timer_active": bool(self.storage.settings.get("charge_timer_active", False)),
+                "charge_timer_time": str(self.storage.settings.get("charge_timer_time", "07:00:00") or "07:00:00"),
+                "ha_charge_limit_active": bool(self.storage.settings.get("ha_charge_limit_active", False)),
+                "ha_charge_limit": int(self.storage.settings.get("ha_charge_limit", 80) or 80),
             },
             "home_tariff_price": self.get_home_tariff_price(),
             "is_at_home": self.is_at_home(),
@@ -142,6 +149,8 @@ class PayloadMixin:
             "efficiency": self._build_efficiency_summary_payload(),
             "weather_profile": self._learned_weather_profile or self._compute_learned_weather_profile(),
             "friends_sync": self._build_friends_sync_payload(),
+            "vehicle_status": self._build_vehicle_status_payload(),
+            "charge_limit_sync": self.get_charge_limit_sync_payload(),
             "estimates": {
                 "avg_consumption_estimated": bool(stats_snap.get("avg_consumption_estimated")),
                 "charge_kw_estimated": bool(stats_snap.get("charge_kw_estimated")),
@@ -156,6 +165,46 @@ class PayloadMixin:
                 "language": str(getattr(self.hass.config, "language", "en") or "en"),
             },
         }
+
+    def _build_vehicle_status_payload(self) -> dict[str, Any]:
+        cached = getattr(self, "_vehicle_status_entities", None)
+        now_ts = dt_util.utcnow().timestamp()
+        scan_ts = float(getattr(self, "_vehicle_status_scan_ts", 0.0) or 0.0)
+        if cached is None or (not cached and now_ts - scan_ts >= 30.0):
+            try:
+                cached = discover_vehicle_status_entities(self.hass, self.vehicle_device_id)
+            except Exception:
+                cached = []
+            self._vehicle_status_entities = cached
+            self._vehicle_status_scan_ts = now_ts
+        rows: list[dict[str, Any]] = []
+        for meta in cached or []:
+            eid = meta.get("entity_id") or ""
+            st = self.hass.states.get(eid) if eid else None
+            if st is None:
+                continue
+            rows.append({
+                **meta,
+                "state": st.state,
+                "attributes": dict(st.attributes or {}),
+            })
+        is_locked: bool | None = None
+        lock_eid = self.sensors.get(SENSOR_LOCK)
+        if lock_eid:
+            lst = self.hass.states.get(lock_eid)
+            if lst is not None:
+                ls = str(lst.state or "").strip().lower()
+                if ls in ("locked", "off", "true", "closed"):
+                    is_locked = True
+                elif ls in ("unlocked", "on", "false", "open"):
+                    is_locked = False
+        is_raining = False
+        try:
+            wx = self._get_live_weather_conditions() if hasattr(self, "_get_live_weather_conditions") else {}
+            is_raining = bool((wx or {}).get("is_wet"))
+        except Exception:
+            is_raining = False
+        return build_vehicle_status_payload(rows, is_locked=is_locked, is_raining=is_raining)
 
     def _build_active_charge_payload(self) -> dict[str, Any] | None:
         is_evcc_paused = bool(

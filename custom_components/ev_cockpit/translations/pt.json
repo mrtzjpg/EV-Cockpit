@@ -189,6 +189,8 @@
           "dc_corridor_pct": "Limiar do alerta DC (Abaixo da curva esperada ≥)",
           "unlocked_alert": "Alertar se o veículo ficar destrancado com ignição desligada",
           "unlocked_alert_minutes": "Atraso do alerta destrancado (minutos)",
+          "window_rain_alert": "Alerta de chuva com janela / teto de abrir aberto",
+          "charge_limit_debounce_sec": "Atraso envio limite de carga cloud (s, 0 = imediato)",
           "wrapped_notify": "Notificações EV Wrapped (prévia 15/12, final 01/01, mensal)"
         },
         "data_description": {
@@ -198,6 +200,8 @@
           "ac_power_drop_pct": "Predefinição: 25 %. Silenciado automaticamente em carregamento solar EVCC e com SoC ≥ 88 %.",
           "dc_corridor_pct": "Predefinição: 20 % abaixo da sua curva DC aprendida (entre 5 % e 85 % SoC).",
           "unlocked_alert_minutes": "Predefinição: 5 minutos. Requer um sensor de fechadura associado.",
+          "window_rain_alert": "Alerta de imediato se o carro estiver estacionado com janela ou teto aberto quando chove ou neva.",
+          "charge_limit_debounce_sec": "Pausa breve antes de enviar para limites de carga na cloud do veículo (limites locais HA/EVCC enviam sempre de imediato).",
           "wrapped_notify": "Envia uma notificação única para a prévia de 15 dez., o resumo final de 1 jan. e o resumo mensal."
         }
       },
@@ -418,6 +422,8 @@
           "dc_corridor_pct": "Limiar do alerta DC (Abaixo da curva esperada ≥)",
           "unlocked_alert": "Alertar se o veículo ficar destrancado com ignição desligada",
           "unlocked_alert_minutes": "Atraso do alerta destrancado (minutos)",
+          "window_rain_alert": "Alerta de chuva com janela / teto de abrir aberto",
+          "charge_limit_debounce_sec": "Atraso envio limite de carga cloud (s, 0 = imediato)",
           "wrapped_notify": "Notificações EV Wrapped (prévia 15/12, final 01/01, mensal)"
         },
         "data_description": {
@@ -430,6 +436,8 @@
           "ac_power_drop_pct": "Predefinição: 25 %. Silenciado automaticamente em carregamento solar EVCC e com SoC ≥ 88 %.",
           "dc_corridor_pct": "Predefinição: 20 % abaixo da sua curva DC aprendida (entre 5 % e 85 % SoC).",
           "unlocked_alert_minutes": "Predefinição: 5 minutos. Requer um sensor de fechadura associado.",
+          "window_rain_alert": "Alerta de imediato se o carro estiver estacionado com janela ou teto aberto quando chove ou neva.",
+          "charge_limit_debounce_sec": "Pausa breve antes de enviar para limites de carga na cloud do veículo (limites locais HA/EVCC enviam sempre de imediato).",
           "wrapped_notify": "Envia uma notificação única para a prévia de 15 dez., o resumo final de 1 jan. e o resumo mensal."
         }
       },

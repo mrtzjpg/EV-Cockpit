@@ -377,7 +377,6 @@ class ChargeNotificationMixin:
         if eta_ts is not None:
             notify_data["chronometer"] = True
             notify_data["when"] = eta_ts
-            notify_data["when_relative"] = True
 
         # Claim timestamp before awaiting HA service call so bursty state refreshes don't double-fire
         prev_live_ts = self._last_live_notify_ts

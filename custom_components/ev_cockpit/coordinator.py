@@ -717,6 +717,7 @@ class EvCockpitManager(
                 self.storage.settings["evening_prompt_time"] = self._cfg_evening_time
                 self.storage.settings["cfg_synced_evening_time"] = self._cfg_evening_time
                 dirty = True
+
         if dirty:
             await self.storage.async_save()
 
@@ -922,6 +923,7 @@ class EvCockpitManager(
                 self.storage.settings["active_standby"] = None
                 dirty = True
 
+        dirty = self._restore_runtime_timers_from_storage(now_ts) or dirty
         if dirty:
             await self.storage.async_save()
 
@@ -942,7 +944,7 @@ class EvCockpitManager(
             self.storage.settings["active_charge"] = cur_charge
             self.storage.settings["active_climate"] = cur_climate
             self.storage.settings["active_standby"] = cur_standby
-        return changed
+        return self._sync_runtime_timers_to_storage() or changed
 
     async def async_stop(self) -> None:
         """Clean up all listeners and background tasks, persisting active sessions."""
@@ -991,4 +993,5 @@ class EvCockpitManager(
     def reset_climate_timer_runtime(self) -> None:
         """Allow re-triggering a climate departure schedule after time or switch updates."""
         self._last_climate_timer_key = ""
+        self._persist_runtime_timers_async()
 

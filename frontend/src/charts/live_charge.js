@@ -374,11 +374,29 @@ export const LiveChargeChartsMixin = (Base) => class extends Base {
       }
     }
 
-    const etaDate = etaFromVehicle
+    let etaDate = etaFromVehicle
       ? new Date(effVehEndTs)
       : minsRemaining !== null && minsRemaining > 0
       ? new Date(Date.now() + minsRemaining * 60000)
       : null;
+    const plan = this._integrationEntry?.smart_charge_plan || null;
+    const timerActive = Boolean(
+      this._integrationEntry?.settings?.charge_timer_active ||
+      this._isActive(this._eff("charge_timer_switch"))
+    );
+    const usePlannedPauseEta = Boolean(
+      timerActive &&
+      plan &&
+      soc < target &&
+      Number(plan.pauseMinutes) > 0 &&
+      (plan.phase === "paused_waiting" || plan.phase === "phase1_reserve") &&
+      Number.isFinite(Number(plan.endTs)) &&
+      Number(plan.endTs) > Date.now()
+    );
+    if (usePlannedPauseEta) {
+      etaDate = new Date(Number(plan.endTs));
+      minsRemaining = Math.max(0, Math.round((Number(plan.endTs) - Date.now()) / 60000));
+    }
     const etaTimeStr =
       soc >= target
         ? this._t("target_reached")
@@ -427,6 +445,7 @@ export const LiveChargeChartsMixin = (Base) => class extends Base {
       taperingHistCount: est.histCount,
       taperingUsedHistory: est.usedHistory,
       etaTimeStr,
+      etaIncludesPause: usePlannedPauseEta,
       type,
       consInfo,
       curve,

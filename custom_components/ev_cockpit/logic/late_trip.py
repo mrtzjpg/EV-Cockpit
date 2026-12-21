@@ -185,3 +185,168 @@ def validate_recorder_phone_trace(
         "track": [[p["lat"], p["lon"]] for p in trimmed],
         "distance_km": round(dist_km, 3),
     }
+
+
+def is_car_gps_fresh_for_trip(
+    gps_updated_ts: float | None,
+    trip_start_ts: float,
+    car_start_pt: list[float] | None,
+    car_end_pt: list[float] | None,
+    odo_delta_km: float,
+) -> bool:
+    """Return False when vehicle GPS is stale or frozen at the departure spot after driving."""
+    if gps_updated_ts is not None and gps_updated_ts < float(trip_start_ts) - 15.0:
+        return False
+    if float(odo_delta_km or 0.0) >= 1.0 and car_start_pt and car_end_pt:
+        if len(car_start_pt) >= 2 and len(car_end_pt) >= 2:
+            if haversine_meters(
+                float(car_start_pt[0]),
+                float(car_start_pt[1]),
+                float(car_end_pt[0]),
+                float(car_end_pt[1]),
+            ) <= 120.0:
+                return False
+    return True
+
+
+def should_anchor_phone_endpoint(
+    phone_gps_km: float,
+    raw_odo_delta: float,
+    gap_m: float,
+    *,
+    car_pt_is_fresh: bool,
+) -> bool:
+    """Anchor a missing phone start/end to car GPS only when car GPS is fresh and improves odo fit."""
+    if not car_pt_is_fresh:
+        return False
+    odo = float(raw_odo_delta or 0.0)
+    if odo <= 1.0 or not (200.0 <= float(gap_m) <= 15000.0):
+        return False
+    p_km = float(phone_gps_km or 0.0)
+    if p_km >= odo * 0.88:
+        return False
+    gap_km = float(gap_m) / 1000.0
+    return abs((p_km + gap_km) - odo) < abs(p_km - odo) - 0.15
+
+
+def validate_phone_track_against_car(
+    repaired_phone_km: float,
+    raw_odo_delta: float,
+    phone_end_pt: list[float] | None,
+    car_end_pt: list[float] | None,
+    *,
+    car_end_is_fresh: bool,
+) -> bool:
+    """Validate phone track distance against odometer and optionally against fresh vehicle end GPS."""
+    odo = float(raw_odo_delta or 0.0)
+    p_km = float(repaired_phone_km or 0.0)
+    if odo <= 1.0:
+        return p_km <= 2.2
+    if abs(p_km - odo) > max(1.35, odo * 0.18):
+        return False
+    if car_end_is_fresh and car_end_pt and phone_end_pt and len(car_end_pt) >= 2 and len(phone_end_pt) >= 2:
+        if haversine_meters(
+            float(car_end_pt[0]),
+            float(car_end_pt[1]),
+            float(phone_end_pt[0]),
+            float(phone_end_pt[1]),
+        ) > 1200.0:
+            return False
+    return True
+
+
+def trip_needs_phone_track_recovery(trip: dict[str, Any]) -> bool:
+    """Return True if a stored trip lacks a plausible route track and can be repaired from phone history."""
+    if not isinstance(trip, dict):
+        return False
+    if str(trip.get("source") or "") in ("google_timeline", "manual_reconstructed"):
+        return False
+    if str(trip.get("gpsSource") or "") == "phone_hybrid":
+        return False
+    km = float(trip.get("km") or 0.0)
+    if km < 0.8:
+        return False
+    track = trip.get("track")
+    if not isinstance(track, list) or len(track) < 2:
+        return True
+    track_km = 0.0
+    for i in range(1, len(track)):
+        p0, p1 = track[i - 1], track[i]
+        if isinstance(p0, list) and isinstance(p1, list) and len(p0) >= 2 and len(p1) >= 2:
+            track_km += haversine_meters(float(p0[0]), float(p0[1]), float(p1[0]), float(p1[1])) / 1000.0
+    return track_km < km * 0.45
+
+
+def recover_phone_trace_for_trip_window(
+    phone_samples: list[dict[str, Any]],
+    trip_start_ts: float,
+    trip_end_ts: float,
+    odo_delta_km: float,
+) -> dict[str, Any] | None:
+    """Reconstruct a smartphone GPS trace for a stored trip window without trusting stale car GPS."""
+    win_start = float(trip_start_ts) - 180.0
+    win_end = float(trip_end_ts) + 240.0
+    clean: list[dict[str, Any]] = []
+    for raw in phone_samples:
+        try:
+            lat = float(raw["lat"])
+            lon = float(raw["lon"])
+            ts = float(raw["ts"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        acc = raw.get("acc")
+        if acc is not None:
+            try:
+                if float(acc) > 100.0:
+                    continue
+            except (TypeError, ValueError):
+                pass
+        if win_start <= ts <= win_end:
+            clean.append({"lat": round(lat, 5), "lon": round(lon, 5), "ts": ts, "acc": acc})
+
+    clean.sort(key=lambda x: x["ts"])
+    dedup: list[dict[str, Any]] = []
+    for p in clean:
+        if (
+            not dedup
+            or haversine_meters(dedup[-1]["lat"], dedup[-1]["lon"], p["lat"], p["lon"]) >= 12.0
+            or (p["ts"] - dedup[-1]["ts"]) >= 30.0
+        ):
+            dedup.append(p)
+
+    trimmed = _trim_stationary_dwell(dedup)
+    if len(trimmed) < 4:
+        return None
+    t_start = float(trimmed[0]["ts"])
+    t_end = float(trimmed[-1]["ts"])
+    if (t_end - t_start) < 60.0:
+        return None
+
+    dist_km = 0.0
+    for i in range(1, len(trimmed)):
+        dist_km += haversine_meters(
+            trimmed[i - 1]["lat"],
+            trimmed[i - 1]["lon"],
+            trimmed[i]["lat"],
+            trimmed[i]["lon"],
+        ) / 1000.0
+    if dist_km < 0.35:
+        return None
+
+    odo = max(0.0, float(odo_delta_km or 0.0))
+    if odo <= 1.0:
+        if dist_km > 2.2:
+            return None
+    elif abs(dist_km - odo) > max(1.5, odo * 0.24):
+        return None
+
+    return {
+        "start_ts": round(t_start, 3),
+        "end_ts": round(t_end, 3),
+        "distance_km": round(dist_km, 3),
+        "track": [[p["lat"], p["lon"]] for p in trimmed],
+        "samples": [
+            {"lat": p["lat"], "lon": p["lon"], "ts": int(round(p["ts"])), "acc": p.get("acc")}
+            for p in trimmed
+        ],
+    }

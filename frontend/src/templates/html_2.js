@@ -89,6 +89,7 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                     <button class="chip-btn clickable" data-limit="90" type="button">90 %</button>
                     <button class="chip-btn clickable" data-limit="100" type="button">100 %</button>
                   </div>
+                  <div class="cl-sync-bar hidden" id="sh-limit-sync-bar"></div>
                 </div>
                 <div class="sheet-hint hidden" id="sh-limit-hint" data-i18n-html="limit_hint_html">
                   <span data-i18n-html="charge_limit_missing_html">Hinterlege unter <b>Laden, Limit & Timer</b> eine <b>Ladelimit-Entität</b>, um das generelle Limit hier per Slider anzupassen.</span>

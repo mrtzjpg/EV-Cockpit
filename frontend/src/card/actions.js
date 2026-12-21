@@ -130,15 +130,18 @@ export const CardActionsMixin = (Base) => class extends Base {
     return `${m} ${this._t("min_unit")}`;
   }
 
-  _formatLastUpdated() {
+  _formatLastUpdated(compact = false) {
     const socObj = this._getStateObj(this._eff("soc_entity"));
     const odoObj = this._getStateObj(this._eff("odometer_entity"));
     const rawTs = socObj?.last_updated || odoObj?.last_updated || "";
     const ts = Date.parse(rawTs);
-    if (!Number.isFinite(ts)) return this._t("refresh");
+    if (!Number.isFinite(ts)) return compact ? "" : this._t("refresh");
 
     const dt = new Date(ts);
     const today = toIsoDate(new Date());
+    if (compact) {
+      return toIsoDate(dt) === today ? toHHMM(dt) : `${toDDMM(dt)} ${toHHMM(dt)}`;
+    }
     if (toIsoDate(dt) === today) {
       return this._t("updated_at", { t: toHHMM(dt) });
     }

@@ -103,4 +103,5 @@ Inspired by lightweight repository-facts indexing, use these verified facts to a
   - Backend logic & bytecode: `python -m compileall -q custom_components/ev_cockpit`, `ruff check custom_components/ev_cockpit --select F`, and `pytest -q`
   - Frontend build & parity: `npm run check` (`node frontend/build.mjs --check`) and `node --check <local-copy-of-ev-hero-card.js>` (Note: on Windows UNC network paths, copy `.js` to a local temp directory before running `node --check`).
   - Translations & manifests: Validate JSON syntax and verify matching `config_flow.py` / `config_schemas.py` keys across all 5 `translations/*.json` files.
+  - Release notes in-card: On every version bump, add a new top entry in `frontend/src/i18n/whats_new.js` (`WHATS_NEW_RELEASES`) with 5 non-empty strings (`de/en/fr/es/pt`) and valid `mdi:*` icons.
   - Emoji guard: Verify no Unicode emoji codepoints are introduced in `.py`, `.js`, `.json`, or `.md` diffs.

@@ -508,6 +508,15 @@ export const EditorCoreMixin = (Base) => class extends Base {
     root.querySelectorAll("#ed-layout-pills .ed-pill").forEach((b) => {
       b.classList.toggle("active", b.dataset.val === layoutMode);
     });
+    const railMode = String(this._config?.status_rail_mode || "always");
+    root.querySelectorAll("#ed-rail-pills .ed-pill").forEach((b) => {
+      b.classList.toggle("active", b.dataset.val === railMode);
+    });
+    const carStyle = String(this._config?.status_rail_car_style || "suv");
+    root.querySelectorAll("#ed-carstyle-pills .ed-pill").forEach((b) => {
+      b.classList.toggle("active", b.dataset.val === carStyle);
+    });
+    root.getElementById("ed-carstyle-row")?.classList.toggle("hidden", railMode === "off");
     root.querySelectorAll("#ed-carpos-pills .ed-pill").forEach((b) => {
       b.classList.toggle("active", b.dataset.val === carPos);
     });

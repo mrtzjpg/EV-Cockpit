@@ -76,31 +76,31 @@ export const DomEvents2Mixin = (Base) => class extends Base {
       btn.classList.toggle("active", snapped === Number(btn.dataset.limit));
     });
   });
-  limitSlider.addEventListener("change", () => {
-    const snapped = this._snapLimit(limitSlider.value);
-    this._localChargeLimit = snapped;
-    try { localStorage.setItem("ev_hero_local_limit_v1", String(snapped)); } catch {}
+  const applyChargeLimit = (val) => {
+    this._localChargeLimit = val;
+    try { localStorage.setItem("ev_hero_local_limit_v1", String(val)); } catch {}
     const limitId = this._eff("charge_limit_entity");
+    const sync = this._integrationEntry?.charge_limit_sync;
+    if (sync?.is_cloud && Number(sync.debounce_sec || 0) > 0 && typeof this._sendChargeLimitWs === "function") {
+      this._sendChargeLimitWs(val, { immediate: false });
+      return;
+    }
     if (limitId && (limitId.startsWith("number.") || limitId.startsWith("input_number."))) {
-      this._setNumberEntity(limitId, snapped);
+      this._setNumberEntity(limitId, val);
     } else {
       this._updateValues();
     }
+  };
+  limitSlider.addEventListener("change", () => {
+    applyChargeLimit(this._snapLimit(limitSlider.value));
   });
   root.querySelectorAll("#sh-limit-chips .chip-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const val = this._snapLimit(btn.dataset.limit);
-      this._localChargeLimit = val;
-      try { localStorage.setItem("ev_hero_local_limit_v1", String(val)); } catch {}
       limitSlider.value = String(val);
       root.getElementById("sh-limit-val").textContent = `${val} %`;
       this._paintLimitSlider(limitSlider, val);
-      const limitId = this._eff("charge_limit_entity");
-      if (limitId && (limitId.startsWith("number.") || limitId.startsWith("input_number."))) {
-        this._setNumberEntity(limitId, val);
-      } else {
-        this._updateValues();
-      }
+      applyChargeLimit(val);
     });
   });
   root.getElementById("sh-ha-limit-sw").addEventListener("click", () => {

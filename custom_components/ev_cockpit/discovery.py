@@ -44,6 +44,7 @@ from .const import (
 )
 from .logic.climate_control import score_climate_remaining_candidate
 from .logic.climate_scheduler import score_climate_status_candidate
+from .logic.vehicle_status import classify_status_entity
 
 
 def _pick_best(candidates: list[dict[str, Any]], scorer) -> str:
@@ -795,3 +796,33 @@ def build_discovery_summary(
     auto_str = "\n".join(auto_lines) if auto_lines else strings["no_auto"]
     missing_str = "\n".join(missing_lines) if missing_lines else strings["no_miss"]
     return detected_str, auto_str, missing_str
+
+
+def discover_vehicle_status_entities(hass: HomeAssistant, device_id: str | None) -> list[dict[str, str]]:
+    """Auto-discover brand-agnostic doors, windows, sunroof, tires, washer fluid & DTC entities on a vehicle device."""
+    if not device_id:
+        return []
+    ent_reg = er.async_get(hass)
+    entries = er.async_entries_for_device(ent_reg, device_id, include_disabled_entities=False)
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for ent in entries:
+        if ent.platform == "ev_cockpit" or ent.disabled_by is not None:
+            continue
+        eid = ent.entity_id
+        if eid in seen:
+            continue
+        dom = ent.domain or (eid.split(".", 1)[0] if "." in eid else "")
+        if dom not in ("binary_sensor", "sensor"):
+            continue
+        st = hass.states.get(eid)
+        dc = str((st.attributes.get("device_class") if st else None) or ent.device_class or ent.original_device_class or "")
+        unit = str((st.attributes.get("unit_of_measurement") if st else None) or ent.unit_of_measurement or "")
+        name = str((st.attributes.get("friendly_name") if st else None) or ent.name or ent.original_name or eid)
+        cls = classify_status_entity(eid, name=name, domain=dom, device_class=dc, unit=unit)
+        if cls is None:
+            continue
+        group, slot = cls
+        seen.add(eid)
+        out.append({"entity_id": eid, "group": group, "slot": slot, "name": name[:64]})
+    return out

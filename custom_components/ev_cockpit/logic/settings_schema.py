@@ -49,7 +49,9 @@ EDITABLE_SETTINGS: dict[str, dict[str, Any]] = {
     "dc_corridor_pct": {"cat": "alerts", "type": "int", "min": 10, "max": 50, "default": 20},
     "unlocked_alert": {"cat": "alerts", "type": "bool", "default": True},
     "unlocked_alert_minutes": {"cat": "alerts", "type": "int", "min": 1, "max": 60, "default": 5},
+    "window_rain_alert": {"cat": "alerts", "type": "bool", "default": True},
     "wrapped_notify": {"cat": "alerts", "type": "bool", "default": True},
+    "charge_limit_debounce_sec": {"cat": "vehicle", "type": "int", "min": 0, "max": 15, "default": 5},
     # --- costs ---
     "home_tariff_surcharge": {"cat": "costs", "type": "float", "min": -1.0, "max": 2.0, "default": 0.0, "round": 3},
     "home_smart_charge_enabled": {"cat": "costs", "type": "bool", "default": False},

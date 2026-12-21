@@ -8,8 +8,10 @@ import logging
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_WINDOW_RAIN_ALERT,
     CONF_WRAPPED_NOTIFY,
     DEFAULT_EVENING_PROMPT_TIME,
+    DEFAULT_WINDOW_RAIN_ALERT,
     DEFAULT_WRAPPED_NOTIFY,
     SENSOR_CHARGE_SWITCH,
     SENSOR_LOCK,
@@ -17,6 +19,7 @@ from .const import (
     SENSOR_SOC,
 )
 from .logic.climate_scheduler import evaluate_climate_timer_trigger
+from .logic.vehicle_status import should_send_window_rain_alert
 from .logic.wrapped import evaluate_wrapped_schedule
 
 
@@ -66,6 +69,10 @@ class SchedulerMixin:
         if self.notify_service and local_now.minute % 15 == 0 and local_now.hour >= 9:
             await self._async_check_wrapped_notifications(local_now)
 
+        # 0d. Parked open window / sunroof rain guard
+        if self.notify_service:
+            await self._async_check_window_rain_alert(local_now)
+
         # 1. Evening weather check prompt (at user's configured evening_prompt_time)
         if (
             self.capabilities.get("climate_control")
@@ -77,6 +84,7 @@ class SchedulerMixin:
             prompt_dt = self._parse_today_time(local_now, prompt_str)
             if prompt_dt and prompt_dt <= local_now < (prompt_dt + timedelta(minutes=2)):
                 self._last_evening_prompt_day = today_str
+                self._persist_runtime_timers_async()
                 await self.async_run_evening_weather_check()
 
         # 2. Morning climate departure timer (independent climate timer AND coupled with charge planner)
@@ -96,6 +104,7 @@ class SchedulerMixin:
             )
             if should_clim and dep_dt_clim is not None:
                 self._last_climate_timer_key = trig_key
+                self._persist_runtime_timers_async()
                 if clim_src == "charge_sync" and self.is_plugged() and not self.is_charging() and self.capabilities.get("charge_control"):
                     chg_sw = self.sensors.get(SENSOR_CHARGE_SWITCH)
                     if chg_sw and (soc is None or soc < 99.0):
@@ -132,6 +141,7 @@ class SchedulerMixin:
                     self._planner_resume_soc = None
                     self._planner_resume_ts = 0.0
                     self._planner_underpower_streak = 0
+                    self._persist_runtime_timers_async()
 
                 if self._planner_active_pause_until_ts > 0:
                     if phase in ("waiting_plug", "done"):
@@ -143,6 +153,7 @@ class SchedulerMixin:
                         self._planner_resume_soc = soc
                         self._planner_resume_ts = now_ts
                         self._planner_ac_kw_samples.clear()
+                        self._persist_runtime_timers_async()
                         self._log_charge_planner_event(
                             "pause_window_end",
                             "phase2_charging",
@@ -159,11 +170,13 @@ class SchedulerMixin:
                 soc_bucket = int(round((soc or 0.0) / 5.0))
                 obs_sig = (phase, plan.get("charging"), plan.get("plugged"), plan.get("reducedAcActive"), soc_bucket)
 
-                # Track Phase 1 completion once reached so hysteresis never oscillates back to Phase 1
+                # Track Phase 1 completion once reached (only when a real reserve target was configured)
                 p1_stop = float(plan.get("phase1StopSoc") or 0)
-                if soc is not None and p1_stop > 0 and soc >= p1_stop - 0.1 and dep_key:
+                cfg_min_soc = int(self.storage.settings.get("charge_plan_min_soc", 0) or 0)
+                if soc is not None and cfg_min_soc > 0 and p1_stop > 0 and abs(p1_stop - cfg_min_soc) <= 1.0 and soc >= p1_stop - 0.1 and dep_key:
                     if phase in ("paused_waiting", "phase2_charging") and self._planner_phase1_done_for_dep != dep_key:
                         self._planner_phase1_done_for_dep = dep_key
+                        self._persist_runtime_timers_async()
                         self._log_charge_planner_event(
                             "phase1_complete",
                             phase,
@@ -223,6 +236,7 @@ class SchedulerMixin:
                     self._planner_active_pause_ref_kw = 0.0
                     self._planner_underpower_streak = 0
                     self._last_charge_timer_day = today_str
+                    self._persist_runtime_timers_async()
                     repeat_mode = str(self.storage.settings.get("charge_plan_repeat", "once") or "once")
                     self._log_charge_planner_event(
                         "target_reached",
@@ -267,6 +281,7 @@ class SchedulerMixin:
                                     self._planner_active_pause_ref_kw = float(plan.get("refKw") or 0.0)
                                     self._planner_resume_soc = None
                                     self._planner_resume_ts = 0.0
+                                self._persist_runtime_timers_async()
                                 await self._pause_charging()
                                 evt_name = "quiet_pause_2_start" if self._planner_pause_count == 2 else "quiet_pause_start"
                                 self._log_charge_planner_event(
@@ -289,6 +304,7 @@ class SchedulerMixin:
                             self._planner_active_pause_ref_kw = float(plan.get("refKw") or 0.0)
                             self._planner_resume_soc = None
                             self._planner_resume_ts = 0.0
+                            self._persist_runtime_timers_async()
                             evt_name = "quiet_pause_2_start" if self._planner_pause_count == 2 else "quiet_pause_start"
                             self._log_charge_planner_event(
                                 evt_name,
@@ -509,6 +525,42 @@ class SchedulerMixin:
             seen.append(str(push["key"]))
             self.storage.settings["wrapped_notified_keys"] = seen[-24:]
             await self.storage.async_save()
+
+    async def _async_check_window_rain_alert(self, local_now: datetime) -> None:
+        entry = getattr(self, "entry", None)
+        merged = {**(entry.data if entry else {}), **(entry.options if entry else {})}
+        if not bool(merged.get(CONF_WINDOW_RAIN_ALERT, DEFAULT_WINDOW_RAIN_ALERT)):
+            return
+        vs = self._build_vehicle_status_payload() if hasattr(self, "_build_vehicle_status_payload") else {}
+        diag = vs.get("car_diagram") or {}
+        now_ts = local_now.timestamp()
+        last_ts = float(getattr(self, "_last_window_rain_alert_ts", 0.0) or 0.0)
+        if not should_send_window_rain_alert(
+            bool(diag.get("any_window_open")),
+            self.is_ignition_on(),
+            bool(diag.get("rain_risk")),
+            last_alert_ts=last_ts,
+            now_ts=now_ts,
+        ):
+            return
+        raw_lang = str(getattr(self.hass.config, "language", "en") or "en").strip().lower()[:2]
+        lang = raw_lang if raw_lang in ("de", "en", "fr", "es", "pt") else "en"
+        copy = {
+            "de": (f"Regen-Warnung: {self.vehicle_name}", "Ein Fenster oder Schiebedach steht offen, während Regen oder Schnee gemeldet wird!"),
+            "en": (f"Rain Alert: {self.vehicle_name}", "A window or sunroof is open while rain or snow is detected!"),
+            "fr": (f"Alerte pluie : {self.vehicle_name}", "Une vitre ou le toit ouvrant est ouvert sous la pluie ou la neige !"),
+            "es": (f"Alerta de lluvia: {self.vehicle_name}", "Una ventanilla o el techo solar está abierto mientras llueve o nieva."),
+            "pt": (f"Alerta de chuva: {self.vehicle_name}", "Uma janela ou teto de abrir está aberto enquanto chove ou neva!"),
+        }[lang]
+        sent = await self._async_send_notify(
+            copy[0],
+            copy[1],
+            {"tag": f"ev_cockpit_rain_{self.entry.entry_id[:8]}", "notification_icon": "mdi:weather-pouring"},
+            sheet="hero",
+        )
+        if sent:
+            self._last_window_rain_alert_ts = now_ts
+            self._persist_runtime_timers_async()
 
     @staticmethod
     def _parse_today_time(local_now: datetime, hhmmss: str) -> datetime | None:

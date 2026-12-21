@@ -27,6 +27,9 @@ from ..const import (
 )
 from ..logic.late_trip import (
     estimate_late_trip_duration_sec,
+    is_car_gps_fresh_for_trip,
+    should_anchor_phone_endpoint,
+    validate_phone_track_against_car,
     validate_recorder_phone_trace,
 )
 from ..logic.range_telemetry import (
@@ -273,6 +276,7 @@ class TripLifecycleMixin:
             "nodes": init_nodes,
             "raw_nodes": init_raw_nodes,
             "track": init_track,
+            "car_gps_start_updated_ts": self.get_gps_last_updated_ts(),
             "odometer_only": bool(odometer_only),
             "odo_update_count": 1,
             "last_movement_ts": now_ts,
@@ -605,17 +609,28 @@ class TripLifecycleMixin:
         matched_road_segs: list[list[Any]] = []
         matched_road_breakdown: dict[str, float] | None = None
         phone_valid = False
+        car_gps_end_ts = self.get_gps_last_updated_ts()
+        car_end_fresh = is_car_gps_fresh_for_trip(
+            car_gps_end_ts, eff_start_ts, car_track[0] if car_track else None, pt, raw_odo_delta
+        )
+        car_start_ts_val = _safe_float(trip.get("car_gps_start_updated_ts"))
+        last_parked_ts = float(self.storage.settings.get("last_parked_gps_ts") or 0.0)
+        car_start_fresh = bool(
+            car_track
+            and (car_start_ts_val is None or (eff_start_ts - car_start_ts_val) <= 3600.0)
+            and (car_start_ts_val is None or car_start_ts_val >= last_parked_ts - 60.0)
+        )
         if phone_tracker_used and len(phone_track) >= 4 and phone_gps_km >= 0.35:
-            # If BT connected late or dropped shortly before parking, anchor missing start/end to Car GPS
+            # Anchor missing start/end ONLY when vehicle GPS is fresh AND genuinely closes an odometer gap
             if car_track:
                 start_gap_m = self._haversine_meters(car_track[0][0], car_track[0][1], phone_track[0][0], phone_track[0][1])
-                if 200.0 <= start_gap_m <= 15000.0:
+                if should_anchor_phone_endpoint(phone_gps_km, raw_odo_delta, start_gap_m, car_pt_is_fresh=car_start_fresh):
                     phone_track.insert(0, car_track[0])
                     if phone_samples:
                         phone_samples.insert(0, {"lat": car_track[0][0], "lon": car_track[0][1], "ts": int(round(float(trip["start_ts"]))), "acc": 35.0})
                     phone_gps_km += start_gap_m / 1000.0
                 end_gap_m_pre = self._haversine_meters(car_track[-1][0], car_track[-1][1], phone_track[-1][0], phone_track[-1][1])
-                if 200.0 <= end_gap_m_pre <= 15000.0 and end_gap_m_pre <= max(1500.0, raw_odo_delta * 250.0):
+                if should_anchor_phone_endpoint(phone_gps_km, raw_odo_delta, end_gap_m_pre, car_pt_is_fresh=car_end_fresh):
                     phone_track.append(car_track[-1])
                     if phone_samples:
                         phone_samples.append({"lat": car_track[-1][0], "lon": car_track[-1][1], "ts": int(round(dt_util.now().timestamp())), "acc": 35.0})
@@ -639,15 +654,14 @@ class TripLifecycleMixin:
                 repaired_phone_km = phone_gps_km + extra_gap_km
                 is_matched_cand = False
 
-            # Verify phone didn't stay home while someone else drove the car (or vice-versa)
-            if raw_odo_delta <= 1.0:
-                phone_valid = repaired_phone_km <= 2.2
-            else:
-                phone_valid = abs(repaired_phone_km - raw_odo_delta) <= max(1.35, raw_odo_delta * 0.18)
-                if phone_valid and pt and len(cand_track) >= 2:
-                    end_gap_m = self._haversine_meters(pt[0], pt[1], cand_track[-1][0], cand_track[-1][1])
-                    if end_gap_m > 1200.0:
-                        phone_valid = False
+            # Verify phone didn't stay home (never reject valid phone tracks due to stale underground-garage car GPS)
+            phone_valid = validate_phone_track_against_car(
+                repaired_phone_km,
+                raw_odo_delta,
+                cand_track[-1] if cand_track else None,
+                pt,
+                car_end_is_fresh=car_end_fresh,
+            )
 
             if phone_valid:
                 phone_track = cand_track
@@ -667,6 +681,9 @@ class TripLifecycleMixin:
             gps_source = "phone_hybrid"
             candidate_dist_km = phone_gps_km
             dist_source = "phone_gps_matched" if map_matched else ("phone_gps_bridged" if bridged_gaps > 0 else "phone_gps")
+            if final_track:
+                self.storage.settings["last_parked_gps"] = [round(float(final_track[-1][0]), 5), round(float(final_track[-1][1]), 5)]
+                self.storage.settings["last_parked_gps_ts"] = now_ts
         else:
             # Even for dense Car GPS tracks (e.g. external OBD2/Freematics tracker), selectively bridge isolated gaps
             if len(car_track) >= 10:

@@ -26,7 +26,11 @@ from ..logic.climate_scheduler import (
     compute_overlapping_climate_drain,
     merge_extracted_climate_sessions,
 )
-from ..logic.late_trip import trips_are_duplicate_or_overlapping
+from ..logic.late_trip import (
+    recover_phone_trace_for_trip_window,
+    trip_needs_phone_track_recovery,
+    trips_are_duplicate_or_overlapping,
+)
 from ..util import _parse_iso_to_dt, _safe_float
 
 _LOGGER = logging.getLogger(__name__)
@@ -110,6 +114,20 @@ class MigrationRunnerMixin:
                 loc_pts.append({"ts": ts, "lat": lat, "lon": lon})
         loc_pts.sort(key=lambda x: x["ts"])
 
+        phone_pts_map: dict[str, list[dict[str, Any]]] = {}
+        for peid in (self.phone_trackers or ()):
+            p_list: list[dict[str, Any]] = []
+            for st in states_map.get(peid, []) or []:
+                ts = _state_ts(st)
+                attrs = _state_attrs(st)
+                lat = _safe_float(attrs.get("latitude"))
+                lon = _safe_float(attrs.get("longitude"))
+                if ts is not None and lat is not None and lon is not None:
+                    p_list.append({"ts": ts, "lat": lat, "lon": lon, "acc": _safe_float(attrs.get("gps_accuracy"))})
+            if p_list:
+                p_list.sort(key=lambda x: x["ts"])
+                phone_pts_map[peid] = p_list
+
         learned_cons = self._get_learned_consumption_kwh_per_100km()
         sub_series = self._build_historical_sub_soc_series(odo_pts, soc_pts, learned_cons)
         cap = max(10.0, float(self.battery_capacity_kwh or 77.0))
@@ -120,6 +138,7 @@ class MigrationRunnerMixin:
 
         upgraded_trips = 0
         backfilled_trips = 0
+        recovered_tracks = 0
         upgraded_charges = 0
 
         last_cap = _safe_float(self.storage.settings.get("last_battery_capacity_kwh")) or 0.0
@@ -301,6 +320,59 @@ class MigrationRunnerMixin:
                 if t.get("roadClassBreakdown") != rc_bd:
                     t["roadClassBreakdown"] = rc_bd
                     changed = True
+
+            if (
+                phone_pts_map
+                and km >= 0.8
+                and ha_min_ts <= t_start_s <= ha_max_ts
+                and trip_needs_phone_track_recovery(t)
+            ):
+                best_rec: dict[str, Any] | None = None
+                for p_pts in phone_pts_map.values():
+                    cand = recover_phone_trace_for_trip_window(p_pts, t_start_s, t_end_s, km)
+                    if cand and (best_rec is None or abs(cand["distance_km"] - km) < abs(best_rec["distance_km"] - km)):
+                        best_rec = cand
+                if best_rec is not None:
+                    match_res = None
+                    if self.osrm_map_matching and len(best_rec["samples"]) >= 4:
+                        match_res = await self._async_map_match_track_osrm(best_rec["samples"], best_rec["distance_km"], km)
+                    rec_track = self._simplify_track_dp(
+                        match_res["track"] if match_res else best_rec["track"],
+                        max_points=300,
+                        max_segment_m=950.0,
+                    )
+                    if len(rec_track) >= 2:
+                        t["track"] = rec_track
+                        t["gpsSource"] = "phone_hybrid"
+                        t["mapMatched"] = bool(match_res)
+                        if match_res:
+                            if match_res.get("road_segments"):
+                                t["roadSegments"] = match_res["road_segments"]
+                            rb = match_res.get("road_breakdown")
+                            if isinstance(rb, dict):
+                                rb_tot = sum(float(v or 0.0) for v in rb.values())
+                                if rb_tot > 0.1:
+                                    sc_rb = km / rb_tot
+                                    t["roadClassBreakdown"] = {
+                                        "urban": round(float(rb.get("urban") or 0.0) * sc_rb, 2),
+                                        "rural": round(float(rb.get("rural") or 0.0) * sc_rb, 2),
+                                        "motorway": round(float(rb.get("motorway") or 0.0) * sc_rb, 2),
+                                    }
+                        if not t.get("elevationProfile"):
+                            elev_rec = await self._async_fetch_elevation_profile(
+                                rec_track,
+                                km,
+                                _safe_float(t.get("consumption")) or learned_cons,
+                                avg_speed_kmh=_safe_float(t.get("avgSpeedKmh")),
+                            )
+                            if elev_rec:
+                                t.update(elev_rec)
+                        if not t.get("nameManual"):
+                            t["from"] = ""
+                            t["to"] = f"Fahrt ({km:.1f} km)"
+                            t.pop("namingVersion", None)
+                        recovered_tracks += 1
+                        changed = True
 
             if int(t.get("calcVersion") or 0) != CALC_ENGINE_VERSION:
                 t["calcVersion"] = CALC_ENGINE_VERSION
@@ -557,12 +629,15 @@ class MigrationRunnerMixin:
         self.storage.settings["calc_engine_version"] = CALC_ENGINE_VERSION
         self.storage.settings["last_battery_capacity_kwh"] = round(cap, 2)
         await self.storage.async_save()
+        if recovered_tracks > 0:
+            self.schedule_trip_name_refresh(force=False, startup_delay_sec=2.0)
         self.notify_listeners()
 
         return {
             "skipped": False,
             "upgraded_trips": upgraded_trips,
             "backfilled_trips": backfilled_trips,
+            "recovered_tracks": recovered_tracks,
             "upgraded_charges": upgraded_charges,
             "upgraded_v2x": upgraded_v2x,
             "backfilled_climate": backfilled_climate,

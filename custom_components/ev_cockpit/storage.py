@@ -83,6 +83,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "active_charge": None,
     "active_climate": None,
     "active_standby": None,
+    "runtime_timers": {},
     "cfg_synced_abrp_enabled": None,
     "cfg_synced_evening_enabled": None,
     "cfg_synced_evening_time": None,

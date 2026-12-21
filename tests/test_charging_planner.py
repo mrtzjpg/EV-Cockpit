@@ -7,6 +7,7 @@ from logic.charging_planner import (
     build_smart_charge_plan,
     compute_next_departure_dt,
     resolve_effective_planner_target_soc,
+    sanitize_runtime_timers,
     select_ac_charge_ref_kw,
 )
 
@@ -108,3 +109,86 @@ def test_planner_edge_cases_done_waiting_plug_and_target_resolution() -> None:
         timer_active=True, soc=40.0, target_soc=80.0, repeat_mode="weekdays",
     )
     assert nxt is not None and nxt.weekday() == 0  # Rolled forward to Monday
+
+
+def test_continuous_exposes_no_pause_reason_when_gap_too_small() -> None:
+    tz = timezone(timedelta(hours=1))
+    kw = _base_plan_kwargs()
+    # User's live scenario: net vehicle BMS power (4.1 kW), 51% -> 80% = 22.33 kWh (~5h 27m -> 04:58)
+    kw["local_now"] = datetime(2026, 12, 20, 23, 31, tzinfo=tz)
+    kw["dep_dt"] = datetime(2026, 12, 21, 6, 0, tzinfo=tz)
+    kw["soc"] = 51.0
+    kw["target_soc"] = 80.0
+    kw["battery_capacity_kwh"] = 77.0
+    kw["ref_kw"] = 4.1
+    kw["ref_kw_is_gross"] = False
+    kw["raw_min_soc"] = 40
+    kw["pause_dep_key"] = "2026-12-21 06:00"
+    plan_net = build_smart_charge_plan(**kw)
+    assert plan_net["phase"] == "paused_waiting"
+    assert plan_net["endTime"] == "05:48"
+    assert plan_net["idleGapMin"] >= 45
+
+    # Tighter window with net power: 22:00 -> 06:00, 40% -> 80% (30.8 / 4.2 = 7h 20m -> 05:20, gap = 28m < 45m)
+    kw["local_now"] = datetime(2026, 12, 20, 22, 0, tzinfo=tz)
+    kw["soc"] = 40.0
+    kw["ref_kw"] = 4.2
+    plan = build_smart_charge_plan(**kw)
+    assert plan["phase"] == "continuous"
+    assert plan["noPauseReason"] == "gap_too_small"
+    assert plan["endTime"] == "05:20"
+    assert plan["idleGapMin"] < 45
+    assert plan["minPauseGapMin"] == 45
+
+    # Home wallbox gross meter still applies AC loss factor (< 1.0)
+    kw["ref_kw_is_gross"] = True
+    plan_gross = build_smart_charge_plan(**kw)
+    assert plan_gross["durMin"] > plan["durMin"]
+
+    kw["ref_kw_is_gross"] = False
+    kw["pause_mode"] = "off"
+    assert build_smart_charge_plan(**kw)["noPauseReason"] == "mode_continuous"
+
+    kw["pause_mode"] = "auto"
+    kw["pause_count"] = 2
+    assert build_smart_charge_plan(**kw)["noPauseReason"] == "max_pauses_reached"
+
+
+def test_sanitize_runtime_timers_persists_active_and_drops_expired() -> None:
+    now_ts = 1_800_000_000.0
+    active = sanitize_runtime_timers(
+        {
+            "planner_pause_dep_key": "2026-12-21 06:00",
+            "planner_pause_count": 1,
+            "planner_active_pause_until_ts": now_ts + 1800.0,
+            "planner_active_pause_ref_kw": 4.2,
+            "last_climate_timer_key": "2026-12-21 05:45",
+            "unlocked_since_ts": now_ts - 120.0,
+            "unlocked_alert_sent": True,
+        },
+        now_ts,
+    )
+    assert active["planner_pause_count"] == 1
+    assert active["planner_active_pause_until_ts"] == now_ts + 1800.0
+    assert active["planner_active_pause_ref_kw"] == 4.2
+    assert active["last_climate_timer_key"] == "2026-12-21 05:45"
+    assert active["unlocked_since_ts"] == now_ts - 120.0
+    assert active["unlocked_alert_sent"] is True
+
+    expired = sanitize_runtime_timers(
+        {
+            "planner_pause_count": 5,
+            "planner_active_pause_until_ts": now_ts - 10.0,
+            "planner_active_pause_ref_kw": 4.2,
+            "smart_charge_paused_for_ts": now_ts - 5.0,
+            "unlocked_since_ts": now_ts - 90_000.0,
+            "unlocked_alert_sent": True,
+        },
+        now_ts,
+    )
+    assert expired["planner_pause_count"] == 2
+    assert expired["planner_active_pause_until_ts"] == 0.0
+    assert expired["planner_active_pause_ref_kw"] == 0.0
+    assert expired["smart_charge_paused_for_ts"] == 0.0
+    assert expired["unlocked_since_ts"] is None
+    assert expired["unlocked_alert_sent"] is False

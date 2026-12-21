@@ -28,12 +28,14 @@ import { TripDetailSheetMixin } from "./sheets/trip_detail.js";
 import { TripListSheetMixin } from "./sheets/trip_list.js";
 import { StatsRenderMixin } from "./sheets/stats_render.js";
 import { HeroComponentMixin } from "./components/hero.js";
+import { VehicleStatusMixin } from "./components/vehicle_status.js";
 import { CommunityShareMixin } from "./sheets/community_share.js";
 import { CommunityFriendsMixin } from "./sheets/community_friends.js";
 import { ClimateControlsMixin } from "./sheets/climate_controls.js";
 import { SettingsSheetMixin } from "./sheets/settings_sheet.js";
 import { WrappedShareMixin } from "./sheets/wrapped_share.js";
 import { WrappedSheetMixin } from "./sheets/wrapped.js";
+import { WhatsNewMixin } from "./sheets/whats_new.js";
 import { DomStyles1Mixin } from "./templates/styles_1.js";
 import { DomStyles2Mixin } from "./templates/styles_2.js";
 import { DomStyles3Mixin } from "./templates/styles_3.js";
@@ -86,10 +88,12 @@ class EvHeroCard extends composeMixins(
   TripListSheetMixin,
   StatsRenderMixin,
   HeroComponentMixin,
+  VehicleStatusMixin,
   ClimateControlsMixin,
   SettingsSheetMixin,
   WrappedShareMixin,
   WrappedSheetMixin,
+  WhatsNewMixin,
   CommunityShareMixin,
   CommunityFriendsMixin,
   DomStyles1Mixin,

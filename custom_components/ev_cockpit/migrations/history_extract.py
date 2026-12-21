@@ -94,19 +94,22 @@ class HistoryExtractMixin:
 
     async def _fetch_recorder_history(self, days: int = 10) -> dict[str, list[Any]]:
         """Fetch recent state history from HA Recorder (gracefully returns empty dict if unavailable)."""
-        entity_ids = [
-            eid
-            for eid in (
-                self.sensors.get(SENSOR_SOC),
-                self.sensors.get(SENSOR_ODOMETER),
-                self.sensors.get(SENSOR_IGNITION),
-                self.sensors.get(SENSOR_LOCATION),
-                self.sensors.get(SENSOR_CLIMATE),
-                self.sensors.get(SENSOR_CLIMATE_STATUS),
-                self.sensors.get(SENSOR_CHARGING),
+        entity_ids = list(
+            dict.fromkeys(
+                eid
+                for eid in (
+                    self.sensors.get(SENSOR_SOC),
+                    self.sensors.get(SENSOR_ODOMETER),
+                    self.sensors.get(SENSOR_IGNITION),
+                    self.sensors.get(SENSOR_LOCATION),
+                    self.sensors.get(SENSOR_CLIMATE),
+                    self.sensors.get(SENSOR_CLIMATE_STATUS),
+                    self.sensors.get(SENSOR_CHARGING),
+                    *(self.phone_trackers or ()),
+                )
+                if eid
             )
-            if eid
-        ]
+        )
         end_dt = dt_util.utcnow()
         start_dt = end_dt - timedelta(days=max(1, int(days)))
         return await self._fetch_recorder_states_window(entity_ids, start_dt, end_dt)

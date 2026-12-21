@@ -213,7 +213,6 @@ class ClimateNotificationMixin:
                 "channel": "ev_cockpit_live_climate",
                 "chronometer": True,
                 "when": int(start_ts),
-                "when_relative": True,
                 "actions": [{"action": self._action_stop_climate, "title": stop_lbl}],
             }
             if target_temp is not None:

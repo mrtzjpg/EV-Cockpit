@@ -135,6 +135,7 @@ def build_smart_charge_plan(
     climate_lead_minutes: int,
     idle_limit_h: float,
     ref_kw: float,
+    ref_kw_is_gross: bool = False,
     pause_dep_key: str,
     pause_count: int,
     active_pause_until_ts: float,
@@ -190,7 +191,9 @@ def build_smart_charge_plan(
     rec_dur_sec = dur_55 if rec_kw == 5.5 else (dur_22 if rec_kw == 22.0 else dur_11)
     idle_fee_warning = (not at_home) and (soc < target_soc) and (rec_dur_sec > float(idle_limit_h or 4.0) * 3600.0)
 
-    dur_total = _dur_for_kw(ref_kw)
+    eff_ref = max(0.75, ac_eff - (0.03 if ref_kw <= 6.5 else 0.0)) if ref_kw_is_gross else 1.0
+    pure_total_sec = ((kwh_needed / eff_ref) / max(1.2, ref_kw)) * 3600.0 if kwh_needed > 0.05 else 0.0
+    dur_total = pure_total_sec + buf_sec if kwh_needed > 0.05 else 0.0
     idle_gap_sec = avail_sec - dur_total
 
     dep_key = dep_dt.strftime("%Y-%m-%d %H:%M")
@@ -221,13 +224,13 @@ def build_smart_charge_plan(
         elif p_mode == "public_stay" and min_soc == 0 and (target_soc - soc) >= 15.0 and phase1_done_for_dep != dep_key:
             phase1_stop_soc = float(min(int(target_soc) - 10, max(int(round(soc + 10)), int(round((soc + target_soc) / 2.0)))))
 
-    eff_ref = max(0.75, ac_eff - (0.03 if ref_kw <= 6.5 else 0.0))
     phase1_kwh = max(0.0, (phase1_stop_soc - soc) / 100.0 * cap_kwh)
     phase1_dur_sec = ((phase1_kwh / eff_ref) / max(1.2, ref_kw)) * 3600.0 if phase1_kwh > 0.15 else 0.0
     phase1_end = local_now + timedelta(seconds=phase1_dur_sec)
 
     phase2_kwh = max(0.0, (target_soc - phase1_stop_soc) / 100.0 * cap_kwh)
-    phase2_dur_sec = ((phase2_kwh / eff_ref) / max(1.2, ref_kw)) * 3600.0 + buf_sec if phase2_kwh > 0.05 else 0.0
+    phase2_pure_sec = ((phase2_kwh / eff_ref) / max(1.2, ref_kw)) * 3600.0 if phase2_kwh > 0.05 else 0.0
+    phase2_dur_sec = phase2_pure_sec + buf_sec if phase2_kwh > 0.05 else 0.0
 
     late_start = max(phase1_end, dep_dt - timedelta(seconds=phase2_dur_sec))
     phase2_start = late_start
@@ -276,7 +279,7 @@ def build_smart_charge_plan(
     else:
         phase2_start = local_now
 
-    phase2_end = phase2_start + timedelta(seconds=phase2_dur_sec)
+    phase2_end = phase2_start + timedelta(seconds=phase2_pure_sec)
 
     if soc >= target_soc:
         phase = "done"
@@ -284,21 +287,21 @@ def build_smart_charge_plan(
         phase = "waiting_plug"
     elif manual_override:
         phase = "continuous"
-        phase2_start, phase2_end = local_now, local_now + timedelta(seconds=dur_total)
+        phase2_start, phase2_end = local_now, local_now + timedelta(seconds=pure_total_sec)
     elif pause_locked:
         phase = "paused_waiting"
     elif eff_pause_count >= 2 or p_mode == "off":
         phase = "phase2_charging" if eff_pause_count >= 1 else "continuous"
-        phase2_start, phase2_end = local_now, local_now + timedelta(seconds=dur_total)
+        phase2_start, phase2_end = local_now, local_now + timedelta(seconds=pure_total_sec)
     elif eff_pause_count == 1:
         if pause2_ready and phase2_start > (local_now + timedelta(minutes=2)):
             phase = "paused_waiting"
         else:
             phase = "phase2_charging"
-            phase2_start, phase2_end = local_now, local_now + timedelta(seconds=dur_total)
+            phase2_start, phase2_end = local_now, local_now + timedelta(seconds=pure_total_sec)
     elif idle_gap_sec <= PAUSE_MIN_GAP_SEC:
         phase = "continuous"
-        phase2_start, phase2_end = local_now, local_now + timedelta(seconds=dur_total)
+        phase2_start, phase2_end = local_now, local_now + timedelta(seconds=pure_total_sec)
     elif soc < phase1_stop_soc - 0.2 and phase1_dur_sec > 60.0:
         phase = "phase1_reserve"
     elif phase2_start > (local_now + timedelta(minutes=2)):
@@ -307,6 +310,21 @@ def build_smart_charge_plan(
         phase = "phase2_charging"
 
     late_min = max(0, round((phase2_end - dep_dt).total_seconds() / 60.0)) if soc < target_soc else 0
+    idle_gap_min = max(0, round(idle_gap_sec / 60.0))
+    min_pause_gap_min = round(PAUSE_MIN_GAP_SEC / 60.0)
+    if phase in ("done", "waiting_plug", "paused_waiting", "phase1_reserve"):
+        no_pause_reason = ""
+    elif manual_override:
+        no_pause_reason = "manual_override"
+    elif p_mode == "off":
+        no_pause_reason = "mode_continuous"
+    elif eff_pause_count >= 2:
+        no_pause_reason = "max_pauses_reached"
+    elif idle_gap_sec <= PAUSE_MIN_GAP_SEC:
+        no_pause_reason = "gap_too_small"
+    else:
+        no_pause_reason = ""
+
     reachable_soc_at_dep = min(
         target_soc,
         soc + ((max(0.0, avail_sec - buf_sec) / 3600.0 * ref_kw * eff_ref) / cap_kwh) * 100.0,
@@ -325,12 +343,15 @@ def build_smart_charge_plan(
         "phase1StopSoc": round(phase1_stop_soc),
         "phase1EndTime": phase1_end.strftime("%H:%M") if phase1_dur_sec > 60.0 else None,
         "pauseMinutes": max(0, round((phase2_start - phase1_end).total_seconds() / 60.0)) if phase in ("phase1_reserve", "paused_waiting") else 0,
+        "idleGapMin": idle_gap_min,
+        "minPauseGapMin": min_pause_gap_min,
+        "noPauseReason": no_pause_reason,
         "pauseCount": eff_pause_count, "maxPauses": 2,
         "nextPauseSoc": round(pause2_target_soc) if pause2_target_soc is not None else None,
         "lateMin": late_min, "reachableSocAtDep": round(reachable_soc_at_dep),
         "avgPrice": best_avg_price, "currentPrice": cur_price, "estSavings": est_savings,
-        "durMin": max(1, round(dur_total / 60.0)) if dur_total > 0 else 0,
-        "phase2DurMin": max(1, round(phase2_dur_sec / 60.0)) if phase2_dur_sec > 0 else 0,
+        "durMin": max(1, round(pure_total_sec / 60.0)) if pure_total_sec > 0 else 0,
+        "phase2DurMin": max(1, round(phase2_pure_sec / 60.0)) if phase2_pure_sec > 0 else 0,
         "kwhNeeded": round(kwh_needed, 1), "refKw": round(ref_kw, 1),
         "recommendedKw": rec_kw, "powerReason": power_reason,
         "tierDurationsMin": {"kw55": round(dur_55 / 60.0), "kw11": round(dur_11 / 60.0), "kw22": round(dur_22 / 60.0)},
@@ -342,4 +363,60 @@ def build_smart_charge_plan(
         "retryAttempt": retry_attempt, "retryFailed": retry_failed,
         "manualOverride": manual_override, "climateSyncActive": climate_sync,
         "climateStartTime": climate_start_dt.strftime("%H:%M") if climate_start_dt else None,
+    }
+
+
+def sanitize_runtime_timers(raw: Any, now_ts: float) -> dict[str, Any]:
+    """Normalize persisted runtime timers/lockouts and expire stale timestamps after restarts."""
+    src = raw if isinstance(raw, dict) else {}
+
+    def _str(key: str) -> str:
+        val = src.get(key)
+        return str(val).strip() if val is not None else ""
+
+    def _flt(key: str) -> float:
+        val = safe_float(src.get(key))
+        return float(val) if val is not None and val >= 0.0 else 0.0
+
+    def _opt_flt(key: str) -> float | None:
+        val = safe_float(src.get(key))
+        return float(val) if val is not None else None
+
+    pause_count_raw = safe_float(src.get("planner_pause_count"))
+    pause_count = max(0, min(2, int(round(pause_count_raw)))) if pause_count_raw is not None else 0
+
+    pause_until = _flt("planner_active_pause_until_ts")
+    pause_ref_kw = _flt("planner_active_pause_ref_kw")
+    if pause_until <= now_ts or pause_until > now_ts + 48.0 * 3600.0:
+        pause_until = 0.0
+        pause_ref_kw = 0.0
+
+    paused_for = _flt("smart_charge_paused_for_ts")
+    if paused_for <= now_ts or paused_for > now_ts + 48.0 * 3600.0:
+        paused_for = 0.0
+
+    unlocked_since = _opt_flt("unlocked_since_ts")
+    unlocked_alert_sent = bool(src.get("unlocked_alert_sent", False))
+    if unlocked_since is None or unlocked_since <= 0.0 or (now_ts - unlocked_since) > 86400.0 or unlocked_since > now_ts + 300.0:
+        unlocked_since = None
+        unlocked_alert_sent = False
+
+    return {
+        "planner_pause_dep_key": _str("planner_pause_dep_key"),
+        "planner_phase1_done_for_dep": _str("planner_phase1_done_for_dep"),
+        "planner_manual_override_dep": _str("planner_manual_override_dep"),
+        "planner_underpower_notified_dep": _str("planner_underpower_notified_dep"),
+        "last_charge_timer_day": _str("last_charge_timer_day"),
+        "last_climate_timer_key": _str("last_climate_timer_key"),
+        "last_evening_prompt_day": _str("last_evening_prompt_day"),
+        "planner_pause_count": pause_count,
+        "planner_active_pause_until_ts": round(pause_until, 1),
+        "planner_active_pause_ref_kw": round(pause_ref_kw, 2),
+        "planner_resume_soc": _opt_flt("planner_resume_soc"),
+        "planner_resume_ts": round(_flt("planner_resume_ts"), 1),
+        "smart_charge_paused_for_ts": round(paused_for, 1),
+        "last_window_rain_alert_ts": round(_flt("last_window_rain_alert_ts"), 1),
+        "planner_pre_full_notified_session_ts": round(_flt("planner_pre_full_notified_session_ts"), 1),
+        "unlocked_since_ts": round(unlocked_since, 1) if unlocked_since is not None else None,
+        "unlocked_alert_sent": unlocked_alert_sent,
     }

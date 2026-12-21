@@ -189,6 +189,8 @@
           "dc_corridor_pct": "DC-Alarm ab Unterschreitung des Soll-Korridors um ≥",
           "unlocked_alert": "Warnung wenn Auto bei Zündung aus aufgeschlossen bleibt",
           "unlocked_alert_minutes": "Erinnerung wenn unverschlossen nach (Minuten)",
+          "window_rain_alert": "Regen-Warnung bei offenem Fenster / Schiebedach",
+          "charge_limit_debounce_sec": "Cloud-Ladelimit Verzögerung (Sekunden, 0 = sofort)",
           "wrapped_notify": "EV-Wrapped Push-Benachrichtigung (Vorschau 15.12., Final 01.01., Monatsrückblick)"
         },
         "data_description": {
@@ -198,6 +200,8 @@
           "ac_power_drop_pct": "Standard: 25 %. Automatisch pausiert bei EVCC-PV-Laden und ab 88 % SoC.",
           "dc_corridor_pct": "Standard: 20 % unterhalb deiner gelernten DC-Ladekurve (zwischen 5 % und 85 % SoC).",
           "unlocked_alert_minutes": "Standard: 5 Minuten. Erfordert einen verknüpften Türverriegelungs-Sensor (Schloss).",
+          "window_rain_alert": "Warnt sofort bei Zündung aus und offenem Fenster/Schiebedach, sobald Regen oder Schnee gemeldet wird.",
+          "charge_limit_debounce_sec": "Wartet kurz vor dem Senden an Fahrzeug-Cloud-Ladelimits (lokale HA/EVCC-Limits senden immer sofort).",
           "wrapped_notify": "Sendet einmalig eine Benachrichtigung zur Jahresvorschau ab 15. Dez., zum finalen Jahresrückblick ab 1. Jan. und zum Monatsrückblick am Monatsanfang."
         }
       },
@@ -418,6 +422,8 @@
           "dc_corridor_pct": "DC-Alarm ab Unterschreitung des Soll-Korridors um ≥",
           "unlocked_alert": "Warnung wenn Auto bei Zündung aus aufgeschlossen bleibt",
           "unlocked_alert_minutes": "Erinnerung wenn unverschlossen nach (Minuten)",
+          "window_rain_alert": "Regen-Warnung bei offenem Fenster / Schiebedach",
+          "charge_limit_debounce_sec": "Cloud-Ladelimit Verzögerung (Sekunden, 0 = sofort)",
           "wrapped_notify": "EV-Wrapped Push-Benachrichtigung (Vorschau 15.12., Final 01.01., Monatsrückblick)"
         },
         "data_description": {
@@ -430,6 +436,8 @@
           "ac_power_drop_pct": "Standard: 25 %. Automatisch pausiert bei EVCC-PV-Laden und ab 88 % SoC.",
           "dc_corridor_pct": "Standard: 20 % unterhalb deiner gelernten DC-Ladekurve (zwischen 5 % und 85 % SoC).",
           "unlocked_alert_minutes": "Standard: 5 Minuten. Erfordert einen verknüpften Türverriegelungs-Sensor (Schloss).",
+          "window_rain_alert": "Warnt sofort bei Zündung aus und offenem Fenster/Schiebedach, sobald Regen oder Schnee gemeldet wird.",
+          "charge_limit_debounce_sec": "Wartet kurz vor dem Senden an Fahrzeug-Cloud-Ladelimits (lokale HA/EVCC-Limits senden immer sofort).",
           "wrapped_notify": "Sendet einmalig eine Benachrichtigung zur Jahresvorschau ab 15. Dez., zum finalen Jahresrückblick ab 1. Jan. und zum Monatsrückblick am Monatsanfang."
         }
       },

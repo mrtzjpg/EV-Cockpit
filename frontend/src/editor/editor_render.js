@@ -606,6 +606,23 @@ export const EditorRenderMixin = (Base) => class extends Base {
               <button type="button" class="ed-pill" data-val="horizontal" data-ed-i18n="ed_horizontal">Quer</button>
             </div>
           </div>
+          <div class="ed-row">
+            <span class="ed-lbl">Fahrzeugstatus-Symbol</span>
+            <div class="ed-pill-group" id="ed-rail-pills">
+              <button type="button" class="ed-pill" data-val="always">Immer</button>
+              <button type="button" class="ed-pill" data-val="only_active">Warnung</button>
+              <button type="button" class="ed-pill" data-val="off">Aus</button>
+            </div>
+          </div>
+          <div class="ed-row" id="ed-carstyle-row">
+            <span class="ed-lbl">Fahrzeug-Symbol</span>
+            <div class="ed-pill-group" id="ed-carstyle-pills">
+              <button type="button" class="ed-pill sm" data-val="suv">SUV (5T)</button>
+              <button type="button" class="ed-pill sm" data-val="sedan">Limousine</button>
+              <button type="button" class="ed-pill sm" data-val="hatch">Kompakt</button>
+              <button type="button" class="ed-pill sm" data-val="coupe">Coupé (2T)</button>
+            </div>
+          </div>
           <div class="ed-row" id="ed-carpos-row">
             <span class="ed-lbl" data-ed-i18n="ed_car_side">Fahrzeug (Querformat)</span>
             <div class="ed-pill-group" id="ed-carpos-pills">
@@ -727,6 +744,18 @@ export const EditorRenderMixin = (Base) => class extends Base {
         this._emitConfig({ ...this._config, layout: btn.dataset.val });
         this._syncLayoutControls();
         this._syncForm();
+      });
+    });
+    root.querySelectorAll("#ed-rail-pills .ed-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._emitConfig({ ...this._config, status_rail_mode: btn.dataset.val });
+        this._syncLayoutControls();
+      });
+    });
+    root.querySelectorAll("#ed-carstyle-pills .ed-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this._emitConfig({ ...this._config, status_rail_car_style: btn.dataset.val });
+        this._syncLayoutControls();
       });
     });
 

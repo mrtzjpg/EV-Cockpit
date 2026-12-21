@@ -114,3 +114,31 @@ async def ws_get_wrapped(
         geo_cache=geo_cache if isinstance(geo_cache, dict) else None,
     )
     connection.send_result(msg["id"], {"ok": True, "wrapped": summary})
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/set_charge_limit",
+        vol.Optional("entry_id", default=""): str,
+        vol.Optional("value"): vol.Coerce(float),
+        vol.Optional("immediate", default=False): bool,
+        vol.Optional("cancel", default=False): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_set_charge_limit(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Schedule, cancel, or immediately flush a cloud vehicle charge-limit update."""
+    mgr = _resolve_mgr(hass, msg.get("entry_id"))
+    if not mgr:
+        connection.send_error(msg["id"], "not_found", "EV Cockpit entry not found")
+        return
+    sync = await mgr.async_request_charge_limit(
+        msg.get("value"),
+        immediate=bool(msg.get("immediate")),
+        cancel=bool(msg.get("cancel")),
+    )
+    connection.send_result(msg["id"], {"ok": True, "charge_limit_sync": sync})
