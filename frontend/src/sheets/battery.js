@@ -16,9 +16,11 @@ export const BatterySheetMixin = (Base) => class extends Base {
     const root = this.shadowRoot;
     if (root.getElementById("sheet-battery")?.open) {
       this._renderBatterySheet();
+    }
+    if (root.getElementById("sheet-charge")?.open) {
+      this._renderChargeSheet();
       if (typeof this._renderChargeLimitSyncBar === "function") this._renderChargeLimitSyncBar();
     }
-    if (root.getElementById("sheet-charge")?.open) this._renderChargeSheet();
     if (root.getElementById("sheet-charge-curve")?.open) this._renderChargeCurveSheet();
     if (root.getElementById("sheet-trip-detail")?.open) this._renderTripDetailSheet();
     if (root.getElementById("sheet-stats")?.open) this._renderStatsSheet();

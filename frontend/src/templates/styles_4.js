@@ -524,14 +524,16 @@ export const DomStyles4Mixin = (Base) => class extends Base {
           .cp-status-banner { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--ev-tile-border); background: var(--ev-tile-bg); font-size: 12px; font-weight: 600; color: var(--ev-text); line-height: 1.32; --mdc-icon-size: 16px; }
           .cp-status-banner.is-active { border-color: color-mix(in srgb, var(--ev-accent) 42%, transparent); background: color-mix(in srgb, var(--ev-accent) 10%, var(--ev-tile-bg)); }
           .cp-status-banner.is-warn { border-color: color-mix(in srgb, #f59e0b 48%, transparent); background: color-mix(in srgb, #f59e0b 11%, var(--ev-tile-bg)); }
+          .cp-dep-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ev-text); --mdc-icon-size: 16px; }
           .cp-quick-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
-          .cp-rec-pill { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ev-accent) 13%, var(--ev-bg)); border: 1px solid color-mix(in srgb, var(--ev-accent) 32%, transparent); color: var(--ev-text); }
-          .cp-adv-details { border-top: 1px dashed var(--ev-tile-border); padding-top: 8px; }
+          .cp-quick-row .split-pill { display: inline-flex; align-items: center; gap: 5px; --mdc-icon-size: 13px; }
+          .cp-rec-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ev-accent) 13%, var(--ev-bg)); border: 1px solid color-mix(in srgb, var(--ev-accent) 32%, transparent); color: var(--ev-text); --mdc-icon-size: 13px; }
+          .cp-adv-details { border-top: 1px dashed var(--ev-tile-border); padding-top: 9px; margin-top: 2px; }
           .cp-adv-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 700; color: var(--ev-muted); }
           .cp-adv-summary::-webkit-details-marker { display: none; }
+          .cp-adv-title { display: inline-flex; align-items: center; gap: 6px; --mdc-icon-size: 14px; }
           .cp-adv-meta { font-size: 11px; font-weight: 600; color: var(--ev-muted); opacity: 0.9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-          .cp-ctrl-stack { display: flex; flex-direction: column; gap: 8px; }
-          .cp-ctrl-help { font-size: 10.5px; color: var(--ev-muted); line-height: 1.25; margin-top: -4px; }
+          .cp-ctrl-stack { display: flex; flex-direction: column; gap: 10px; }
           .cp-sub-log { margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--ev-tile-border); }
           .cc-addr-link { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0 3px 0; padding: 0; border: none; background: transparent; color: var(--ev-accent-fg); font-family: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; --mdc-icon-size: 13px; max-width: 100%; }
           .cc-addr-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ev-accent-fg) 45%, transparent); text-underline-offset: 2px; }

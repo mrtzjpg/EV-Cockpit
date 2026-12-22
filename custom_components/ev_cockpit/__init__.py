@@ -8,6 +8,7 @@ from typing import Any
 
 import voluptuous as vol
 
+from homeassistant.components import websocket_api as ha_ws
 from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
@@ -28,8 +29,10 @@ from .const import (
     PLATFORMS,
 )
 from .coordinator import EvCockpitManager
+from .diagnostics import install_log_ring_handler
 from .logic.import_paths import resolve_allowed_import_path
 from .websocket_api import async_register_websocket_commands
+from .ws_wrapped import ws_get_diagnostics
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -277,8 +280,13 @@ async def _async_register_services(hass: HomeAssistant) -> None:
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Initialize global EV Cockpit components (WebSocket API, frontend, services)."""
-    hass.data.setdefault(DOMAIN, {}).setdefault("managers", {})
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    domain_data.setdefault("managers", {})
+    install_log_ring_handler()
     async_register_websocket_commands(hass)
+    if not domain_data.get("diag_ws_registered"):
+        ha_ws.async_register_command(hass, ws_get_diagnostics)
+        domain_data["diag_ws_registered"] = True
     await _async_register_frontend(hass)
     await _async_register_services(hass)
     return True
@@ -286,8 +294,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up an EV Cockpit vehicle entry."""
-    hass.data.setdefault(DOMAIN, {}).setdefault("managers", {})
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    domain_data.setdefault("managers", {})
+    install_log_ring_handler()
     async_register_websocket_commands(hass)
+    if not domain_data.get("diag_ws_registered"):
+        ha_ws.async_register_command(hass, ws_get_diagnostics)
+        domain_data["diag_ws_registered"] = True
     await _async_register_frontend(hass)
     await _async_register_services(hass)
 

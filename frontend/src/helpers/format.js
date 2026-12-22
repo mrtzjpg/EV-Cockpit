@@ -53,3 +53,43 @@ export function parseHistoryTs(item) {
   }
   return NaN;
 }
+
+export async function copyTextToClipboard(text, anchorEl = null) {
+  const str = String(text ?? "");
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(str);
+      return true;
+    }
+  } catch {
+    // Fall back to execCommand for HTTP LAN / WebView / top-layer dialog contexts.
+  }
+
+  const tryExecCopy = (host) => {
+    if (!host || typeof document === "undefined") return false;
+    const ta = document.createElement("textarea");
+    ta.value = str;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText =
+      "position:fixed;top:0;left:0;width:2px;height:2px;opacity:0;pointer-events:none;font-size:16px;";
+    try {
+      host.appendChild(ta);
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, str.length);
+      return Boolean(document.execCommand("copy"));
+    } catch {
+      return false;
+    } finally {
+      ta.remove();
+    }
+  };
+
+  const dialogHost =
+    anchorEl?.closest?.("dialog") ||
+    anchorEl?.getRootNode?.()?.querySelector?.("dialog[open]") ||
+    null;
+  if (dialogHost && tryExecCopy(dialogHost)) return true;
+  if (typeof document !== "undefined" && tryExecCopy(document.body)) return true;
+  return false;
+}

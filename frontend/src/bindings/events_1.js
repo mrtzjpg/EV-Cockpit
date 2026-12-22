@@ -26,12 +26,13 @@ export const DomEvents1Mixin = (Base) => class extends Base {
 
   this._bindClose(root, "sheet-battery", "close-battery", () => {
     this._destroyRangeMap();
+  });
+  this._bindClose(root, "sheet-charge", "close-charge", () => {
     const sync = this._integrationEntry?.charge_limit_sync;
     if (sync?.is_cloud && sync?.state === "pending" && sync.target != null && typeof this._sendChargeLimitWs === "function") {
       this._sendChargeLimitWs(sync.target, { immediate: true });
     }
   });
-  this._bindClose(root, "sheet-charge", "close-charge");
   this._bindClose(root, "sheet-charge-curve", "close-charge-curve");
   this._bindClose(root, "sheet-trip-detail", "close-trip-detail", () => {
     this._selectedTripParent = null;

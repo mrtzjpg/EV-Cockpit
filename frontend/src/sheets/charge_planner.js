@@ -1,4 +1,4 @@
-import { fmtNum } from "../helpers/format.js";
+import { copyTextToClipboard, fmtNum } from "../helpers/format.js";
 
 export const ChargePlannerSheetMixin = (Base) => class extends Base {
 
@@ -48,20 +48,24 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
       .catch((err) => console.warn("[ev-hero-card] clear_charge_planner_log failed:", err));
   }
 
-  _copyChargePlannerLog(btn) {
+  async _copyChargePlannerLog(btn) {
     const log = Array.isArray(this._integrationEntry?.charge_planner_log)
       ? this._integrationEntry.charge_planner_log
       : [];
     const text = log
       .map((r) => `${r.date || ""} ${r.time || ""} | ${r.event || ""} [${r.phase || ""}] | SoC=${r.soc ?? "-"}% kW=${r.kw ?? "-"} chg=${r.charging} plug=${r.plugged} | ${r.detail || ""}`)
-      .join("\n");
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text || "No events logged.").catch(() => {});
-    }
-    if (btn) {
-      const orig = btn.textContent;
+      .join("\n") || this._t("cp_log_empty");
+    const ok = await copyTextToClipboard(text, btn);
+    if (btn && ok) {
+      if (this._cpLogCopyTimer) {
+        clearTimeout(this._cpLogCopyTimer);
+        this._cpLogCopyTimer = null;
+      }
       btn.textContent = this._t("cp_log_copied");
-      setTimeout(() => { btn.textContent = orig; }, 1600);
+      this._cpLogCopyTimer = setTimeout(() => {
+        btn.textContent = this._t("cp_log_copy");
+        this._cpLogCopyTimer = null;
+      }, 1600);
     }
   }
 
@@ -226,20 +230,22 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
           recPill.classList.toggle("hidden", !showRec);
           if (showRec) {
             const rKw = Number(plan.recommendedKw || 11);
-            recPill.textContent = rKw === 5.5 ? this._t("cp_rec_55") : rKw === 22 ? this._t("cp_rec_22") : "11 kW optimal";
+            const rTxt = rKw === 5.5 ? this._t("cp_rec_55") : rKw === 22 ? this._t("cp_rec_22") : "11 kW optimal";
+            recPill.innerHTML = `<ha-icon icon="mdi:flash-outline"></ha-icon><span>${this._escXml(rTxt)}</span>`;
           }
         }
         if (redBtn) {
           redBtn.classList.toggle("hidden", !hasRed);
           const redOn = Boolean(plan?.reducedAcActive);
           redBtn.classList.toggle("active", redOn);
-          redBtn.textContent = redOn ? this._t("cp_reduced_active") : "5.5 kW";
+          redBtn.textContent = redOn ? this._t("cp_reduced_active") : `${fmtNum(5.5, 1)} kW`;
         }
         if (climSyncBtn) {
           climSyncBtn.classList.toggle("hidden", !(entry && hasClimateCap));
           const climSyncOn = Boolean(st.charge_plan_sync_climate);
           climSyncBtn.classList.toggle("active", climSyncOn);
-          climSyncBtn.textContent = plan?.climateStartTime ? this._t("cp_climate_at", { t: plan.climateStartTime }) : this._t("cp_precond_btn");
+          const cTxt = plan?.climateStartTime ? this._t("cp_climate_at", { t: plan.climateStartTime }) : this._t("cp_precond_btn");
+          climSyncBtn.innerHTML = `<ha-icon icon="mdi:fan"></ha-icon><span>${this._escXml(cTxt)}</span>`;
         }
         quickRow.classList.toggle("hidden", !(showRec || hasRed || (entry && hasClimateCap)));
       }
@@ -249,7 +255,6 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
       const ctrlEl = root.getElementById("sh-cp-controls");
       const logCard = root.getElementById("sh-planner-log-details");
       const tiersEl = root.getElementById("sh-cp-tiers");
-      const recNote = root.getElementById("sh-cp-rec-note");
       const warnBadge = root.getElementById("sh-cp-warn-badge");
       const warnTxt = root.getElementById("sh-cp-warn-txt");
       const autoRedBtn = root.getElementById("sh-cp-auto-red-btn");
@@ -259,18 +264,15 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
       if (ctrlEl) {
         ctrlEl.classList.toggle("hidden", !entry);
         const rep = String(st.charge_plan_repeat || "once");
-        const pauseMode = String(st.charge_plan_pause_mode || "auto");
         const minSoc = Number(st.charge_plan_min_soc || 0);
         const alertMin = Number(st.charge_plan_pre_full_alert_min || 0);
         root.querySelectorAll("[data-cp-repeat]").forEach((b) => b.classList.toggle("active", b.dataset.cpRepeat === rep));
-        root.querySelectorAll("[data-cp-pause]").forEach((b) => b.classList.toggle("active", b.dataset.cpPause === pauseMode));
         root.querySelectorAll("[data-cp-minsoc]").forEach((b) => b.classList.toggle("active", Number(b.dataset.cpMinsoc) === minSoc));
         root.querySelectorAll("[data-cp-alert]").forEach((b) => b.classList.toggle("active", Number(b.dataset.cpAlert) === alertMin));
         if (advSummary) {
           const repLbl = rep === "weekdays" ? this._t("cp_rep_weekdays") : rep === "daily" ? this._t("cp_rep_daily") : this._t("cp_rep_once");
-          const pLbl = pauseMode === "off" ? this._t("cp_mode_continuous") : pauseMode === "public_stay" ? this._t("cp_mode_public") : this._t("cp_mode_rest");
-          const rLbl = minSoc > 0 ? ` · Reserve ${minSoc}%` : "";
-          advSummary.textContent = `${repLbl} · ${pLbl}${rLbl}`;
+          const rLbl = minSoc > 0 ? ` · ${this._t("cp_reserve_short", { pct: minSoc })}` : "";
+          advSummary.textContent = `${repLbl}${rLbl}`;
         }
       }
       if (autoRedRow) autoRedRow.classList.toggle("hidden", !hasRed);
@@ -283,7 +285,7 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
           const recKw = Number(plan.recommendedKw || 11);
           const td = plan.tierDurationsMin;
           const tiers = [
-            { kw: 5.5, lbl: "5,5 kW", min: td.kw55 },
+            { kw: 5.5, lbl: `${fmtNum(5.5, 1)} kW`, min: td.kw55 },
             { kw: 11, lbl: "11 kW", min: td.kw11 },
             { kw: 22, lbl: "22 kW", min: td.kw22 },
           ];
@@ -291,31 +293,10 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
             .map(
               (t) => `<div class="cp-tier ${Math.abs(recKw - t.kw) < 0.6 ? "is-rec" : ""}">
                 <span class="cp-tier-kw">${this._escXml(t.lbl)}</span>
-                <span class="cp-tier-dur">${t.min > 0 ? this._escXml(this._formatDuration(t.min)) : "0 Min"}</span>
+                <span class="cp-tier-dur">${t.min > 0 ? this._escXml(this._formatDuration(t.min)) : "–"}</span>
               </div>`
             )
             .join("");
-        }
-      }
-
-      if (recNote) {
-        const showRecNote = Boolean(hasBackend && plan);
-        recNote.classList.toggle("hidden", !showRecNote);
-        if (showRecNote) {
-          const rKeyMap = {
-            public_stretch: "cp_rec_public_stretch",
-            public_stretch_partial: "cp_rec_public_partial",
-            public_optimal: "cp_rec_public_opt",
-            time_tight: "cp_rec_time_tight",
-            home_tariff: "cp_rec_home_tariff",
-            home_efficiency: "cp_rec_home_eff",
-          };
-          const rKey = rKeyMap[plan.powerReason] || "cp_rec_home_eff";
-          let txt = this._t(rKey, { maxSoc: plan.maxReachableSocAt11 ?? 80 });
-          if (plan.stretchTargetSoc) {
-            txt += ` · ${this._t("cp_stretch_tip", { step: Number(plan.stretchTargetSoc) - Number(plan.targetSoc || 80), target: plan.stretchTargetSoc })}`;
-          }
-          recNote.textContent = txt;
         }
       }
 

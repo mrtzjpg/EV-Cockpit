@@ -49,6 +49,23 @@ export const DomHtml5Mixin = (Base) => class extends Base {
                     <span data-i18n="wn_title">Was ist neu?</span>
                   </button>
                 </div>
+                <div class="set-diag-box">
+                  <div class="set-diag-head">
+                    <ha-icon icon="mdi:file-document-outline"></ha-icon>
+                    <span data-i18n="set_diag_title">Diagnose-Export</span>
+                  </div>
+                  <div class="set-ha-note" data-i18n="set_diag_note">Anonymisiert · ohne Standort, Adressen, VIN oder API-Keys.</div>
+                  <div class="set-diag-actions">
+                    <button type="button" class="set-ha-link clickable" id="set-diag-download-btn">
+                      <ha-icon icon="mdi:download"></ha-icon>
+                      <span data-i18n="set_diag_download">JSON herunterladen</span>
+                    </button>
+                    <button type="button" class="set-ha-link clickable" id="set-diag-copy-btn">
+                      <ha-icon icon="mdi:content-copy"></ha-icon>
+                      <span data-i18n="set_diag_copy">Kopieren</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div id="set-detail-view" class="hidden">

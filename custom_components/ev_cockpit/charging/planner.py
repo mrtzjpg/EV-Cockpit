@@ -24,8 +24,10 @@ from ..const import (
     SENSOR_SOC,
 )
 from ..logic.charge_limit_sync import (
+    CHARGE_LIMIT_MAX_ATTEMPTS,
     evaluate_charge_limit_request,
     is_cloud_charge_limit_entity,
+    next_charge_limit_retry_delay,
 )
 from ..logic.charging_planner import (
     build_smart_charge_plan,
@@ -122,7 +124,11 @@ class ChargePlannerMixin:
         self._log_charge_planner_event(
             "reduced_ac_set",
             "reduced" if enable else "normal",
-            f"Reduzierter AC-Strom ({eid}) -> {'5,5 kW (EIN)' if enable else 'Normal (AUS)'} [{reason}] (ok={ok})",
+            (
+                f"Reduzierter AC-Strom ({eid}) -> {'5,5 kW (EIN)' if enable else 'Normal (AUS)'} [{reason}] (ok={ok})"
+                if self._is_de_lang()
+                else f"Reduced AC current ({eid}) -> {'5.5 kW (ON)' if enable else 'Normal (OFF)'} [{reason}] (ok={ok})"
+            ),
         )
         self.notify_listeners()
         return ok
@@ -258,7 +264,15 @@ class ChargePlannerMixin:
         self._planner_underpower_notified_dep = ""
         self._planner_manual_override_dep = ""
         self._persist_runtime_timers_async()
-        self._log_charge_planner_event("planner_reset", "idle", f"Planer neu initialisiert ({reason})")
+        self._log_charge_planner_event(
+            "planner_reset",
+            "idle",
+            (
+                f"Planer neu initialisiert ({reason})"
+                if self._is_de_lang()
+                else f"Planner re-initialized ({reason})"
+            ),
+        )
 
     async def async_manual_resume_charging(self) -> dict[str, Any]:
         """Manually resume/start charging from the card even if paused by timer or HA limit."""
@@ -297,7 +311,11 @@ class ChargePlannerMixin:
         self._log_charge_planner_event(
             "manual_resume",
             "continuous",
-            f"Laden manuell fortgesetzt (SoC {round(soc or 0)} %)",
+            (
+                f"Laden manuell fortgesetzt (SoC {round(soc or 0)} %)"
+                if self._is_de_lang()
+                else f"Charging manually resumed (SoC {round(soc or 0)}%)"
+            ),
             now_dt=local_now,
         )
         self.notify_listeners()
@@ -382,7 +400,7 @@ class ChargePlannerMixin:
             timer_on=timer_on,
             smart_on=smart_on,
             ac_efficiency=float(self.storage.settings.get("charge_plan_ac_efficiency", 0.90) or 0.90),
-            pause_mode=str(self.storage.settings.get("charge_plan_pause_mode", "auto") or "auto"),
+            pause_mode="auto",
             manual_override=bool(self._planner_manual_override_dep and self._planner_manual_override_dep == dep_dt.strftime("%Y-%m-%d %H:%M")),
             climate_control_supported=bool(self.capabilities.get("climate_control")),
             sync_climate=bool(self.storage.settings.get("charge_plan_sync_climate")),
@@ -451,7 +469,14 @@ class ChargePlannerMixin:
     def _cl_sync_state(self) -> dict[str, Any]:
         st = getattr(self, "_cl_sync_info", None)
         if not isinstance(st, dict):
-            st = {"state": "idle", "target": None, "send_at_ts": 0.0, "updated_ts": 0.0}
+            st = {
+                "state": "idle",
+                "target": None,
+                "send_at_ts": 0.0,
+                "attempt": 0,
+                "max_attempts": CHARGE_LIMIT_MAX_ATTEMPTS,
+                "updated_ts": 0.0,
+            }
             self._cl_sync_info = st
         return st
 
@@ -469,6 +494,8 @@ class ChargePlannerMixin:
             "state": str(st.get("state") or "idle"),
             "target": st.get("target"),
             "send_at_ts": float(st.get("send_at_ts") or 0.0),
+            "attempt": int(st.get("attempt") or 0),
+            "max_attempts": int(st.get("max_attempts") or CHARGE_LIMIT_MAX_ATTEMPTS),
             "updated_ts": float(st.get("updated_ts") or 0.0),
         }
 
@@ -503,19 +530,40 @@ class ChargePlannerMixin:
         now_ts = dt_util.now().timestamp()
 
         if decision["action"] == "cancel":
-            st.update({"state": "idle", "target": None, "send_at_ts": 0.0, "updated_ts": now_ts})
+            st.update({
+                "state": "idle",
+                "target": None,
+                "send_at_ts": 0.0,
+                "attempt": 0,
+                "max_attempts": CHARGE_LIMIT_MAX_ATTEMPTS,
+                "updated_ts": now_ts,
+            })
             self.notify_listeners()
             return self.get_charge_limit_sync_payload()
 
         tgt = round(float(target or 0.0))
         if decision["action"] == "schedule":
             delay = int(decision["delay_sec"])
-            st.update({"state": "pending", "target": tgt, "send_at_ts": now_ts + delay, "updated_ts": now_ts})
+            st.update({
+                "state": "pending",
+                "target": tgt,
+                "send_at_ts": now_ts + delay,
+                "attempt": 0,
+                "max_attempts": CHARGE_LIMIT_MAX_ATTEMPTS,
+                "updated_ts": now_ts,
+            })
             self.notify_listeners()
             self._cl_sync_task = self.hass.async_create_task(self._async_delayed_charge_limit_send(limit_eid, tgt, delay))
             return self.get_charge_limit_sync_payload()
 
-        st.update({"state": "sending", "target": tgt, "send_at_ts": 0.0, "updated_ts": now_ts})
+        st.update({
+            "state": "sending",
+            "target": tgt,
+            "send_at_ts": 0.0,
+            "attempt": 1,
+            "max_attempts": CHARGE_LIMIT_MAX_ATTEMPTS,
+            "updated_ts": now_ts,
+        })
         self.notify_listeners()
         self._cl_sync_task = self.hass.async_create_task(self._async_execute_charge_limit_send(limit_eid, tgt))
         return self.get_charge_limit_sync_payload()
@@ -529,46 +577,117 @@ class ChargePlannerMixin:
 
     async def _async_execute_charge_limit_send(self, limit_eid: str, target: int) -> None:
         st = self._cl_sync_state()
+        confirmed = False
+        last_attempt = 1
         try:
-            st.update({"state": "sending", "target": target, "send_at_ts": 0.0, "updated_ts": dt_util.now().timestamp()})
-            self.notify_listeners()
-            await self.hass.services.async_call(
-                "number",
-                "set_value",
-                {"entity_id": limit_eid, "value": target},
-                blocking=True,
-            )
-            confirmed = False
-            for step in range(15):
-                await asyncio.sleep(2)
-                if step == 5:
-                    try:
-                        await self.hass.services.async_call(
-                            "homeassistant",
-                            "update_entity",
-                            {"entity_id": limit_eid},
-                            blocking=False,
-                        )
-                    except Exception:
-                        pass
-                cur = self.get_sensor_float(SENSOR_CHARGE_LIMIT)
-                if cur is not None and abs(cur - target) < 0.5:
-                    confirmed = True
-                    break
+            for attempt in range(1, CHARGE_LIMIT_MAX_ATTEMPTS + 1):
+                last_attempt = attempt
+                st.update({
+                    "state": "sending",
+                    "target": target,
+                    "send_at_ts": 0.0,
+                    "attempt": attempt,
+                    "max_attempts": CHARGE_LIMIT_MAX_ATTEMPTS,
+                    "updated_ts": dt_util.now().timestamp(),
+                })
+                self.notify_listeners()
+                call_ok = False
+                try:
+                    await self.hass.services.async_call(
+                        "number",
+                        "set_value",
+                        {"entity_id": limit_eid, "value": target},
+                        blocking=True,
+                    )
+                    call_ok = True
+                except asyncio.CancelledError:
+                    raise
+                except Exception as err:
+                    _LOGGER.warning(
+                        "EV Cockpit (%s): charge limit send attempt %s/%s failed: %s",
+                        self.vehicle_name,
+                        attempt,
+                        CHARGE_LIMIT_MAX_ATTEMPTS,
+                        err,
+                    )
+
+                if call_ok:
+                    for step in range(10):
+                        await asyncio.sleep(2)
+                        if step == 4:
+                            try:
+                                await self.hass.services.async_call(
+                                    "homeassistant",
+                                    "update_entity",
+                                    {"entity_id": limit_eid},
+                                    blocking=False,
+                                )
+                            except Exception:
+                                pass
+                        cur = self.get_sensor_float(SENSOR_CHARGE_LIMIT)
+                        if cur is not None and abs(cur - target) < 0.5:
+                            confirmed = True
+                            break
+                    if confirmed:
+                        break
+
+                retry_delay = next_charge_limit_retry_delay(attempt)
+                if retry_delay is not None:
+                    _LOGGER.info(
+                        "EV Cockpit (%s): retrying charge limit %s%% in %ss (attempt %s/%s)",
+                        self.vehicle_name,
+                        target,
+                        retry_delay,
+                        attempt + 1,
+                        CHARGE_LIMIT_MAX_ATTEMPTS,
+                    )
+                    st.update({
+                        "state": "retrying",
+                        "target": target,
+                        "send_at_ts": dt_util.now().timestamp() + retry_delay,
+                        "attempt": attempt + 1,
+                        "max_attempts": CHARGE_LIMIT_MAX_ATTEMPTS,
+                        "updated_ts": dt_util.now().timestamp(),
+                    })
+                    self.notify_listeners()
+                    await asyncio.sleep(retry_delay)
+
             st.update({
                 "state": "confirmed" if confirmed else "timeout",
                 "target": target,
                 "send_at_ts": 0.0,
+                "attempt": last_attempt,
+                "max_attempts": CHARGE_LIMIT_MAX_ATTEMPTS,
                 "updated_ts": dt_util.now().timestamp(),
             })
             self.notify_listeners()
-            await asyncio.sleep(6 if confirmed else 10)
+
+            if not confirmed and self.notify_service:
+                lang = self._lang_code() if hasattr(self, "_lang_code") else ("de" if self._is_de_lang() else "en")
+                msgs = {
+                    "de": f"Ladelimit ({target} %) konnte nach {CHARGE_LIMIT_MAX_ATTEMPTS} Versuchen nicht ans Fahrzeug gesendet werden – bitte erneut versuchen.",
+                    "en": f"Charge limit ({target}%) could not be applied after {CHARGE_LIMIT_MAX_ATTEMPTS} attempts – please retry.",
+                    "fr": f"La limite de charge ({target} %) n'a pas pu être appliquée après {CHARGE_LIMIT_MAX_ATTEMPTS} tentatives – veuillez réessayer.",
+                    "es": f"No se pudo aplicar el límite de carga ({target} %) tras {CHARGE_LIMIT_MAX_ATTEMPTS} intentos – inténtalo de nuevo.",
+                    "pt": f"Não foi possível aplicar o limite de carga ({target} %) após {CHARGE_LIMIT_MAX_ATTEMPTS} tentativas – tente novamente.",
+                }
+                await self._async_send_notify(
+                    f"EV Cockpit: {self.vehicle_name}",
+                    msgs.get(lang, msgs["en"]),
+                    sheet="charge",
+                    tab="plan",
+                )
+
+            await asyncio.sleep(6 if confirmed else 12)
             if st.get("state") in ("confirmed", "timeout"):
-                st.update({"state": "idle", "target": None, "send_at_ts": 0.0, "updated_ts": dt_util.now().timestamp()})
+                st.update({
+                    "state": "idle",
+                    "target": None,
+                    "send_at_ts": 0.0,
+                    "attempt": 0,
+                    "max_attempts": CHARGE_LIMIT_MAX_ATTEMPTS,
+                    "updated_ts": dt_util.now().timestamp(),
+                })
                 self.notify_listeners()
         except asyncio.CancelledError:
             return
-        except Exception as err:
-            _LOGGER.warning("EV Cockpit (%s): charge limit send failed: %s", self.vehicle_name, err)
-            st.update({"state": "timeout", "target": target, "send_at_ts": 0.0, "updated_ts": dt_util.now().timestamp()})
-            self.notify_listeners()

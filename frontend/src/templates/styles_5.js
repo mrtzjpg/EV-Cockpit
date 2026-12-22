@@ -474,7 +474,7 @@ export const DomStyles5Mixin = (Base) => class extends Base {
             margin-top: 8px; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 700;
             background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border); color: var(--ev-text);
           }
-          .cl-sync-bar.is-pending { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+          .cl-sync-bar.is-pending, .cl-sync-bar.is-retrying { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
           .cl-sync-bar.is-confirmed { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); color: #22c55e; }
           .cl-sync-bar.is-timeout { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); color: #ef4444; }
           .cl-sync-txt { display: inline-flex; align-items: center; gap: 6px; --mdc-icon-size: 15px; }
@@ -486,6 +486,21 @@ export const DomStyles5Mixin = (Base) => class extends Base {
           }
           .cl-sync-bar.is-pending .cl-sync-btn.is-go { background: #f59e0b; border-color: #f59e0b; color: #0d1210; }
           .cl-sync-bar.is-timeout .cl-sync-btn.is-go { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+
+          /* ===== SETTINGS DIAGNOSTICS EXPORT ===== */
+          .set-diag-box {
+            margin-top: 10px; padding: 11px 12px; border-radius: 14px;
+            background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border);
+            display: flex; flex-direction: column; gap: 7px;
+          }
+          .set-diag-head {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12.5px; font-weight: 700; color: var(--ev-text); --mdc-icon-size: 16px;
+          }
+          .set-diag-actions {
+            display: grid; grid-template-columns: 1.35fr 1fr; gap: 7px;
+          }
+          .set-diag-actions .set-ha-link { width: 100%; justify-content: center; }
 </style>`;
   }
 };

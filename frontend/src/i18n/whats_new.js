@@ -38,6 +38,81 @@ for (const [k, vals] of Object.entries(UI_TUPLES)) {
 // Keep newest release first. Update this list (all 5 languages: DE, EN, FR, ES, PT) on every release!
 export const WHATS_NEW_RELEASES = [
   {
+    version: "0.15.3",
+    items: [
+      {
+        icon: "mdi:clock-check-outline",
+        title: [
+          "Minimaler Ladeplaner (immer automatisch)",
+          "Minimal Charge Planner (Always Auto)",
+          "Planificateur minimal (toujours auto)",
+          "Planificador minimal (siempre auto)",
+          "Planeador minimal (sempre auto)",
+        ],
+        desc: [
+          "Ohne manuelle Lade-Strategie und Textwüsten: EV Cockpit entscheidet automatisch über 0, 1 oder 2 Pausen – kompakt mit Icons unter Optionen.",
+          "No manual strategy switch or text clutter: EV Cockpit automatically decides 0, 1, or 2 smart pauses in a crisp icon-led layout.",
+          "Sans sélecteur de stratégie ni longs textes : EV Cockpit choisit automatiquement 0, 1 ou 2 pauses dans une vue compacte à icônes.",
+          "Sin selector manual ni texto excesivo: EV Cockpit decide automáticamente 0, 1 o 2 pausas en un diseño compacto con iconos.",
+          "Sem seletor manual nem texto excessivo: o EV Cockpit decide automaticamente 0, 1 ou 2 pausas num visual compacto com ícones.",
+        ],
+      },
+      {
+        icon: "mdi:battery-sync-outline",
+        title: [
+          "Cloud-Ladelimit: Live-Poll & 3× Auto-Retry",
+          "Cloud Charge Limit: Live Poll & 3× Auto-Retry",
+          "Limite Cloud : suivi en direct & 3 essais auto",
+          "Límite Cloud: seguimiento y 3 reintentos auto",
+          "Limite Cloud: acompanhamento e 3 tentativas",
+        ],
+        desc: [
+          "Sofort-Senden beim Schließen des Lade-Sheets, Live-Polling nach 0 s, bis zu 3 automatische Sendeversuche (5 s / 10 s) und Push-Warnung bei Fehlschlag.",
+          "Immediate flush when closing the Charging sheet, live polling after 0s, up to 3 automatic retries (5s / 10s backoff), and a failure push alert.",
+          "Envoi immédiat à la fermeture de la feuille Charge, suivi en direct après 0 s, jusqu’à 3 tentatives auto (5 s / 10 s) et alerte push en cas d’échec.",
+          "Envío inmediato al cerrar Carga, actualización en vivo tras 0 s, hasta 3 reintentos automáticos (5 s / 10 s) y alerta push si falla.",
+          "Envio imediato ao fechar Carregamento, atualização ao vivo após 0 s, até 3 tentativas automáticas (5 s / 10 s) e alerta push se falhar.",
+        ],
+      },
+      {
+        icon: "mdi:file-document-outline",
+        action: "settings",
+        adminOnly: true,
+        title: [
+          "Anonymisierter Diagnose-Export",
+          "Anonymized Diagnostics Export",
+          "Export diagnostic anonymisé",
+          "Exportación de diagnóstico anonimizada",
+          "Exportação de diagnóstico anonimizada",
+        ],
+        desc: [
+          "Direkt in den Einstellungen (JSON herunterladen oder kopieren) sowie in HA unter Diagnose herunterladen – ohne GPS, Adressen, VIN oder API-Keys.",
+          "One-click JSON download or copy inside Settings and HA's built-in Diagnostics menu — strips GPS, addresses, VINs, device IDs, and API keys.",
+          "Téléchargement ou copie JSON depuis les Paramètres et le diagnostic HA — sans GPS, adresses, VIN ni clés API.",
+          "Descarga o copia JSON desde Ajustes y el menú Diagnóstico de HA — sin GPS, direcciones, VIN ni claves API.",
+          "Transfira ou copie JSON nas Definições e no diagnóstico do HA — sem GPS, moradas, VIN nem chaves API.",
+        ],
+      },
+      {
+        icon: "mdi:clipboard-text-clock-outline",
+        title: [
+          "5-Sprachen-Feinschliff & Log kopieren",
+          "5-Language Polish & Reliable Log Copy",
+          "Finitions 5 langues & copie du journal",
+          "Pulido en 5 idiomas y copia de registro",
+          "Ajustes em 5 idiomas e cópia de registo",
+        ],
+        desc: [
+          "Alle verbleibenden Planer-Texte und Backend-Logs lokalisiert, 5,5/5.5 kW sprachabhängig formatiert und zuverlässige Zwischenablage-Kopie im Dialog.",
+          "All remaining planner labels and backend logs localized, locale decimal formatting for 5.5 kW, and reliable clipboard copy across LAN HTTP and WebViews.",
+          "Tous les libellés et journaux du planificateur traduits, format décimal local pour 5,5 kW et copie fiable dans le presse-papiers.",
+          "Todas las etiquetas y registros del planificador traducidos, formato decimal local para 5,5 kW y copia fiable al portapapeles.",
+          "Todos os textos e registos do planeador traduzidos, formato decimal local para 5,5 kW e cópia fiável para a área de transferência.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.15.2",
     items: [
       {

@@ -4,14 +4,14 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.15.2"
+VERSION = "0.15.3"
 DATA_SCHEMA_VERSION = 5
 # Bump CALC_ENGINE_VERSION, TRIP_NAMING_VERSION, or CHARGE_NAMING_VERSION whenever
 # an update changes calculation or naming logic so existing history updates once automatically on startup.
 CALC_ENGINE_VERSION = 24
 TRIP_NAMING_VERSION = 3
 CHARGE_NAMING_VERSION = 8
-FRONTEND_CACHE_BUST = "0.15.2"
+FRONTEND_CACHE_BUST = "0.15.3"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"

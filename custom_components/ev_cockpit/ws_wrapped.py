@@ -15,6 +15,7 @@ from .const import (
     DOMAIN,
     get_currency_symbol,
 )
+from .diagnostics import async_build_diagnostics_payload
 from .logic.wrapped import build_wrapped_summary
 
 
@@ -142,3 +143,25 @@ async def ws_set_charge_limit(
         cancel=bool(msg.get("cancel")),
     )
     connection.send_result(msg["id"], {"ok": True, "charge_limit_sync": sync})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "ev_cockpit/get_diagnostics",
+        vol.Optional("entry_id", default=""): str,
+    }
+)
+@websocket_api.async_response
+async def ws_get_diagnostics(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return anonymized diagnostics payload for admin download/copy in the card."""
+    mgr = _resolve_mgr(hass, msg.get("entry_id"))
+    if not mgr or getattr(mgr, "entry", None) is None:
+        connection.send_error(msg["id"], "not_found", "EV Cockpit entry not found")
+        return
+    diag = await async_build_diagnostics_payload(hass, mgr.entry)
+    connection.send_result(msg["id"], {"ok": True, "diagnostics": diag})

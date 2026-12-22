@@ -223,6 +223,38 @@
     }
     return NaN;
   }
+  async function copyTextToClipboard(text, anchorEl = null) {
+    const str = String(text ?? "");
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(str);
+        return true;
+      }
+    } catch {
+    }
+    const tryExecCopy = (host) => {
+      if (!host || typeof document === "undefined") return false;
+      const ta = document.createElement("textarea");
+      ta.value = str;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;width:2px;height:2px;opacity:0;pointer-events:none;font-size:16px;";
+      try {
+        host.appendChild(ta);
+        ta.focus({ preventScroll: true });
+        ta.select();
+        ta.setSelectionRange(0, str.length);
+        return Boolean(document.execCommand("copy"));
+      } catch {
+        return false;
+      } finally {
+        ta.remove();
+      }
+    };
+    const dialogHost = anchorEl?.closest?.("dialog") || anchorEl?.getRootNode?.()?.querySelector?.("dialog[open]") || null;
+    if (dialogHost && tryExecCopy(dialogHost)) return true;
+    if (typeof document !== "undefined" && tryExecCopy(document.body)) return true;
+    return false;
+  }
 
   // frontend/src/card/core.js
   var CardCoreMixin = (Base) => class extends Base {
@@ -2097,7 +2129,13 @@
     charge_limit_title: "Ladelimit",
     ha_charge_limit_active: "HA-Ladelimit aktiv",
     charge_limit_missing_html: "Hinterlege unter <b>Laden, Limit & Timer</b> eine <b>Ladelimit-Entität</b>, um das generelle Limit hier per Slider anzupassen.",
-    cp_default_summary: "Einmal · Ruhe-Pause",
+    cp_default_summary: "Einmal",
+    cp_adv_options: "Optionen",
+    cp_repeat_lbl: "Wiederholung",
+    cp_reserve_lbl: "Sofort-Reserve",
+    cp_reserve_short: "Reserve {pct} %",
+    cp_alert_15m: "15 Min.",
+    cp_log_clear: "Leeren",
     cp_mode_hint: "Ruhe-Pause lädt erst kurz vor Abfahrt fertig (schont Akku / günstiger Tarif); Öffentl. Säule dehnt die Ladedauer gegen Blockiergebühren.",
     cp_reserve_hint: "Lädt sofort bis zum gewählten Stand und pausiert erst danach bis vor Abfahrt.",
     cp_move_car_alert: "Umpark-Warnung",
@@ -2195,7 +2233,14 @@
     ed_theme_del_aria: "Theme löschen",
     ed_theme_active_url: "Lokales Theme aktiv: {url}",
     ed_theme_clear_url: "Entfernen",
-    ed_theme_hint: "Importierte Themes werden zusätzlich direkt in der Karten-Konfiguration gespeichert."
+    ed_theme_hint: "Importierte Themes werden zusätzlich direkt in der Karten-Konfiguration gespeichert.",
+    set_diag_title: "Diagnose-Export",
+    set_diag_note: "Anonymisiert · ohne Standort, Adressen, VIN oder API-Keys.",
+    set_diag_download: "JSON herunterladen",
+    set_diag_copy: "Kopieren",
+    set_diag_downloaded: "Diagnose-Datei heruntergeladen.",
+    set_diag_copied: "Diagnose in Zwischenablage kopiert.",
+    set_diag_err: "Diagnose-Export fehlgeschlagen."
   };
 
   // frontend/src/i18n/en.js
@@ -2926,7 +2971,13 @@
     charge_limit_title: "Charge Limit",
     ha_charge_limit_active: "HA charge limit active",
     charge_limit_missing_html: "Set a <b>charge limit entity</b> under <b>Charging, Limit & Timer</b> to adjust the limit here.",
-    cp_default_summary: "Once · Rest pause",
+    cp_default_summary: "Once",
+    cp_adv_options: "Options",
+    cp_repeat_lbl: "Repeat",
+    cp_reserve_lbl: "Instant reserve",
+    cp_reserve_short: "Reserve {pct}%",
+    cp_alert_15m: "15 min",
+    cp_log_clear: "Clear",
     cp_mode_hint: "Rest pause finishes shortly before departure (battery care / cheaper tariff); Public charger stretches the session to avoid idle fees.",
     cp_reserve_hint: "Charges immediately to the chosen level, then pauses until shortly before departure.",
     cp_move_car_alert: "Move-car alert",
@@ -3024,7 +3075,14 @@
     ed_theme_del_aria: "Delete theme",
     ed_theme_active_url: "Local theme active: {url}",
     ed_theme_clear_url: "Remove",
-    ed_theme_hint: "Imported themes are also embedded directly in the card config so they sync across devices."
+    ed_theme_hint: "Imported themes are also embedded directly in the card config so they sync across devices.",
+    set_diag_title: "Diagnostics export",
+    set_diag_note: "Anonymized · no location, addresses, VIN, or API keys.",
+    set_diag_download: "Download JSON",
+    set_diag_copy: "Copy",
+    set_diag_downloaded: "Diagnostics file downloaded.",
+    set_diag_copied: "Diagnostics copied to clipboard.",
+    set_diag_err: "Diagnostics export failed."
   };
 
   // frontend/src/i18n/fr.js
@@ -3749,7 +3807,13 @@
     charge_limit_title: "Limite de charge",
     ha_charge_limit_active: "Limite HA active",
     charge_limit_missing_html: "Définissez une <b>entité de limite</b> sous <b>Charge, Limite & Minuterie</b>.",
-    cp_default_summary: "Une fois · Pause repos",
+    cp_default_summary: "Une fois",
+    cp_adv_options: "Options",
+    cp_repeat_lbl: "Répétition",
+    cp_reserve_lbl: "Réserve immédiate",
+    cp_reserve_short: "Réserve {pct} %",
+    cp_alert_15m: "15 min",
+    cp_log_clear: "Effacer",
     cp_mode_hint: "Pause repos finit juste avant le départ ; Borne publique étire la session contre les frais d’occupation.",
     cp_reserve_hint: "Charge immédiatement au niveau choisi puis met en pause avant le départ.",
     cp_move_car_alert: "Alerte déplacement",
@@ -3847,7 +3911,14 @@
     ed_theme_del_aria: "Supprimer le thème",
     ed_theme_active_url: "Thème local actif : {url}",
     ed_theme_clear_url: "Retirer",
-    ed_theme_hint: "Les thèmes importés sont aussi enregistrés dans la config de la carte."
+    ed_theme_hint: "Les thèmes importés sont aussi enregistrés dans la config de la carte.",
+    set_diag_title: "Export diagnostic",
+    set_diag_note: "Anonymisé · sans position, adresses, VIN ni clés API.",
+    set_diag_download: "Télécharger JSON",
+    set_diag_copy: "Copier",
+    set_diag_downloaded: "Fichier de diagnostic téléchargé.",
+    set_diag_copied: "Diagnostic copié dans le presse-papiers.",
+    set_diag_err: "Échec de l’export diagnostic."
   };
 
   // frontend/src/i18n/es.js
@@ -4572,7 +4643,13 @@
     charge_limit_title: "Límite de carga",
     ha_charge_limit_active: "Límite HA activo",
     charge_limit_missing_html: "Configura una <b>entidad de límite</b> en <b>Carga, Límite y Temp.</b>",
-    cp_default_summary: "Una vez · Pausa descanso",
+    cp_default_summary: "Una vez",
+    cp_adv_options: "Opciones",
+    cp_repeat_lbl: "Repetición",
+    cp_reserve_lbl: "Reserva inmediata",
+    cp_reserve_short: "Reserva {pct} %",
+    cp_alert_15m: "15 min",
+    cp_log_clear: "Borrar",
     cp_mode_hint: "Pausa descanso termina antes de salir; Cargador público alarga la sesión para evitar penalizaciones.",
     cp_reserve_hint: "Carga de inmediato hasta el nivel elegido y pausa hasta antes de salir.",
     cp_move_car_alert: "Alerta mover coche",
@@ -4670,7 +4747,14 @@
     ed_theme_del_aria: "Eliminar tema",
     ed_theme_active_url: "Tema local activo: {url}",
     ed_theme_clear_url: "Quitar",
-    ed_theme_hint: "Los temas importados también se guardan en la configuración de la tarjeta."
+    ed_theme_hint: "Los temas importados también se guardan en la configuración de la tarjeta.",
+    set_diag_title: "Exportar diagnóstico",
+    set_diag_note: "Anonimizado · sin ubicación, direcciones, VIN ni claves API.",
+    set_diag_download: "Descargar JSON",
+    set_diag_copy: "Copiar",
+    set_diag_downloaded: "Archivo de diagnóstico descargado.",
+    set_diag_copied: "Diagnóstico copiado al portapapeles.",
+    set_diag_err: "Error al exportar el diagnóstico."
   };
 
   // frontend/src/i18n/pt.js
@@ -5401,7 +5485,13 @@
     charge_limit_title: "Limite de carregamento",
     ha_charge_limit_active: "Limite HA ativo",
     charge_limit_missing_html: "Defina uma <b>entidade de limite</b> em <b>Carregamento, Limite e Temp.</b>",
-    cp_default_summary: "Uma vez · Pausa repouso",
+    cp_default_summary: "Uma vez",
+    cp_adv_options: "Opções",
+    cp_repeat_lbl: "Repetição",
+    cp_reserve_lbl: "Reserva imediata",
+    cp_reserve_short: "Reserva {pct} %",
+    cp_alert_15m: "15 min",
+    cp_log_clear: "Limpar",
     cp_mode_hint: "Pausa repouso termina antes da partida; Posto público prolonga a sessão para evitar taxas.",
     cp_reserve_hint: "Carrega de imediato até ao nível escolhido e pausa até antes da partida.",
     cp_move_car_alert: "Alerta mover carro",
@@ -5499,7 +5589,14 @@
     ed_theme_del_aria: "Eliminar tema",
     ed_theme_active_url: "Tema local ativo: {url}",
     ed_theme_clear_url: "Remover",
-    ed_theme_hint: "Os temas importados também ficam guardados na configuração do cartão."
+    ed_theme_hint: "Os temas importados também ficam guardados na configuração do cartão.",
+    set_diag_title: "Exportar diagnóstico",
+    set_diag_note: "Anonimizado · sem localização, moradas, VIN nem chaves API.",
+    set_diag_download: "Transferir JSON",
+    set_diag_copy: "Copiar",
+    set_diag_downloaded: "Ficheiro de diagnóstico transferido.",
+    set_diag_copied: "Diagnóstico copiado para a área de transferência.",
+    set_diag_err: "Falha ao exportar diagnóstico."
   };
 
   // frontend/src/i18n/settings_i18n.js
@@ -5871,6 +5968,81 @@
     });
   }
   var WHATS_NEW_RELEASES = [
+    {
+      version: "0.15.3",
+      items: [
+        {
+          icon: "mdi:clock-check-outline",
+          title: [
+            "Minimaler Ladeplaner (immer automatisch)",
+            "Minimal Charge Planner (Always Auto)",
+            "Planificateur minimal (toujours auto)",
+            "Planificador minimal (siempre auto)",
+            "Planeador minimal (sempre auto)"
+          ],
+          desc: [
+            "Ohne manuelle Lade-Strategie und Textwüsten: EV Cockpit entscheidet automatisch über 0, 1 oder 2 Pausen – kompakt mit Icons unter Optionen.",
+            "No manual strategy switch or text clutter: EV Cockpit automatically decides 0, 1, or 2 smart pauses in a crisp icon-led layout.",
+            "Sans sélecteur de stratégie ni longs textes : EV Cockpit choisit automatiquement 0, 1 ou 2 pauses dans une vue compacte à icônes.",
+            "Sin selector manual ni texto excesivo: EV Cockpit decide automáticamente 0, 1 o 2 pausas en un diseño compacto con iconos.",
+            "Sem seletor manual nem texto excessivo: o EV Cockpit decide automaticamente 0, 1 ou 2 pausas num visual compacto com ícones."
+          ]
+        },
+        {
+          icon: "mdi:battery-sync-outline",
+          title: [
+            "Cloud-Ladelimit: Live-Poll & 3× Auto-Retry",
+            "Cloud Charge Limit: Live Poll & 3× Auto-Retry",
+            "Limite Cloud : suivi en direct & 3 essais auto",
+            "Límite Cloud: seguimiento y 3 reintentos auto",
+            "Limite Cloud: acompanhamento e 3 tentativas"
+          ],
+          desc: [
+            "Sofort-Senden beim Schließen des Lade-Sheets, Live-Polling nach 0 s, bis zu 3 automatische Sendeversuche (5 s / 10 s) und Push-Warnung bei Fehlschlag.",
+            "Immediate flush when closing the Charging sheet, live polling after 0s, up to 3 automatic retries (5s / 10s backoff), and a failure push alert.",
+            "Envoi immédiat à la fermeture de la feuille Charge, suivi en direct après 0 s, jusqu’à 3 tentatives auto (5 s / 10 s) et alerte push en cas d’échec.",
+            "Envío inmediato al cerrar Carga, actualización en vivo tras 0 s, hasta 3 reintentos automáticos (5 s / 10 s) y alerta push si falla.",
+            "Envio imediato ao fechar Carregamento, atualização ao vivo após 0 s, até 3 tentativas automáticas (5 s / 10 s) e alerta push se falhar."
+          ]
+        },
+        {
+          icon: "mdi:file-document-outline",
+          action: "settings",
+          adminOnly: true,
+          title: [
+            "Anonymisierter Diagnose-Export",
+            "Anonymized Diagnostics Export",
+            "Export diagnostic anonymisé",
+            "Exportación de diagnóstico anonimizada",
+            "Exportação de diagnóstico anonimizada"
+          ],
+          desc: [
+            "Direkt in den Einstellungen (JSON herunterladen oder kopieren) sowie in HA unter Diagnose herunterladen – ohne GPS, Adressen, VIN oder API-Keys.",
+            "One-click JSON download or copy inside Settings and HA's built-in Diagnostics menu — strips GPS, addresses, VINs, device IDs, and API keys.",
+            "Téléchargement ou copie JSON depuis les Paramètres et le diagnostic HA — sans GPS, adresses, VIN ni clés API.",
+            "Descarga o copia JSON desde Ajustes y el menú Diagnóstico de HA — sin GPS, direcciones, VIN ni claves API.",
+            "Transfira ou copie JSON nas Definições e no diagnóstico do HA — sem GPS, moradas, VIN nem chaves API."
+          ]
+        },
+        {
+          icon: "mdi:clipboard-text-clock-outline",
+          title: [
+            "5-Sprachen-Feinschliff & Log kopieren",
+            "5-Language Polish & Reliable Log Copy",
+            "Finitions 5 langues & copie du journal",
+            "Pulido en 5 idiomas y copia de registro",
+            "Ajustes em 5 idiomas e cópia de registo"
+          ],
+          desc: [
+            "Alle verbleibenden Planer-Texte und Backend-Logs lokalisiert, 5,5/5.5 kW sprachabhängig formatiert und zuverlässige Zwischenablage-Kopie im Dialog.",
+            "All remaining planner labels and backend logs localized, locale decimal formatting for 5.5 kW, and reliable clipboard copy across LAN HTTP and WebViews.",
+            "Tous les libellés et journaux du planificateur traduits, format décimal local pour 5,5 kW et copie fiable dans le presse-papiers.",
+            "Todas las etiquetas y registros del planificador traducidos, formato decimal local para 5,5 kW y copia fiable al portapapeles.",
+            "Todos os textos e registos do planeador traduzidos, formato decimal local para 5,5 kW e cópia fiável para a área de transferência."
+          ]
+        }
+      ]
+    },
     {
       version: "0.15.2",
       items: [
@@ -13813,9 +13985,11 @@
       const root = this.shadowRoot;
       if (root.getElementById("sheet-battery")?.open) {
         this._renderBatterySheet();
+      }
+      if (root.getElementById("sheet-charge")?.open) {
+        this._renderChargeSheet();
         if (typeof this._renderChargeLimitSyncBar === "function") this._renderChargeLimitSyncBar();
       }
-      if (root.getElementById("sheet-charge")?.open) this._renderChargeSheet();
       if (root.getElementById("sheet-charge-curve")?.open) this._renderChargeCurveSheet();
       if (root.getElementById("sheet-trip-detail")?.open) this._renderTripDetailSheet();
       if (root.getElementById("sheet-stats")?.open) this._renderStatsSheet();
@@ -14307,18 +14481,19 @@
         this._renderChargePlannerDetails();
       }).catch((err) => console.warn("[ev-hero-card] clear_charge_planner_log failed:", err));
     }
-    _copyChargePlannerLog(btn) {
+    async _copyChargePlannerLog(btn) {
       const log = Array.isArray(this._integrationEntry?.charge_planner_log) ? this._integrationEntry.charge_planner_log : [];
-      const text = log.map((r) => `${r.date || ""} ${r.time || ""} | ${r.event || ""} [${r.phase || ""}] | SoC=${r.soc ?? "-"}% kW=${r.kw ?? "-"} chg=${r.charging} plug=${r.plugged} | ${r.detail || ""}`).join("\n");
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text || "No events logged.").catch(() => {
-        });
-      }
-      if (btn) {
-        const orig = btn.textContent;
+      const text = log.map((r) => `${r.date || ""} ${r.time || ""} | ${r.event || ""} [${r.phase || ""}] | SoC=${r.soc ?? "-"}% kW=${r.kw ?? "-"} chg=${r.charging} plug=${r.plugged} | ${r.detail || ""}`).join("\n") || this._t("cp_log_empty");
+      const ok = await copyTextToClipboard(text, btn);
+      if (btn && ok) {
+        if (this._cpLogCopyTimer) {
+          clearTimeout(this._cpLogCopyTimer);
+          this._cpLogCopyTimer = null;
+        }
         btn.textContent = this._t("cp_log_copied");
-        setTimeout(() => {
-          btn.textContent = orig;
+        this._cpLogCopyTimer = setTimeout(() => {
+          btn.textContent = this._t("cp_log_copy");
+          this._cpLogCopyTimer = null;
         }, 1600);
       }
     }
@@ -14457,20 +14632,22 @@
             recPill.classList.toggle("hidden", !showRec);
             if (showRec) {
               const rKw = Number(plan.recommendedKw || 11);
-              recPill.textContent = rKw === 5.5 ? this._t("cp_rec_55") : rKw === 22 ? this._t("cp_rec_22") : "11 kW optimal";
+              const rTxt = rKw === 5.5 ? this._t("cp_rec_55") : rKw === 22 ? this._t("cp_rec_22") : "11 kW optimal";
+              recPill.innerHTML = `<ha-icon icon="mdi:flash-outline"></ha-icon><span>${this._escXml(rTxt)}</span>`;
             }
           }
           if (redBtn) {
             redBtn.classList.toggle("hidden", !hasRed);
             const redOn = Boolean(plan?.reducedAcActive);
             redBtn.classList.toggle("active", redOn);
-            redBtn.textContent = redOn ? this._t("cp_reduced_active") : "5.5 kW";
+            redBtn.textContent = redOn ? this._t("cp_reduced_active") : `${fmtNum(5.5, 1)} kW`;
           }
           if (climSyncBtn) {
             climSyncBtn.classList.toggle("hidden", !(entry && hasClimateCap));
             const climSyncOn = Boolean(st.charge_plan_sync_climate);
             climSyncBtn.classList.toggle("active", climSyncOn);
-            climSyncBtn.textContent = plan?.climateStartTime ? this._t("cp_climate_at", { t: plan.climateStartTime }) : this._t("cp_precond_btn");
+            const cTxt = plan?.climateStartTime ? this._t("cp_climate_at", { t: plan.climateStartTime }) : this._t("cp_precond_btn");
+            climSyncBtn.innerHTML = `<ha-icon icon="mdi:fan"></ha-icon><span>${this._escXml(cTxt)}</span>`;
           }
           quickRow.classList.toggle("hidden", !(showRec || hasRed || entry && hasClimateCap));
         }
@@ -14479,7 +14656,6 @@
         const ctrlEl = root.getElementById("sh-cp-controls");
         const logCard = root.getElementById("sh-planner-log-details");
         const tiersEl = root.getElementById("sh-cp-tiers");
-        const recNote = root.getElementById("sh-cp-rec-note");
         const warnBadge = root.getElementById("sh-cp-warn-badge");
         const warnTxt = root.getElementById("sh-cp-warn-txt");
         const autoRedBtn = root.getElementById("sh-cp-auto-red-btn");
@@ -14488,18 +14664,15 @@
         if (ctrlEl) {
           ctrlEl.classList.toggle("hidden", !entry);
           const rep = String(st.charge_plan_repeat || "once");
-          const pauseMode = String(st.charge_plan_pause_mode || "auto");
           const minSoc = Number(st.charge_plan_min_soc || 0);
           const alertMin = Number(st.charge_plan_pre_full_alert_min || 0);
           root.querySelectorAll("[data-cp-repeat]").forEach((b) => b.classList.toggle("active", b.dataset.cpRepeat === rep));
-          root.querySelectorAll("[data-cp-pause]").forEach((b) => b.classList.toggle("active", b.dataset.cpPause === pauseMode));
           root.querySelectorAll("[data-cp-minsoc]").forEach((b) => b.classList.toggle("active", Number(b.dataset.cpMinsoc) === minSoc));
           root.querySelectorAll("[data-cp-alert]").forEach((b) => b.classList.toggle("active", Number(b.dataset.cpAlert) === alertMin));
           if (advSummary) {
             const repLbl = rep === "weekdays" ? this._t("cp_rep_weekdays") : rep === "daily" ? this._t("cp_rep_daily") : this._t("cp_rep_once");
-            const pLbl = pauseMode === "off" ? this._t("cp_mode_continuous") : pauseMode === "public_stay" ? this._t("cp_mode_public") : this._t("cp_mode_rest");
-            const rLbl = minSoc > 0 ? ` · Reserve ${minSoc}%` : "";
-            advSummary.textContent = `${repLbl} · ${pLbl}${rLbl}`;
+            const rLbl = minSoc > 0 ? ` · ${this._t("cp_reserve_short", { pct: minSoc })}` : "";
+            advSummary.textContent = `${repLbl}${rLbl}`;
           }
         }
         if (autoRedRow) autoRedRow.classList.toggle("hidden", !hasRed);
@@ -14511,36 +14684,16 @@
             const recKw = Number(plan.recommendedKw || 11);
             const td = plan.tierDurationsMin;
             const tiers = [
-              { kw: 5.5, lbl: "5,5 kW", min: td.kw55 },
+              { kw: 5.5, lbl: `${fmtNum(5.5, 1)} kW`, min: td.kw55 },
               { kw: 11, lbl: "11 kW", min: td.kw11 },
               { kw: 22, lbl: "22 kW", min: td.kw22 }
             ];
             tiersEl.innerHTML = tiers.map(
               (t) => `<div class="cp-tier ${Math.abs(recKw - t.kw) < 0.6 ? "is-rec" : ""}">
                 <span class="cp-tier-kw">${this._escXml(t.lbl)}</span>
-                <span class="cp-tier-dur">${t.min > 0 ? this._escXml(this._formatDuration(t.min)) : "0 Min"}</span>
+                <span class="cp-tier-dur">${t.min > 0 ? this._escXml(this._formatDuration(t.min)) : "–"}</span>
               </div>`
             ).join("");
-          }
-        }
-        if (recNote) {
-          const showRecNote = Boolean(hasBackend && plan);
-          recNote.classList.toggle("hidden", !showRecNote);
-          if (showRecNote) {
-            const rKeyMap = {
-              public_stretch: "cp_rec_public_stretch",
-              public_stretch_partial: "cp_rec_public_partial",
-              public_optimal: "cp_rec_public_opt",
-              time_tight: "cp_rec_time_tight",
-              home_tariff: "cp_rec_home_tariff",
-              home_efficiency: "cp_rec_home_eff"
-            };
-            const rKey = rKeyMap[plan.powerReason] || "cp_rec_home_eff";
-            let txt = this._t(rKey, { maxSoc: plan.maxReachableSocAt11 ?? 80 });
-            if (plan.stretchTargetSoc) {
-              txt += ` · ${this._t("cp_stretch_tip", { step: Number(plan.stretchTargetSoc) - Number(plan.targetSoc || 80), target: plan.stretchTargetSoc })}`;
-            }
-            recNote.textContent = txt;
           }
         }
         if (warnBadge && warnTxt) {
@@ -19181,6 +19334,7 @@
     unknown: ["Unbekannt", "Unknown", "Inconnu", "Desconocido", "Desconhecido"],
     cl_pending: ["Sende {v} % in {s} s…", "Sending {v}% in {s}s…", "Envoi de {v} % dans {s} s…", "Enviando {v}% en {s} s…", "A enviar {v}% em {s} s…"],
     cl_sending: ["Sende {v} % ans Fahrzeug…", "Sending {v}% to vehicle…", "Envoi de {v} % au véhicule…", "Enviando {v}% al vehículo…", "A enviar {v}% ao veículo…"],
+    cl_retrying: ["Wiederhole {v} % ({a}/{m})…", "Retrying {v}% ({a}/{m})…", "Nouvelle tentative {v} % ({a}/{m})…", "Reintentando {v} % ({a}/{m})…", "A tentar novamente {v} % ({a}/{m})…"],
     cl_confirmed: ["Bestätigt: {v} %", "Confirmed: {v}%", "Confirmé : {v} %", "Confirmado: {v}%", "Confirmado: {v}%"],
     cl_timeout: ["Nicht übernommen ({v} %)", "Not applied ({v}%)", "Non appliqué ({v} %)", "No aplicado ({v}%)", "Não aplicado ({v}%)"],
     cl_now: ["Jetzt", "Now", "Envoyer", "Ahora", "Agora"],
@@ -19545,11 +19699,28 @@
         clearInterval(this._clSyncTimer);
         this._clSyncTimer = null;
       }
+      if (this._clSyncPollTimer) {
+        clearInterval(this._clSyncPollTimer);
+        this._clSyncPollTimer = null;
+      }
       if (!sync || !sync.is_cloud || !sync.state || sync.state === "idle") {
         bar.classList.add("hidden");
         bar.innerHTML = "";
         return;
       }
+      const startPoll = () => {
+        if (this._clSyncPollTimer) return;
+        this._clSyncPollTimer = setInterval(() => {
+          const open = this.shadowRoot?.getElementById("sheet-charge")?.open;
+          const st = this._integrationEntry?.charge_limit_sync?.state;
+          if (!open || !st || st === "idle") {
+            clearInterval(this._clSyncPollTimer);
+            this._clSyncPollTimer = null;
+            return;
+          }
+          if (typeof this._loadIntegrationData === "function") this._loadIntegrationData(true);
+        }, 2e3);
+      };
       const tgt = Math.round(Number(sync.target ?? 0));
       bar.className = `cl-sync-bar is-${escHtml(sync.state)}`;
       if (sync.state === "pending") {
@@ -19569,17 +19740,35 @@
             this._clSyncTimer = null;
             return;
           }
+          const curTgt = Math.round(Number(s.target ?? tgt));
           const left = Math.max(0, Math.ceil((Number(s.send_at_ts || 0) * 1e3 - Date.now()) / 1e3));
-          remEl.textContent = vsT(this, "cl_pending", { v: Math.round(Number(s.target ?? tgt)), s: left });
+          if (left <= 0) {
+            clearInterval(this._clSyncTimer);
+            this._clSyncTimer = null;
+            bar.className = "cl-sync-bar is-sending";
+            bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:loading" class="set-spin"></ha-icon><span>${escHtml(vsT(this, "cl_sending", { v: curTgt }))}</span></span>`;
+            if (typeof this._loadIntegrationData === "function") this._loadIntegrationData(true);
+            startPoll();
+            return;
+          }
+          remEl.textContent = vsT(this, "cl_pending", { v: curTgt, s: left });
         }, 500);
       } else if (sync.state === "sending") {
         bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:loading" class="set-spin"></ha-icon><span>${escHtml(vsT(this, "cl_sending", { v: tgt }))}</span></span>`;
+        startPoll();
+      } else if (sync.state === "retrying") {
+        const attempt = Number(sync.attempt || 2);
+        const maxAtt = Number(sync.max_attempts || 3);
+        bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:refresh" class="set-spin"></ha-icon><span>${escHtml(vsT(this, "cl_retrying", { v: tgt, a: attempt, m: maxAtt }))}</span></span>`;
+        startPoll();
       } else if (sync.state === "confirmed") {
         bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:check-circle-outline"></ha-icon><span>${escHtml(vsT(this, "cl_confirmed", { v: tgt }))}</span></span>`;
+        startPoll();
       } else if (sync.state === "timeout") {
         bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${escHtml(vsT(this, "cl_timeout", { v: tgt }))}</span></span>
         <button type="button" class="cl-sync-btn is-go clickable" id="cl-sync-retry">${escHtml(vsT(this, "cl_retry"))}</button>`;
         bar.querySelector("#cl-sync-retry")?.addEventListener("click", () => this._sendChargeLimitWs(tgt, { immediate: true }));
+        startPoll();
       }
     }
   };
@@ -20723,6 +20912,10 @@ ${jsonStr}
       }
       const rescanBtn = root.getElementById("set-rescan-btn");
       if (rescanBtn) rescanBtn.addEventListener("click", () => this._rescanSensorsFromSettings());
+      const diagDlBtn = root.getElementById("set-diag-download-btn");
+      if (diagDlBtn) diagDlBtn.addEventListener("click", () => this._exportDiagnosticsFromSettings("download", diagDlBtn));
+      const diagCopyBtn = root.getElementById("set-diag-copy-btn");
+      if (diagCopyBtn) diagCopyBtn.addEventListener("click", () => this._exportDiagnosticsFromSettings("copy", diagCopyBtn));
     }
     async _openSettingsSheet() {
       const dlg = this.shadowRoot?.getElementById("sheet-settings");
@@ -21085,6 +21278,40 @@ ${jsonStr}
         this._loadIntegrationData(true);
       } catch (err) {
         console.warn("[ev-hero-card] rescan_sensors failed:", err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+    async _exportDiagnosticsFromSettings(mode, btn) {
+      if (!this._hass?.user?.is_admin || !this._integrationEntry?.entry_id) return;
+      if (btn) btn.disabled = true;
+      this._setSettingsToast("", false);
+      try {
+        const res = await this._hass.callWS({
+          type: "ev_cockpit/get_diagnostics",
+          entry_id: this._integrationEntry.entry_id
+        });
+        if (!res?.diagnostics) throw new Error("empty_diagnostics");
+        const jsonText = JSON.stringify(res.diagnostics, null, 2);
+        if (mode === "download") {
+          const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+          const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `ev-cockpit-diagnostics-${day}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 3e3);
+          this._setSettingsToast(this._t("set_diag_downloaded"), false);
+        } else {
+          const ok = await copyTextToClipboard(jsonText, btn);
+          this._setSettingsToast(this._t(ok ? "set_diag_copied" : "set_diag_err"), !ok);
+        }
+      } catch (err) {
+        this._setSettingsToast(this._t("set_diag_err"), true);
+        console.warn("[ev-hero-card] get_diagnostics failed:", err);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -23829,12 +24056,12 @@ ${jsonStr}
           .cp-phase-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--ev-accent) 14%, var(--ev-bg)); color: var(--ev-text); border: 1px solid color-mix(in srgb, var(--ev-accent) 32%, transparent); align-self: flex-start; --mdc-icon-size: 14px; }
           .cp-phase-badge.is-warn { background: color-mix(in srgb, #f59e0b 14%, var(--ev-bg)); border-color: color-mix(in srgb, #f59e0b 40%, transparent); color: var(--ev-text); }
           .cp-tier-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-          .cp-tier { padding: 6px 6px; border-radius: 9px; background: var(--ev-bg); border: 1px solid var(--ev-tile-border); display: flex; flex-direction: column; align-items: center; gap: 1px; font-variant-numeric: tabular-nums; }
-          .cp-tier.is-rec { border-color: var(--ev-accent); background: color-mix(in srgb, var(--ev-accent) 12%, var(--ev-bg)); }
-          .cp-tier-kw { font-size: 11px; font-weight: 800; color: var(--ev-text); }
+          .cp-tier { padding: 7px 6px; border-radius: 11px; background: var(--ev-bg); border: 1px solid var(--ev-tile-border); display: flex; flex-direction: column; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+          .cp-tier.is-rec { border-color: var(--ev-accent); background: color-mix(in srgb, var(--ev-accent) 13%, var(--ev-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 22%, transparent); }
+          .cp-tier-kw { font-size: 11.5px; font-weight: 800; color: var(--ev-text); }
           .cp-tier-dur { font-size: 10.5px; font-weight: 600; color: var(--ev-muted); }
-          .cp-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-          .cp-ctrl-lbl { font-size: 11.5px; font-weight: 600; color: var(--ev-muted); }
+          .cp-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+          .cp-ctrl-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--ev-muted); --mdc-icon-size: 14px; }
           .cp-log-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--ev-text); }
           .cp-log-summary::-webkit-details-marker { display: none; }
           .cp-log-list { margin-top: 8px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }
@@ -24750,14 +24977,16 @@ ${jsonStr}
           .cp-status-banner { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--ev-tile-border); background: var(--ev-tile-bg); font-size: 12px; font-weight: 600; color: var(--ev-text); line-height: 1.32; --mdc-icon-size: 16px; }
           .cp-status-banner.is-active { border-color: color-mix(in srgb, var(--ev-accent) 42%, transparent); background: color-mix(in srgb, var(--ev-accent) 10%, var(--ev-tile-bg)); }
           .cp-status-banner.is-warn { border-color: color-mix(in srgb, #f59e0b 48%, transparent); background: color-mix(in srgb, #f59e0b 11%, var(--ev-tile-bg)); }
+          .cp-dep-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ev-text); --mdc-icon-size: 16px; }
           .cp-quick-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
-          .cp-rec-pill { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ev-accent) 13%, var(--ev-bg)); border: 1px solid color-mix(in srgb, var(--ev-accent) 32%, transparent); color: var(--ev-text); }
-          .cp-adv-details { border-top: 1px dashed var(--ev-tile-border); padding-top: 8px; }
+          .cp-quick-row .split-pill { display: inline-flex; align-items: center; gap: 5px; --mdc-icon-size: 13px; }
+          .cp-rec-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ev-accent) 13%, var(--ev-bg)); border: 1px solid color-mix(in srgb, var(--ev-accent) 32%, transparent); color: var(--ev-text); --mdc-icon-size: 13px; }
+          .cp-adv-details { border-top: 1px dashed var(--ev-tile-border); padding-top: 9px; margin-top: 2px; }
           .cp-adv-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 700; color: var(--ev-muted); }
           .cp-adv-summary::-webkit-details-marker { display: none; }
+          .cp-adv-title { display: inline-flex; align-items: center; gap: 6px; --mdc-icon-size: 14px; }
           .cp-adv-meta { font-size: 11px; font-weight: 600; color: var(--ev-muted); opacity: 0.9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-          .cp-ctrl-stack { display: flex; flex-direction: column; gap: 8px; }
-          .cp-ctrl-help { font-size: 10.5px; color: var(--ev-muted); line-height: 1.25; margin-top: -4px; }
+          .cp-ctrl-stack { display: flex; flex-direction: column; gap: 10px; }
           .cp-sub-log { margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--ev-tile-border); }
           .cc-addr-link { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0 3px 0; padding: 0; border: none; background: transparent; color: var(--ev-accent-fg); font-family: inherit; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; --mdc-icon-size: 13px; max-width: 100%; }
           .cc-addr-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ev-accent-fg) 45%, transparent); text-underline-offset: 2px; }
@@ -25452,7 +25681,7 @@ ${jsonStr}
             margin-top: 8px; padding: 8px 11px; border-radius: 12px; font-size: 12px; font-weight: 700;
             background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border); color: var(--ev-text);
           }
-          .cl-sync-bar.is-pending { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+          .cl-sync-bar.is-pending, .cl-sync-bar.is-retrying { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
           .cl-sync-bar.is-confirmed { border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.12); color: #22c55e; }
           .cl-sync-bar.is-timeout { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.12); color: #ef4444; }
           .cl-sync-txt { display: inline-flex; align-items: center; gap: 6px; --mdc-icon-size: 15px; }
@@ -25464,6 +25693,21 @@ ${jsonStr}
           }
           .cl-sync-bar.is-pending .cl-sync-btn.is-go { background: #f59e0b; border-color: #f59e0b; color: #0d1210; }
           .cl-sync-bar.is-timeout .cl-sync-btn.is-go { background: #ef4444; border-color: #ef4444; color: #ffffff; }
+
+          /* ===== SETTINGS DIAGNOSTICS EXPORT ===== */
+          .set-diag-box {
+            margin-top: 10px; padding: 11px 12px; border-radius: 14px;
+            background: var(--ev-tile-bg); border: 1px solid var(--ev-tile-border);
+            display: flex; flex-direction: column; gap: 7px;
+          }
+          .set-diag-head {
+            display: inline-flex; align-items: center; gap: 7px;
+            font-size: 12.5px; font-weight: 700; color: var(--ev-text); --mdc-icon-size: 16px;
+          }
+          .set-diag-actions {
+            display: grid; grid-template-columns: 1.35fr 1fr; gap: 7px;
+          }
+          .set-diag-actions .set-ha-link { width: 100%; justify-content: center; }
 </style>`;
     }
   };
@@ -26042,12 +26286,12 @@ ${jsonStr}
                     <button class="switch-pill hidden" id="sh-charge-timer-sw" type="button" aria-label="Lade-Timer"></button>
                   </div>
                   <div class="sheet-row hidden" id="sh-charge-timer-time-row">
-                    <span style="font-size:13px;font-weight:600;" data-i18n="departure">Abfahrt</span>
+                    <span class="cp-dep-lbl"><ha-icon icon="mdi:clock-outline"></ha-icon><span data-i18n="departure">Abfahrt</span></span>
                     <input type="time" class="ev-time" id="sh-charge-timer-input" />
                   </div>
                   <div class="cp-quick-row hidden" id="sh-cp-quick-row">
                     <span class="cp-rec-pill hidden" id="sh-cp-rec-pill">11 kW</span>
-                    <button class="split-pill clickable hidden" id="sh-cp-red-btn" type="button">5,5 kW</button>
+                    <button class="split-pill clickable hidden" id="sh-cp-red-btn" type="button">5.5 kW</button>
                     <button class="split-pill clickable hidden" id="sh-cp-climate-sync-btn" type="button" data-i18n="cp_precond_btn">Vorklimatisieren</button>
                   </div>
                   <div class="cp-phase-badge is-warn hidden" id="sh-cp-warn-badge">
@@ -26056,15 +26300,14 @@ ${jsonStr}
                   </div>
                   <details class="cp-adv-details hidden" id="sh-cp-advanced">
                     <summary class="cp-adv-summary">
-                      <span>Erweiterte Optionen</span>
-                      <span class="cp-adv-meta" id="sh-cp-adv-summary" data-i18n="cp_default_summary">Einmal · Ruhe-Pause</span>
+                      <span class="cp-adv-title"><ha-icon icon="mdi:tune-variant"></ha-icon><span data-i18n="cp_adv_options">Optionen</span></span>
+                      <span class="cp-adv-meta" id="sh-cp-adv-summary" data-i18n="cp_default_summary">Einmal</span>
                     </summary>
                     <div class="cp-divider">
                       <div class="cp-tier-grid hidden" id="sh-cp-tiers"></div>
-                      <div class="sheet-sub hidden" id="sh-cp-rec-note"></div>
                       <div id="sh-cp-controls" class="cp-ctrl-stack">
                         <div class="cp-ctrl-row">
-                          <span class="cp-ctrl-lbl">Wiederholung</span>
+                          <span class="cp-ctrl-lbl"><ha-icon icon="mdi:repeat"></ha-icon><span data-i18n="cp_repeat_lbl">Wiederholung</span></span>
                           <div class="tag-split-pills" id="sh-cp-repeat-pills">
                             <button class="split-pill clickable" data-cp-repeat="once" type="button" data-i18n="cp_rep_once">Einmal</button>
                             <button class="split-pill clickable" data-cp-repeat="weekdays" type="button" data-i18n="cp_rep_weekdays">Mo–Fr</button>
@@ -26072,16 +26315,7 @@ ${jsonStr}
                           </div>
                         </div>
                         <div class="cp-ctrl-row">
-                          <span class="cp-ctrl-lbl">Lade-Strategie</span>
-                          <div class="tag-split-pills" id="sh-cp-pause-pills">
-                            <button class="split-pill clickable" data-cp-pause="off" type="button" data-i18n="cp_mode_continuous">Durchgehend</button>
-                            <button class="split-pill clickable" data-cp-pause="auto" type="button" data-i18n="cp_mode_rest">Ruhe-Pause</button>
-                            <button class="split-pill clickable" data-cp-pause="public_stay" type="button" data-i18n="cp_mode_public">Öffentl. Säule</button>
-                          </div>
-                        </div>
-                        <div class="cp-ctrl-help" data-i18n="cp_mode_hint">Ruhe-Pause lädt erst kurz vor Abfahrt fertig (schont Akku / günstiger Tarif); Öffentl. Säule dehnt die Ladedauer gegen Blockiergebühren.</div>
-                        <div class="cp-ctrl-row">
-                          <span class="cp-ctrl-lbl">Sofort-Reserve</span>
+                          <span class="cp-ctrl-lbl"><ha-icon icon="mdi:battery-charging-40"></ha-icon><span data-i18n="cp_reserve_lbl">Sofort-Reserve</span></span>
                           <div class="tag-split-pills" id="sh-cp-minsoc-pills">
                             <button class="split-pill clickable" data-cp-minsoc="0" type="button" data-i18n="off">Aus</button>
                             <button class="split-pill clickable" data-cp-minsoc="30" type="button">30 %</button>
@@ -26090,16 +26324,15 @@ ${jsonStr}
                             <button class="split-pill clickable" data-cp-minsoc="60" type="button">60 %</button>
                           </div>
                         </div>
-                        <div class="cp-ctrl-help" data-i18n="cp_reserve_hint">Lädt sofort bis zum gewählten Stand und pausiert erst danach bis vor Abfahrt.</div>
                         <div class="cp-ctrl-row">
-                          <span class="cp-ctrl-lbl" data-i18n="cp_move_car_alert">Umpark-Warnung</span>
+                          <span class="cp-ctrl-lbl"><ha-icon icon="mdi:bell-ring-outline"></ha-icon><span data-i18n="cp_move_car_alert">Umpark-Warnung</span></span>
                           <div class="tag-split-pills" id="sh-cp-alert-pills">
                             <button class="split-pill clickable" data-cp-alert="0" type="button" data-i18n="off">Aus</button>
-                            <button class="split-pill clickable" data-cp-alert="15" type="button">15 Min.</button>
+                            <button class="split-pill clickable" data-cp-alert="15" type="button" data-i18n="cp_alert_15m">15 Min.</button>
                           </div>
                         </div>
                         <div class="cp-ctrl-row hidden" id="sh-cp-auto-red-row">
-                          <span class="cp-ctrl-lbl" data-i18n="cp_auto_55">5,5 kW automatisch</span>
+                          <span class="cp-ctrl-lbl"><ha-icon icon="mdi:flash-auto"></ha-icon><span data-i18n="cp_auto_55">5,5 kW automatisch</span></span>
                           <button class="split-pill clickable" id="sh-cp-auto-red-btn" type="button">Auto</button>
                         </div>
                       </div>
@@ -26114,7 +26347,7 @@ ${jsonStr}
                         <div class="cp-log-list" id="sh-cp-log-list"></div>
                         <div class="cp-log-actions">
                           <button class="split-pill clickable" id="sh-cp-log-copy" type="button" data-i18n="cp_log_copy">Log kopieren</button>
-                          <button class="split-pill clickable" id="sh-cp-log-clear" type="button">Leeren</button>
+                          <button class="split-pill clickable" id="sh-cp-log-clear" type="button" data-i18n="cp_log_clear">Leeren</button>
                         </div>
                       </details>
                     </div>
@@ -27726,6 +27959,23 @@ ${jsonStr}
                     <span data-i18n="wn_title">Was ist neu?</span>
                   </button>
                 </div>
+                <div class="set-diag-box">
+                  <div class="set-diag-head">
+                    <ha-icon icon="mdi:file-document-outline"></ha-icon>
+                    <span data-i18n="set_diag_title">Diagnose-Export</span>
+                  </div>
+                  <div class="set-ha-note" data-i18n="set_diag_note">Anonymisiert · ohne Standort, Adressen, VIN oder API-Keys.</div>
+                  <div class="set-diag-actions">
+                    <button type="button" class="set-ha-link clickable" id="set-diag-download-btn">
+                      <ha-icon icon="mdi:download"></ha-icon>
+                      <span data-i18n="set_diag_download">JSON herunterladen</span>
+                    </button>
+                    <button type="button" class="set-ha-link clickable" id="set-diag-copy-btn">
+                      <ha-icon icon="mdi:content-copy"></ha-icon>
+                      <span data-i18n="set_diag_copy">Kopieren</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div id="set-detail-view" class="hidden">
@@ -27948,12 +28198,13 @@ ${jsonStr}
       root.getElementById("loc-btn").addEventListener("click", () => this._handleLocationClick());
       this._bindClose(root, "sheet-battery", "close-battery", () => {
         this._destroyRangeMap();
+      });
+      this._bindClose(root, "sheet-charge", "close-charge", () => {
         const sync = this._integrationEntry?.charge_limit_sync;
         if (sync?.is_cloud && sync?.state === "pending" && sync.target != null && typeof this._sendChargeLimitWs === "function") {
           this._sendChargeLimitWs(sync.target, { immediate: true });
         }
       });
-      this._bindClose(root, "sheet-charge", "close-charge");
       this._bindClose(root, "sheet-charge-curve", "close-charge-curve");
       this._bindClose(root, "sheet-trip-detail", "close-trip-detail", () => {
         this._selectedTripParent = null;
@@ -28348,9 +28599,6 @@ ${jsonStr}
       root.querySelectorAll("[data-cp-repeat]").forEach((btn) => {
         btn.addEventListener("click", () => this._updateChargePlanner({ charge_plan_repeat: btn.dataset.cpRepeat }));
       });
-      root.querySelectorAll("[data-cp-pause]").forEach((btn) => {
-        btn.addEventListener("click", () => this._updateChargePlanner({ charge_plan_pause_mode: btn.dataset.cpPause }));
-      });
       root.querySelectorAll("[data-cp-minsoc]").forEach((btn) => {
         btn.addEventListener("click", () => this._updateChargePlanner({ charge_plan_min_soc: Number(btn.dataset.cpMinsoc) }));
       });
@@ -28385,7 +28633,10 @@ ${jsonStr}
       }
       const cpLogCopy = root.getElementById("sh-cp-log-copy");
       if (cpLogCopy) {
-        cpLogCopy.addEventListener("click", () => this._copyChargePlannerLog(cpLogCopy));
+        cpLogCopy.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this._copyChargePlannerLog(cpLogCopy);
+        });
       }
       const cpLogClear = root.getElementById("sh-cp-log-clear");
       if (cpLogClear) {

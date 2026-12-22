@@ -208,9 +208,6 @@ export const DomEvents2Mixin = (Base) => class extends Base {
   root.querySelectorAll("[data-cp-repeat]").forEach((btn) => {
     btn.addEventListener("click", () => this._updateChargePlanner({ charge_plan_repeat: btn.dataset.cpRepeat }));
   });
-  root.querySelectorAll("[data-cp-pause]").forEach((btn) => {
-    btn.addEventListener("click", () => this._updateChargePlanner({ charge_plan_pause_mode: btn.dataset.cpPause }));
-  });
   root.querySelectorAll("[data-cp-minsoc]").forEach((btn) => {
     btn.addEventListener("click", () => this._updateChargePlanner({ charge_plan_min_soc: Number(btn.dataset.cpMinsoc) }));
   });
@@ -245,7 +242,10 @@ export const DomEvents2Mixin = (Base) => class extends Base {
   }
   const cpLogCopy = root.getElementById("sh-cp-log-copy");
   if (cpLogCopy) {
-    cpLogCopy.addEventListener("click", () => this._copyChargePlannerLog(cpLogCopy));
+    cpLogCopy.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this._copyChargePlannerLog(cpLogCopy);
+    });
   }
   const cpLogClear = root.getElementById("sh-cp-log-clear");
   if (cpLogClear) {

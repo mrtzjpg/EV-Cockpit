@@ -168,12 +168,12 @@ export const DomStyles3Mixin = (Base) => class extends Base {
           .cp-phase-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: color-mix(in srgb, var(--ev-accent) 14%, var(--ev-bg)); color: var(--ev-text); border: 1px solid color-mix(in srgb, var(--ev-accent) 32%, transparent); align-self: flex-start; --mdc-icon-size: 14px; }
           .cp-phase-badge.is-warn { background: color-mix(in srgb, #f59e0b 14%, var(--ev-bg)); border-color: color-mix(in srgb, #f59e0b 40%, transparent); color: var(--ev-text); }
           .cp-tier-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-          .cp-tier { padding: 6px 6px; border-radius: 9px; background: var(--ev-bg); border: 1px solid var(--ev-tile-border); display: flex; flex-direction: column; align-items: center; gap: 1px; font-variant-numeric: tabular-nums; }
-          .cp-tier.is-rec { border-color: var(--ev-accent); background: color-mix(in srgb, var(--ev-accent) 12%, var(--ev-bg)); }
-          .cp-tier-kw { font-size: 11px; font-weight: 800; color: var(--ev-text); }
+          .cp-tier { padding: 7px 6px; border-radius: 11px; background: var(--ev-bg); border: 1px solid var(--ev-tile-border); display: flex; flex-direction: column; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+          .cp-tier.is-rec { border-color: var(--ev-accent); background: color-mix(in srgb, var(--ev-accent) 13%, var(--ev-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ev-accent) 22%, transparent); }
+          .cp-tier-kw { font-size: 11.5px; font-weight: 800; color: var(--ev-text); }
           .cp-tier-dur { font-size: 10.5px; font-weight: 600; color: var(--ev-muted); }
-          .cp-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-          .cp-ctrl-lbl { font-size: 11.5px; font-weight: 600; color: var(--ev-muted); }
+          .cp-ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+          .cp-ctrl-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--ev-muted); --mdc-icon-size: 14px; }
           .cp-log-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--ev-text); }
           .cp-log-summary::-webkit-details-marker { display: none; }
           .cp-log-list { margin-top: 8px; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }

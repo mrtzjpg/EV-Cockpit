@@ -13,6 +13,7 @@ const VS_TXT = {
   unknown: ["Unbekannt", "Unknown", "Inconnu", "Desconocido", "Desconhecido"],
   cl_pending: ["Sende {v} % in {s} s…", "Sending {v}% in {s}s…", "Envoi de {v} % dans {s} s…", "Enviando {v}% en {s} s…", "A enviar {v}% em {s} s…"],
   cl_sending: ["Sende {v} % ans Fahrzeug…", "Sending {v}% to vehicle…", "Envoi de {v} % au véhicule…", "Enviando {v}% al vehículo…", "A enviar {v}% ao veículo…"],
+  cl_retrying: ["Wiederhole {v} % ({a}/{m})…", "Retrying {v}% ({a}/{m})…", "Nouvelle tentative {v} % ({a}/{m})…", "Reintentando {v} % ({a}/{m})…", "A tentar novamente {v} % ({a}/{m})…"],
   cl_confirmed: ["Bestätigt: {v} %", "Confirmed: {v}%", "Confirmé : {v} %", "Confirmado: {v}%", "Confirmado: {v}%"],
   cl_timeout: ["Nicht übernommen ({v} %)", "Not applied ({v}%)", "Non appliqué ({v} %)", "No aplicado ({v}%)", "Não aplicado ({v}%)"],
   cl_now: ["Jetzt", "Now", "Envoyer", "Ahora", "Agora"],
@@ -408,11 +409,28 @@ export const VehicleStatusMixin = (Base) => class extends Base {
       clearInterval(this._clSyncTimer);
       this._clSyncTimer = null;
     }
+    if (this._clSyncPollTimer) {
+      clearInterval(this._clSyncPollTimer);
+      this._clSyncPollTimer = null;
+    }
     if (!sync || !sync.is_cloud || !sync.state || sync.state === "idle") {
       bar.classList.add("hidden");
       bar.innerHTML = "";
       return;
     }
+    const startPoll = () => {
+      if (this._clSyncPollTimer) return;
+      this._clSyncPollTimer = setInterval(() => {
+        const open = this.shadowRoot?.getElementById("sheet-charge")?.open;
+        const st = this._integrationEntry?.charge_limit_sync?.state;
+        if (!open || !st || st === "idle") {
+          clearInterval(this._clSyncPollTimer);
+          this._clSyncPollTimer = null;
+          return;
+        }
+        if (typeof this._loadIntegrationData === "function") this._loadIntegrationData(true);
+      }, 2000);
+    };
     const tgt = Math.round(Number(sync.target ?? 0));
     bar.className = `cl-sync-bar is-${escHtml(sync.state)}`;
     if (sync.state === "pending") {
@@ -432,17 +450,35 @@ export const VehicleStatusMixin = (Base) => class extends Base {
           this._clSyncTimer = null;
           return;
         }
+        const curTgt = Math.round(Number(s.target ?? tgt));
         const left = Math.max(0, Math.ceil((Number(s.send_at_ts || 0) * 1000 - Date.now()) / 1000));
-        remEl.textContent = vsT(this, "cl_pending", { v: Math.round(Number(s.target ?? tgt)), s: left });
+        if (left <= 0) {
+          clearInterval(this._clSyncTimer);
+          this._clSyncTimer = null;
+          bar.className = "cl-sync-bar is-sending";
+          bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:loading" class="set-spin"></ha-icon><span>${escHtml(vsT(this, "cl_sending", { v: curTgt }))}</span></span>`;
+          if (typeof this._loadIntegrationData === "function") this._loadIntegrationData(true);
+          startPoll();
+          return;
+        }
+        remEl.textContent = vsT(this, "cl_pending", { v: curTgt, s: left });
       }, 500);
     } else if (sync.state === "sending") {
       bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:loading" class="set-spin"></ha-icon><span>${escHtml(vsT(this, "cl_sending", { v: tgt }))}</span></span>`;
+      startPoll();
+    } else if (sync.state === "retrying") {
+      const attempt = Number(sync.attempt || 2);
+      const maxAtt = Number(sync.max_attempts || 3);
+      bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:refresh" class="set-spin"></ha-icon><span>${escHtml(vsT(this, "cl_retrying", { v: tgt, a: attempt, m: maxAtt }))}</span></span>`;
+      startPoll();
     } else if (sync.state === "confirmed") {
       bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:check-circle-outline"></ha-icon><span>${escHtml(vsT(this, "cl_confirmed", { v: tgt }))}</span></span>`;
+      startPoll();
     } else if (sync.state === "timeout") {
       bar.innerHTML = `<span class="cl-sync-txt"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><span>${escHtml(vsT(this, "cl_timeout", { v: tgt }))}</span></span>
         <button type="button" class="cl-sync-btn is-go clickable" id="cl-sync-retry">${escHtml(vsT(this, "cl_retry"))}</button>`;
       bar.querySelector("#cl-sync-retry")?.addEventListener("click", () => this._sendChargeLimitWs(tgt, { immediate: true }));
+      startPoll();
     }
   }
 };

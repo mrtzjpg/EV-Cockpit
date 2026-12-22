@@ -1,4 +1,4 @@
-import { escHtml } from "../helpers/format.js";
+import { copyTextToClipboard, escHtml } from "../helpers/format.js";
 
 const SETTINGS_CATEGORIES = [
   { id: "vehicle", icon: "mdi:car-electric", titleKey: "set_cat_vehicle", subKey: "set_cat_vehicle_sub" },
@@ -140,6 +140,10 @@ export const SettingsSheetMixin = (Base) => class extends Base {
     }
     const rescanBtn = root.getElementById("set-rescan-btn");
     if (rescanBtn) rescanBtn.addEventListener("click", () => this._rescanSensorsFromSettings());
+    const diagDlBtn = root.getElementById("set-diag-download-btn");
+    if (diagDlBtn) diagDlBtn.addEventListener("click", () => this._exportDiagnosticsFromSettings("download", diagDlBtn));
+    const diagCopyBtn = root.getElementById("set-diag-copy-btn");
+    if (diagCopyBtn) diagCopyBtn.addEventListener("click", () => this._exportDiagnosticsFromSettings("copy", diagCopyBtn));
   }
 
   async _openSettingsSheet() {
@@ -533,6 +537,41 @@ export const SettingsSheetMixin = (Base) => class extends Base {
       this._loadIntegrationData(true);
     } catch (err) {
       console.warn("[ev-hero-card] rescan_sensors failed:", err);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async _exportDiagnosticsFromSettings(mode, btn) {
+    if (!this._hass?.user?.is_admin || !this._integrationEntry?.entry_id) return;
+    if (btn) btn.disabled = true;
+    this._setSettingsToast("", false);
+    try {
+      const res = await this._hass.callWS({
+        type: "ev_cockpit/get_diagnostics",
+        entry_id: this._integrationEntry.entry_id,
+      });
+      if (!res?.diagnostics) throw new Error("empty_diagnostics");
+      const jsonText = JSON.stringify(res.diagnostics, null, 2);
+      if (mode === "download") {
+        const day = new Date().toISOString().slice(0, 10);
+        const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ev-cockpit-diagnostics-${day}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        this._setSettingsToast(this._t("set_diag_downloaded"), false);
+      } else {
+        const ok = await copyTextToClipboard(jsonText, btn);
+        this._setSettingsToast(this._t(ok ? "set_diag_copied" : "set_diag_err"), !ok);
+      }
+    } catch (err) {
+      this._setSettingsToast(this._t("set_diag_err"), true);
+      console.warn("[ev-hero-card] get_diagnostics failed:", err);
     } finally {
       if (btn) btn.disabled = false;
     }

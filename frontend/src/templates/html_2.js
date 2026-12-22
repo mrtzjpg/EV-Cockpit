@@ -117,12 +117,12 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                     <button class="switch-pill hidden" id="sh-charge-timer-sw" type="button" aria-label="Lade-Timer"></button>
                   </div>
                   <div class="sheet-row hidden" id="sh-charge-timer-time-row">
-                    <span style="font-size:13px;font-weight:600;" data-i18n="departure">Abfahrt</span>
+                    <span class="cp-dep-lbl"><ha-icon icon="mdi:clock-outline"></ha-icon><span data-i18n="departure">Abfahrt</span></span>
                     <input type="time" class="ev-time" id="sh-charge-timer-input" />
                   </div>
                   <div class="cp-quick-row hidden" id="sh-cp-quick-row">
                     <span class="cp-rec-pill hidden" id="sh-cp-rec-pill">11 kW</span>
-                    <button class="split-pill clickable hidden" id="sh-cp-red-btn" type="button">5,5 kW</button>
+                    <button class="split-pill clickable hidden" id="sh-cp-red-btn" type="button">5.5 kW</button>
                     <button class="split-pill clickable hidden" id="sh-cp-climate-sync-btn" type="button" data-i18n="cp_precond_btn">Vorklimatisieren</button>
                   </div>
                   <div class="cp-phase-badge is-warn hidden" id="sh-cp-warn-badge">
@@ -131,15 +131,14 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                   </div>
                   <details class="cp-adv-details hidden" id="sh-cp-advanced">
                     <summary class="cp-adv-summary">
-                      <span>Erweiterte Optionen</span>
-                      <span class="cp-adv-meta" id="sh-cp-adv-summary" data-i18n="cp_default_summary">Einmal · Ruhe-Pause</span>
+                      <span class="cp-adv-title"><ha-icon icon="mdi:tune-variant"></ha-icon><span data-i18n="cp_adv_options">Optionen</span></span>
+                      <span class="cp-adv-meta" id="sh-cp-adv-summary" data-i18n="cp_default_summary">Einmal</span>
                     </summary>
                     <div class="cp-divider">
                       <div class="cp-tier-grid hidden" id="sh-cp-tiers"></div>
-                      <div class="sheet-sub hidden" id="sh-cp-rec-note"></div>
                       <div id="sh-cp-controls" class="cp-ctrl-stack">
                         <div class="cp-ctrl-row">
-                          <span class="cp-ctrl-lbl">Wiederholung</span>
+                          <span class="cp-ctrl-lbl"><ha-icon icon="mdi:repeat"></ha-icon><span data-i18n="cp_repeat_lbl">Wiederholung</span></span>
                           <div class="tag-split-pills" id="sh-cp-repeat-pills">
                             <button class="split-pill clickable" data-cp-repeat="once" type="button" data-i18n="cp_rep_once">Einmal</button>
                             <button class="split-pill clickable" data-cp-repeat="weekdays" type="button" data-i18n="cp_rep_weekdays">Mo–Fr</button>
@@ -147,16 +146,7 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                           </div>
                         </div>
                         <div class="cp-ctrl-row">
-                          <span class="cp-ctrl-lbl">Lade-Strategie</span>
-                          <div class="tag-split-pills" id="sh-cp-pause-pills">
-                            <button class="split-pill clickable" data-cp-pause="off" type="button" data-i18n="cp_mode_continuous">Durchgehend</button>
-                            <button class="split-pill clickable" data-cp-pause="auto" type="button" data-i18n="cp_mode_rest">Ruhe-Pause</button>
-                            <button class="split-pill clickable" data-cp-pause="public_stay" type="button" data-i18n="cp_mode_public">Öffentl. Säule</button>
-                          </div>
-                        </div>
-                        <div class="cp-ctrl-help" data-i18n="cp_mode_hint">Ruhe-Pause lädt erst kurz vor Abfahrt fertig (schont Akku / günstiger Tarif); Öffentl. Säule dehnt die Ladedauer gegen Blockiergebühren.</div>
-                        <div class="cp-ctrl-row">
-                          <span class="cp-ctrl-lbl">Sofort-Reserve</span>
+                          <span class="cp-ctrl-lbl"><ha-icon icon="mdi:battery-charging-40"></ha-icon><span data-i18n="cp_reserve_lbl">Sofort-Reserve</span></span>
                           <div class="tag-split-pills" id="sh-cp-minsoc-pills">
                             <button class="split-pill clickable" data-cp-minsoc="0" type="button" data-i18n="off">Aus</button>
                             <button class="split-pill clickable" data-cp-minsoc="30" type="button">30 %</button>
@@ -165,16 +155,15 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                             <button class="split-pill clickable" data-cp-minsoc="60" type="button">60 %</button>
                           </div>
                         </div>
-                        <div class="cp-ctrl-help" data-i18n="cp_reserve_hint">Lädt sofort bis zum gewählten Stand und pausiert erst danach bis vor Abfahrt.</div>
                         <div class="cp-ctrl-row">
-                          <span class="cp-ctrl-lbl" data-i18n="cp_move_car_alert">Umpark-Warnung</span>
+                          <span class="cp-ctrl-lbl"><ha-icon icon="mdi:bell-ring-outline"></ha-icon><span data-i18n="cp_move_car_alert">Umpark-Warnung</span></span>
                           <div class="tag-split-pills" id="sh-cp-alert-pills">
                             <button class="split-pill clickable" data-cp-alert="0" type="button" data-i18n="off">Aus</button>
-                            <button class="split-pill clickable" data-cp-alert="15" type="button">15 Min.</button>
+                            <button class="split-pill clickable" data-cp-alert="15" type="button" data-i18n="cp_alert_15m">15 Min.</button>
                           </div>
                         </div>
                         <div class="cp-ctrl-row hidden" id="sh-cp-auto-red-row">
-                          <span class="cp-ctrl-lbl" data-i18n="cp_auto_55">5,5 kW automatisch</span>
+                          <span class="cp-ctrl-lbl"><ha-icon icon="mdi:flash-auto"></ha-icon><span data-i18n="cp_auto_55">5,5 kW automatisch</span></span>
                           <button class="split-pill clickable" id="sh-cp-auto-red-btn" type="button">Auto</button>
                         </div>
                       </div>
@@ -189,7 +178,7 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                         <div class="cp-log-list" id="sh-cp-log-list"></div>
                         <div class="cp-log-actions">
                           <button class="split-pill clickable" id="sh-cp-log-copy" type="button" data-i18n="cp_log_copy">Log kopieren</button>
-                          <button class="split-pill clickable" id="sh-cp-log-clear" type="button">Leeren</button>
+                          <button class="split-pill clickable" id="sh-cp-log-clear" type="button" data-i18n="cp_log_clear">Leeren</button>
                         </div>
                       </details>
                     </div>

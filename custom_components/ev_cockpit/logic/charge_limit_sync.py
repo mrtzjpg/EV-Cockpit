@@ -7,6 +7,17 @@ from . import safe_float
 
 _LOCAL_LIMIT_MARKERS = ("ev_cockpit", "evcc", "ha_charge_limit")
 
+CHARGE_LIMIT_MAX_ATTEMPTS = 3
+CHARGE_LIMIT_RETRY_DELAYS_SEC = (5, 10)
+
+
+def next_charge_limit_retry_delay(attempt: int) -> int | None:
+    """Return backoff seconds after a 1-based failed attempt, or None when exhausted."""
+    idx = int(attempt) - 1
+    if 0 <= idx < len(CHARGE_LIMIT_RETRY_DELAYS_SEC):
+        return CHARGE_LIMIT_RETRY_DELAYS_SEC[idx]
+    return None
+
 
 def is_cloud_charge_limit_entity(entity_id: str | None) -> bool:
     """Return True when charge limit points at an external vehicle cloud number.* entity."""

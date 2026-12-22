@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 from logic.charge_limit_sync import (
+    CHARGE_LIMIT_MAX_ATTEMPTS,
+    CHARGE_LIMIT_RETRY_DELAYS_SEC,
     evaluate_charge_limit_request,
     is_cloud_charge_limit_entity,
+    next_charge_limit_retry_delay,
 )
 from logic.vehicle_status import (
     build_vehicle_status_payload,
@@ -35,6 +38,15 @@ def test_evaluate_charge_limit_request() -> None:
     assert evaluate_charge_limit_request(85, 80, 5, is_cloud=False) == {"action": "send_now", "delay_sec": 0}
     # Debounce 0 -> instant
     assert evaluate_charge_limit_request(85, 80, 0, is_cloud=True) == {"action": "send_now", "delay_sec": 0}
+
+
+def test_charge_limit_retry_schedule() -> None:
+    assert CHARGE_LIMIT_MAX_ATTEMPTS == 3
+    assert CHARGE_LIMIT_RETRY_DELAYS_SEC == (5, 10)
+    assert next_charge_limit_retry_delay(0) is None
+    assert next_charge_limit_retry_delay(1) == 5
+    assert next_charge_limit_retry_delay(2) == 10
+    assert next_charge_limit_retry_delay(3) is None
 
 
 def test_classify_and_build_vehicle_status_issue7() -> None:
