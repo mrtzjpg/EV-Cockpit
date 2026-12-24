@@ -9,6 +9,11 @@
           "name": "Nom d'affichage (optionnel)",
           "battery_capacity_kwh": "Capacité utile de la batterie",
           "avg_price_per_kwh": "Tarif d'électricité par défaut"
+        },
+        "data_description": {
+          "avg_price_per_kwh": "Utilisé seulement sans tarif dynamique actif ni coût manuel.",
+          "battery_capacity_kwh": "Capacité nette utilisable (ex. 77 kWh). Utilisée pour consommation et courbes.",
+          "vehicle_device_id": "Sélectionnez l’appareil de votre intégration véhicule (FordPass, VW, Tesla, Kia, BMW…)."
         }
       },
       "sensors": {
@@ -58,6 +63,14 @@
           "setup_abrp_weather": "Télémétrie ABRP & Vérification météo du soir",
           "setup_charge_alerts": "Notification de charge en direct & Alertes AC/DC",
           "setup_efficiency": "Score d'efficacité (1–100), Profil véhicule & Pneus hiver"
+        },
+        "data_description": {
+          "setup_abrp_weather": "Optionnel : télémétrie en direct vers ABRP et rappel météo du soir pour le préchauffage.",
+          "setup_charge_alerts": "Optionnel : progression de charge sur l’écran verrouillé et alertes de baisse AC / courbe DC.",
+          "setup_efficiency": "Optionnel : profil EV ouvert, score autoroute 3 zones (130 km/h) et comparaison pneus hiver.",
+          "setup_home_charging": "Optionnel : tarif électrique dynamique (Tibber, EPEX, Octopus, Nordpool…), wallbox ou EVCC.",
+          "setup_ice_co2": "Optionnel : comparaison thermique, capteur prix carburant et option électricité verte.",
+          "setup_maps_gps": "Optionnel : clés API CARTO/HERE, carte d’autonomie et GPS hybride smartphone."
         }
       },
       "maps_gps": {
@@ -78,7 +91,12 @@
         "data_description": {
           "carto_api_key": "Gratuit (sans carte bancaire, 5M/mois) : carto.com/basemaps/apikey/ → e-mail → collez la clé ici. Vide = carte par défaut sans clé.",
           "here_api_key": "Optionnel (isolignes VE) : platform.here.com → Access Manager → Apps → API Keys. Vide = OSRM gratuit + relief.",
-          "here_monthly_limit": "Protection coûts : bascule automatiquement sur OSRM gratuit lorsque la limite mensuelle est atteinte."
+          "here_monthly_limit": "Protection coûts : bascule automatiquement sur OSRM gratuit lorsque la limite mensuelle est atteinte.",
+          "osrm_map_matching": "Recale les traces GPS sur les vraies routes et classe ville / route / autoroute.",
+          "phone_bt_sensors": "Capteur Bluetooth Companion App pour n’enregistrer le GPS qu’en voiture.",
+          "phone_tracker_entities": "Sélectionnez le device_tracker Companion App (plusieurs conducteurs possibles).",
+          "sub_odometer_enabled": "Affine les compteurs kilométriques entiers à ~100–250 m via GPS/OSRM sans dérive.",
+          "vehicle_bt_match": "Mot-clé ou nom Bluetooth du véhicule (ex. Ford, Capri, SYNC). Vide = nom du véhicule."
         }
       },
       "home_charging": {
@@ -98,7 +116,24 @@
           "evcc_session_energy_entity": "Énergie session EVCC (sensor, optionnel)",
           "evcc_session_price_entity": "Prix session EVCC (sensor, optionnel)",
           "evcc_limit_soc_entity": "Limite SoC EVCC (number/select, optionnel)",
-          "evcc_vehicle_name_entity": "Véhicule actif EVCC (select/sensor, optionnel)"
+          "evcc_vehicle_name_entity": "Véhicule actif EVCC (select/sensor, optionnel)",
+          "home_wallbox_device_id": "Appareil wallbox (détection auto, ex. go-e — lecture seule)",
+          "home_wallbox_session_energy_entity": "Énergie de session wallbox (optionnel, Wh/kWh)",
+          "home_wallbox_status_entity": "Capteur de statut wallbox (optionnel, ex. car_value)",
+          "home_wallbox_connected_entity": "Capteur véhicule connecté wallbox (optionnel, ex. car_0)",
+          "home_solar_share_entity": "Part solaire / PV en % (optionnel, sans EVCC)"
+        },
+        "data_description": {
+          "home_wallbox_device_id": "Optionnel : sélectionnez votre wallbox (ex. go-e via goecharger_api2). Détection auto en lecture seule de la puissance, statut, connexion et énergies.",
+          "home_wallbox_session_energy_entity": "Optionnel : énergie depuis le branchement (Wh ou kWh) pour des sessions précises.",
+          "home_wallbox_status_entity": "Optionnel : démarre et termine les sessions de charge pour les véhicules cloud.",
+          "home_wallbox_connected_entity": "Optionnel : garde la session ouverte (en pause) tant que le câble est branché.",
+          "home_solar_share_entity": "Optionnel : pourcentage solaire/PV (0–100 %) pour les charges à domicile sans EVCC.",
+          "evcc_loadpoint_device_id": "Sélectionnez votre point de charge ha-evcc : mode, solaire %, kWh et prix sont détectés automatiquement.",
+          "home_tariff_entity": "Tout capteur de prix HA (Tibber, EPEX, Nordpool, Octopus ou modèle). Gère devises et centimes.",
+          "home_tariff_surcharge": "Uniquement pour les prix spot bruts — laisser à 0 pour les prix TTC finaux.",
+          "home_wallbox_energy_entity": "Optionnel : compteur d’énergie wallbox (Wh ou kWh) pour les kWh facturés incl. pertes.",
+          "home_wallbox_power_entity": "Optionnel : puissance wallbox (W ou kW) pour coûts précis et garages sans GPS."
         }
       },
       "ice_co2": {
@@ -117,7 +152,10 @@
           "home_green_electricity": "Compter les recharges à domicile comme 100 % électricité verte (0 g CO₂)"
         },
         "data_description": {
-          "ice_fuel_price_fallback": "Les prix automatiques (fuel-prices.eu) ne couvrent que la zone euro (EUR). Hors zone euro, EV Cockpit utilise votre capteur HA ou ce prix par défaut (par gallon en impérial ou par litre en métrique)."
+          "ice_fuel_price_fallback": "Les prix automatiques (fuel-prices.eu) ne couvrent que la zone euro (EUR). Hors zone euro, EV Cockpit utilise votre capteur HA ou ce prix par défaut (par gallon en impérial ou par litre en métrique).",
+          "home_green_electricity": "Activez si votre domicile utilise 100 % d’électricité verte ou solaire (0 g CO₂).",
+          "ice_co2_intensity_entity": "Optionnel (ex. Electricity Maps en gCO₂/kWh). Vide = mix électrique national.",
+          "ice_fuel_price_entity": "Capteur prix carburant optionnel. Vide = prix EU quotidiens/historiques via fuel-prices.eu."
         }
       },
       "abrp_weather": {
@@ -140,7 +178,10 @@
         },
         "data_description": {
           "abrp_token": "Où le trouver : ABRP → Paramètres → Votre voiture → Live Data → Generic → Link → copiez le User Token.",
-          "abrp_api_key": "Clé publique par défaut déjà pré-remplie."
+          "abrp_api_key": "Clé publique par défaut déjà pré-remplie.",
+          "notification_url": "Optionnel : chemin du tableau de bord ouvert en appuyant sur la notification (ex. /dashboard-car/0).",
+          "notify_service": "Choisissez l’appareil mobile qui recevra le rappel météo du soir.",
+          "weather_entity": "Sélectionnez une entité météo fournissant des prévisions horaires (Met.no, DWD, Open-Meteo…)."
         }
       },
       "charge_alerts": {
@@ -165,7 +206,13 @@
         "data_description": {
           "window_rain_alert": "Alerte immédiatement si le véhicule est garé avec une vitre ou le toit ouvrant ouvert sous la pluie ou la neige.",
           "charge_limit_debounce_sec": "Courte pause avant l’envoi vers une limite de charge cloud du véhicule (les limites locales HA/EVCC restent immédiates).",
-          "wrapped_notify": "Envoie une notification unique pour l’aperçu du 15 déc., le bilan final du 1er janv. et le résumé mensuel."
+          "wrapped_notify": "Envoie une notification unique pour l’aperçu du 15 déc., le bilan final du 1er janv. et le résumé mensuel.",
+          "ac_power_drop_pct": "Par défaut : 25 %. Désactivé automatiquement en charge solaire EVCC et à SoC ≥ 88 %.",
+          "charge_notify_target_soc": "Utilisé si aucune limite véhicule, EVCC ou HA n’est active. Passe automatiquement à 100 % si la charge continue.",
+          "dc_corridor_pct": "Par défaut : 20 % sous votre courbe DC apprise (entre 5 % et 85 % de SoC).",
+          "live_charge_notify": "Utilise les mises à jour en direct Android avec barre de progression et actualisations silencieuses.",
+          "notify_service": "Partagé avec la météo du soir. Choisissez un service HA Companion App pour les notifications en direct.",
+          "unlocked_alert_minutes": "Par défaut : 5 minutes. Nécessite un capteur de verrouillage des portes."
         }
       },
       "efficiency_profile": {
@@ -180,6 +227,11 @@
           "winter_tire_penalty_pct": "Majoration pneus hiver (valeur fixe)",
           "winter_tire_auto_calibrate": "Recalibrer auto les pneus hiver (avant/après changement)",
           "score_calibration_factor": "Facteur de calibration (1,00 = standard)"
+        },
+        "data_description": {
+          "vehicle_profile_id": "Choisir un modèle pré-remplit la consommation de référence, capacité, poids et courbe DC.",
+          "winter_tire_auto_calibrate": "Désactivé = compare l’écart mesuré à la valeur fixe. Activé = ajuste progressivement après ≥ 150 km avant/après.",
+          "winter_tire_penalty_pct": "Par défaut : +6,0 %. Appliqué lorsque le mode Pneus hiver est actif."
         }
       }
     },
@@ -281,7 +333,12 @@
         "data_description": {
           "carto_api_key": "Gratuit (sans carte bancaire, 5M/mois) : carto.com/basemaps/apikey/ → e-mail → collez la clé ici. Vide = carte par défaut sans clé.",
           "here_api_key": "Optionnel (isolignes VE) : platform.here.com → Access Manager → Apps → API Keys. Vide = OSRM gratuit + relief.",
-          "here_monthly_limit": "Protection coûts : bascule automatiquement sur OSRM gratuit lorsque la limite mensuelle est atteinte."
+          "here_monthly_limit": "Protection coûts : bascule automatiquement sur OSRM gratuit lorsque la limite mensuelle est atteinte.",
+          "osrm_map_matching": "Recale les traces GPS sur les vraies routes et classe ville / route / autoroute.",
+          "phone_bt_sensors": "Capteur Bluetooth Companion App pour n’enregistrer le GPS qu’en voiture.",
+          "phone_tracker_entities": "Sélectionnez le device_tracker Companion App (plusieurs conducteurs possibles).",
+          "sub_odometer_enabled": "Affine les compteurs kilométriques entiers à ~100–250 m via GPS/OSRM sans dérive.",
+          "vehicle_bt_match": "Mot-clé ou nom Bluetooth du véhicule (ex. Ford, Capri, SYNC). Vide = nom du véhicule."
         }
       },
       "home_charging": {
@@ -301,7 +358,24 @@
           "evcc_session_energy_entity": "Énergie session EVCC (sensor, optionnel)",
           "evcc_session_price_entity": "Prix session EVCC (sensor, optionnel)",
           "evcc_limit_soc_entity": "Limite SoC EVCC (number/select, optionnel)",
-          "evcc_vehicle_name_entity": "Véhicule actif EVCC (select/sensor, optionnel)"
+          "evcc_vehicle_name_entity": "Véhicule actif EVCC (select/sensor, optionnel)",
+          "home_wallbox_device_id": "Appareil wallbox (détection auto, ex. go-e — lecture seule)",
+          "home_wallbox_session_energy_entity": "Énergie de session wallbox (optionnel, Wh/kWh)",
+          "home_wallbox_status_entity": "Capteur de statut wallbox (optionnel, ex. car_value)",
+          "home_wallbox_connected_entity": "Capteur véhicule connecté wallbox (optionnel, ex. car_0)",
+          "home_solar_share_entity": "Part solaire / PV en % (optionnel, sans EVCC)"
+        },
+        "data_description": {
+          "home_wallbox_device_id": "Optionnel : sélectionnez votre wallbox (ex. go-e via goecharger_api2). Détection auto en lecture seule de la puissance, statut, connexion et énergies.",
+          "home_wallbox_session_energy_entity": "Optionnel : énergie depuis le branchement (Wh ou kWh) pour des sessions précises.",
+          "home_wallbox_status_entity": "Optionnel : démarre et termine les sessions de charge pour les véhicules cloud.",
+          "home_wallbox_connected_entity": "Optionnel : garde la session ouverte (en pause) tant que le câble est branché.",
+          "home_solar_share_entity": "Optionnel : pourcentage solaire/PV (0–100 %) pour les charges à domicile sans EVCC.",
+          "evcc_loadpoint_device_id": "Sélectionnez votre point de charge ha-evcc : mode, solaire %, kWh et prix sont détectés automatiquement.",
+          "home_tariff_entity": "Tout capteur de prix HA (Tibber, EPEX, Nordpool, Octopus ou modèle). Gère devises et centimes.",
+          "home_tariff_surcharge": "Uniquement pour les prix spot bruts — laisser à 0 pour les prix TTC finaux.",
+          "home_wallbox_energy_entity": "Optionnel : compteur d’énergie wallbox (Wh ou kWh) pour les kWh facturés incl. pertes.",
+          "home_wallbox_power_entity": "Optionnel : puissance wallbox (W ou kW) pour coûts précis et garages sans GPS."
         }
       },
       "ice_co2": {
@@ -320,7 +394,10 @@
           "home_green_electricity": "Compter les recharges à domicile comme 100 % électricité verte (0 g CO₂)"
         },
         "data_description": {
-          "ice_fuel_price_fallback": "Les prix automatiques (fuel-prices.eu) ne couvrent que la zone euro (EUR). Hors zone euro, EV Cockpit utilise votre capteur HA ou ce prix par défaut (par gallon en impérial ou par litre en métrique)."
+          "ice_fuel_price_fallback": "Les prix automatiques (fuel-prices.eu) ne couvrent que la zone euro (EUR). Hors zone euro, EV Cockpit utilise votre capteur HA ou ce prix par défaut (par gallon en impérial ou par litre en métrique).",
+          "home_green_electricity": "Activez si votre domicile utilise 100 % d’électricité verte ou solaire (0 g CO₂).",
+          "ice_co2_intensity_entity": "Optionnel (ex. Electricity Maps en gCO₂/kWh). Vide = mix électrique national.",
+          "ice_fuel_price_entity": "Capteur prix carburant optionnel. Vide = prix EU quotidiens/historiques via fuel-prices.eu."
         }
       },
       "efficiency_profile": {
@@ -335,6 +412,11 @@
           "winter_tire_penalty_pct": "Majoration pneus hiver (valeur fixe)",
           "winter_tire_auto_calibrate": "Recalibrer auto les pneus hiver (avant/après changement)",
           "score_calibration_factor": "Facteur de calibration (1,00 = standard)"
+        },
+        "data_description": {
+          "vehicle_profile_id": "Choisir un modèle pré-remplit la consommation de référence, capacité, poids et courbe DC.",
+          "winter_tire_auto_calibrate": "Désactivé = compare l’écart mesuré à la valeur fixe. Activé = ajuste progressivement après ≥ 150 km avant/après.",
+          "winter_tire_penalty_pct": "Par défaut : +6,0 %. Appliqué lorsque le mode Pneus hiver est actif."
         }
       },
       "climate_alerts": {
@@ -367,7 +449,16 @@
         "data_description": {
           "window_rain_alert": "Alerte immédiatement si le véhicule est garé avec une vitre ou le toit ouvrant ouvert sous la pluie ou la neige.",
           "charge_limit_debounce_sec": "Courte pause avant l’envoi vers une limite de charge cloud du véhicule (les limites locales HA/EVCC restent immédiates).",
-          "wrapped_notify": "Envoie une notification unique pour l’aperçu du 15 déc., le bilan final du 1er janv. et le résumé mensuel."
+          "wrapped_notify": "Envoie une notification unique pour l’aperçu du 15 déc., le bilan final du 1er janv. et le résumé mensuel.",
+          "ac_power_drop_pct": "Par défaut : 25 %. Désactivé automatiquement en charge solaire EVCC et à SoC ≥ 88 %.",
+          "charge_notify_target_soc": "Utilisé si aucune limite véhicule, EVCC ou HA n’est active. Passe automatiquement à 100 % si la charge continue.",
+          "dc_corridor_pct": "Par défaut : 20 % sous votre courbe DC apprise (entre 5 % et 85 % de SoC).",
+          "live_charge_notify": "Utilise les mises à jour en direct Android avec barre de progression et actualisations silencieuses.",
+          "live_climate_notify": "Affiche la préclimatisation active et le mode Camping avec bouton d’arrêt.",
+          "notification_url": "Optionnel : chemin du tableau de bord ouvert en appuyant sur la notification (ex. /dashboard-car/0).",
+          "notify_service": "Choisissez l’appareil mobile qui recevra le rappel météo du soir.",
+          "unlocked_alert_minutes": "Par défaut : 5 minutes. Nécessite un capteur de verrouillage des portes.",
+          "weather_entity": "Sélectionnez une entité météo fournissant des prévisions horaires (Met.no, DWD, Open-Meteo…)."
         }
       },
       "integrations_sync": {

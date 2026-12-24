@@ -335,13 +335,8 @@ class EvCockpitManager(
         )
 
         raw_sensors = merged.get(CONF_SENSORS) or {}
-        # Optional Universal Dynamic Home Tariff & Wallbox Meter config
-        self.home_tariff_entity: str = str(merged.get(CONF_HOME_TARIFF_ENTITY) or DEFAULT_HOME_TARIFF_ENTITY).strip()
-        self.home_tariff_surcharge: float = float(merged.get(CONF_HOME_TARIFF_SURCHARGE, DEFAULT_HOME_TARIFF_SURCHARGE) or 0.0)
-        self.home_wallbox_power_entity: str = str(merged.get(CONF_HOME_WALLBOX_POWER_ENTITY) or DEFAULT_HOME_WALLBOX_POWER_ENTITY).strip()
-        self.home_wallbox_energy_entity: str = str(merged.get(CONF_HOME_WALLBOX_ENERGY_ENTITY) or DEFAULT_HOME_WALLBOX_ENERGY_ENTITY).strip()
-        self.home_zone_entity: str = str(merged.get(CONF_HOME_ZONE_ENTITY) or DEFAULT_HOME_ZONE_ENTITY).strip() or DEFAULT_HOME_ZONE_ENTITY
-        self.home_smart_charge_enabled: bool = bool(merged.get(CONF_HOME_SMART_CHARGE, DEFAULT_HOME_SMART_CHARGE))
+        # Optional Universal Dynamic Home Tariff & read-only Wallbox config
+        self._init_home_wallbox(merged)
 
         # Optional EVCC (ha-evcc) Loadpoint config & auto-discovery
         self.evcc_device_id: str = str(merged.get(CONF_EVCC_DEVICE_ID) or DEFAULT_EVCC_DEVICE_ID).strip()
@@ -757,9 +752,7 @@ class EvCockpitManager(
                 self.sensors.get(SENSOR_DEFROST_REAR),
                 self.sensors.get(SENSOR_SEAT_LEFT),
                 self.sensors.get(SENSOR_SEAT_RIGHT),
-                self.home_tariff_entity,
-                self.home_wallbox_power_entity,
-                self.home_wallbox_energy_entity,
+                *self._watched_home_wallbox_entities(),
                 *self.evcc_entities.values(),
                 *self.phone_trackers,
                 *self.phone_bt_sensors,

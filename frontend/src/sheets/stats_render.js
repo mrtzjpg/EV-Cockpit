@@ -1,5 +1,5 @@
 import { KM_PER_MILE } from "../constants.js";
-import { fmtNum, formatDeDate, toIsoDate } from "../helpers/format.js";
+import { fmtNum, formatDeDate, formatShortDate, toIsoDate } from "../helpers/format.js";
 import { tr } from "../i18n/index.js";
 
 export const StatsRenderMixin = (Base) => class extends Base {
@@ -45,7 +45,7 @@ export const StatsRenderMixin = (Base) => class extends Base {
       const nextBtn = root.getElementById("st-period-next");
       const navLbl = root.getElementById("st-period-label");
 
-      if (this._statsPeriodMode === "all") {
+      if (this._statsPeriodMode === "all" || this._statsPeriodMode === "since_charge") {
         navRow.classList.add("hidden");
       } else if (this._statsPeriodMode === "7d") {
         navRow.classList.remove("hidden");
@@ -194,7 +194,7 @@ export const StatsRenderMixin = (Base) => class extends Base {
           const dayCons = eKm >= 3 && eKwh > 0 ? (eKwh / eKm) * 100 : sum.avgCons;
           const dispVal = Math.round(this._convDist(d.value) * 10) / 10;
           const consLabel = d.value > 0 ? ` · ${this._fmtConsumptionVal(dayCons)} ${this._consumptionUnitLabel()}` : "";
-          const datePrefix = b7.offset > 0 && d.date ? `${formatDeDate(d.date).slice(0, 6)} · ` : "";
+          const datePrefix = b7.offset > 0 && d.date ? `${formatShortDate(d.date)} · ` : "";
           return {
             ...d,
             value: dispVal,
@@ -222,6 +222,7 @@ export const StatsRenderMixin = (Base) => class extends Base {
 
       // 3b. Effizienz-Score (1-100) & Winterreifen-Abgleich
       this._renderStatsEfficiencyCard();
+      this._renderRecurringRoutesCard?.();
 
       // 4. Bordcomputer-Verbrauchskalibrierung (einheiten- & sprachabhängig)
       const calInfo = this._getConsumptionBaselineInfo();
@@ -259,7 +260,10 @@ export const StatsRenderMixin = (Base) => class extends Base {
       if (rcUnitEl) rcUnitEl.textContent = cUnitLbl;
       if (rcStatsList) {
         let pTrips = this._trips;
-        if (this._statsPeriodMode === "7d") {
+        if (this._statsPeriodMode === "since_charge") {
+          const cutoff = Number(this._integrationEntry?.charge_insights?.since_last_charge?.charge_end_ts || 0);
+          pTrips = cutoff > 0 ? this._trips.filter((tr) => Number(tr.ts || 0) > cutoff) : [];
+        } else if (this._statsPeriodMode === "7d") {
           const b7 = this._getSelected7dBounds();
           pTrips = this._trips.filter((tr) => tr.date && tr.date >= b7.startIso && tr.date <= b7.endIso);
         } else if (this._statsPeriodMode === "month") {
@@ -470,11 +474,11 @@ export const StatsRenderMixin = (Base) => class extends Base {
         } else {
           costTagSumCard.classList.remove("hidden");
           const costParts = [
-            `${this._ico("mdi:lightning-bolt", "tone-accent")}Laden (${filteredCharges.length}×): <b>${this._fmtMoney(acCost + dcCost, 2)}</b>`,
+            `${this._ico("mdi:lightning-bolt", "tone-accent")}${this._escXml(this._t("tag_cost_charging", { n: filteredCharges.length }))} <b>${this._fmtMoney(acCost + dcCost, 2)}</b>`,
           ];
-          if (aboTotal > 0) costParts.push(`${this._ico("mdi:ticket-outline", "tone-muted")}Abos: <b>${this._fmtMoney(aboTotal, 2)}</b>`);
-          if (tagTrips.length > 0) costParts.push(`${this._ico("mdi:battery-charging-80", "tone-accent")}Fahrstrom: <b>~${this._fmtMoney(tagTripEnergyCost, 2)}</b>`);
-          if (tagExtraCost > 0) costParts.push(`${this._ico("mdi:highway", "tone-muted")}Zusatz: <b>${this._fmtMoney(tagExtraCost, 2)}</b>`);
+          if (aboTotal > 0) costParts.push(`${this._ico("mdi:ticket-outline", "tone-muted")}${this._escXml(this._t("tag_cost_passes"))} <b>${this._fmtMoney(aboTotal, 2)}</b>`);
+          if (tagTrips.length > 0) costParts.push(`${this._ico("mdi:battery-charging-80", "tone-accent")}${this._escXml(this._t("tag_cost_drive_energy"))} <b>~${this._fmtMoney(tagTripEnergyCost, 2)}</b>`);
+          if (tagExtraCost > 0) costParts.push(`${this._ico("mdi:highway", "tone-muted")}${this._escXml(this._t("tag_cost_extra_short"))} <b>${this._fmtMoney(tagExtraCost, 2)}</b>`);
           costTagSumCard.innerHTML = `
             <div class="sheet-row">
               <span class="sheet-kicker" style="display:inline-flex;align-items:center;gap:6px;">${this._tagDotHtml(this._selectedCostTag)}#${this._escXml(this._selectedCostTag)} · ${this._escXml(this._t("costs_and_split"))}</span>
@@ -497,7 +501,7 @@ export const StatsRenderMixin = (Base) => class extends Base {
 
       root.getElementById("st-cost-100").textContent = this._fmtMoney(filtCost100, 2);
       root.getElementById("st-cost-100-sub").textContent = useTagTripCost100
-        ? `Real (Fahrstrom${tagExtraCost > 0 ? " + Zusatz" : ""})`
+        ? this._t(tagExtraCost > 0 ? "tag_cost_real_with_extra" : "tag_cost_real_energy")
         : aboTotal > 0
         ? this._t("effective_incl_abo")
         : this._t("effective");

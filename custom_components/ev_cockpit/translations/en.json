@@ -116,14 +116,24 @@
           "evcc_session_energy_entity": "EVCC Session Energy (sensor, optional override)",
           "evcc_session_price_entity": "EVCC Session Price (sensor, optional override)",
           "evcc_limit_soc_entity": "EVCC Target SoC Limit (number/select, optional override)",
-          "evcc_vehicle_name_entity": "EVCC Active Vehicle (select/sensor, optional override)"
+          "evcc_vehicle_name_entity": "EVCC Active Vehicle (select/sensor, optional override)",
+          "home_wallbox_device_id": "Wallbox device (auto-discovery, e.g. go-e — read-only)",
+          "home_wallbox_session_energy_entity": "Wallbox session energy (optional, Wh/kWh)",
+          "home_wallbox_status_entity": "Wallbox status sensor (optional, e.g. car_value)",
+          "home_wallbox_connected_entity": "Wallbox car-connected sensor (optional, e.g. car_0)",
+          "home_solar_share_entity": "Solar / PV share % (optional, without EVCC)"
         },
         "data_description": {
           "home_tariff_entity": "Any HA electricity price sensor (Tibber, EPEX Spot, Nordpool, Octopus, or template). Auto-handles currency & cent units.",
           "home_tariff_surcharge": "Only needed if your sensor reports raw spot prices — leave at 0 for final gross prices.",
           "home_wallbox_power_entity": "Optional: live wallbox power (W or kW) for accurate home cost & GPS-free garage detection.",
           "home_wallbox_energy_entity": "Optional: wallbox energy meter (Wh or kWh) for exact billed gross kWh incl. charging losses.",
-          "evcc_loadpoint_device_id": "Select your ha-evcc loadpoint device — mode, solar %, session kWh & price are auto-discovered."
+          "evcc_loadpoint_device_id": "Select your ha-evcc loadpoint device — mode, solar %, session kWh & price are auto-discovered.",
+          "home_wallbox_device_id": "Optional: pick your wallbox device (e.g. go-e via goecharger_api2). Read-only auto-discovery of power, status, connected, session & total energy.",
+          "home_wallbox_session_energy_entity": "Optional: energy delivered since plug-in (Wh or kWh) for exact session totals.",
+          "home_wallbox_status_entity": "Optional: starts & ends charging sessions reliably for cloud-connected cars.",
+          "home_wallbox_connected_entity": "Optional: keeps a session open (paused) while the cable stays plugged in.",
+          "home_solar_share_entity": "Optional: solar/PV percentage (0–100%) for home charges without EVCC."
         }
       },
       "ice_co2": {
@@ -348,14 +358,24 @@
           "evcc_session_energy_entity": "EVCC Session Energy (sensor, optional override)",
           "evcc_session_price_entity": "EVCC Session Price (sensor, optional override)",
           "evcc_limit_soc_entity": "EVCC Target SoC Limit (number/select, optional override)",
-          "evcc_vehicle_name_entity": "EVCC Active Vehicle (select/sensor, optional override)"
+          "evcc_vehicle_name_entity": "EVCC Active Vehicle (select/sensor, optional override)",
+          "home_wallbox_device_id": "Wallbox device (auto-discovery, e.g. go-e — read-only)",
+          "home_wallbox_session_energy_entity": "Wallbox session energy (optional, Wh/kWh)",
+          "home_wallbox_status_entity": "Wallbox status sensor (optional, e.g. car_value)",
+          "home_wallbox_connected_entity": "Wallbox car-connected sensor (optional, e.g. car_0)",
+          "home_solar_share_entity": "Solar / PV share % (optional, without EVCC)"
         },
         "data_description": {
           "home_tariff_entity": "Any HA electricity price sensor (Tibber, EPEX Spot, Nordpool, Octopus, or template). Auto-handles currency & cent units.",
           "home_tariff_surcharge": "Only needed if your sensor reports raw spot prices — leave at 0 for final gross prices.",
           "home_wallbox_power_entity": "Optional: live wallbox power (W or kW) for accurate home cost & GPS-free garage detection.",
           "home_wallbox_energy_entity": "Optional: wallbox energy meter (Wh or kWh) for exact billed gross kWh incl. charging losses.",
-          "evcc_loadpoint_device_id": "Select your ha-evcc loadpoint device — mode, solar %, session kWh & price are auto-discovered."
+          "evcc_loadpoint_device_id": "Select your ha-evcc loadpoint device — mode, solar %, session kWh & price are auto-discovered.",
+          "home_wallbox_device_id": "Optional: pick your wallbox device (e.g. go-e via goecharger_api2). Read-only auto-discovery of power, status, connected, session & total energy.",
+          "home_wallbox_session_energy_entity": "Optional: energy delivered since plug-in (Wh or kWh) for exact session totals.",
+          "home_wallbox_status_entity": "Optional: starts & ends charging sessions reliably for cloud-connected cars.",
+          "home_wallbox_connected_entity": "Optional: keeps a session open (paused) while the cable stays plugged in.",
+          "home_solar_share_entity": "Optional: solar/PV percentage (0–100%) for home charges without EVCC."
         }
       },
       "ice_co2": {

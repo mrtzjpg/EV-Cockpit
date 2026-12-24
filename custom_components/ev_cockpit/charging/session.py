@@ -56,11 +56,28 @@ class ChargeSessionMixin:
         if ppk is not None:
             sess["evcc_price_per_kwh"] = ppk
 
+    def _update_active_wallbox_snapshot(self) -> None:
+        """Capture latest generic wallbox session energy & solar share on active session."""
+        sess = self._active_charge
+        if not sess or sess.get("via_evcc"):
+            return
+        if not (self.is_home_wallbox_charging() or self.is_home_wallbox_connected()):
+            return
+        sess["via_wallbox"] = True
+        sess["is_home"] = True
+        w_kwh = self.get_home_wallbox_session_energy_kwh()
+        if w_kwh is not None and w_kwh > float(sess.get("wb_session_kwh") or 0.0):
+            sess["wb_session_kwh"] = w_kwh
+        sol = self.get_home_solar_share_pct()
+        if sol is not None:
+            sess["wb_solar_pct"] = sol
+
     def _on_charge_or_soc_change(self) -> None:
         charging = self.is_charging()
         soc = self.get_live_charging_soc() if charging else self.get_sensor_float(SENSOR_SOC)
         kw = self.get_charge_power_kw()
         evcc_here = self.is_evcc_active_for_vehicle()
+        wb_here = (not evcc_here) and self.is_home_wallbox_connected()
 
         if kw > 0.5:
             self.storage.settings["last_charge_kw"] = round(kw, 1)
@@ -92,12 +109,15 @@ class ChargeSessionMixin:
                     "charger_energy_kwh": self.get_charger_energy_output_kwh() or 0.0,
                     "is_home": is_home_now,
                     "via_evcc": evcc_here,
+                    "via_wallbox": wb_here,
                     "evcc_total_start": self.get_evcc_total_energy_kwh() if evcc_here else None,
                     "evcc_session_kwh": 0.0,
                     "evcc_solar_pct": self.get_evcc_solar_pct() if evcc_here else None,
                     "evcc_session_cost": None,
                     "evcc_price_per_kwh": None,
                     "wb_energy_start": self.get_home_wallbox_energy_kwh(),
+                    "wb_session_kwh": 0.0,
+                    "wb_solar_pct": self.get_home_solar_share_pct() if wb_here else None,
                     "last_cost_ts": now_ts,
                     "last_cost_kw": init_kw,
                     "last_tariff_price": init_price,
@@ -105,7 +125,7 @@ class ChargeSessionMixin:
                     "cost_acc": 0.0,
                     "price_samples": [init_price] if init_price is not None else [],
                 }
-                if self.dynamic_charge_polling and not evcc_here:
+                if self.dynamic_charge_polling and not evcc_here and not wb_here:
                     self._start_charge_polling_loop()
             else:
                 # Resuming from an EVCC PV cloud pause -> record pause marker on the continuous curve
@@ -134,6 +154,7 @@ class ChargeSessionMixin:
                 self._accumulate_active_charge_cost(now_ts)
 
             self._update_active_evcc_snapshot()
+            self._update_active_wallbox_snapshot()
 
             chg_out = self.get_charger_energy_output_kwh()
             if chg_out is not None and chg_out > float(self._active_charge.get("charger_energy_kwh") or 0.0):
@@ -176,9 +197,14 @@ class ChargeSessionMixin:
         elif self._active_charge is not None:
             self._accumulate_active_charge_cost()
             self._update_active_evcc_snapshot()
+            self._update_active_wallbox_snapshot()
 
-            # Keep EVCC PV session open (paused) while still connected at the EVCC loadpoint & not driving
-            if self._active_charge.get("via_evcc") and evcc_here and not self.is_ignition_on():
+            # Keep EVCC or wallbox session open (paused) while still connected at home & not driving
+            keep_open = (
+                (self._active_charge.get("via_evcc") and evcc_here)
+                or (self._active_charge.get("via_wallbox") and wb_here)
+            )
+            if keep_open and not self.is_ignition_on():
                 if self._active_charge.get("paused_since_ts") is None:
                     self._active_charge["paused_since_ts"] = dt_util.now().timestamp()
                     self._active_charge["paused_soc"] = round(soc) if soc is not None else None
@@ -307,15 +333,20 @@ class ChargeSessionMixin:
                         kwh = round(evcc_delta, 2)
                         energy_source = "evcc"
 
-        # Prefer exact wallbox gross energy meter when charging at home without EVCC session meter
+        # Prefer exact wallbox session energy or total energy meter when charging at home without EVCC
         if energy_source != "evcc" and is_home and ctype == "AC":
-            wb_start = _safe_float(session.get("wb_energy_start"))
-            wb_end = self.get_home_wallbox_energy_kwh()
-            if wb_end is not None:
-                wb_delta = (wb_end - wb_start) if (wb_start is not None and wb_end >= wb_start) else wb_end
-                if 0.5 <= wb_delta <= (self.battery_capacity_kwh * 1.45):
-                    kwh = round(wb_delta, 2)
-                    energy_source = "wallbox"
+            wb_sess = _safe_float(session.get("wb_session_kwh"))
+            if wb_sess is not None and 0.5 <= wb_sess <= (self.battery_capacity_kwh * 1.45):
+                kwh = round(wb_sess, 2)
+                energy_source = "wallbox"
+            else:
+                wb_start = _safe_float(session.get("wb_energy_start"))
+                wb_end = self.get_home_wallbox_energy_kwh()
+                if wb_end is not None:
+                    wb_delta = (wb_end - wb_start) if (wb_start is not None and wb_end >= wb_start) else wb_end
+                    if 0.5 <= wb_delta <= (self.battery_capacity_kwh * 1.45):
+                        kwh = round(wb_delta, 2)
+                        energy_source = "wallbox"
 
         charging_loss_pct: float | None = None
         kwh_estimated_loss = False
@@ -330,7 +361,11 @@ class ChargeSessionMixin:
         else:
             charging_loss_pct = compute_measured_loss_pct(kwh, net_kwh)
 
-        solar_pct = _safe_float(session.get("evcc_solar_pct")) if via_evcc else None
+        solar_pct = (
+            _safe_float(session.get("evcc_solar_pct"))
+            if via_evcc
+            else (_safe_float(session.get("wb_solar_pct")) if is_home else None)
+        )
         solar_kwh = round(kwh * (solar_pct / 100.0), 2) if (solar_pct is not None and kwh > 0) else None
         grid_kwh = round(max(0.0, kwh - solar_kwh), 2) if solar_kwh is not None else None
 

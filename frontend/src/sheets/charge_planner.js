@@ -467,14 +467,17 @@ export const ChargePlannerSheetMixin = (Base) => class extends Base {
     const statsPane = root.getElementById("charge-pane-stats");
     if (statsPane) statsPane.classList.toggle("hidden", !isStats);
     root.getElementById("charge-pane-history").classList.toggle("hidden", !isHist);
+    const motionSig = `${this._chargeTab}|${this._chargeView}|${this._chargeStatsPeriodMode}|${this._chargeStatsMonth}|${this._chargeStatsYear}`;
     if (isStats) {
       this._renderChargeStatsPane();
+      this._onSheetRenderedMotion("sheet-charge", motionSig);
       return;
     }
     if (isPlan) {
       this._renderChargePlannerDetails();
       this._renderEvccCard();
       this._renderLiveChargeSection();
+      this._onSheetRenderedMotion("sheet-charge", motionSig);
       return;
     }
 

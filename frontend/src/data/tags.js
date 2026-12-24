@@ -258,7 +258,7 @@ export const TagsMixin = (Base) => class extends Base {
 
     // 4. Remaining existing tags as fallback
     for (const tg of allExisting) {
-      addCand(tg, 20, "Bestehender Tag", false);
+      addCand(tg, 20, this._t("tag_existing_tip"), false);
     }
 
     return Array.from(scored.values())
@@ -387,7 +387,7 @@ export const TagsMixin = (Base) => class extends Base {
       if (city && yr) {
         const cand = `${city} ${yr}`;
         const ex = allExisting.find((tg) => tg.toLowerCase().includes(city.toLowerCase()));
-        if (ex) addCand(ex, 104, `Zielort passt zu #${ex}`, false);
+        if (ex) addCand(ex, 104, this._t("tag_dest_match", { tag: ex }), false);
         else addCand(cand, 90, this._t("tag_new_city", { city }), true);
       }
     }
@@ -397,7 +397,7 @@ export const TagsMixin = (Base) => class extends Base {
     if (trDow >= 1 && trDow <= 5 && sameRouteWeekdayCount >= 2 && Number(trip.km) >= 4) {
       const commLbl = this._t("tag_commute");
       const exComm = allExisting.find((tg) => ["pendeln", "arbeit", "commute", "work", "büro"].includes(tg.toLowerCase()));
-      if (exComm) addCand(exComm, 94, "Wiederkehrende Werktagsstrecke", false);
+      if (exComm) addCand(exComm, 94, this._t("tag_recurring_weekday"), false);
       else addCand(commLbl, 84, this._t("tag_new_commute"), true);
     }
     if ((trDow === 0 || trDow === 6) && Number(trip.km) >= 50) {
@@ -409,7 +409,7 @@ export const TagsMixin = (Base) => class extends Base {
 
     // 4. Remaining existing tags
     for (const tg of allExisting) {
-      addCand(tg, 20, "Bestehender Tag", false);
+      addCand(tg, 20, this._t("tag_existing_tip"), false);
     }
 
     return Array.from(scored.values())
@@ -437,17 +437,17 @@ export const TagsMixin = (Base) => class extends Base {
     return `
       <div class="tag-split-box">
         <div class="tag-split-row">
-          <span class="tag-split-lbl">${this._ico("mdi:account-group-outline", "tone-accent")}Mitfahrer-Split</span>
+          <span class="tag-split-lbl">${this._ico("mdi:account-group-outline", "tone-accent")}${escHtml(this._t("tag_split_title"))}</span>
           <div class="tag-split-pills">
             ${pills}
-            <button type="button" class="split-pill" data-split-step="1" title="Weitere Person">+</button>
+            <button type="button" class="split-pill" data-split-step="1" title="${escHtml(this._t("tag_split_add_person"))}">+</button>
           </div>
-          <b class="tag-split-val">${this._fmtMoney(perPersonTrip, 2)} <span style="font-size:10px;font-weight:600;color:var(--ev-muted);">/ Pers. (÷${n})</span></b>
+          <b class="tag-split-val">${this._fmtMoney(perPersonTrip, 2)} <span style="font-size:10px;font-weight:600;color:var(--ev-muted);">${escHtml(this._t("tag_split_per_person"))} (÷${n})</span></b>
         </div>
         ${
           showReceiptDiff
-            ? `<div class="tag-split-note">Basis: Fahrtkosten ${this._fmtMoney(tripCostTotal, 2)} · Kassenbon-Split (${this._fmtMoney(receiptTotal, 2)}): ${this._fmtMoney(perPersonReceipt, 2)} / Pers.</div>`
-            : `<div class="tag-split-note">Basis: Fahrtkosten (Fahrstrom + Zusatzkosten = ${this._fmtMoney(tripCostTotal, 2)})</div>`
+            ? `<div class="tag-split-note">${escHtml(this._t("tag_split_receipt_note", { trip: this._fmtMoney(tripCostTotal, 2), receipt: this._fmtMoney(receiptTotal, 2), per: this._fmtMoney(perPersonReceipt, 2), pp: this._t("tag_split_per_person") }))}</div>`
+            : `<div class="tag-split-note">${escHtml(this._t("tag_split_trip_note", { trip: this._fmtMoney(tripCostTotal, 2) }))}</div>`
         }
       </div>
     `;

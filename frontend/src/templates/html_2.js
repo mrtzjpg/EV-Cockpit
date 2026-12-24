@@ -114,7 +114,7 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                       <div class="sheet-kicker" data-i18n="scheduled_departure">Geplante Abfahrtszeit</div>
                       <div class="sheet-sub" id="sh-charge-timer-sub" data-i18n="charge_before_dep">Rechtzeitig vor Abfahrt laden</div>
                     </div>
-                    <button class="switch-pill hidden" id="sh-charge-timer-sw" type="button" aria-label="Lade-Timer"></button>
+                    <button class="switch-pill hidden" id="sh-charge-timer-sw" type="button" aria-label="Lade-Timer" data-i18n-aria="charge_timer_aria"></button>
                   </div>
                   <div class="sheet-row hidden" id="sh-charge-timer-time-row">
                     <span class="cp-dep-lbl"><ha-icon icon="mdi:clock-outline"></ha-icon><span data-i18n="departure">Abfahrt</span></span>
@@ -247,6 +247,7 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                   </div>
                   <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:17px;"></ha-icon>
                 </button>
+                <div class="sheet-card hidden" id="sh-cs-cycles-card"></div>
               </div>
 
               <div class="sheet-pane hidden" id="charge-pane-history">
@@ -328,15 +329,15 @@ export const DomHtml2Mixin = (Base) => class extends Base {
               </div>
 
               <div class="title-edit-box stacked hidden" id="cc-title-edit-box">
-                <span class="cc-edit-lbl">CPO / Betreiber</span>
-                <input type="text" id="cc-title-input" placeholder="CPO / Betreiber (z. B. IONITY, EnBW)" />
+                <span class="cc-edit-lbl" data-i18n="cc_cpo_lbl">CPO / Betreiber</span>
+                <input type="text" id="cc-title-input" placeholder="CPO / Betreiber (z. B. IONITY, EnBW)" data-i18n-ph="cc_cpo_ph" />
                 <span class="cc-edit-lbl" style="margin-top:2px;" data-i18n="cc_addr_lbl">Adresse / Ort</span>
                 <input type="text" id="cc-addr-input" placeholder="Adresse oder Ort" data-i18n-ph="cc_addr_ph" />
                 <div class="title-edit-actions">
-                  <button type="button" class="cost-save-btn clickable" id="cc-title-save" style="padding:7px 12px;" data-i18n="save" data-i18n="save_btn">Speichern</button>
+                  <button type="button" class="cost-save-btn clickable" id="cc-title-save" style="padding:7px 12px;" data-i18n="save">Speichern</button>
                   <button type="button" class="mini-pill" id="cc-addr-resolve" style="padding:7px 10px;display:inline-flex;align-items:center;gap:4px;">
                     <ha-icon icon="mdi:map-search-outline" style="--mdc-icon-size:14px;"></ha-icon>
-                    <span>Suchen &amp; Zuordnen</span>
+                    <span data-i18n="cc_addr_resolve_btn">Suchen &amp; Zuordnen</span>
                   </button>
                   <button type="button" class="mini-pill" id="cc-title-cancel" style="padding:7px 10px;margin-left:auto;">✕</button>
                 </div>
@@ -407,7 +408,7 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                     <input type="number" class="ev-num-input" id="cc-cost-input" min="0" step="0.01" inputmode="decimal" placeholder="0,00" />
                     <span class="cost-unit" data-currency-sym>€</span>
                   </div>
-                  <button type="button" class="cost-save-btn clickable" id="cc-cost-save" data-i18n="save" data-i18n="save_btn">Speichern</button>
+                  <button type="button" class="cost-save-btn clickable" id="cc-cost-save" data-i18n="save">Speichern</button>
                 </div>
                 <div class="green-toggle-row" style="margin-top:8px;">
                   <button type="button" class="green-toggle-btn hidden" id="cc-green-toggle" data-i18n-html="green_power_toggle"><ha-icon class="ev-ico-inline tone-accent" icon="mdi:sprout"></ha-icon>100 % Ökostrom (0 g CO₂)</button>
@@ -420,7 +421,7 @@ export const DomHtml2Mixin = (Base) => class extends Base {
                     <input type="number" class="ev-num-input" id="cc-kwh-input" min="0.5" max="250" step="0.1" inputmode="decimal" placeholder="0,0" />
                     <span class="cost-unit">kWh</span>
                   </div>
-                  <button type="button" class="cost-save-btn clickable" id="cc-kwh-save" data-i18n="save" data-i18n="save_btn">Speichern</button>
+                  <button type="button" class="cost-save-btn clickable" id="cc-kwh-save" data-i18n="save">Speichern</button>
                 </div>
                 <div class="sheet-sub" id="cc-kwh-loss-preview" style="margin-top:6px;font-size:11px;">–</div>
               </div>

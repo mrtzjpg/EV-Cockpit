@@ -43,6 +43,7 @@ from .const import (
     SENSOR_SOC,
 )
 from .logic.climate_control import score_climate_remaining_candidate
+from .logic.wallbox import score_wallbox_entity
 from .logic.climate_scheduler import score_climate_status_candidate
 from .logic.vehicle_status import classify_status_entity
 
@@ -826,3 +827,46 @@ def discover_vehicle_status_entities(hass: HomeAssistant, device_id: str | None)
         seen.add(eid)
         out.append({"entity_id": eid, "group": group, "slot": slot, "name": name[:64]})
     return out
+
+
+def discover_wallbox_entities(hass: HomeAssistant, device_id: str | None) -> dict[str, str]:
+    """Auto-discover read-only wallbox entities (go-e & generic brands) from a selected HA device."""
+    if not device_id:
+        return {}
+    ent_reg = er.async_get(hass)
+    items: list[dict[str, Any]] = []
+    for entry in er.async_entries_for_device(ent_reg, device_id):
+        if entry.disabled_by is not None or entry.platform == "ev_cockpit":
+            continue
+        eid = entry.entity_id
+        domain = eid.split(".", 1)[0] if "." in eid else ""
+        if domain not in ("sensor", "binary_sensor"):
+            continue
+        state_obj = hass.states.get(eid)
+        attrs = dict(state_obj.attributes) if state_obj else {}
+        friendly = attrs.get("friendly_name") or entry.name or entry.original_name or ""
+        items.append(
+            {
+                "id": eid,
+                "domain": domain,
+                "text": f"{eid} {friendly}".lower(),
+                "dc": str(attrs.get("device_class") or entry.device_class or entry.original_device_class or "").lower(),
+                "unit": str(attrs.get("unit_of_measurement") or entry.unit_of_measurement or "").lower(),
+            }
+        )
+    if not items:
+        return {}
+    roles = (
+        "home_wallbox_status_entity",
+        "home_wallbox_connected_entity",
+        "home_wallbox_power_entity",
+        "home_wallbox_session_energy_entity",
+        "home_wallbox_energy_entity",
+        "home_solar_share_entity",
+    )
+    found: dict[str, str] = {}
+    for role in roles:
+        matched = _pick_best(items, lambda it, r=role: score_wallbox_entity(r, it))
+        if matched:
+            found[role] = matched
+    return found

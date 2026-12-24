@@ -20,6 +20,7 @@ import { LiveChargeChartsMixin } from "./charts/live_charge.js";
 import { CardActionsMixin } from "./card/actions.js";
 import { RangeMapSheetMixin } from "./sheets/range_map.js";
 import { BatterySheetMixin } from "./sheets/battery.js";
+import { InsightsSheetMixin } from "./sheets/insights.js";
 import { ChargePlannerSheetMixin } from "./sheets/charge_planner.js";
 import { ChargeHistorySheetMixin } from "./sheets/charge_history.js";
 import { TripScoreSheetMixin } from "./sheets/trip_score.js";
@@ -80,6 +81,7 @@ class EvHeroCard extends composeMixins(
   CardActionsMixin,
   RangeMapSheetMixin,
   BatterySheetMixin,
+  InsightsSheetMixin,
   ChargePlannerSheetMixin,
   ChargeHistorySheetMixin,
   TripScoreSheetMixin,

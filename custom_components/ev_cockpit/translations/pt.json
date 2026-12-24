@@ -116,14 +116,24 @@
           "evcc_session_energy_entity": "Energia da sessão EVCC (sensor, substituição opcional)",
           "evcc_session_price_entity": "Preço da sessão EVCC (sensor, substituição opcional)",
           "evcc_limit_soc_entity": "Limite de SoC alvo EVCC (number/select, substituição opcional)",
-          "evcc_vehicle_name_entity": "Veículo ativo EVCC (select/sensor, substituição opcional)"
+          "evcc_vehicle_name_entity": "Veículo ativo EVCC (select/sensor, substituição opcional)",
+          "home_wallbox_device_id": "Dispositivo wallbox (deteção auto, ex. go-e — só leitura)",
+          "home_wallbox_session_energy_entity": "Energia da sessão wallbox (opcional, Wh/kWh)",
+          "home_wallbox_status_entity": "Sensor de estado wallbox (opcional, ex. car_value)",
+          "home_wallbox_connected_entity": "Sensor carro ligado wallbox (opcional, ex. car_0)",
+          "home_solar_share_entity": "Percentagem solar / FV % (opcional, sem EVCC)"
         },
         "data_description": {
           "home_tariff_entity": "Qualquer sensor de preço de eletricidade do HA (Tibber, EPEX Spot, Nordpool, Octopus ou template). Trata automaticamente moeda e cêntimos.",
           "home_tariff_surcharge": "Apenas necessário se o sensor indicar preços spot brutos — deixe em 0 para preços finais.",
           "home_wallbox_power_entity": "Opcional: potência em direto da wallbox (W ou kW) para custo doméstico exato e deteção em garagens sem GPS.",
           "home_wallbox_energy_entity": "Opcional: contador de energia da wallbox (Wh ou kWh) para kWh brutos exatos incl. perdas de carregamento.",
-          "evcc_loadpoint_device_id": "Selecione o dispositivo loadpoint ha-evcc — modo, % solar, kWh da sessão e preço são detetados automaticamente."
+          "evcc_loadpoint_device_id": "Selecione o dispositivo loadpoint ha-evcc — modo, % solar, kWh da sessão e preço são detetados automaticamente.",
+          "home_wallbox_device_id": "Opcional: escolha a sua wallbox (ex. go-e via goecharger_api2). Deteção automática só de leitura de potência, estado, ligação e energia.",
+          "home_wallbox_session_energy_entity": "Opcional: energia desde a ligação (Wh ou kWh) para sessões exatas.",
+          "home_wallbox_status_entity": "Opcional: inicia e termina sessões de carregamento em carros na nuvem.",
+          "home_wallbox_connected_entity": "Opcional: mantém a sessão aberta (em pausa) enquanto o cabo estiver ligado.",
+          "home_solar_share_entity": "Opcional: percentagem solar/FV (0–100 %) para carregamentos em casa sem EVCC."
         }
       },
       "ice_co2": {
@@ -348,14 +358,24 @@
           "evcc_session_energy_entity": "Energia da sessão EVCC (sensor, substituição opcional)",
           "evcc_session_price_entity": "Preço da sessão EVCC (sensor, substituição opcional)",
           "evcc_limit_soc_entity": "Limite de SoC alvo EVCC (number/select, substituição opcional)",
-          "evcc_vehicle_name_entity": "Veículo ativo EVCC (select/sensor, substituição opcional)"
+          "evcc_vehicle_name_entity": "Veículo ativo EVCC (select/sensor, substituição opcional)",
+          "home_wallbox_device_id": "Dispositivo wallbox (deteção auto, ex. go-e — só leitura)",
+          "home_wallbox_session_energy_entity": "Energia da sessão wallbox (opcional, Wh/kWh)",
+          "home_wallbox_status_entity": "Sensor de estado wallbox (opcional, ex. car_value)",
+          "home_wallbox_connected_entity": "Sensor carro ligado wallbox (opcional, ex. car_0)",
+          "home_solar_share_entity": "Percentagem solar / FV % (opcional, sem EVCC)"
         },
         "data_description": {
           "home_tariff_entity": "Qualquer sensor de preço de eletricidade do HA (Tibber, EPEX Spot, Nordpool, Octopus ou template). Trata automaticamente moeda e cêntimos.",
           "home_tariff_surcharge": "Apenas necessário se o sensor indicar preços spot brutos — deixe em 0 para preços finais.",
           "home_wallbox_power_entity": "Opcional: potência em direto da wallbox (W ou kW) para custo doméstico exato e deteção em garagens sem GPS.",
           "home_wallbox_energy_entity": "Opcional: contador de energia da wallbox (Wh ou kWh) para kWh brutos exatos incl. perdas de carregamento.",
-          "evcc_loadpoint_device_id": "Selecione o dispositivo loadpoint ha-evcc — modo, % solar, kWh da sessão e preço são detetados automaticamente."
+          "evcc_loadpoint_device_id": "Selecione o dispositivo loadpoint ha-evcc — modo, % solar, kWh da sessão e preço são detetados automaticamente.",
+          "home_wallbox_device_id": "Opcional: escolha a sua wallbox (ex. go-e via goecharger_api2). Deteção automática só de leitura de potência, estado, ligação e energia.",
+          "home_wallbox_session_energy_entity": "Opcional: energia desde a ligação (Wh ou kWh) para sessões exatas.",
+          "home_wallbox_status_entity": "Opcional: inicia e termina sessões de carregamento em carros na nuvem.",
+          "home_wallbox_connected_entity": "Opcional: mantém a sessão aberta (em pausa) enquanto o cabo estiver ligado.",
+          "home_solar_share_entity": "Opcional: percentagem solar/FV (0–100 %) para carregamentos em casa sem EVCC."
         }
       },
       "ice_co2": {

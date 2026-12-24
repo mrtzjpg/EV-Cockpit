@@ -264,7 +264,7 @@ export const NormalizeMixin = (Base) => class extends Base {
             .filter((x) => x && typeof x === "object")
             .map((x, idx) => ({
               id: String(x.id || `ec_${idx}`),
-              label: String(x.label || "Zusatzkosten").trim(),
+              label: String(x.label || (this._t ? this._t("extra_cost_default") : "Extra cost")).trim(),
               amount: Math.max(0, Math.round((parseFloat(x.amount) || 0) * 100) / 100),
             }))
         : [],

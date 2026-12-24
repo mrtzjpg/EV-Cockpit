@@ -104,7 +104,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   <div class="kpi-head">
                     <div class="tile-label-wrap">
                       <span class="icon-badge"><ha-icon icon="mdi:chart-areaspline"></ha-icon></span>
-                      <span data-i18n="tile_consumption" data-i18n="tile_consumption">Verbrauch</span>
+                      <span data-i18n="tile_consumption">Verbrauch</span>
                     </div>
                     <span class="kpi-pill-tag hidden" id="kpi-cons-trend"></span>
                   </div>
@@ -246,6 +246,8 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   <div id="sh-soc-chart"></div>
                 </div>
 
+                <div class="sheet-card hidden" id="sh-bat-since-charge-card"></div>
+
                 <!-- Symmetrisches 2×2 Bento-Raster (vier 1×1 Kacheln ohne Leerraum) -->
                 <div class="st-usage-bento" id="sh-bat-bento">
                   <button type="button" class="st-bento-tile st-bento-btn clickable" id="sh-bat-range-open-btn">
@@ -326,7 +328,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                 <div class="sheet-title-wrap">
                   <span class="sheet-badge"><ha-icon icon="mdi:map-marker-distance"></ha-icon></span>
                   <div>
-                    <div class="sheet-title" data-i18n="range_map_title" data-i18n="range_map_title">Reichweitenkarte</div>
+                    <div class="sheet-title" data-i18n="range_map_title">Reichweitenkarte</div>
                     <div class="sheet-sub" id="sh-bat-rm-basis-note" data-i18n="rm_osrm_note">OSRM + Tempo &amp; Höhenprofil</div>
                   </div>
                 </div>
@@ -346,7 +348,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                       <button class="mini-pill active" data-reserve="10" type="button">10 %</button>
                       <button class="mini-pill" data-reserve="20" type="button">20 %</button>
                     </div>
-                    <button class="range-refresh-btn clickable" id="sh-bat-rm-refresh-btn" type="button" title="Neu berechnen" data-i18n-title="recalculate" aria-label="Neu berechnen">
+                    <button class="range-refresh-btn clickable" id="sh-bat-rm-refresh-btn" type="button" title="Neu berechnen" data-i18n-title="recalculate" aria-label="Neu berechnen" data-i18n-aria="recalculate">
                       <ha-icon icon="mdi:refresh"></ha-icon>
                     </button>
                   </div>
@@ -374,6 +376,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                 <div class="sheet-kicker" data-i18n="cstats_range_title">Real-Reichweite pro Ladung</div>
                 <div id="sh-bat-range-body" style="margin-top:6px;"></div>
               </div>
+              <div class="bat-temp-range hidden" id="sh-bat-temp-range-card"></div>
             </div>
           </dialog>
 
@@ -445,6 +448,7 @@ export const DomHtml1Mixin = (Base) => class extends Base {
                   <button type="button" class="cost-save-btn clickable" id="sh-cycles-save" data-i18n="cycles_save">Basis setzen</button>
                 </div>
               </div>
+              <div class="sheet-card hidden" id="sh-bat-hygiene-card"></div>
             </div>
           </dialog>
 `;

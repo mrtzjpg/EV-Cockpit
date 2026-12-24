@@ -305,12 +305,24 @@ export const CardCoreMixin = (Base) => class extends Base {
     const root = scopeRoot || this.shadowRoot;
     if (!root) return;
     const enabled = this._animationsEnabled();
-    const groups = root.querySelectorAll(".seg-tabs, .mini-toggle");
+    const groups =
+      typeof root.matches === "function" && root.matches(".seg-tabs, .mini-toggle")
+        ? [root]
+        : root.querySelectorAll(".seg-tabs, .mini-toggle");
     groups.forEach((grp) => {
       if (!enabled) {
         grp.classList.remove("has-slide-pill");
         grp.querySelector(".ev-slide-pill")?.remove();
         return;
+      }
+      if (typeof ResizeObserver === "function" && !grp._evPillRO) {
+        const ro = new ResizeObserver(() => {
+          if (grp.isConnected && !grp.classList.contains("hidden") && grp.offsetParent !== null) {
+            this._syncSlidePills(grp);
+          }
+        });
+        ro.observe(grp);
+        grp._evPillRO = ro;
       }
       if (grp.classList.contains("hidden") || grp.offsetParent === null) return;
       const activeBtn = grp.querySelector(".seg-tab.active, .mini-pill.active");
@@ -319,16 +331,39 @@ export const CardCoreMixin = (Base) => class extends Base {
         grp.querySelector(".ev-slide-pill")?.remove();
         return;
       }
-      const x = activeBtn.offsetLeft;
-      const y = activeBtn.offsetTop;
-      const w = activeBtn.offsetWidth;
-      const h = activeBtn.offsetHeight;
-      if (w <= 0 || h <= 0) {
+      grp.classList.add("has-slide-pill");
+      if (typeof getComputedStyle === "function" && getComputedStyle(grp).position === "static") {
+        grp.style.position = "relative";
+      }
+      let x;
+      let y;
+      let w;
+      let h;
+      if (activeBtn.offsetParent === grp) {
+        x = activeBtn.offsetLeft;
+        y = activeBtn.offsetTop;
+        w = activeBtn.offsetWidth;
+        h = activeBtn.offsetHeight;
+      } else {
+        const gr = grp.getBoundingClientRect();
+        const br = activeBtn.getBoundingClientRect();
+        x = br.left - gr.left - (grp.clientLeft || 0);
+        y = br.top - gr.top - (grp.clientTop || 0);
+        w = br.width;
+        h = br.height;
+      }
+      if (
+        w <= 0 ||
+        h <= 0 ||
+        x < -2 ||
+        y < -2 ||
+        x > grp.clientWidth + 2 ||
+        y > grp.clientHeight + 2
+      ) {
         grp.classList.remove("has-slide-pill");
         grp.querySelector(".ev-slide-pill")?.remove();
         return;
       }
-      grp.classList.add("has-slide-pill");
       let pill = grp.querySelector(".ev-slide-pill");
       const isFirst = !pill;
       if (!pill) {

@@ -116,14 +116,24 @@
           "evcc_session_energy_entity": "EVCC Session-Energie (sensor, optionaler Override)",
           "evcc_session_price_entity": "EVCC Session-Preis (sensor, optionaler Override)",
           "evcc_limit_soc_entity": "EVCC Ziel-SoC Limit (number/select, optionaler Override)",
-          "evcc_vehicle_name_entity": "EVCC Aktives Fahrzeug (select/sensor, optionaler Override)"
+          "evcc_vehicle_name_entity": "EVCC Aktives Fahrzeug (select/sensor, optionaler Override)",
+          "home_wallbox_device_id": "Wallbox-Gerät (Auto-Erkennung, z. B. go-e — nur lesend)",
+          "home_wallbox_session_energy_entity": "Wallbox-Sitzungsenergie (optional, Wh/kWh)",
+          "home_wallbox_status_entity": "Wallbox-Status-Sensor (optional, z. B. car_value)",
+          "home_wallbox_connected_entity": "Wallbox-Verbunden-Sensor (optional, z. B. car_0)",
+          "home_solar_share_entity": "Solar-/PV-Anteil in % (optional, ohne EVCC)"
         },
         "data_description": {
           "home_tariff_entity": "Beliebiger HA-Strompreissensor (z. B. Tibber, EPEX Spot, Nordpool, Octopus oder Template-Sensor). Erkennt €/kWh und ct/kWh automatisch.",
           "home_tariff_surcharge": "Nur nötig, wenn dein Sensor den reinen Börsenpreis liefert – sonst 0 belassen.",
           "home_wallbox_power_entity": "Optional: Live-Leistung deiner Wallbox (W oder kW) für genauere Heim-Kosten & Erkennung in Tiefgaragen ohne GPS.",
           "home_wallbox_energy_entity": "Optional: Energiezähler deiner Wallbox (Wh oder kWh) für exakte Brutto-kWh inkl. Ladeverlusten.",
-          "evcc_loadpoint_device_id": "Wähle dein ha-evcc Ladepunkt-Gerät – Modus, PV-Anteil %, Session-kWh & Kosten werden automatisch erkannt."
+          "evcc_loadpoint_device_id": "Wähle dein ha-evcc Ladepunkt-Gerät – Modus, PV-Anteil %, Session-kWh & Kosten werden automatisch erkannt.",
+          "home_wallbox_device_id": "Optional: Wähle dein Wallbox-Gerät (z. B. go-e Charger über goecharger_api2). Leistung, Status, Stecker, Sitzungs- & Gesamtenergie werden automatisch nur lesend erkannt.",
+          "home_wallbox_session_energy_entity": "Optional: Energie seit Anstecken (Wh oder kWh) für exakte Sitzungsdaten.",
+          "home_wallbox_status_entity": "Optional: Startet & beendet Ladesitzungen automatisch bei Cloud-Fahrzeugen.",
+          "home_wallbox_connected_entity": "Optional: Hält eine Ladesitzung bei Pausen offen, solange das Kabel steckt.",
+          "home_solar_share_entity": "Optional: PV-Anteil (0–100 %) für Heimladungen ohne EVCC."
         }
       },
       "ice_co2": {
@@ -348,14 +358,24 @@
           "evcc_session_energy_entity": "EVCC Session-Energie (sensor, optionaler Override)",
           "evcc_session_price_entity": "EVCC Session-Preis (sensor, optionaler Override)",
           "evcc_limit_soc_entity": "EVCC Ziel-SoC Limit (number/select, optionaler Override)",
-          "evcc_vehicle_name_entity": "EVCC Aktives Fahrzeug (select/sensor, optionaler Override)"
+          "evcc_vehicle_name_entity": "EVCC Aktives Fahrzeug (select/sensor, optionaler Override)",
+          "home_wallbox_device_id": "Wallbox-Gerät (Auto-Erkennung, z. B. go-e — nur lesend)",
+          "home_wallbox_session_energy_entity": "Wallbox-Sitzungsenergie (optional, Wh/kWh)",
+          "home_wallbox_status_entity": "Wallbox-Status-Sensor (optional, z. B. car_value)",
+          "home_wallbox_connected_entity": "Wallbox-Verbunden-Sensor (optional, z. B. car_0)",
+          "home_solar_share_entity": "Solar-/PV-Anteil in % (optional, ohne EVCC)"
         },
         "data_description": {
           "home_tariff_entity": "Beliebiger HA-Strompreissensor (z. B. Tibber, EPEX Spot, Nordpool, Octopus oder Template-Sensor). Erkennt €/kWh und ct/kWh automatisch.",
           "home_tariff_surcharge": "Nur nötig, wenn dein Sensor den reinen Börsenpreis liefert – sonst 0 belassen.",
           "home_wallbox_power_entity": "Optional: Live-Leistung deiner Wallbox (W oder kW) für genauere Heim-Kosten & Erkennung in Tiefgaragen ohne GPS.",
           "home_wallbox_energy_entity": "Optional: Energiezähler deiner Wallbox (Wh oder kWh) für exakte Brutto-kWh inkl. Ladeverlusten.",
-          "evcc_loadpoint_device_id": "Wähle dein ha-evcc Ladepunkt-Gerät – Modus, PV-Anteil %, Session-kWh & Kosten werden automatisch erkannt."
+          "evcc_loadpoint_device_id": "Wähle dein ha-evcc Ladepunkt-Gerät – Modus, PV-Anteil %, Session-kWh & Kosten werden automatisch erkannt.",
+          "home_wallbox_device_id": "Optional: Wähle dein Wallbox-Gerät (z. B. go-e Charger über goecharger_api2). Leistung, Status, Stecker, Sitzungs- & Gesamtenergie werden automatisch nur lesend erkannt.",
+          "home_wallbox_session_energy_entity": "Optional: Energie seit Anstecken (Wh oder kWh) für exakte Sitzungsdaten.",
+          "home_wallbox_status_entity": "Optional: Startet & beendet Ladesitzungen automatisch bei Cloud-Fahrzeugen.",
+          "home_wallbox_connected_entity": "Optional: Hält eine Ladesitzung bei Pausen offen, solange das Kabel steckt.",
+          "home_solar_share_entity": "Optional: PV-Anteil (0–100 %) für Heimladungen ohne EVCC."
         }
       },
       "ice_co2": {

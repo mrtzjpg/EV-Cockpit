@@ -112,6 +112,10 @@ export const DomStyles4Mixin = (Base) => class extends Base {
             transform-origin: center center;
             animation: evDonutPop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
           }
+          .seg-tabs,
+          .mini-toggle {
+            position: relative;
+          }
           .seg-tabs.has-slide-pill,
           .mini-toggle.has-slide-pill {
             position: relative;

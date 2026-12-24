@@ -10,9 +10,14 @@ from homeassistant.core import HomeAssistant
 
 from .const import (
     CONF_EVCC_DEVICE_ID,
+    CONF_HOME_SOLAR_SHARE_ENTITY,
     CONF_HOME_TARIFF_ENTITY,
+    CONF_HOME_WALLBOX_CONNECTED_ENTITY,
+    CONF_HOME_WALLBOX_DEVICE_ID,
     CONF_HOME_WALLBOX_ENERGY_ENTITY,
     CONF_HOME_WALLBOX_POWER_ENTITY,
+    CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY,
+    CONF_HOME_WALLBOX_STATUS_ENTITY,
     CONF_PHONE_TRACKERS,
     CONF_SENSORS,
     CONF_VEHICLE_NAME,
@@ -112,8 +117,13 @@ async def ws_get_settings(
         "ha_config_url": f"/config/integrations/integration/{DOMAIN}",
         "linked_entities": {
             "home_tariff_entity": str(merged.get(CONF_HOME_TARIFF_ENTITY) or ""),
+            "home_wallbox_device_id": str(merged.get(CONF_HOME_WALLBOX_DEVICE_ID) or ""),
             "home_wallbox_power_entity": str(merged.get(CONF_HOME_WALLBOX_POWER_ENTITY) or ""),
             "home_wallbox_energy_entity": str(merged.get(CONF_HOME_WALLBOX_ENERGY_ENTITY) or ""),
+            "home_wallbox_session_energy_entity": str(merged.get(CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY) or ""),
+            "home_wallbox_status_entity": str(merged.get(CONF_HOME_WALLBOX_STATUS_ENTITY) or ""),
+            "home_wallbox_connected_entity": str(merged.get(CONF_HOME_WALLBOX_CONNECTED_ENTITY) or ""),
+            "home_solar_share_entity": str(merged.get(CONF_HOME_SOLAR_SHARE_ENTITY) or ""),
             "evcc_loadpoint_device_id": str(merged.get(CONF_EVCC_DEVICE_ID) or ""),
             "weather_entity": str(merged.get(CONF_WEATHER_ENTITY) or ""),
             "phone_tracker_entities": list(merged.get(CONF_PHONE_TRACKERS) or []),

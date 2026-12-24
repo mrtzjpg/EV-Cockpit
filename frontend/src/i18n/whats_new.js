@@ -38,6 +38,79 @@ for (const [k, vals] of Object.entries(UI_TUPLES)) {
 // Keep newest release first. Update this list (all 5 languages: DE, EN, FR, ES, PT) on every release!
 export const WHATS_NEW_RELEASES = [
   {
+    version: "0.15.4",
+    items: [
+      {
+        icon: "mdi:map-marker-distance",
+        title: [
+          "Seit letzter Ladung & Reichweite pro Zyklus",
+          "Since Last Charge & Range per Cycle",
+          "Depuis la dernière charge & autonomie par cycle",
+          "Desde la última carga y autonomía por ciclo",
+          "Desde o último carregamento e autonomia por ciclo",
+        ],
+        desc: [
+          "Kompakte 2×2-Karte mit Strecke, Verbrauch vs. Ø, Ø Tempo & hochgerechneter 100-%-Reichweite plus aufklappbarer Vergleichshistorie und automatischer Gruppierung von Teilladungen.",
+          "Compact 2×2 card showing distance, usage vs. avg, avg speed & projected 100% range, with expandable past-charge comparison and automatic grouping of partial top-ups.",
+          "Carte 2×2 compacte avec distance, conso vs moy., vitesse moy. & autonomie estimée (100 %), historique comparable et regroupement auto des petites recharges.",
+          "Tarjeta 2×2 compacta con distancia, consumo vs. media, vel. media y autonomía estimada (100 %), historial comparable y agrupación automática de cargas parciales.",
+          "Cartão 2×2 compacto com distância, consumo vs. média, vel. média e autonomia estimada (100 %), histórico comparável e agrupamento automático de cargas parciais.",
+        ],
+      },
+      {
+        icon: "mdi:thermometer-lines",
+        title: [
+          "Temperatur-Kurve, Akku-Hygiene & Stammstrecken",
+          "Temp-Range Curve, Battery Hygiene & Routes",
+          "Courbe température, hygiène batterie & trajets",
+          "Curva térmica, higiene de batería y rutas",
+          "Curva térmica, higiene da bateria e rotas",
+        ],
+        desc: [
+          "Selbstlernende 5-Band-Temperatur-Reichweiten-Kurve, Parkzeit-SoC-Hygiene (AC/DC-Mix) sowie wiederkehrende Strecken im Sommer-vs.-Winter-Vergleich.",
+          "Self-learning 5-band temperature-vs.-range curve, parked SoC dwell hygiene (AC/DC mix), and recurring routes comparing summer vs. winter.",
+          "Courbe température/autonomie auto-apprenante (5 plages), hygiène de stationnement SoC (AC/DC) et trajets récurrents été vs hiver.",
+          "Curva temperatura/autonomía autoaprendida (5 bandas), higiene de aparcamiento SoC (AC/DC) y rutas recurrentes verano vs. invierno.",
+          "Curva temperatura/autonomia autoaprendida (5 faixas), higiene de estacionamento SoC (AC/DC) e rotas recorrentes verão vs. inverno.",
+        ],
+      },
+      {
+        icon: "mdi:ev-station",
+        title: [
+          "Generischer Wallbox-Support & CUPRA Raval",
+          "Generic Wallbox Support & CUPRA Raval",
+          "Support Wallbox générique & CUPRA Raval",
+          "Soporte Wallbox genérico y CUPRA Raval",
+          "Suporte Wallbox genérico e CUPRA Raval",
+        ],
+        desc: [
+          "Nur lesende Auto-Erkennung für go-e & weitere Wallboxen (Start/Ende, Kabel-Pause, Sitzungsenergie & Solar-Anteil ohne EVCC) sowie neues Katalogprofil CUPRA Raval Endurance (52 kWh).",
+          "Read-only auto-discovery for go-e & generic wallboxes (session start/end, plugged-in pauses, session energy & solar share without EVCC) plus new CUPRA Raval Endurance (52 kWh) catalog profile.",
+          "Détection auto en lecture seule pour go-e & wallbox génériques (début/fin, pauses câble branché, énergie & solaire sans EVCC) et profil CUPRA Raval Endurance (52 kWh).",
+          "Autodetección en solo lectura para go-e y wallbox genéricas (inicio/fin, pausas con cable, energía y solar sin EVCC) y nuevo perfil CUPRA Raval Endurance (52 kWh).",
+          "Deteção auto só leitura para go-e e wallbox genéricas (início/fim, pausas com cabo, energia e solar sem EVCC) e novo perfil CUPRA Raval Endurance (52 kWh).",
+        ],
+      },
+      {
+        icon: "mdi:translate",
+        title: [
+          "Übersetzungen, Tabs & Cloud-Limit verbessert",
+          "Translations, Tab Pills & Cloud Limit Fixes",
+          "Traductions, onglets & limite Cloud corrigés",
+          "Traducciones, pestañas y límite Cloud mejorados",
+          "Traduções, separadores e limite Cloud melhorados",
+        ],
+        desc: [
+          "Vollständige 5-Sprachen-Parität (DE/EN/FR/ES/PT) inkl. locale-abhängigem Datumsformat, fehlerfreie Slide-Pills in allen Popups/Tabs & 36 s Wartezeit für Cloud-Ladelimits.",
+          "Full 5-language parity (DE/EN/FR/ES/PT) with locale-aware short dates, bulletproof slide-pill highlights across all popups/tabs & 36 s cloud charge-limit confirmation wait.",
+          "Parité complète en 5 langues (DE/EN/FR/ES/PT), dates locales, surbrillance d’onglets fiable dans toutes les vues & délai de 36 s pour la limite Cloud.",
+          "Paridad completa en 5 idiomas (DE/EN/FR/ES/PT), fechas locales, resaltado fiable de pestañas en todos los diálogos y espera de 36 s para el límite Cloud.",
+          "Paridade completa em 5 idiomas (DE/EN/FR/ES/PT), datas locais, destaque fiável de separadores em todos os popups e espera de 36 s para o limite Cloud.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.15.3",
     items: [
       {

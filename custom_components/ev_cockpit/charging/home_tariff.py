@@ -9,9 +9,25 @@ from typing import Any
 from homeassistant.util import dt as dt_util
 
 from ..const import (
+    CONF_HOME_SMART_CHARGE,
+    CONF_HOME_SOLAR_SHARE_ENTITY,
+    CONF_HOME_TARIFF_ENTITY,
+    CONF_HOME_TARIFF_SURCHARGE,
+    CONF_HOME_WALLBOX_CONNECTED_ENTITY,
+    CONF_HOME_WALLBOX_DEVICE_ID,
+    CONF_HOME_WALLBOX_ENERGY_ENTITY,
+    CONF_HOME_WALLBOX_POWER_ENTITY,
+    CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY,
+    CONF_HOME_WALLBOX_STATUS_ENTITY,
+    CONF_HOME_ZONE_ENTITY,
+    DEFAULT_HOME_SMART_CHARGE,
+    DEFAULT_HOME_TARIFF_ENTITY,
+    DEFAULT_HOME_TARIFF_SURCHARGE,
     DEFAULT_HOME_ZONE_ENTITY,
     SENSOR_LOCATION,
 )
+from ..discovery import discover_wallbox_entities
+from ..logic.wallbox import parse_wallbox_charging_state, parse_wallbox_connected_state
 from ..logic.cost_ledger import (
     accumulate_active_charge_cost_slice,
     avg_window_price,
@@ -115,10 +131,113 @@ class HomeTariffMixin:
         radius_m = min(80.0, max(45.0, float(z_rad or 60.0)))
         return self._haversine_meters(float(lat), float(lon), float(z_lat), float(z_lon)) <= radius_m
 
+    def _init_home_wallbox(self, merged: dict[str, Any]) -> None:
+        """Load dynamic tariff and read-only wallbox config with optional device auto-discovery."""
+        self.home_tariff_entity: str = str(merged.get(CONF_HOME_TARIFF_ENTITY) or DEFAULT_HOME_TARIFF_ENTITY).strip()
+        self.home_tariff_surcharge: float = float(merged.get(CONF_HOME_TARIFF_SURCHARGE, DEFAULT_HOME_TARIFF_SURCHARGE) or 0.0)
+        self.home_zone_entity: str = str(merged.get(CONF_HOME_ZONE_ENTITY) or DEFAULT_HOME_ZONE_ENTITY).strip() or DEFAULT_HOME_ZONE_ENTITY
+        self.home_smart_charge_enabled: bool = bool(merged.get(CONF_HOME_SMART_CHARGE, DEFAULT_HOME_SMART_CHARGE))
+        self.home_wallbox_device_id: str = str(merged.get(CONF_HOME_WALLBOX_DEVICE_ID) or "").strip()
+        disc = discover_wallbox_entities(self.hass, self.home_wallbox_device_id) if self.home_wallbox_device_id else {}
+        self.home_wallbox_power_entity: str = str(merged.get(CONF_HOME_WALLBOX_POWER_ENTITY) or disc.get(CONF_HOME_WALLBOX_POWER_ENTITY) or "").strip()
+        self.home_wallbox_energy_entity: str = str(merged.get(CONF_HOME_WALLBOX_ENERGY_ENTITY) or disc.get(CONF_HOME_WALLBOX_ENERGY_ENTITY) or "").strip()
+        self.home_wallbox_session_energy_entity: str = str(merged.get(CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY) or disc.get(CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY) or "").strip()
+        self.home_wallbox_status_entity: str = str(merged.get(CONF_HOME_WALLBOX_STATUS_ENTITY) or disc.get(CONF_HOME_WALLBOX_STATUS_ENTITY) or "").strip()
+        self.home_wallbox_connected_entity: str = str(merged.get(CONF_HOME_WALLBOX_CONNECTED_ENTITY) or disc.get(CONF_HOME_WALLBOX_CONNECTED_ENTITY) or "").strip()
+        self.home_solar_share_entity: str = str(merged.get(CONF_HOME_SOLAR_SHARE_ENTITY) or disc.get(CONF_HOME_SOLAR_SHARE_ENTITY) or "").strip()
+
+    def _watched_home_wallbox_entities(self) -> tuple[str, ...]:
+        return (
+            self.home_tariff_entity,
+            self.home_wallbox_power_entity,
+            self.home_wallbox_energy_entity,
+            self.home_wallbox_session_energy_entity,
+            self.home_wallbox_status_entity,
+            self.home_wallbox_connected_entity,
+            self.home_solar_share_entity,
+        )
+
+    def _is_vehicle_away_from_home(self) -> bool:
+        """Return True if ignition is on or vehicle GPS clearly shows > 150 m away from home."""
+        if self.is_ignition_on():
+            return True
+        pt = self.get_gps_coords()
+        if not pt:
+            return False
+        zone_eid = self.home_zone_entity or DEFAULT_HOME_ZONE_ENTITY
+        zone_st = self.hass.states.get(zone_eid) if zone_eid else None
+        z_lat = _safe_float(zone_st.attributes.get("latitude")) if zone_st else None
+        z_lon = _safe_float(zone_st.attributes.get("longitude")) if zone_st else None
+        if z_lat is None or z_lon is None:
+            z_lat = _safe_float(getattr(self.hass.config, "latitude", None))
+            z_lon = _safe_float(getattr(self.hass.config, "longitude", None))
+        if z_lat is None or z_lon is None:
+            return False
+        return self._haversine_meters(pt[0], pt[1], float(z_lat), float(z_lon)) > 150.0
+
+    def get_home_wallbox_session_energy_kwh(self) -> float | None:
+        """Return session energy delivered by the wallbox in kWh if configured."""
+        if not self.home_wallbox_session_energy_entity:
+            return None
+        st = self.hass.states.get(self.home_wallbox_session_energy_entity)
+        if not st:
+            return None
+        val = _safe_float(st.state)
+        if val is None or val < 0:
+            return None
+        unit = str(st.attributes.get("unit_of_measurement") or "").strip().lower()
+        kwh = (val / 1000.0) if unit in ("wh", "watt_hour", "watt_hours") else val
+        return round(kwh, 3)
+
+    def get_home_solar_share_pct(self) -> float | None:
+        """Return solar/PV share percentage (0–100) from optional generic home solar entity."""
+        if not self.home_solar_share_entity:
+            return None
+        st = self.hass.states.get(self.home_solar_share_entity)
+        if not st:
+            return None
+        val = _safe_float(st.state)
+        if val is None:
+            return None
+        return round(max(0.0, min(100.0, val)), 1)
+
+    def is_home_wallbox_charging(self) -> bool:
+        """Return True if a configured home wallbox is actively charging this vehicle."""
+        if not (self.home_wallbox_power_entity or self.home_wallbox_status_entity):
+            return False
+        if self._is_vehicle_away_from_home():
+            return False
+        wb_kw = self.get_home_wallbox_power_kw()
+        if wb_kw is not None and wb_kw > 0.5:
+            return True
+        if self.home_wallbox_status_entity:
+            st = self.hass.states.get(self.home_wallbox_status_entity)
+            if st and parse_wallbox_charging_state(st.state) is True:
+                return True
+        return False
+
+    def is_home_wallbox_connected(self) -> bool:
+        """Return True if a configured home wallbox reports the car is connected."""
+        if not (self.home_wallbox_connected_entity or self.home_wallbox_status_entity or self.home_wallbox_power_entity):
+            return False
+        if self._is_vehicle_away_from_home():
+            return False
+        if self.is_home_wallbox_charging():
+            return True
+        if self.home_wallbox_connected_entity:
+            st = self.hass.states.get(self.home_wallbox_connected_entity)
+            if st and parse_wallbox_connected_state(st.state) is True:
+                return True
+        if self.home_wallbox_status_entity:
+            st = self.hass.states.get(self.home_wallbox_status_entity)
+            if st and parse_wallbox_connected_state(st.state) is True:
+                return True
+        return False
+
     def is_at_home(self, active_session: dict[str, Any] | None = None) -> bool:
-        """Car- & wallbox-agnostic home detection (wallbox power/energy, HA zone, GPS radius)."""
-        # 0. Connected EVCC loadpoint matching this vehicle proves home charging
-        if self.is_evcc_active_for_vehicle():
+        """Car- & wallbox-agnostic home detection (EVCC, wallbox, HA zone, GPS radius)."""
+        # 0. Connected EVCC loadpoint or home wallbox matching this vehicle proves home charging
+        if self.is_evcc_active_for_vehicle() or self.is_home_wallbox_connected():
             return True
 
         # 1. Active wallbox power sensor proves home charging even in garages without GPS

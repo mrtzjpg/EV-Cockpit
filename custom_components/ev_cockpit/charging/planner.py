@@ -612,9 +612,9 @@ class ChargePlannerMixin:
                     )
 
                 if call_ok:
-                    for step in range(10):
+                    for step in range(18):
                         await asyncio.sleep(2)
-                        if step == 4:
+                        if step in (5, 11):
                             try:
                                 await self.hass.services.async_call(
                                     "homeassistant",

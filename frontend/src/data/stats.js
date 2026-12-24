@@ -85,6 +85,7 @@ export const DataStatsMixin = (Base) => class extends Base {
     const eff = this._integrationEntry?.efficiency || null;
     if (!eff) return null;
     const mode = this._statsPeriodMode || "month";
+    if (mode === "since_charge") return null;
     if (mode === "7d") {
       const off = Math.max(0, Number(this._statsWeekOffset) || 0);
       if (Array.isArray(eff.weeks_7d) && eff.weeks_7d[off]) return eff.weeks_7d[off];
@@ -110,7 +111,25 @@ export const DataStatsMixin = (Base) => class extends Base {
     let prefix = "";
     let periodLabel = this._t("period_all_lbl");
     let bounds7 = null;
-    if (mode === "7d") {
+    if (mode === "since_charge") {
+      const slc = this._integrationEntry?.charge_insights?.since_last_charge;
+      const cutoffTs = Number(slc?.charge_end_ts || 0);
+      const fSc = cutoffTs > 0 ? this._trips.filter((t) => Number(t.ts || 0) > cutoffTs) : [];
+      const scKm = fSc.reduce((s, t) => s + (Number(t.km) || 0), 0);
+      const scE = fSc.reduce((s, t) => s + (Number(t.kwh) || 0), 0);
+      const scCons = scKm >= 3 && scE > 0 ? (scE / scKm) * 100 : sum.avgCons;
+      return {
+        periodLabel: this._t("period_since_charge"),
+        km: scKm,
+        tripCount: fSc.length,
+        cons: scCons,
+        totalKwh: scE,
+        projectedYearKm: 0,
+        projectionSub: "",
+        selYearNum: curYear,
+        isCurrentYear: true,
+      };
+    } else if (mode === "7d") {
       bounds7 = this._getSelected7dBounds();
       periodLabel = bounds7.offset === 0 ? this._t("last_7_days") : bounds7.label;
     } else if (mode === "month") {
@@ -271,6 +290,37 @@ export const DataStatsMixin = (Base) => class extends Base {
       }
       return pts;
     };
+
+    // 0. Ab Laden -> Einzelne Fahrten seit letzter Ladung
+    if (mode === "since_charge") {
+      const slc = this._integrationEntry?.charge_insights?.since_last_charge;
+      const cutoffTs = Number(slc?.charge_end_ts || 0);
+      const pts = [];
+      const fSc = (cutoffTs > 0 ? this._trips.filter((t) => Number(t.ts || 0) > cutoffTs) : [])
+        .slice()
+        .sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+      fSc.forEach((t, idx) => {
+        const en = getTripEnergy(t);
+        if (!en) return;
+        const cons = (en.kwh / en.km) * 100;
+        const dLbl = t.date ? `${t.date.slice(8, 10)}.${t.date.slice(5, 7)}.` : `#${idx + 1}`;
+        pts.push({
+          xVal: idx + 1,
+          label: dLbl,
+          detail: `${dLbl} ${t.time || ""}`.trim(),
+          km: Math.round(en.km * 10) / 10,
+          tripsCount: 1,
+          rawCons: Math.round(cons * 10) / 10,
+          value: toDisplay(cons),
+        });
+      });
+      return {
+        title: this._t("period_since_charge"),
+        sub: this._consumptionUnitLabel(),
+        xLabels: pts.length ? [pts[0].label, pts[pts.length - 1].label] : [],
+        pts,
+      };
+    }
 
     // 1. Monatlich -> Tägliche Abstufung
     if (mode === "month") {

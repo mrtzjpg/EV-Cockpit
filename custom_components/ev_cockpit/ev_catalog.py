@@ -45,6 +45,7 @@ _RAW_PROFILES: tuple[tuple[Any, ...], ...] = (
     ("skoda_elroq_85", "Škoda", "Elroq", "85 (77 kWh)", 77.0, 2190, True, 11.0, 175.0, 122.0, 14.0, 15.9, 22.2),
     ("cupra_born_58", "Cupra", "Born", "58 / 60 kWh", 58.0, 1890, True, 11.0, 125.0, 88.0, 13.0, 14.8, 20.6),
     ("cupra_born_77", "Cupra", "Born", "e-Boost / VZ (77 kWh)", 77.0, 2010, True, 11.0, 175.0, 118.0, 13.4, 15.2, 21.0),
+    ("cupra_raval_52", "Cupra", "Raval", "Endurance (52 kWh)", 52.0, 1628, False, 11.0, 113.0, 91.0, 12.5, 14.3, 20.2),
     ("cupra_tavascan_77", "Cupra", "Tavascan", "Endurance / VZ (77 kWh)", 77.0, 2250, True, 11.0, 135.0, 108.0, 14.2, 16.0, 22.3),
     ("audi_q4_45_etron", "Audi", "Q4 e-tron", "45 / 45 quattro (77 kWh)", 77.0, 2220, True, 11.0, 135.0, 108.0, 14.6, 16.6, 23.2),
     ("audi_q6_etron_95", "Audi", "Q6 e-tron", "quattro / Performance (95 kWh)", 94.9, 2400, True, 11.0, 270.0, 195.0, 15.4, 17.4, 24.0),
@@ -141,6 +142,16 @@ def _build_dc_curve(dc_peak_kw: float, dc_avg_10_80_kw: float) -> list[tuple[flo
     return raw
 
 
+# Measured custom 5%-step DC curves for vehicles whose peak occurs later than 15-20% SoC
+_CUSTOM_DC_CURVES: dict[str, tuple[tuple[float, float], ...]] = {
+    "cupra_raval_52": (
+        (10.0, 65.0), (15.0, 68.0), (20.0, 70.0), (25.0, 72.0), (30.0, 73.0),
+        (35.0, 84.0), (40.0, 95.0), (45.0, 106.0), (50.0, 110.0), (55.0, 112.0),
+        (60.0, 113.0), (65.0, 112.0), (70.0, 108.0), (75.0, 97.0), (80.0, 82.0),
+        (85.0, 60.0), (90.0, 40.0), (95.0, 22.0),
+    ),
+}
+
 # Real-world battery-to-wheel uplift applied uniformly over the norm/WLTP-oriented
 # baseline entries in _RAW_PROFILES so all vehicles start on realistic 20 °C values
 # (calibrated against EV Database real-world figures, without double-counting cold/winter tires).
@@ -175,7 +186,7 @@ for _row in _RAW_PROFILES:
         "legacy_ref_urban": float(_ref_u),
         "legacy_ref_rural": float(_ref_r),
         "legacy_ref_motorway_130": float(_ref_m),
-        "dc_curve": _build_dc_curve(float(_dc_pk), float(_dc_avg)),
+        "dc_curve": list(_CUSTOM_DC_CURVES[_pid]) if _pid in _CUSTOM_DC_CURVES else _build_dc_curve(float(_dc_pk), float(_dc_avg)),
     }
     if validate_profile(_prof):
         EV_CATALOG[_pid] = _prof

@@ -194,10 +194,16 @@
     if (Number.isNaN(dt.getTime())) return "";
     return `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
   }
-  function toDDMM(d) {
+  function toDDMM(d, locale = CURRENT_LOCALE) {
     const dt = d instanceof Date ? d : new Date(d);
     if (Number.isNaN(dt.getTime())) return "–";
-    return `${String(dt.getDate()).padStart(2, "0")}.${String(dt.getMonth() + 1).padStart(2, "0")}`;
+    return dt.toLocaleDateString(locale || "en-US", { day: "2-digit", month: "2-digit" });
+  }
+  function formatShortDate(iso, locale = CURRENT_LOCALE) {
+    if (!iso) return "–";
+    const dt = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
+    if (Number.isNaN(dt.getTime())) return String(iso);
+    return dt.toLocaleDateString(locale || "en-US", { day: "2-digit", month: "2-digit" });
   }
   function formatDeDate(iso, locale = CURRENT_LOCALE) {
     if (!iso) return "–";
@@ -537,12 +543,21 @@
       const root = scopeRoot || this.shadowRoot;
       if (!root) return;
       const enabled = this._animationsEnabled();
-      const groups = root.querySelectorAll(".seg-tabs, .mini-toggle");
+      const groups = typeof root.matches === "function" && root.matches(".seg-tabs, .mini-toggle") ? [root] : root.querySelectorAll(".seg-tabs, .mini-toggle");
       groups.forEach((grp) => {
         if (!enabled) {
           grp.classList.remove("has-slide-pill");
           grp.querySelector(".ev-slide-pill")?.remove();
           return;
+        }
+        if (typeof ResizeObserver === "function" && !grp._evPillRO) {
+          const ro = new ResizeObserver(() => {
+            if (grp.isConnected && !grp.classList.contains("hidden") && grp.offsetParent !== null) {
+              this._syncSlidePills(grp);
+            }
+          });
+          ro.observe(grp);
+          grp._evPillRO = ro;
         }
         if (grp.classList.contains("hidden") || grp.offsetParent === null) return;
         const activeBtn = grp.querySelector(".seg-tab.active, .mini-pill.active");
@@ -551,16 +566,32 @@
           grp.querySelector(".ev-slide-pill")?.remove();
           return;
         }
-        const x = activeBtn.offsetLeft;
-        const y = activeBtn.offsetTop;
-        const w = activeBtn.offsetWidth;
-        const h = activeBtn.offsetHeight;
-        if (w <= 0 || h <= 0) {
+        grp.classList.add("has-slide-pill");
+        if (typeof getComputedStyle === "function" && getComputedStyle(grp).position === "static") {
+          grp.style.position = "relative";
+        }
+        let x;
+        let y;
+        let w;
+        let h;
+        if (activeBtn.offsetParent === grp) {
+          x = activeBtn.offsetLeft;
+          y = activeBtn.offsetTop;
+          w = activeBtn.offsetWidth;
+          h = activeBtn.offsetHeight;
+        } else {
+          const gr = grp.getBoundingClientRect();
+          const br = activeBtn.getBoundingClientRect();
+          x = br.left - gr.left - (grp.clientLeft || 0);
+          y = br.top - gr.top - (grp.clientTop || 0);
+          w = br.width;
+          h = br.height;
+        }
+        if (w <= 0 || h <= 0 || x < -2 || y < -2 || x > grp.clientWidth + 2 || y > grp.clientHeight + 2) {
           grp.classList.remove("has-slide-pill");
           grp.querySelector(".ev-slide-pill")?.remove();
           return;
         }
-        grp.classList.add("has-slide-pill");
         let pill = grp.querySelector(".ev-slide-pill");
         const isFirst = !pill;
         if (!pill) {
@@ -1521,6 +1552,7 @@
     tab_charge_stats: "Analyse",
     tab_charge_history: "Verlauf",
     period_7d: "7 Tage",
+    period_since_charge: "Ab Laden",
     open_costs_split: "Kosten & Split öffnen →",
     open_charges_history_link: "Alle Ladevorgänge in Laden → Verlauf bearbeiten",
     abo_add_toggle: "+ Abo hinzufügen",
@@ -2240,7 +2272,37 @@
     set_diag_copy: "Kopieren",
     set_diag_downloaded: "Diagnose-Datei heruntergeladen.",
     set_diag_copied: "Diagnose in Zwischenablage kopiert.",
-    set_diag_err: "Diagnose-Export fehlgeschlagen."
+    set_diag_err: "Diagnose-Export fehlgeschlagen.",
+    cstats_range_delta_line: "Langstrecke vs. Alltag: {df} ({dp} %) bei 100 % · {d80} bei 80 %",
+    target_soc_short: "Ziel {v} %",
+    tag_cost_charging: "Laden ({n}×):",
+    tag_cost_passes: "Abos:",
+    tag_cost_drive_energy: "Fahrstrom:",
+    tag_cost_extra_short: "Zusatz:",
+    tag_cost_real_energy: "Real (Fahrstrom)",
+    tag_cost_real_with_extra: "Real (Fahrstrom + Zusatz)",
+    tag_existing_tip: "Bestehender Tag",
+    tag_dest_match: "Zielort passt zu #{tag}",
+    tag_recurring_weekday: "Wiederkehrende Werktagsstrecke",
+    tag_split_title: "Mitfahrer-Split",
+    tag_split_add_person: "Weitere Person",
+    tag_split_per_person: "/ Pers.",
+    tag_split_receipt_note: "Basis: Fahrtkosten {trip} · Kassenbon-Split ({receipt}): {per} {pp}",
+    tag_split_trip_note: "Basis: Fahrtkosten (Fahrstrom + Zusatzkosten = {trip})",
+    extra_cost_default: "Zusatzkosten",
+    tags_and_extra_costs: "Tags & Zusatzkosten",
+    add_extra_cost_btn: "+ Zusatzkosten",
+    cc_cpo_lbl: "CPO / Betreiber",
+    cc_cpo_ph: "CPO / Betreiber (z. B. IONITY, EnBW)",
+    cc_addr_resolve_btn: "Suchen & Zuordnen",
+    tag_summary_title: "Tag-Auswertung",
+    season_weather_title: "Saison & Wetter",
+    abo_name_ph: "z. B. IONITY Passport",
+    abo_tags_ph: "z. B. Urlaub 26",
+    td_soc_start_ph: "Start-SoC %",
+    td_soc_end_ph: "Ende-SoC %",
+    charge_timer_aria: "Lade-Timer",
+    ha_details_open: "Home-Assistant-Details öffnen"
   };
 
   // frontend/src/i18n/en.js
@@ -2363,6 +2425,7 @@
     tab_charge_stats: "Analysis",
     tab_charge_history: "History",
     period_7d: "7 Days",
+    period_since_charge: "Since Charge",
     open_costs_split: "Open Costs & Split →",
     open_charges_history_link: "Edit all charging sessions in Charging → History",
     abo_add_toggle: "+ Add Subscription",
@@ -3082,7 +3145,37 @@
     set_diag_copy: "Copy",
     set_diag_downloaded: "Diagnostics file downloaded.",
     set_diag_copied: "Diagnostics copied to clipboard.",
-    set_diag_err: "Diagnostics export failed."
+    set_diag_err: "Diagnostics export failed.",
+    cstats_range_delta_line: "Long-distance vs. daily: {df} ({dp}%) at 100% · {d80} at 80%",
+    target_soc_short: "Target {v}%",
+    tag_cost_charging: "Charging ({n}×):",
+    tag_cost_passes: "Passes:",
+    tag_cost_drive_energy: "Drive energy:",
+    tag_cost_extra_short: "Extras:",
+    tag_cost_real_energy: "Actual (drive energy)",
+    tag_cost_real_with_extra: "Actual (energy + extras)",
+    tag_existing_tip: "Existing tag",
+    tag_dest_match: "Destination matches #{tag}",
+    tag_recurring_weekday: "Recurring weekday route",
+    tag_split_title: "Passenger split",
+    tag_split_add_person: "Add person",
+    tag_split_per_person: "/ person",
+    tag_split_receipt_note: "Basis: trip costs {trip} · Receipt split ({receipt}): {per} {pp}",
+    tag_split_trip_note: "Basis: trip costs (drive energy + extras = {trip})",
+    extra_cost_default: "Extra cost",
+    tags_and_extra_costs: "Tags & Extra Costs",
+    add_extra_cost_btn: "+ Extra cost",
+    cc_cpo_lbl: "CPO / Operator",
+    cc_cpo_ph: "CPO / Operator (e.g. IONITY, Supercharger)",
+    cc_addr_resolve_btn: "Search & Assign",
+    tag_summary_title: "Tag Summary",
+    season_weather_title: "Season & Weather",
+    abo_name_ph: "e.g. IONITY Passport",
+    abo_tags_ph: "e.g. Roadtrip 26",
+    td_soc_start_ph: "Start SoC %",
+    td_soc_end_ph: "End SoC %",
+    charge_timer_aria: "Charge timer",
+    ha_details_open: "Open Home Assistant details"
   };
 
   // frontend/src/i18n/fr.js
@@ -3205,6 +3298,7 @@
     tab_charge_stats: "Analyse",
     tab_charge_history: "Historique",
     period_7d: "7 jours",
+    period_since_charge: "Depuis charge",
     open_costs_split: "Ouvrir coûts & partage →",
     open_charges_history_link: "Modifier les charges dans Recharge → Historique",
     abo_add_toggle: "+ Ajouter un abonnement",
@@ -3918,7 +4012,37 @@
     set_diag_copy: "Copier",
     set_diag_downloaded: "Fichier de diagnostic téléchargé.",
     set_diag_copied: "Diagnostic copié dans le presse-papiers.",
-    set_diag_err: "Échec de l’export diagnostic."
+    set_diag_err: "Échec de l’export diagnostic.",
+    cstats_range_delta_line: "Longue distance vs quotidien : {df} ({dp} %) à 100 % · {d80} à 80 %",
+    target_soc_short: "Cible {v} %",
+    tag_cost_charging: "Charges ({n}×) :",
+    tag_cost_passes: "Abonnements :",
+    tag_cost_drive_energy: "Énergie trajet :",
+    tag_cost_extra_short: "Extras :",
+    tag_cost_real_energy: "Réel (énergie trajet)",
+    tag_cost_real_with_extra: "Réel (énergie + extras)",
+    tag_existing_tip: "Tag existant",
+    tag_dest_match: "Destination proche de #{tag}",
+    tag_recurring_weekday: "Trajet récurrent en semaine",
+    tag_split_title: "Partage passagers",
+    tag_split_add_person: "Ajouter une personne",
+    tag_split_per_person: "/ pers.",
+    tag_split_receipt_note: "Base : coûts trajet {trip} · Partage ticket ({receipt}) : {per} {pp}",
+    tag_split_trip_note: "Base : coûts trajet (énergie + extras = {trip})",
+    extra_cost_default: "Frais annexes",
+    tags_and_extra_costs: "Tags & frais annexes",
+    add_extra_cost_btn: "+ Frais",
+    cc_cpo_lbl: "CPO / Opérateur",
+    cc_cpo_ph: "CPO / Opérateur (ex. IONITY, Supercharger)",
+    cc_addr_resolve_btn: "Rechercher & associer",
+    tag_summary_title: "Résumé du tag",
+    season_weather_title: "Saison & météo",
+    abo_name_ph: "ex. IONITY Passport",
+    abo_tags_ph: "ex. Vacances 26",
+    td_soc_start_ph: "SoC départ %",
+    td_soc_end_ph: "SoC fin %",
+    charge_timer_aria: "Minuteur de charge",
+    ha_details_open: "Ouvrir les détails Home Assistant"
   };
 
   // frontend/src/i18n/es.js
@@ -4041,6 +4165,7 @@
     tab_charge_stats: "Análisis",
     tab_charge_history: "Historial",
     period_7d: "7 días",
+    period_since_charge: "Desde carga",
     open_costs_split: "Abrir costes y reparto →",
     open_charges_history_link: "Editar cargas en Carga → Historial",
     abo_add_toggle: "+ Añadir suscripción",
@@ -4754,7 +4879,37 @@
     set_diag_copy: "Copiar",
     set_diag_downloaded: "Archivo de diagnóstico descargado.",
     set_diag_copied: "Diagnóstico copiado al portapapeles.",
-    set_diag_err: "Error al exportar el diagnóstico."
+    set_diag_err: "Error al exportar el diagnóstico.",
+    cstats_range_delta_line: "Larga distancia vs diario: {df} ({dp} %) al 100 % · {d80} al 80 %",
+    target_soc_short: "Objetivo {v} %",
+    tag_cost_charging: "Cargas ({n}×):",
+    tag_cost_passes: "Suscripciones:",
+    tag_cost_drive_energy: "Energía viaje:",
+    tag_cost_extra_short: "Extras:",
+    tag_cost_real_energy: "Real (energía viaje)",
+    tag_cost_real_with_extra: "Real (energía + extras)",
+    tag_existing_tip: "Etiqueta existente",
+    tag_dest_match: "Destino coincide con #{tag}",
+    tag_recurring_weekday: "Ruta recurrente entre semana",
+    tag_split_title: "Dividir gastos",
+    tag_split_add_person: "Añadir persona",
+    tag_split_per_person: "/ pers.",
+    tag_split_receipt_note: "Base: coste viaje {trip} · Ticket ({receipt}): {per} {pp}",
+    tag_split_trip_note: "Base: coste viaje (energía + extras = {trip})",
+    extra_cost_default: "Coste extra",
+    tags_and_extra_costs: "Etiquetas y costes extra",
+    add_extra_cost_btn: "+ Coste extra",
+    cc_cpo_lbl: "CPO / Operador",
+    cc_cpo_ph: "CPO / Operador (p. ej. IONITY, Supercharger)",
+    cc_addr_resolve_btn: "Buscar y asignar",
+    tag_summary_title: "Resumen de etiqueta",
+    season_weather_title: "Temporada y clima",
+    abo_name_ph: "p. ej. IONITY Passport",
+    abo_tags_ph: "p. ej. Viaje 26",
+    td_soc_start_ph: "SoC inicio %",
+    td_soc_end_ph: "SoC final %",
+    charge_timer_aria: "Temporizador de carga",
+    ha_details_open: "Abrir detalles de Home Assistant"
   };
 
   // frontend/src/i18n/pt.js
@@ -4877,6 +5032,7 @@
     tab_charge_stats: "Análise",
     tab_charge_history: "Histórico",
     period_7d: "7 Dias",
+    period_since_charge: "Desde carga",
     open_costs_split: "Abrir Custos e Divisão →",
     open_charges_history_link: "Editar todos os carregamentos em Carregamento → Histórico",
     abo_add_toggle: "+ Adicionar Subscrição",
@@ -5596,7 +5752,37 @@
     set_diag_copy: "Copiar",
     set_diag_downloaded: "Ficheiro de diagnóstico transferido.",
     set_diag_copied: "Diagnóstico copiado para a área de transferência.",
-    set_diag_err: "Falha ao exportar diagnóstico."
+    set_diag_err: "Falha ao exportar diagnóstico.",
+    cstats_range_delta_line: "Longa distância vs diário: {df} ({dp} %) a 100 % · {d80} a 80 %",
+    target_soc_short: "Meta {v} %",
+    tag_cost_charging: "Cargas ({n}×):",
+    tag_cost_passes: "Assinaturas:",
+    tag_cost_drive_energy: "Energia viagem:",
+    tag_cost_extra_short: "Extras:",
+    tag_cost_real_energy: "Real (energia viagem)",
+    tag_cost_real_with_extra: "Real (energia + extras)",
+    tag_existing_tip: "Tag existente",
+    tag_dest_match: "Destino combina com #{tag}",
+    tag_recurring_weekday: "Rota recorrente em dias úteis",
+    tag_split_title: "Dividir custos",
+    tag_split_add_person: "Adicionar pessoa",
+    tag_split_per_person: "/ pess.",
+    tag_split_receipt_note: "Base: custo viagem {trip} · Talão ({receipt}): {per} {pp}",
+    tag_split_trip_note: "Base: custo viagem (energia + extras = {trip})",
+    extra_cost_default: "Custo extra",
+    tags_and_extra_costs: "Tags e custos extras",
+    add_extra_cost_btn: "+ Custo extra",
+    cc_cpo_lbl: "CPO / Operador",
+    cc_cpo_ph: "CPO / Operador (ex. IONITY, Supercharger)",
+    cc_addr_resolve_btn: "Buscar e atribuir",
+    tag_summary_title: "Resumo da tag",
+    season_weather_title: "Estação e clima",
+    abo_name_ph: "ex. IONITY Passport",
+    abo_tags_ph: "ex. Viagem 26",
+    td_soc_start_ph: "SoC inicial %",
+    td_soc_end_ph: "SoC final %",
+    charge_timer_aria: "Temporizador de carga",
+    ha_details_open: "Abrir detalhes do Home Assistant"
   };
 
   // frontend/src/i18n/settings_i18n.js
@@ -5968,6 +6154,79 @@
     });
   }
   var WHATS_NEW_RELEASES = [
+    {
+      version: "0.15.4",
+      items: [
+        {
+          icon: "mdi:map-marker-distance",
+          title: [
+            "Seit letzter Ladung & Reichweite pro Zyklus",
+            "Since Last Charge & Range per Cycle",
+            "Depuis la dernière charge & autonomie par cycle",
+            "Desde la última carga y autonomía por ciclo",
+            "Desde o último carregamento e autonomia por ciclo"
+          ],
+          desc: [
+            "Kompakte 2×2-Karte mit Strecke, Verbrauch vs. Ø, Ø Tempo & hochgerechneter 100-%-Reichweite plus aufklappbarer Vergleichshistorie und automatischer Gruppierung von Teilladungen.",
+            "Compact 2×2 card showing distance, usage vs. avg, avg speed & projected 100% range, with expandable past-charge comparison and automatic grouping of partial top-ups.",
+            "Carte 2×2 compacte avec distance, conso vs moy., vitesse moy. & autonomie estimée (100 %), historique comparable et regroupement auto des petites recharges.",
+            "Tarjeta 2×2 compacta con distancia, consumo vs. media, vel. media y autonomía estimada (100 %), historial comparable y agrupación automática de cargas parciales.",
+            "Cartão 2×2 compacto com distância, consumo vs. média, vel. média e autonomia estimada (100 %), histórico comparável e agrupamento automático de cargas parciais."
+          ]
+        },
+        {
+          icon: "mdi:thermometer-lines",
+          title: [
+            "Temperatur-Kurve, Akku-Hygiene & Stammstrecken",
+            "Temp-Range Curve, Battery Hygiene & Routes",
+            "Courbe température, hygiène batterie & trajets",
+            "Curva térmica, higiene de batería y rutas",
+            "Curva térmica, higiene da bateria e rotas"
+          ],
+          desc: [
+            "Selbstlernende 5-Band-Temperatur-Reichweiten-Kurve, Parkzeit-SoC-Hygiene (AC/DC-Mix) sowie wiederkehrende Strecken im Sommer-vs.-Winter-Vergleich.",
+            "Self-learning 5-band temperature-vs.-range curve, parked SoC dwell hygiene (AC/DC mix), and recurring routes comparing summer vs. winter.",
+            "Courbe température/autonomie auto-apprenante (5 plages), hygiène de stationnement SoC (AC/DC) et trajets récurrents été vs hiver.",
+            "Curva temperatura/autonomía autoaprendida (5 bandas), higiene de aparcamiento SoC (AC/DC) y rutas recurrentes verano vs. invierno.",
+            "Curva temperatura/autonomia autoaprendida (5 faixas), higiene de estacionamento SoC (AC/DC) e rotas recorrentes verão vs. inverno."
+          ]
+        },
+        {
+          icon: "mdi:ev-station",
+          title: [
+            "Generischer Wallbox-Support & CUPRA Raval",
+            "Generic Wallbox Support & CUPRA Raval",
+            "Support Wallbox générique & CUPRA Raval",
+            "Soporte Wallbox genérico y CUPRA Raval",
+            "Suporte Wallbox genérico e CUPRA Raval"
+          ],
+          desc: [
+            "Nur lesende Auto-Erkennung für go-e & weitere Wallboxen (Start/Ende, Kabel-Pause, Sitzungsenergie & Solar-Anteil ohne EVCC) sowie neues Katalogprofil CUPRA Raval Endurance (52 kWh).",
+            "Read-only auto-discovery for go-e & generic wallboxes (session start/end, plugged-in pauses, session energy & solar share without EVCC) plus new CUPRA Raval Endurance (52 kWh) catalog profile.",
+            "Détection auto en lecture seule pour go-e & wallbox génériques (début/fin, pauses câble branché, énergie & solaire sans EVCC) et profil CUPRA Raval Endurance (52 kWh).",
+            "Autodetección en solo lectura para go-e y wallbox genéricas (inicio/fin, pausas con cable, energía y solar sin EVCC) y nuevo perfil CUPRA Raval Endurance (52 kWh).",
+            "Deteção auto só leitura para go-e e wallbox genéricas (início/fim, pausas com cabo, energia e solar sem EVCC) e novo perfil CUPRA Raval Endurance (52 kWh)."
+          ]
+        },
+        {
+          icon: "mdi:translate",
+          title: [
+            "Übersetzungen, Tabs & Cloud-Limit verbessert",
+            "Translations, Tab Pills & Cloud Limit Fixes",
+            "Traductions, onglets & limite Cloud corrigés",
+            "Traducciones, pestañas y límite Cloud mejorados",
+            "Traduções, separadores e limite Cloud melhorados"
+          ],
+          desc: [
+            "Vollständige 5-Sprachen-Parität (DE/EN/FR/ES/PT) inkl. locale-abhängigem Datumsformat, fehlerfreie Slide-Pills in allen Popups/Tabs & 36 s Wartezeit für Cloud-Ladelimits.",
+            "Full 5-language parity (DE/EN/FR/ES/PT) with locale-aware short dates, bulletproof slide-pill highlights across all popups/tabs & 36 s cloud charge-limit confirmation wait.",
+            "Parité complète en 5 langues (DE/EN/FR/ES/PT), dates locales, surbrillance d’onglets fiable dans toutes les vues & délai de 36 s pour la limite Cloud.",
+            "Paridad completa en 5 idiomas (DE/EN/FR/ES/PT), fechas locales, resaltado fiable de pestañas en todos los diálogos y espera de 36 s para el límite Cloud.",
+            "Paridade completa em 5 idiomas (DE/EN/FR/ES/PT), datas locais, destaque fiável de separadores em todos os popups e espera de 36 s para o limite Cloud."
+          ]
+        }
+      ]
+    },
     {
       version: "0.15.3",
       items: [
@@ -8114,7 +8373,7 @@
         }
       }
       for (const tg of allExisting) {
-        addCand(tg, 20, "Bestehender Tag", false);
+        addCand(tg, 20, this._t("tag_existing_tip"), false);
       }
       return Array.from(scored.values()).sort((a, b) => b.score - a.score).slice(0, 8);
     }
@@ -8219,7 +8478,7 @@
         if (city && yr) {
           const cand = `${city} ${yr}`;
           const ex = allExisting.find((tg) => tg.toLowerCase().includes(city.toLowerCase()));
-          if (ex) addCand(ex, 104, `Zielort passt zu #${ex}`, false);
+          if (ex) addCand(ex, 104, this._t("tag_dest_match", { tag: ex }), false);
           else addCand(cand, 90, this._t("tag_new_city", { city }), true);
         }
       }
@@ -8228,7 +8487,7 @@
       if (trDow >= 1 && trDow <= 5 && sameRouteWeekdayCount >= 2 && Number(trip.km) >= 4) {
         const commLbl = this._t("tag_commute");
         const exComm = allExisting.find((tg) => ["pendeln", "arbeit", "commute", "work", "büro"].includes(tg.toLowerCase()));
-        if (exComm) addCand(exComm, 94, "Wiederkehrende Werktagsstrecke", false);
+        if (exComm) addCand(exComm, 94, this._t("tag_recurring_weekday"), false);
         else addCand(commLbl, 84, this._t("tag_new_commute"), true);
       }
       if ((trDow === 0 || trDow === 6) && Number(trip.km) >= 50) {
@@ -8238,7 +8497,7 @@
         else addCand(wkLbl, 72, this._t("tag_new_weekend"), true);
       }
       for (const tg of allExisting) {
-        addCand(tg, 20, "Bestehender Tag", false);
+        addCand(tg, 20, this._t("tag_existing_tip"), false);
       }
       return Array.from(scored.values()).sort((a, b) => b.score - a.score).slice(0, 8);
     }
@@ -8254,14 +8513,14 @@
       return `
       <div class="tag-split-box">
         <div class="tag-split-row">
-          <span class="tag-split-lbl">${this._ico("mdi:account-group-outline", "tone-accent")}Mitfahrer-Split</span>
+          <span class="tag-split-lbl">${this._ico("mdi:account-group-outline", "tone-accent")}${escHtml(this._t("tag_split_title"))}</span>
           <div class="tag-split-pills">
             ${pills}
-            <button type="button" class="split-pill" data-split-step="1" title="Weitere Person">+</button>
+            <button type="button" class="split-pill" data-split-step="1" title="${escHtml(this._t("tag_split_add_person"))}">+</button>
           </div>
-          <b class="tag-split-val">${this._fmtMoney(perPersonTrip, 2)} <span style="font-size:10px;font-weight:600;color:var(--ev-muted);">/ Pers. (÷${n})</span></b>
+          <b class="tag-split-val">${this._fmtMoney(perPersonTrip, 2)} <span style="font-size:10px;font-weight:600;color:var(--ev-muted);">${escHtml(this._t("tag_split_per_person"))} (÷${n})</span></b>
         </div>
-        ${showReceiptDiff ? `<div class="tag-split-note">Basis: Fahrtkosten ${this._fmtMoney(tripCostTotal, 2)} · Kassenbon-Split (${this._fmtMoney(receiptTotal, 2)}): ${this._fmtMoney(perPersonReceipt, 2)} / Pers.</div>` : `<div class="tag-split-note">Basis: Fahrtkosten (Fahrstrom + Zusatzkosten = ${this._fmtMoney(tripCostTotal, 2)})</div>`}
+        ${showReceiptDiff ? `<div class="tag-split-note">${escHtml(this._t("tag_split_receipt_note", { trip: this._fmtMoney(tripCostTotal, 2), receipt: this._fmtMoney(receiptTotal, 2), per: this._fmtMoney(perPersonReceipt, 2), pp: this._t("tag_split_per_person") }))}</div>` : `<div class="tag-split-note">${escHtml(this._t("tag_split_trip_note", { trip: this._fmtMoney(tripCostTotal, 2) }))}</div>`}
       </div>
     `;
     }
@@ -9181,7 +9440,7 @@
         effectiveTags: Array.isArray(row.effectiveTags) ? row.effectiveTags.map((x) => String(x || "").trim()).filter(Boolean) : Array.isArray(row.tags) ? row.tags.map((x) => String(x || "").trim()).filter(Boolean) : [],
         extraCosts: Array.isArray(row.extraCosts) ? row.extraCosts.filter((x) => x && typeof x === "object").map((x, idx) => ({
           id: String(x.id || `ec_${idx}`),
-          label: String(x.label || "Zusatzkosten").trim(),
+          label: String(x.label || (this._t ? this._t("extra_cost_default") : "Extra cost")).trim(),
           amount: Math.max(0, Math.round((parseFloat(x.amount) || 0) * 100) / 100)
         })) : [],
         extraCostsTotal: Number.isFinite(parseFloat(row.extraCostsTotal)) ? Math.round(parseFloat(row.extraCostsTotal) * 100) / 100 : 0,
@@ -10567,6 +10826,7 @@
       const eff = this._integrationEntry?.efficiency || null;
       if (!eff) return null;
       const mode = this._statsPeriodMode || "month";
+      if (mode === "since_charge") return null;
       if (mode === "7d") {
         const off = Math.max(0, Number(this._statsWeekOffset) || 0);
         if (Array.isArray(eff.weeks_7d) && eff.weeks_7d[off]) return eff.weeks_7d[off];
@@ -10590,7 +10850,25 @@
       let prefix = "";
       let periodLabel = this._t("period_all_lbl");
       let bounds7 = null;
-      if (mode === "7d") {
+      if (mode === "since_charge") {
+        const slc = this._integrationEntry?.charge_insights?.since_last_charge;
+        const cutoffTs = Number(slc?.charge_end_ts || 0);
+        const fSc = cutoffTs > 0 ? this._trips.filter((t) => Number(t.ts || 0) > cutoffTs) : [];
+        const scKm = fSc.reduce((s, t) => s + (Number(t.km) || 0), 0);
+        const scE = fSc.reduce((s, t) => s + (Number(t.kwh) || 0), 0);
+        const scCons = scKm >= 3 && scE > 0 ? scE / scKm * 100 : sum.avgCons;
+        return {
+          periodLabel: this._t("period_since_charge"),
+          km: scKm,
+          tripCount: fSc.length,
+          cons: scCons,
+          totalKwh: scE,
+          projectedYearKm: 0,
+          projectionSub: "",
+          selYearNum: curYear,
+          isCurrentYear: true
+        };
+      } else if (mode === "7d") {
         bounds7 = this._getSelected7dBounds();
         periodLabel = bounds7.offset === 0 ? this._t("last_7_days") : bounds7.label;
       } else if (mode === "month") {
@@ -10716,6 +10994,33 @@
         }
         return pts;
       };
+      if (mode === "since_charge") {
+        const slc = this._integrationEntry?.charge_insights?.since_last_charge;
+        const cutoffTs = Number(slc?.charge_end_ts || 0);
+        const pts = [];
+        const fSc = (cutoffTs > 0 ? this._trips.filter((t) => Number(t.ts || 0) > cutoffTs) : []).slice().sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+        fSc.forEach((t, idx) => {
+          const en = getTripEnergy(t);
+          if (!en) return;
+          const cons = en.kwh / en.km * 100;
+          const dLbl = t.date ? `${t.date.slice(8, 10)}.${t.date.slice(5, 7)}.` : `#${idx + 1}`;
+          pts.push({
+            xVal: idx + 1,
+            label: dLbl,
+            detail: `${dLbl} ${t.time || ""}`.trim(),
+            km: Math.round(en.km * 10) / 10,
+            tripsCount: 1,
+            rawCons: Math.round(cons * 10) / 10,
+            value: toDisplay(cons)
+          });
+        });
+        return {
+          title: this._t("period_since_charge"),
+          sub: this._consumptionUnitLabel(),
+          xLabels: pts.length ? [pts[0].label, pts[pts.length - 1].label] : [],
+          pts
+        };
+      }
       if (mode === "month") {
         const ym = this._statsSelectedMonth || toIsoDate(/* @__PURE__ */ new Date()).slice(0, 7);
         const [yStr, mStr] = ym.split("-");
@@ -12362,7 +12667,7 @@
       const showTargetLine = live.target > live.socCurrent && live.target <= xMax;
       const targetLineSvg = showTargetLine ? `<line x1="${targetX.toFixed(1)}" y1="${topPad}" x2="${targetX.toFixed(1)}" y2="${(topPad + plotH).toFixed(1)}"
            stroke="var(--ev-accent)" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.6" />
-         <text x="${(targetX - 4).toFixed(1)}" y="${(topPad + 11).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-accent-fg)">Ziel ${live.target} %</text>` : "";
+         <text x="${(targetX - 4).toFixed(1)}" y="${(topPad + 11).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-accent-fg)">${this._escXml(this._t("target_soc_short", { v: live.target }))}</text>` : "";
       const avgY = live.avgKw > 0 ? yPos(live.avgKw) : null;
       const avgLineSvg = avgY !== null ? `<line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${W - padR}" y2="${avgY.toFixed(1)}" stroke="var(--ev-climate)" stroke-width="1.3" stroke-dasharray="4 3" opacity="0.85" />
            <text x="${W - padR - 2}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-climate)">${this._avgMark()} ${fmtNum(live.avgKw, 1)} kW</text>` : "";
@@ -14362,6 +14667,9 @@
         }
       );
       this._renderBatteryRealRangeCard();
+      this._renderSinceLastChargeCard?.();
+      this._renderTempRangeCurve?.();
+      this._renderBatteryHygiene?.();
       this._onSheetRenderedMotion("sheet-battery", `${this._batteryTab}|${this._socRange}`);
     }
     _renderBatteryRealRangeCard() {
@@ -14426,7 +14734,7 @@
         deltaHtml = `
         <div class="cstats-range-delta ${cls}">
           <div style="font-weight:700;font-size:12px;">
-            Langstrecke vs. Alltag: ${sign}${fmtR(Math.abs(diffFull))} (${sign}${Math.abs(diffPct)} %) bei 100 % · ${sign}${fmtR(Math.abs(diff80))} bei 80 %
+            ${this._escXml(this._t("cstats_range_delta_line", { df: `${sign}${fmtR(Math.abs(diffFull))}`, dp: `${sign}${Math.abs(diffPct)}`, d80: `${sign}${fmtR(Math.abs(diff80))}` }))}
           </div>
           <div class="sheet-sub" style="font-size:11px;margin-top:2px;">${explain}</div>
         </div>`;
@@ -14442,6 +14750,312 @@
         ${renderBox(this._t("cstats_range_long", { d: this._fmtDist(80, 0) }), "mdi:highway", rangeLong, true)}
       </div>
       ${deltaHtml}
+    `;
+    }
+  };
+
+  // frontend/src/sheets/insights.js
+  var INS_IDX = { de: 0, en: 1, fr: 2, es: 3, pt: 4 };
+  var INS_TXT = {
+    since_title: ["Seit letzter Ladung", "Since last charge", "Depuis la dernière charge", "Desde la última carga", "Desde o último carregamento"],
+    since_empty: ["Noch keine Fahrten seit letzter Ladung", "No drives since last charge yet", "Aucun trajet depuis la dernière charge", "Sin viajes desde la última carga", "Sem viagens desde o último carregamento"],
+    since_range_est: ["Hochr. 100 %", "Est. 100%", "Est. 100 %", "Est. 100 %", "Est. 100 %"],
+    trips_n: ["{n} Fahrten", "{n} drives", "{n} trajets", "{n} viajes", "{n} viagens"],
+    days_ago: ["{d} T.", "{d} d", "{d} j", "{d} d", "{d} d"],
+    today: ["heute", "today", "aujourd'hui", "hoy", "hoje"],
+    avg_speed_lbl: ["Ø Tempo", "Avg speed", "Vitesse moy.", "Vel. media", "Vel. média"],
+    past_cycles: ["Vergangene Ladungen ({n})", "Past charges ({n})", "Charges passées ({n})", "Cargas anteriores ({n})", "Cargas anteriores ({n})"],
+    climate_short: ["Klima +{k} kWh", "Climate +{k} kWh", "Clim +{k} kWh", "Clima +{k} kWh", "Clima +{k} kWh"],
+    cycles_title: ["Reichweite pro Ladung", "Range per charge cycle", "Autonomie par cycle", "Autonomía por ciclo", "Autonomia por ciclo"],
+    cycles_sub: ["Echte km & Verbrauch zwischen Ladevorgängen", "Real distance & usage between charges", "Distance & conso réelles entre charges", "Distancia y consumo reales entre cargas", "Distância e consumo reais entre cargas"],
+    after_charge: ["Danach: {d} · {c}", "After: {d} · {c}", "Après : {d} · {c}", "Después: {d} · {c}", "Depois: {d} · {c}"],
+    temp_title: ["Temperatur-Reichweiten-Kurve", "Temperature vs. range curve", "Courbe température / autonomie", "Curva temperatura / autonomía", "Curva temperatura / autonomia"],
+    temp_learned: ["Gelernt", "Learned", "Appris", "Aprendido", "Aprendido"],
+    temp_est: ["Schätzung", "Estimate", "Estimation", "Estimación", "Estimativa"],
+    temp_delta: ["Kalt vs. Mild: {p} %", "Cold vs. mild: {p}%", "Froid vs doux : {p} %", "Frío vs templado: {p} %", "Frio vs ameno: {p} %"],
+    band_freezing: ["< 0 °C", "< 0 °C", "< 0 °C", "< 0 °C", "< 0 °C"],
+    band_cold: ["0–8 °C", "0–8 °C", "0–8 °C", "0–8 °C", "0–8 °C"],
+    band_cool: ["8–16 °C", "8–16 °C", "8–16 °C", "8–16 °C", "8–16 °C"],
+    band_mild: ["16–24 °C", "16–24 °C", "16–24 °C", "16–24 °C", "16–24 °C"],
+    band_hot: ["> 24 °C", "> 24 °C", "> 24 °C", "> 24 °C", "> 24 °C"],
+    hyg_title: ["Akku-Hygiene (Parkzeit)", "Battery hygiene (parked)", "Hygiène batterie (stationnée)", "Higiene de batería (aparcado)", "Higiene da bateria (parado)"],
+    hyg_excellent: ["Sehr gut", "Excellent", "Excellent", "Excelente", "Excelente"],
+    hyg_good: ["Gut", "Good", "Bon", "Bueno", "Bom"],
+    hyg_fair: ["Beachten", "Watch", "À surveiller", "Atención", "Atenção"],
+    hyg_over90: ["> 90 % Ladungen: {n}×", "> 90% charges: {n}×", "Charges > 90 % : {n}×", "Cargas > 90 %: {n}×", "Cargas > 90 %: {n}×"],
+    hyg_tile_sub: ["Hygiene {s}/100 · {p} % opt.", "Hygiene {s}/100 · {p}% opt.", "Hygiène {s}/100 · {p} % opt.", "Higiene {s}/100 · {p} % opt.", "Higiene {s}/100 · {p} % opt."],
+    rec_title: ["Wiederkehrende Strecken", "Recurring routes", "Trajets récurrents", "Rutas recurrentes", "Percursos recorrentes"],
+    rec_sub: ["Sommer vs. Winter", "Summer vs. winter", "Été vs hiver", "Verano vs invierno", "Verão vs inverno"],
+    rec_summer: ["Sommer", "Summer", "Été", "Verano", "Verão"],
+    rec_winter: ["Winter", "Winter", "Hiver", "Invierno", "Inverno"],
+    rec_best: ["Best: {c}", "Best: {c}", "Min : {c}", "Mejor: {c}", "Melhor: {c}"],
+    since_chip: ["Ab Laden", "Since Charge", "Depuis charge", "Desde carga", "Desde carga"]
+  };
+  function insT(card, key, vars = null) {
+    const idx = INS_IDX[card._lang ? card._lang() : "de"] ?? 1;
+    let out = INS_TXT[key]?.[idx] ?? INS_TXT[key]?.[1] ?? key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v ?? ""));
+    }
+    return out;
+  }
+  var InsightsSheetMixin = (Base) => class extends Base {
+    _getChargeInsights() {
+      return this._integrationEntry?.charge_insights || null;
+    }
+    _fmtInsBandLabel(band) {
+      if (!band) return "";
+      if (this._isFahrenheit && this._isFahrenheit()) {
+        const f = (c) => `${Math.round(c * 9 / 5 + 32)} °F`;
+        if (band.key === "freezing") return `< ${f(0)}`;
+        if (band.key === "cold") return `${f(0)}–${f(8)}`;
+        if (band.key === "cool") return `${f(8)}–${f(16)}`;
+        if (band.key === "mild") return `${f(16)}–${f(24)}`;
+        if (band.key === "hot") return `> ${f(24)}`;
+      }
+      return insT(this, `band_${band.key}`);
+    }
+    _fmtInsSpeed(kmh) {
+      if (kmh == null || !Number.isFinite(Number(kmh))) return "–";
+      return `${Math.round(this._convDist(Number(kmh)))} ${this._speedUnit()}`;
+    }
+    _fmtInsTemp(tempC) {
+      if (tempC == null || !Number.isFinite(Number(tempC))) return "";
+      const raw = Number(tempC);
+      const val = this._isFahrenheit && this._isFahrenheit() ? raw * 9 / 5 + 32 : raw;
+      return `${Math.round(val)} ${this._tempUnit()}`;
+    }
+    _renderCycleRowsHtml(rows) {
+      if (!Array.isArray(rows) || !rows.length) return "";
+      const maxKm = Math.max(20, ...rows.map((r) => Number(r.km) || 0));
+      const cUnit = this._consumptionUnitLabel();
+      return rows.map((r) => {
+        const pct = Math.max(8, Math.min(100, Math.round((Number(r.km) || 0) / maxKm * 100)));
+        const dateLbl = formatShortDate(r.date);
+        const rowLbl = Number(r.charge_count) > 1 ? `${dateLbl} · ${r.charge_count}×` : dateLbl;
+        const socPart = r.soc_start != null && r.soc_end != null ? `<span class="ins-cyc-soc">${escHtml(`${Math.round(r.soc_start)}→${Math.round(r.soc_end)}%`)}</span>` : "";
+        const metaParts = [];
+        if (r.real_cons_kwh_100 != null) metaParts.push(`${this._fmtConsumptionVal(r.real_cons_kwh_100)} ${cUnit}`);
+        if (r.avg_speed_kmh != null) metaParts.push(this._fmtInsSpeed(r.avg_speed_kmh));
+        if (r.avg_temp_c != null) metaParts.push(this._fmtInsTemp(r.avg_temp_c));
+        const estPart = r.est_full_range_km != null ? `~${this._fmtDist(r.est_full_range_km, 0)}` : "";
+        return `<div class="ins-cyc-row">
+          <div class="ins-cyc-top">
+            <span class="ins-bar-lbl">${escHtml(rowLbl)}${socPart}</span>
+            <span class="ins-bar-val">${escHtml(this._fmtDist(r.km || 0, 0))}</span>
+          </div>
+          <div class="ins-bar-track"><div class="ins-bar-fill is-learned" style="width:${pct}%;"></div></div>
+          <div class="ins-cyc-meta">
+            <span>${escHtml(metaParts.join(" · "))}</span>
+            <span>${escHtml(estPart)}</span>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    _renderSinceLastChargeCard() {
+      const el = this.shadowRoot?.getElementById("sh-bat-since-charge-card");
+      if (!el) return;
+      const insights = this._getChargeInsights();
+      const slc = insights?.since_last_charge;
+      if (!slc || !slc.has_data) {
+        el.classList.add("hidden");
+        return;
+      }
+      el.classList.remove("hidden");
+      const cUnit = this._consumptionUnitLabel();
+      const avgMark = this._avgMark();
+      const dStr = this._fmtDist(slc.km || 0, slc.km >= 100 ? 0 : 1);
+      const consVal = slc.real_cons_kwh_100 != null ? this._fmtConsumptionVal(slc.real_cons_kwh_100) : "–";
+      const consHtml = slc.real_cons_kwh_100 != null ? `${escHtml(consVal)}<small> ${escHtml(cUnit)}</small>` : "–";
+      const spdStr = this._fmtInsSpeed(slc.avg_speed_kmh);
+      const rangeStr = slc.est_full_range_km != null ? `~${this._fmtDist(slc.est_full_range_km, 0)}` : "–";
+      const socStr = slc.soc_start != null && slc.soc_current != null ? `${Math.round(slc.soc_start)}% → ${Math.round(slc.soc_current)}%` : "–";
+      const daysTxt = slc.days_since >= 0.5 ? insT(this, "days_ago", { d: fmtNum(slc.days_since, 1) }) : insT(this, "today");
+      const distSub = `${insT(this, "trips_n", { n: slc.trips_count || 0 })} · ${daysTxt}`;
+      const tempPart = slc.avg_temp_c != null ? ` · ${this._fmtInsTemp(slc.avg_temp_c)}` : "";
+      const spdSub = `${insT(this, "avg_speed_lbl")}${tempPart}`;
+      const hist = Array.isArray(insights?.cycle_history) ? insights.cycle_history : [];
+      let histConsNum = 0;
+      let histConsDen = 0;
+      let histKmSum = 0;
+      for (const r of hist) {
+        const rKm = Number(r.km) || 0;
+        histKmSum += rKm;
+        if (r.real_cons_kwh_100 != null && rKm > 0) {
+          histConsNum += Number(r.real_cons_kwh_100) * rKm;
+          histConsDen += rKm;
+        }
+      }
+      const histAvgCons = histConsDen > 0 ? histConsNum / histConsDen : null;
+      const histAvgKm = hist.length > 0 ? histKmSum / hist.length : null;
+      let consSub = "–";
+      let consSubCls = "";
+      if (histAvgCons != null) {
+        consSub = `${avgMark} ${this._fmtConsumptionVal(histAvgCons)}`;
+        if (slc.real_cons_kwh_100 != null && histAvgCons > 0) {
+          const diffPct = (Number(slc.real_cons_kwh_100) - histAvgCons) / histAvgCons * 100;
+          if (diffPct <= -3) consSubCls = "is-better";
+          else if (diffPct >= 3) consSubCls = "is-worse";
+        }
+      } else if ((Number(slc.climate_kwh) || 0) >= 0.1) {
+        consSub = insT(this, "climate_short", { k: fmtNum(slc.climate_kwh, 1) });
+      }
+      const climFootHtml = (Number(slc.climate_kwh) || 0) >= 0.1 ? `<div class="ins-foot"><span>${escHtml(insT(this, "climate_short", { k: fmtNum(slc.climate_kwh, 1) }))}</span></div>` : "";
+      const histSumParts = [];
+      if (histAvgCons != null) histSumParts.push(`${avgMark} ${this._fmtConsumptionVal(histAvgCons)}`);
+      if (histAvgKm != null) histSumParts.push(this._fmtDist(histAvgKm, 0));
+      const histHtml = hist.length ? `<details class="ins-cyc-hist">
+          <summary class="ins-cyc-hist-sum">
+            <span class="ins-cyc-hist-l"><ha-icon icon="mdi:history"></ha-icon><span>${escHtml(insT(this, "past_cycles", { n: hist.length }))}</span></span>
+            <span class="ins-cyc-hist-r"><span>${escHtml(histSumParts.join(" · "))}</span><ha-icon class="ins-chev" icon="mdi:chevron-down"></ha-icon></span>
+          </summary>
+          <div class="ins-cyc-list">${this._renderCycleRowsHtml(hist.slice(0, 8))}</div>
+        </details>` : "";
+      el.innerHTML = `
+      <div class="ins-head">
+        <span class="ins-title"><ha-icon icon="mdi:ev-station"></ha-icon><span>${escHtml(insT(this, "since_title"))}</span></span>
+        <span class="ins-badge">${escHtml(socStr)}</span>
+      </div>
+      ${(slc.km || 0) < 0.5 ? `<div class="sheet-sub" style="margin-top:4px;">${escHtml(insT(this, "since_empty"))}</div>` : `<div class="ins-kpis-2x2">
+              <div class="ins-kpi"><b>${escHtml(dStr)}</b><span>${escHtml(distSub)}</span></div>
+              <div class="ins-kpi"><b>${consHtml}</b><span class="${consSubCls}">${escHtml(consSub)}</span></div>
+              <div class="ins-kpi"><b>${escHtml(spdStr)}</b><span>${escHtml(spdSub)}</span></div>
+              <div class="ins-kpi"><b>${escHtml(rangeStr)}</b><span>${escHtml(insT(this, "since_range_est"))}</span></div>
+            </div>${climFootHtml}`}
+      ${histHtml}
+    `;
+    }
+    _renderTempRangeCurve() {
+      const el = this.shadowRoot?.getElementById("sh-bat-temp-range-card");
+      if (!el) return;
+      const trc = this._getChargeInsights()?.temp_range_curve;
+      if (!trc || !Array.isArray(trc.bands) || !trc.bands.length) {
+        el.classList.add("hidden");
+        return;
+      }
+      el.classList.remove("hidden");
+      const maxR = Math.max(100, ...trc.bands.map((b) => Number(b.range_100_km) || 0));
+      const cUnit = this._consumptionUnitLabel();
+      const delta = Number(trc.winter_vs_summer_pct || 0);
+      const deltaTxt = `${delta >= 0 ? "+" : ""}${delta}`;
+      const rowsHtml = trc.bands.map((b) => {
+        const pct = Math.max(8, Math.min(100, Math.round((Number(b.range_100_km) || 0) / maxR * 100)));
+        const isCur = trc.current_temp_band === b.key;
+        const srcCls = b.is_learned ? "is-learned" : "is-est";
+        return `<div class="ins-bar-row ${isCur ? "is-cur" : ""}">
+          <span class="ins-bar-lbl">${escHtml(this._fmtInsBandLabel(b))}</span>
+          <div class="ins-bar-track"><div class="ins-bar-fill ${srcCls}" style="width:${pct}%;"></div></div>
+          <span class="ins-bar-val">${escHtml(this._fmtDist(b.range_100_km || 0, 0))}</span>
+          <span class="ins-bar-sub">${escHtml(this._fmtConsumptionVal(b.cons_kwh_100 || 0))} ${escHtml(cUnit)}</span>
+        </div>`;
+      }).join("");
+      el.innerHTML = `
+      <div class="ins-head">
+        <span class="ins-title"><ha-icon icon="mdi:thermometer-lines"></ha-icon><span>${escHtml(insT(this, "temp_title"))}</span></span>
+        <span class="ins-badge ${trc.is_learned ? "is-ok" : ""}">${escHtml(insT(this, trc.is_learned ? "temp_learned" : "temp_est"))}</span>
+      </div>
+      <div class="ins-bars">${rowsHtml}</div>
+      <div class="ins-foot">
+        <span>${escHtml(insT(this, "temp_delta", { p: deltaTxt }))}</span>
+        <span>${escHtml(trc.current_temp_c != null ? this._fmtInsTemp(trc.current_temp_c) : "")}</span>
+      </div>
+    `;
+    }
+    _renderBatteryHygiene() {
+      const el = this.shadowRoot?.getElementById("sh-bat-hygiene-card");
+      const hyg = this._getChargeInsights()?.battery_hygiene;
+      if (!el || !hyg || !hyg.has_data) {
+        if (el) el.classList.add("hidden");
+        return;
+      }
+      el.classList.remove("hidden");
+      const statusLbl = insT(this, `hyg_${hyg.status || "good"}`);
+      const stCls = hyg.status === "excellent" ? "is-ok" : hyg.status === "fair" ? "is-warn" : "";
+      el.innerHTML = `
+      <div class="ins-head">
+        <span class="ins-title"><ha-icon icon="mdi:shield-check-outline"></ha-icon><span>${escHtml(insT(this, "hyg_title"))}</span></span>
+        <span class="ins-badge ${stCls}">${escHtml(`${hyg.hygiene_score}/100 · ${statusLbl}`)}</span>
+      </div>
+      <div class="ins-hyg-bar">
+        ${hyg.low_pct > 0 ? `<span class="seg-low" style="width:${hyg.low_pct}%;" title="<20%"></span>` : ""}
+        ${hyg.optimal_pct > 0 ? `<span class="seg-opt" style="width:${hyg.optimal_pct}%;" title="20-80%"></span>` : ""}
+        ${hyg.high_pct > 0 ? `<span class="seg-high" style="width:${hyg.high_pct}%;" title="80-90%"></span>` : ""}
+        ${hyg.very_high_pct > 0 ? `<span class="seg-vhigh" style="width:${hyg.very_high_pct}%;" title=">90%"></span>` : ""}
+      </div>
+      <div class="ins-hyg-leg">
+        <span><i class="dot-low"></i>&lt;20% ${hyg.low_pct}%</span>
+        <span><i class="dot-opt"></i>20–80% ${hyg.optimal_pct}%</span>
+        <span><i class="dot-high"></i>80–90% ${hyg.high_pct}%</span>
+        <span><i class="dot-vhigh"></i>&gt;90% ${hyg.very_high_pct}%</span>
+      </div>
+      <div class="ins-foot">
+        <span>AC ${hyg.ac_share_pct}% · DC ${hyg.dc_share_pct}%</span>
+        <span>${escHtml(insT(this, "hyg_over90", { n: hyg.charges_over_90 || 0 }))}</span>
+      </div>
+    `;
+      const cycSub = this.shadowRoot?.getElementById("sh-cycles-tile-sub");
+      if (cycSub && hyg.hygiene_score != null) {
+        cycSub.textContent = insT(this, "hyg_tile_sub", { s: hyg.hygiene_score, p: hyg.optimal_pct });
+      }
+    }
+    _formatChargeAfterLine(chargeId) {
+      const map = this._getChargeInsights()?.by_charge_id;
+      const item = map && chargeId ? map[String(chargeId)] : null;
+      if (!item || (Number(item.km) || 0) < 2) return "";
+      const dStr = this._fmtDist(item.km, item.km >= 100 ? 0 : 1);
+      const cStr = item.real_cons_kwh_100 != null ? `${this._fmtConsumptionVal(item.real_cons_kwh_100)} ${this._consumptionUnitLabel()}` : "–";
+      return `<div class="ins-after-chip">${escHtml(insT(this, "after_charge", { d: dStr, c: cStr }))}</div>`;
+    }
+    _renderChargeCyclesAnalysis() {
+      const el = this.shadowRoot?.getElementById("sh-cs-cycles-card");
+      if (!el) return;
+      const list = this._getChargeInsights()?.cycle_history;
+      if (!Array.isArray(list) || !list.length) {
+        el.classList.add("hidden");
+        return;
+      }
+      el.classList.remove("hidden");
+      const top = list.slice(0, 8);
+      el.innerHTML = `
+      <div class="ins-head">
+        <span class="ins-title"><ha-icon icon="mdi:map-marker-distance"></ha-icon><span>${escHtml(insT(this, "cycles_title"))}</span></span>
+        <span class="ins-badge">${escHtml(String(top.length))}×</span>
+      </div>
+      <div class="sheet-sub" style="margin-bottom:6px;">${escHtml(insT(this, "cycles_sub"))}</div>
+      <div class="ins-cyc-list">${this._renderCycleRowsHtml(top)}</div>
+    `;
+    }
+    _renderRecurringRoutesCard() {
+      const el = this.shadowRoot?.getElementById("sh-st-recurring-card");
+      if (!el) return;
+      const routes = this._getChargeInsights()?.recurring_routes;
+      if (!Array.isArray(routes) || !routes.length) {
+        el.classList.add("hidden");
+        return;
+      }
+      el.classList.remove("hidden");
+      const cUnit = this._consumptionUnitLabel();
+      const rows = routes.map((r) => {
+        const seasonPart = r.summer_cons != null && r.winter_cons != null ? `<span class="ins-badge ${r.season_delta_pct > 15 ? "is-warn" : ""}">${escHtml(
+          `${insT(this, "rec_summer")} ${this._fmtConsumptionVal(r.summer_cons)} · ${insT(this, "rec_winter")} ${this._fmtConsumptionVal(r.winter_cons)}`
+        )}</span>` : `<span class="ins-badge">${escHtml(insT(this, "rec_best", { c: `${this._fmtConsumptionVal(r.best_cons)} ${cUnit}` }))}</span>`;
+        return `<div class="ins-route-row">
+          <div class="ins-route-top">
+            <span class="ins-route-lbl">${escHtml(r.label)}</span>
+            <b>${escHtml(this._fmtConsumptionVal(r.avg_cons))} ${escHtml(cUnit)}</b>
+          </div>
+          <div class="ins-route-sub">
+            <span>${escHtml(`${r.count}× · ${this._fmtDist(r.avg_km, 1)}`)}</span>
+            ${seasonPart}
+          </div>
+        </div>`;
+      }).join("");
+      el.innerHTML = `
+      <summary class="ins-rec-summary">
+        <span class="ins-title"><ha-icon icon="mdi:repeat"></ha-icon><span>${escHtml(insT(this, "rec_title"))}</span></span>
+        <span class="ins-badge">${escHtml(`${routes.length} · ${insT(this, "rec_sub")}`)}</span>
+      </summary>
+      <div class="ins-route-list">${rows}</div>
     `;
     }
   };
@@ -14834,14 +15448,17 @@
       const statsPane = root.getElementById("charge-pane-stats");
       if (statsPane) statsPane.classList.toggle("hidden", !isStats);
       root.getElementById("charge-pane-history").classList.toggle("hidden", !isHist);
+      const motionSig = `${this._chargeTab}|${this._chargeView}|${this._chargeStatsPeriodMode}|${this._chargeStatsMonth}|${this._chargeStatsYear}`;
       if (isStats) {
         this._renderChargeStatsPane();
+        this._onSheetRenderedMotion("sheet-charge", motionSig);
         return;
       }
       if (isPlan) {
         this._renderChargePlannerDetails();
         this._renderEvccCard();
         this._renderLiveChargeSection();
+        this._onSheetRenderedMotion("sheet-charge", motionSig);
         return;
       }
       const badge = root.getElementById("charge-source-badge");
@@ -15163,6 +15780,7 @@
         ${solarLine}
       `;
       }
+      this._renderChargeCyclesAnalysis?.();
     }
     _renderChargeCalendar() {
       const root = this.shadowRoot;
@@ -15235,6 +15853,7 @@
                 ${String(c.stationAddress || "").trim() && String(c.stationAddress || "").trim().toLowerCase() !== String(c.location || "").trim().toLowerCase() ? `<div class="hist-sub" style="margin-top:1px;opacity:0.86;">${this._escXml(String(c.stationAddress).trim())}</div>` : ""}
                 <div class="hist-sub">${formatDeDate(c.date)}${this._formatChargeTimeRange(c, false) ? ` · ${this._formatChargeTimeRange(c, false)}` : ""}${c.socStart != null && c.socEnd != null ? ` · ${c.socStart}→${c.socEnd}%` : ""}${c.duration > 0 ? ` · ${this._formatDuration(c.duration)}` : ""}${c.solarPct != null && c.solarPct > 0 ? ` · <span class="pv-inline-pill">${this._ico("mdi:white-balance-sunny", "tone-warn")}${Math.round(c.solarPct)}% PV</span>` : ""}</div>
                 ${kwLine ? `<div class="hist-kw">${kwLine}</div>` : ""}
+                ${this._formatChargeAfterLine?.(cid) || ""}
                 ${this._getChargeEffectiveTags(c).length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;">${this._getChargeEffectiveTags(c).map((tg) => `<span class="tag-mini-badge"${this._tagStyleAttr(tg, false, false, "margin-left:0;")}>${this._tagDotHtml(tg, false)}#${this._escXml(tg)}</span>`).join("")}</div>` : ""}
               </div>
             </div>
@@ -17824,7 +18443,7 @@
         const prevBtn = root.getElementById("st-period-prev");
         const nextBtn = root.getElementById("st-period-next");
         const navLbl = root.getElementById("st-period-label");
-        if (this._statsPeriodMode === "all") {
+        if (this._statsPeriodMode === "all" || this._statsPeriodMode === "since_charge") {
           navRow.classList.add("hidden");
         } else if (this._statsPeriodMode === "7d") {
           navRow.classList.remove("hidden");
@@ -17959,7 +18578,7 @@
             const dayCons = eKm >= 3 && eKwh > 0 ? eKwh / eKm * 100 : sum.avgCons;
             const dispVal = Math.round(this._convDist(d.value) * 10) / 10;
             const consLabel = d.value > 0 ? ` · ${this._fmtConsumptionVal(dayCons)} ${this._consumptionUnitLabel()}` : "";
-            const datePrefix = b7.offset > 0 && d.date ? `${formatDeDate(d.date).slice(0, 6)} · ` : "";
+            const datePrefix = b7.offset > 0 && d.date ? `${formatShortDate(d.date)} · ` : "";
             return {
               ...d,
               value: dispVal,
@@ -17985,6 +18604,7 @@
           this._renderPeriodConsumptionChart(root.getElementById("st-cons-trend-chart"), trendSeries);
         }
         this._renderStatsEfficiencyCard();
+        this._renderRecurringRoutesCard?.();
         const calInfo = this._getConsumptionBaselineInfo();
         const calSubEl = root.getElementById("st-cons-cal-sub");
         const calResetBtn = root.getElementById("st-cons-cal-reset");
@@ -18017,7 +18637,10 @@
         if (rcUnitEl) rcUnitEl.textContent = cUnitLbl;
         if (rcStatsList) {
           let pTrips = this._trips;
-          if (this._statsPeriodMode === "7d") {
+          if (this._statsPeriodMode === "since_charge") {
+            const cutoff = Number(this._integrationEntry?.charge_insights?.since_last_charge?.charge_end_ts || 0);
+            pTrips = cutoff > 0 ? this._trips.filter((tr2) => Number(tr2.ts || 0) > cutoff) : [];
+          } else if (this._statsPeriodMode === "7d") {
             const b7 = this._getSelected7dBounds();
             pTrips = this._trips.filter((tr2) => tr2.date && tr2.date >= b7.startIso && tr2.date <= b7.endIso);
           } else if (this._statsPeriodMode === "month") {
@@ -18183,11 +18806,11 @@
           } else {
             costTagSumCard.classList.remove("hidden");
             const costParts = [
-              `${this._ico("mdi:lightning-bolt", "tone-accent")}Laden (${filteredCharges.length}×): <b>${this._fmtMoney(acCost + dcCost, 2)}</b>`
+              `${this._ico("mdi:lightning-bolt", "tone-accent")}${this._escXml(this._t("tag_cost_charging", { n: filteredCharges.length }))} <b>${this._fmtMoney(acCost + dcCost, 2)}</b>`
             ];
-            if (aboTotal > 0) costParts.push(`${this._ico("mdi:ticket-outline", "tone-muted")}Abos: <b>${this._fmtMoney(aboTotal, 2)}</b>`);
-            if (tagTrips.length > 0) costParts.push(`${this._ico("mdi:battery-charging-80", "tone-accent")}Fahrstrom: <b>~${this._fmtMoney(tagTripEnergyCost, 2)}</b>`);
-            if (tagExtraCost > 0) costParts.push(`${this._ico("mdi:highway", "tone-muted")}Zusatz: <b>${this._fmtMoney(tagExtraCost, 2)}</b>`);
+            if (aboTotal > 0) costParts.push(`${this._ico("mdi:ticket-outline", "tone-muted")}${this._escXml(this._t("tag_cost_passes"))} <b>${this._fmtMoney(aboTotal, 2)}</b>`);
+            if (tagTrips.length > 0) costParts.push(`${this._ico("mdi:battery-charging-80", "tone-accent")}${this._escXml(this._t("tag_cost_drive_energy"))} <b>~${this._fmtMoney(tagTripEnergyCost, 2)}</b>`);
+            if (tagExtraCost > 0) costParts.push(`${this._ico("mdi:highway", "tone-muted")}${this._escXml(this._t("tag_cost_extra_short"))} <b>${this._fmtMoney(tagExtraCost, 2)}</b>`);
             costTagSumCard.innerHTML = `
             <div class="sheet-row">
               <span class="sheet-kicker" style="display:inline-flex;align-items:center;gap:6px;">${this._tagDotHtml(this._selectedCostTag)}#${this._escXml(this._selectedCostTag)} · ${this._escXml(this._t("costs_and_split"))}</span>
@@ -18208,7 +18831,7 @@
           }
         }
         root.getElementById("st-cost-100").textContent = this._fmtMoney(filtCost100, 2);
-        root.getElementById("st-cost-100-sub").textContent = useTagTripCost100 ? `Real (Fahrstrom${tagExtraCost > 0 ? " + Zusatz" : ""})` : aboTotal > 0 ? this._t("effective_incl_abo") : this._t("effective");
+        root.getElementById("st-cost-100-sub").textContent = useTagTripCost100 ? this._t(tagExtraCost > 0 ? "tag_cost_real_with_extra" : "tag_cost_real_energy") : aboTotal > 0 ? this._t("effective_incl_abo") : this._t("effective");
         root.getElementById("st-cost-kwh").textContent = this._fmtSubUnitPrice(filtEffPrice, 1);
         root.getElementById("st-cost-total-kwh").textContent = aboTotal > 0 ? this._t("pure_price_sub", { p: this._fmtSubUnitPrice(filtPurePrice, 1), kwh: fmtNum(filtKwh, 1) }) : this._t("charged_kwh_sub", { kwh: fmtNum(filtKwh, 1) });
         const segments = [
@@ -24565,6 +25188,10 @@ ${jsonStr}
             transform-origin: center center;
             animation: evDonutPop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
           }
+          .seg-tabs,
+          .mini-toggle {
+            position: relative;
+          }
           .seg-tabs.has-slide-pill,
           .mini-toggle.has-slide-pill {
             position: relative;
@@ -25708,6 +26335,65 @@ ${jsonStr}
             display: grid; grid-template-columns: 1.35fr 1fr; gap: 7px;
           }
           .set-diag-actions .set-ha-link { width: 100%; justify-content: center; }
+
+          /* ===== INSIGHTS: SINCE CHARGE, TEMP CURVE, HYGIENE & RECURRING ROUTES ===== */
+          .ins-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+          .ins-title { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--ev-text); --mdc-icon-size: 16px; }
+          .ins-badge { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--ev-bg); border: 1px solid var(--ev-tile-border); color: var(--ev-muted); white-space: nowrap; }
+          .ins-badge.is-ok { background: color-mix(in srgb, #22c55e 14%, var(--ev-bg)); border-color: color-mix(in srgb, #22c55e 38%, transparent); color: #22c55e; }
+          .ins-badge.is-warn { background: color-mix(in srgb, #f59e0b 14%, var(--ev-bg)); border-color: color-mix(in srgb, #f59e0b 38%, transparent); color: #f59e0b; }
+          .ins-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+          .ins-kpis-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+          .ins-kpi { display: flex; flex-direction: column; gap: 1px; padding: 7px 9px; border-radius: 10px; background: var(--ev-bg); border: 1px solid var(--ev-tile-border); min-width: 0; }
+          .ins-kpi b { font-size: 13.5px; font-weight: 800; color: var(--ev-text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .ins-kpi b small { font-size: 10px; font-weight: 600; color: var(--ev-muted); }
+          .ins-kpi span { font-size: 10.5px; color: var(--ev-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .ins-kpi span.is-better { color: #22c55e; font-weight: 700; }
+          .ins-kpi span.is-worse { color: #f59e0b; font-weight: 700; }
+          .ins-cyc-hist { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--ev-tile-border); }
+          .ins-cyc-hist-sum { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; color: var(--ev-text); }
+          .ins-cyc-hist-sum::-webkit-details-marker { display: none; }
+          .ins-cyc-hist-l { display: inline-flex; align-items: center; gap: 5px; --mdc-icon-size: 15px; min-width: 0; }
+          .ins-cyc-hist-l span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .ins-cyc-hist-r { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--ev-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; --mdc-icon-size: 15px; }
+          .ins-cyc-hist .ins-chev { transition: transform 0.18s ease; }
+          .ins-cyc-hist[open] .ins-chev { transform: rotate(180deg); }
+          .ins-cyc-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+          .ins-cyc-row { display: flex; flex-direction: column; gap: 3px; font-variant-numeric: tabular-nums; }
+          .ins-cyc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; }
+          .ins-cyc-soc { margin-left: 6px; font-size: 10px; font-weight: 600; color: var(--ev-muted); }
+          .ins-cyc-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--ev-muted); }
+          .ins-bars { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+          .ins-bar-row { display: grid; grid-template-columns: 72px 1fr 56px 76px; align-items: center; gap: 6px; font-size: 11px; font-variant-numeric: tabular-nums; }
+          .ins-bar-row.is-cur .ins-bar-lbl { color: var(--ev-accent-fg); font-weight: 800; }
+          .ins-bar-lbl { font-weight: 600; color: var(--ev-muted); white-space: nowrap; }
+          .ins-bar-track { height: 8px; border-radius: 999px; background: var(--ev-track, rgba(148,163,184,0.22)); overflow: hidden; }
+          .ins-bar-fill { height: 100%; border-radius: 999px; background: var(--ev-accent); }
+          .ins-bar-fill.is-est { opacity: 0.45; }
+          .ins-bar-val { font-weight: 800; color: var(--ev-text); text-align: right; white-space: nowrap; }
+          .ins-bar-sub { font-size: 10px; color: var(--ev-muted); text-align: right; white-space: nowrap; }
+          .ins-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; font-size: 10.5px; font-weight: 600; color: var(--ev-muted); }
+          .bat-temp-range { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--ev-tile-border); }
+          .ins-hyg-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 2px; margin-top: 8px; background: var(--ev-track, rgba(148,163,184,0.18)); }
+          .ins-hyg-bar .seg-low { background: #ef4444; }
+          .ins-hyg-bar .seg-opt { background: #22c55e; }
+          .ins-hyg-bar .seg-high { background: #f59e0b; }
+          .ins-hyg-bar .seg-vhigh { background: #f97316; }
+          .ins-hyg-leg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 7px; font-size: 10.5px; color: var(--ev-muted); }
+          .ins-hyg-leg span { display: inline-flex; align-items: center; gap: 4px; }
+          .ins-hyg-leg i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+          .ins-hyg-leg .dot-low { background: #ef4444; }
+          .ins-hyg-leg .dot-opt { background: #22c55e; }
+          .ins-hyg-leg .dot-high { background: #f59e0b; }
+          .ins-hyg-leg .dot-vhigh { background: #f97316; }
+          .ins-after-chip { display: inline-flex; align-items: center; margin-top: 3px; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: color-mix(in srgb, var(--ev-accent) 12%, var(--ev-bg)); color: var(--ev-accent-fg); border: 1px solid color-mix(in srgb, var(--ev-accent) 26%, transparent); }
+          .ins-rec-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+          .ins-rec-summary::-webkit-details-marker { display: none; }
+          .ins-route-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+          .ins-route-row { padding: 7px 9px; border-radius: 10px; background: var(--ev-bg); border: 1px solid var(--ev-tile-border); }
+          .ins-route-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+          .ins-route-lbl { font-weight: 700; color: var(--ev-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          .ins-route-sub { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 3px; font-size: 10.5px; color: var(--ev-muted); flex-wrap: wrap; }
 </style>`;
     }
   };
@@ -25819,7 +26505,7 @@ ${jsonStr}
                   <div class="kpi-head">
                     <div class="tile-label-wrap">
                       <span class="icon-badge"><ha-icon icon="mdi:chart-areaspline"></ha-icon></span>
-                      <span data-i18n="tile_consumption" data-i18n="tile_consumption">Verbrauch</span>
+                      <span data-i18n="tile_consumption">Verbrauch</span>
                     </div>
                     <span class="kpi-pill-tag hidden" id="kpi-cons-trend"></span>
                   </div>
@@ -25961,6 +26647,8 @@ ${jsonStr}
                   <div id="sh-soc-chart"></div>
                 </div>
 
+                <div class="sheet-card hidden" id="sh-bat-since-charge-card"></div>
+
                 <!-- Symmetrisches 2×2 Bento-Raster (vier 1×1 Kacheln ohne Leerraum) -->
                 <div class="st-usage-bento" id="sh-bat-bento">
                   <button type="button" class="st-bento-tile st-bento-btn clickable" id="sh-bat-range-open-btn">
@@ -26041,7 +26729,7 @@ ${jsonStr}
                 <div class="sheet-title-wrap">
                   <span class="sheet-badge"><ha-icon icon="mdi:map-marker-distance"></ha-icon></span>
                   <div>
-                    <div class="sheet-title" data-i18n="range_map_title" data-i18n="range_map_title">Reichweitenkarte</div>
+                    <div class="sheet-title" data-i18n="range_map_title">Reichweitenkarte</div>
                     <div class="sheet-sub" id="sh-bat-rm-basis-note" data-i18n="rm_osrm_note">OSRM + Tempo &amp; Höhenprofil</div>
                   </div>
                 </div>
@@ -26061,7 +26749,7 @@ ${jsonStr}
                       <button class="mini-pill active" data-reserve="10" type="button">10 %</button>
                       <button class="mini-pill" data-reserve="20" type="button">20 %</button>
                     </div>
-                    <button class="range-refresh-btn clickable" id="sh-bat-rm-refresh-btn" type="button" title="Neu berechnen" data-i18n-title="recalculate" aria-label="Neu berechnen">
+                    <button class="range-refresh-btn clickable" id="sh-bat-rm-refresh-btn" type="button" title="Neu berechnen" data-i18n-title="recalculate" aria-label="Neu berechnen" data-i18n-aria="recalculate">
                       <ha-icon icon="mdi:refresh"></ha-icon>
                     </button>
                   </div>
@@ -26089,6 +26777,7 @@ ${jsonStr}
                 <div class="sheet-kicker" data-i18n="cstats_range_title">Real-Reichweite pro Ladung</div>
                 <div id="sh-bat-range-body" style="margin-top:6px;"></div>
               </div>
+              <div class="bat-temp-range hidden" id="sh-bat-temp-range-card"></div>
             </div>
           </dialog>
 
@@ -26160,6 +26849,7 @@ ${jsonStr}
                   <button type="button" class="cost-save-btn clickable" id="sh-cycles-save" data-i18n="cycles_save">Basis setzen</button>
                 </div>
               </div>
+              <div class="sheet-card hidden" id="sh-bat-hygiene-card"></div>
             </div>
           </dialog>
 `;
@@ -26283,7 +26973,7 @@ ${jsonStr}
                       <div class="sheet-kicker" data-i18n="scheduled_departure">Geplante Abfahrtszeit</div>
                       <div class="sheet-sub" id="sh-charge-timer-sub" data-i18n="charge_before_dep">Rechtzeitig vor Abfahrt laden</div>
                     </div>
-                    <button class="switch-pill hidden" id="sh-charge-timer-sw" type="button" aria-label="Lade-Timer"></button>
+                    <button class="switch-pill hidden" id="sh-charge-timer-sw" type="button" aria-label="Lade-Timer" data-i18n-aria="charge_timer_aria"></button>
                   </div>
                   <div class="sheet-row hidden" id="sh-charge-timer-time-row">
                     <span class="cp-dep-lbl"><ha-icon icon="mdi:clock-outline"></ha-icon><span data-i18n="departure">Abfahrt</span></span>
@@ -26416,6 +27106,7 @@ ${jsonStr}
                   </div>
                   <ha-icon class="row-chev" icon="mdi:chevron-right" style="--mdc-icon-size:17px;"></ha-icon>
                 </button>
+                <div class="sheet-card hidden" id="sh-cs-cycles-card"></div>
               </div>
 
               <div class="sheet-pane hidden" id="charge-pane-history">
@@ -26497,15 +27188,15 @@ ${jsonStr}
               </div>
 
               <div class="title-edit-box stacked hidden" id="cc-title-edit-box">
-                <span class="cc-edit-lbl">CPO / Betreiber</span>
-                <input type="text" id="cc-title-input" placeholder="CPO / Betreiber (z. B. IONITY, EnBW)" />
+                <span class="cc-edit-lbl" data-i18n="cc_cpo_lbl">CPO / Betreiber</span>
+                <input type="text" id="cc-title-input" placeholder="CPO / Betreiber (z. B. IONITY, EnBW)" data-i18n-ph="cc_cpo_ph" />
                 <span class="cc-edit-lbl" style="margin-top:2px;" data-i18n="cc_addr_lbl">Adresse / Ort</span>
                 <input type="text" id="cc-addr-input" placeholder="Adresse oder Ort" data-i18n-ph="cc_addr_ph" />
                 <div class="title-edit-actions">
-                  <button type="button" class="cost-save-btn clickable" id="cc-title-save" style="padding:7px 12px;" data-i18n="save" data-i18n="save_btn">Speichern</button>
+                  <button type="button" class="cost-save-btn clickable" id="cc-title-save" style="padding:7px 12px;" data-i18n="save">Speichern</button>
                   <button type="button" class="mini-pill" id="cc-addr-resolve" style="padding:7px 10px;display:inline-flex;align-items:center;gap:4px;">
                     <ha-icon icon="mdi:map-search-outline" style="--mdc-icon-size:14px;"></ha-icon>
-                    <span>Suchen &amp; Zuordnen</span>
+                    <span data-i18n="cc_addr_resolve_btn">Suchen &amp; Zuordnen</span>
                   </button>
                   <button type="button" class="mini-pill" id="cc-title-cancel" style="padding:7px 10px;margin-left:auto;">✕</button>
                 </div>
@@ -26576,7 +27267,7 @@ ${jsonStr}
                     <input type="number" class="ev-num-input" id="cc-cost-input" min="0" step="0.01" inputmode="decimal" placeholder="0,00" />
                     <span class="cost-unit" data-currency-sym>€</span>
                   </div>
-                  <button type="button" class="cost-save-btn clickable" id="cc-cost-save" data-i18n="save" data-i18n="save_btn">Speichern</button>
+                  <button type="button" class="cost-save-btn clickable" id="cc-cost-save" data-i18n="save">Speichern</button>
                 </div>
                 <div class="green-toggle-row" style="margin-top:8px;">
                   <button type="button" class="green-toggle-btn hidden" id="cc-green-toggle" data-i18n-html="green_power_toggle"><ha-icon class="ev-ico-inline tone-accent" icon="mdi:sprout"></ha-icon>100 % Ökostrom (0 g CO₂)</button>
@@ -26589,7 +27280,7 @@ ${jsonStr}
                     <input type="number" class="ev-num-input" id="cc-kwh-input" min="0.5" max="250" step="0.1" inputmode="decimal" placeholder="0,0" />
                     <span class="cost-unit">kWh</span>
                   </div>
-                  <button type="button" class="cost-save-btn clickable" id="cc-kwh-save" data-i18n="save" data-i18n="save_btn">Speichern</button>
+                  <button type="button" class="cost-save-btn clickable" id="cc-kwh-save" data-i18n="save">Speichern</button>
                 </div>
                 <div class="sheet-sub" id="cc-kwh-loss-preview" style="margin-top:6px;font-size:11px;">–</div>
               </div>
@@ -26657,7 +27348,7 @@ ${jsonStr}
               </div>
 
               <div class="seg-tabs" id="stats-tabs">
-                <button class="seg-tab active" data-tab="usage" type="button" data-i18n="tab_usage" data-i18n="tile_consumption">Verbrauch</button>
+                <button class="seg-tab active" data-tab="usage" type="button" data-i18n="tab_usage">Verbrauch</button>
                 <button class="seg-tab" data-tab="trips" type="button" data-i18n="tab_trips">Fahrtenbuch</button>
                 <button class="seg-tab" data-tab="costs" type="button" data-i18n="tab_costs">Kosten</button>
               </div>
@@ -26669,6 +27360,7 @@ ${jsonStr}
                 <div class="sheet-card">
                   <div class="sheet-row" style="gap:6px;justify-content:center;">
                     <div class="mini-toggle" id="st-period-toggle">
+                      <button class="mini-pill" data-period="since_charge" type="button" data-i18n="period_since_charge">Ab Laden</button>
                       <button class="mini-pill" data-period="7d" type="button" data-i18n="period_7d">7 Tage</button>
                       <button class="mini-pill active" data-period="month" type="button" data-i18n="period_month">Monatlich</button>
                       <button class="mini-pill" data-period="year" type="button" data-i18n="period_year">Jährlich</button>
@@ -26698,7 +27390,7 @@ ${jsonStr}
                   <!-- 1. Ø Verbrauch + Effizienz-Score (1×1, klickbar für Score-Details) -->
                   <button type="button" class="st-bento-tile st-bento-btn clickable" id="st-tile-cons" aria-expanded="false">
                     <div class="sheet-row" style="gap:4px;width:100%;">
-                      <span class="sheet-kicker" data-i18n="avg_cons_lbl" data-i18n="avg_cons_lbl">Ø Verbrauch</span>
+                      <span class="sheet-kicker" data-i18n="avg_cons_lbl">Ø Verbrauch</span>
                       <span class="st-mini-score-pill hidden" id="st-cons-score-badge">–</span>
                     </div>
                     <span class="sheet-mini-val"><span id="st-avg-cons">–</span> <span class="kpi-unit" id="st-avg-cons-unit">kWh/100 km</span></span>
@@ -26768,6 +27460,8 @@ ${jsonStr}
                   <div class="fr-list" id="st-friends-summary-list"></div>
                 </div>
 
+                <details class="sheet-card ins-rec-details hidden" id="sh-st-recurring-card"></details>
+
                 <!-- Kompakte 2-Spalten-Fussleiste: Kalibrierung & Community -->
                 <div class="st-footer-bar-grid">
                   <button type="button" class="st-compact-bar is-slim clickable" id="st-cons-cal-toggle">
@@ -26826,7 +27520,7 @@ ${jsonStr}
                 <button type="button" class="st-compact-bar clickable hidden" id="trip-tag-summary-card">
                   <div style="min-width:0;flex:1;">
                     <div class="sheet-row" style="gap:6px;justify-content:flex-start;">
-                      <span class="sheet-kicker" id="tag-sum-title">Tag-Auswertung</span>
+                      <span class="sheet-kicker" id="tag-sum-title" data-i18n="tag_summary_title">Tag-Auswertung</span>
                       <span class="lt-badge" id="tag-sum-count"></span>
                     </div>
                     <div class="sheet-sub" id="tag-sum-compact-line" style="font-weight:700;color:var(--ev-text);margin-top:2px;">–</div>
@@ -26950,7 +27644,7 @@ ${jsonStr}
                 </div>
                 <div class="opt-bars" id="st-opt-bars"></div>
                 <div class="sheet-row" style="margin-top:4px;font-size:10.5px;color:var(--ev-muted);justify-content:flex-end;gap:12px;">
-                  <span style="display:inline-flex;align-items:center;gap:4px;"><span class="td-road-dot" style="background:var(--ev-accent);"></span><span data-i18n="opt_drive_lbl" data-i18n="drive_time_lbl">Fahrzeit</span></span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;"><span class="td-road-dot" style="background:var(--ev-accent);"></span><span data-i18n="opt_drive_lbl">Fahrzeit</span></span>
                   <span style="display:inline-flex;align-items:center;gap:4px;"><span class="td-road-dot" style="background:#f59e0b;"></span><span data-i18n="opt_charge_lbl">Ladezeit</span></span>
                 </div>
               </div>
@@ -26977,7 +27671,7 @@ ${jsonStr}
                 <div class="eff-breakdown-box hidden" id="st-eff-breakdown"></div>
                 <div class="hidden" id="st-season-weather-box" style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--ev-tile-bg);border:1px solid var(--ev-tile-border);">
                   <div class="sheet-row" style="margin-bottom:6px;gap:6px;">
-                    <span class="sheet-kicker" id="st-sw-title" style="font-size:10.5px;">Saison &amp; Wetter</span>
+                    <span class="sheet-kicker" id="st-sw-title" style="font-size:10.5px;" data-i18n="season_weather_title">Saison &amp; Wetter</span>
                     <span class="sheet-sub" id="st-sw-status" style="font-size:10px;"></span>
                   </div>
                   <div id="st-sw-seasons" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;"></div>
@@ -27066,7 +27760,7 @@ ${jsonStr}
                 <div class="sheet-title-wrap">
                   <span class="sheet-badge"><ha-icon icon="mdi:tag-outline"></ha-icon></span>
                   <div>
-                    <div class="sheet-title" id="tag-sum-popup-title">Tag-Auswertung</div>
+                    <div class="sheet-title" id="tag-sum-popup-title" data-i18n="tag_summary_title">Tag-Auswertung</div>
                     <div class="sheet-sub" id="tag-sum-times">–</div>
                   </div>
                 </div>
@@ -27158,7 +27852,7 @@ ${jsonStr}
                   </div>
                 </div>
                 <div class="abo-add-form">
-                  <input type="text" class="ev-text-input" id="st-abo-name-input" placeholder="z. B. IONITY Passport" />
+                  <input type="text" class="ev-text-input" id="st-abo-name-input" placeholder="z. B. IONITY Passport" data-i18n-ph="abo_name_ph" />
                   <div class="cost-input-wrap">
                     <input type="number" class="ev-num-input" id="st-abo-price-input" min="0" step="0.01" inputmode="decimal" placeholder="0,00" />
                     <span class="cost-unit" data-currency-sym>€</span>
@@ -27181,7 +27875,7 @@ ${jsonStr}
                 </div>
                 <div class="abo-date-field" style="margin-top:6px;">
                   <span class="abo-date-lbl" data-i18n="abo_tags_lbl">Tags für gezielte Zuordnung (optional)</span>
-                  <input type="text" class="ev-text-input" id="st-abo-tags-input" style="margin-top:3px;" placeholder="z. B. Schweden 26/27" />
+                  <input type="text" class="ev-text-input" id="st-abo-tags-input" style="margin-top:3px;" placeholder="z. B. Urlaub 26" data-i18n-ph="abo_tags_ph" />
                 </div>
                 <div class="abo-date-field hidden" id="st-abo-charge-wrap" style="margin-top:6px;">
                   <span class="abo-date-lbl" data-i18n="abo_charge_assign_lbl">Direkt einer bestimmten Ladung zuordnen (optional)</span>
@@ -27239,22 +27933,22 @@ ${jsonStr}
                 <input type="text" id="td-from-input" data-i18n-ph="from_ph" placeholder="Start (z. B. Zuhause)" style="flex:1 1 120px;" />
                 <input type="text" id="td-to-input" data-i18n-ph="to_ph" placeholder="Ziel (z. B. Ditzingen)" style="flex:1 1 120px;" />
                 <div style="display:flex;align-items:center;gap:6px;flex:1 1 100%;">
-                  <input type="number" id="td-soc-start-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Start-SoC %" style="flex:1;min-width:85px;" />
+                  <input type="number" id="td-soc-start-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Start-SoC %" data-i18n-ph="td_soc_start_ph" style="flex:1;min-width:85px;" />
                   <span style="font-size:11px;color:var(--ev-muted);font-weight:700;">→</span>
-                  <input type="number" id="td-soc-end-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Ende-SoC %" style="flex:1;min-width:85px;" />
-                  <button type="button" class="cost-save-btn clickable" id="td-title-save" style="padding:7px 12px;" data-i18n="save" data-i18n="save_btn">Speichern</button>
+                  <input type="number" id="td-soc-end-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Ende-SoC %" data-i18n-ph="td_soc_end_ph" style="flex:1;min-width:85px;" />
+                  <button type="button" class="cost-save-btn clickable" id="td-title-save" style="padding:7px 12px;" data-i18n="save">Speichern</button>
                   <button type="button" class="mini-pill" id="td-title-cancel" style="padding:7px 10px;">✕</button>
                 </div>
               </div>
 
               <div class="sheet-kpi-grid cols-4">
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" data-i18n="trip_route_lbl" data-i18n="distance_short">Strecke</span>
+                  <span class="sheet-kicker" data-i18n="trip_route_lbl">Strecke</span>
                   <span class="sheet-mini-val" id="td-km">– km</span>
                   <span class="sheet-mini-sub" data-i18n="trip_dist_sub">Distanz</span>
                 </div>
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" data-i18n="tile_consumption" data-i18n="tile_consumption">Verbrauch</span>
+                  <span class="sheet-kicker" data-i18n="tile_consumption">Verbrauch</span>
                   <span class="sheet-mini-val" id="td-cons">–</span>
                   <span class="sheet-mini-sub" id="td-cons-unit">kWh/100 km</span>
                   <span class="cons-equiv-gag hidden" id="td-cons-equiv"></span>
@@ -27304,7 +27998,7 @@ ${jsonStr}
                     <span class="sheet-mini-val" id="td-lt-total">–</span>
                   </div>
                   <div class="sheet-mini-kpi">
-                    <span class="sheet-kicker" data-i18n="lt_drive_time" data-i18n="drive_time_lbl">Fahrzeit</span>
+                    <span class="sheet-kicker" data-i18n="lt_drive_time">Fahrzeit</span>
                     <span class="sheet-mini-val" id="td-lt-drive">–</span>
                   </div>
                   <div class="sheet-mini-kpi">
@@ -27385,7 +28079,7 @@ ${jsonStr}
                 <div class="sheet-title-wrap">
                   <span class="sheet-badge"><ha-icon icon="mdi:tag-multiple-outline"></ha-icon></span>
                   <div>
-                    <div class="sheet-title">Tags &amp; Zusatzkosten</div>
+                    <div class="sheet-title" data-i18n="tags_and_extra_costs">Tags &amp; Zusatzkosten</div>
                     <div class="sheet-sub" data-i18n="extra_costs_sub">Zuordnung &amp; Maut / Parken / Fähre</div>
                   </div>
                 </div>
@@ -27398,7 +28092,7 @@ ${jsonStr}
                   <span class="sheet-kicker" data-i18n="edit_short">Bearbeiten</span>
                   <div class="detail-edit-bar">
                     <button type="button" class="subtle-toggle-btn" id="td-tag-edit-toggle">+ Tag</button>
-                    <button type="button" class="subtle-toggle-btn" id="td-ec-edit-toggle">+ Zusatzkosten</button>
+                    <button type="button" class="subtle-toggle-btn" id="td-ec-edit-toggle" data-i18n="add_extra_cost_btn">+ Zusatzkosten</button>
                   </div>
                 </div>
                 <div class="tag-chip-row" id="td-tags-list"></div>
@@ -27413,7 +28107,7 @@ ${jsonStr}
                 <div class="hidden" id="td-ec-editor-wrap" style="margin-top:6px;">
                   <div class="meta-input-row">
                     <input type="text" id="td-ec-label" placeholder="z. B. Maut / Fähre" data-i18n-ph="extra_cost_ph" />
-                    <input type="number" class="amt" id="td-ec-amount" min="0" step="0.01" inputmode="decimal" placeholder="0,00 €" />
+                    <input type="number" class="amt" id="td-ec-amount" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
                     <button type="button" class="meta-add-btn" id="td-ec-add-btn">+</button>
                   </div>
                 </div>
@@ -27436,7 +28130,7 @@ ${jsonStr}
                   </div>
                 </div>
                 <div class="sheet-header-actions">
-                  <button class="sheet-head-ico-btn hidden" id="sh-climate-more" type="button" title="Home-Assistant-Details öffnen" data-i18n-title="open_ha_details" aria-label="Home-Assistant-Details öffnen">
+                  <button class="sheet-head-ico-btn hidden" id="sh-climate-more" type="button" title="Home-Assistant-Details öffnen" data-i18n-title="ha_details_open" aria-label="Home-Assistant-Details öffnen" data-i18n-aria="ha_details_open">
                     <ha-icon icon="mdi:chart-line"></ha-icon>
                   </button>
                   <button class="sheet-close" id="close-climate" type="button" aria-label="Schließen" data-i18n-aria="close">
@@ -29215,7 +29909,7 @@ ${jsonStr}
           if (!Number.isFinite(amt) || amt <= 0) return;
           if (lblEl) lblEl.value = "";
           if (amtEl) amtEl.value = "";
-          this._addExtraCostToSelectedTrip(lbl || "Zusatzkosten", amt);
+          this._addExtraCostToSelectedTrip(lbl || this._t("extra_cost_default"), amt);
         });
       }
       root.getElementById("trip-cal-prev").addEventListener("click", () => {
@@ -31757,6 +32451,7 @@ ${body}
     CardActionsMixin,
     RangeMapSheetMixin,
     BatterySheetMixin,
+    InsightsSheetMixin,
     ChargePlannerSheetMixin,
     ChargeHistorySheetMixin,
     TripScoreSheetMixin,

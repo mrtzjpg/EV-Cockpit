@@ -36,22 +36,22 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                 <input type="text" id="td-from-input" data-i18n-ph="from_ph" placeholder="Start (z. B. Zuhause)" style="flex:1 1 120px;" />
                 <input type="text" id="td-to-input" data-i18n-ph="to_ph" placeholder="Ziel (z. B. Ditzingen)" style="flex:1 1 120px;" />
                 <div style="display:flex;align-items:center;gap:6px;flex:1 1 100%;">
-                  <input type="number" id="td-soc-start-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Start-SoC %" style="flex:1;min-width:85px;" />
+                  <input type="number" id="td-soc-start-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Start-SoC %" data-i18n-ph="td_soc_start_ph" style="flex:1;min-width:85px;" />
                   <span style="font-size:11px;color:var(--ev-muted);font-weight:700;">→</span>
-                  <input type="number" id="td-soc-end-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Ende-SoC %" style="flex:1;min-width:85px;" />
-                  <button type="button" class="cost-save-btn clickable" id="td-title-save" style="padding:7px 12px;" data-i18n="save" data-i18n="save_btn">Speichern</button>
+                  <input type="number" id="td-soc-end-input" min="0" max="100" step="0.5" inputmode="decimal" placeholder="Ende-SoC %" data-i18n-ph="td_soc_end_ph" style="flex:1;min-width:85px;" />
+                  <button type="button" class="cost-save-btn clickable" id="td-title-save" style="padding:7px 12px;" data-i18n="save">Speichern</button>
                   <button type="button" class="mini-pill" id="td-title-cancel" style="padding:7px 10px;">✕</button>
                 </div>
               </div>
 
               <div class="sheet-kpi-grid cols-4">
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" data-i18n="trip_route_lbl" data-i18n="distance_short">Strecke</span>
+                  <span class="sheet-kicker" data-i18n="trip_route_lbl">Strecke</span>
                   <span class="sheet-mini-val" id="td-km">– km</span>
                   <span class="sheet-mini-sub" data-i18n="trip_dist_sub">Distanz</span>
                 </div>
                 <div class="sheet-mini-kpi">
-                  <span class="sheet-kicker" data-i18n="tile_consumption" data-i18n="tile_consumption">Verbrauch</span>
+                  <span class="sheet-kicker" data-i18n="tile_consumption">Verbrauch</span>
                   <span class="sheet-mini-val" id="td-cons">–</span>
                   <span class="sheet-mini-sub" id="td-cons-unit">kWh/100 km</span>
                   <span class="cons-equiv-gag hidden" id="td-cons-equiv"></span>
@@ -101,7 +101,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                     <span class="sheet-mini-val" id="td-lt-total">–</span>
                   </div>
                   <div class="sheet-mini-kpi">
-                    <span class="sheet-kicker" data-i18n="lt_drive_time" data-i18n="drive_time_lbl">Fahrzeit</span>
+                    <span class="sheet-kicker" data-i18n="lt_drive_time">Fahrzeit</span>
                     <span class="sheet-mini-val" id="td-lt-drive">–</span>
                   </div>
                   <div class="sheet-mini-kpi">
@@ -182,7 +182,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                 <div class="sheet-title-wrap">
                   <span class="sheet-badge"><ha-icon icon="mdi:tag-multiple-outline"></ha-icon></span>
                   <div>
-                    <div class="sheet-title">Tags &amp; Zusatzkosten</div>
+                    <div class="sheet-title" data-i18n="tags_and_extra_costs">Tags &amp; Zusatzkosten</div>
                     <div class="sheet-sub" data-i18n="extra_costs_sub">Zuordnung &amp; Maut / Parken / Fähre</div>
                   </div>
                 </div>
@@ -195,7 +195,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                   <span class="sheet-kicker" data-i18n="edit_short">Bearbeiten</span>
                   <div class="detail-edit-bar">
                     <button type="button" class="subtle-toggle-btn" id="td-tag-edit-toggle">+ Tag</button>
-                    <button type="button" class="subtle-toggle-btn" id="td-ec-edit-toggle">+ Zusatzkosten</button>
+                    <button type="button" class="subtle-toggle-btn" id="td-ec-edit-toggle" data-i18n="add_extra_cost_btn">+ Zusatzkosten</button>
                   </div>
                 </div>
                 <div class="tag-chip-row" id="td-tags-list"></div>
@@ -210,7 +210,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                 <div class="hidden" id="td-ec-editor-wrap" style="margin-top:6px;">
                   <div class="meta-input-row">
                     <input type="text" id="td-ec-label" placeholder="z. B. Maut / Fähre" data-i18n-ph="extra_cost_ph" />
-                    <input type="number" class="amt" id="td-ec-amount" min="0" step="0.01" inputmode="decimal" placeholder="0,00 €" />
+                    <input type="number" class="amt" id="td-ec-amount" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
                     <button type="button" class="meta-add-btn" id="td-ec-add-btn">+</button>
                   </div>
                 </div>
@@ -233,7 +233,7 @@ export const DomHtml4Mixin = (Base) => class extends Base {
                   </div>
                 </div>
                 <div class="sheet-header-actions">
-                  <button class="sheet-head-ico-btn hidden" id="sh-climate-more" type="button" title="Home-Assistant-Details öffnen" data-i18n-title="open_ha_details" aria-label="Home-Assistant-Details öffnen">
+                  <button class="sheet-head-ico-btn hidden" id="sh-climate-more" type="button" title="Home-Assistant-Details öffnen" data-i18n-title="ha_details_open" aria-label="Home-Assistant-Details öffnen" data-i18n-aria="ha_details_open">
                     <ha-icon icon="mdi:chart-line"></ha-icon>
                   </button>
                   <button class="sheet-close" id="close-climate" type="button" aria-label="Schließen" data-i18n-aria="close">

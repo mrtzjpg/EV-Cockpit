@@ -26,7 +26,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
               </div>
 
               <div class="seg-tabs" id="stats-tabs">
-                <button class="seg-tab active" data-tab="usage" type="button" data-i18n="tab_usage" data-i18n="tile_consumption">Verbrauch</button>
+                <button class="seg-tab active" data-tab="usage" type="button" data-i18n="tab_usage">Verbrauch</button>
                 <button class="seg-tab" data-tab="trips" type="button" data-i18n="tab_trips">Fahrtenbuch</button>
                 <button class="seg-tab" data-tab="costs" type="button" data-i18n="tab_costs">Kosten</button>
               </div>
@@ -38,6 +38,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                 <div class="sheet-card">
                   <div class="sheet-row" style="gap:6px;justify-content:center;">
                     <div class="mini-toggle" id="st-period-toggle">
+                      <button class="mini-pill" data-period="since_charge" type="button" data-i18n="period_since_charge">Ab Laden</button>
                       <button class="mini-pill" data-period="7d" type="button" data-i18n="period_7d">7 Tage</button>
                       <button class="mini-pill active" data-period="month" type="button" data-i18n="period_month">Monatlich</button>
                       <button class="mini-pill" data-period="year" type="button" data-i18n="period_year">Jährlich</button>
@@ -67,7 +68,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <!-- 1. Ø Verbrauch + Effizienz-Score (1×1, klickbar für Score-Details) -->
                   <button type="button" class="st-bento-tile st-bento-btn clickable" id="st-tile-cons" aria-expanded="false">
                     <div class="sheet-row" style="gap:4px;width:100%;">
-                      <span class="sheet-kicker" data-i18n="avg_cons_lbl" data-i18n="avg_cons_lbl">Ø Verbrauch</span>
+                      <span class="sheet-kicker" data-i18n="avg_cons_lbl">Ø Verbrauch</span>
                       <span class="st-mini-score-pill hidden" id="st-cons-score-badge">–</span>
                     </div>
                     <span class="sheet-mini-val"><span id="st-avg-cons">–</span> <span class="kpi-unit" id="st-avg-cons-unit">kWh/100 km</span></span>
@@ -137,6 +138,8 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   <div class="fr-list" id="st-friends-summary-list"></div>
                 </div>
 
+                <details class="sheet-card ins-rec-details hidden" id="sh-st-recurring-card"></details>
+
                 <!-- Kompakte 2-Spalten-Fussleiste: Kalibrierung & Community -->
                 <div class="st-footer-bar-grid">
                   <button type="button" class="st-compact-bar is-slim clickable" id="st-cons-cal-toggle">
@@ -195,7 +198,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                 <button type="button" class="st-compact-bar clickable hidden" id="trip-tag-summary-card">
                   <div style="min-width:0;flex:1;">
                     <div class="sheet-row" style="gap:6px;justify-content:flex-start;">
-                      <span class="sheet-kicker" id="tag-sum-title">Tag-Auswertung</span>
+                      <span class="sheet-kicker" id="tag-sum-title" data-i18n="tag_summary_title">Tag-Auswertung</span>
                       <span class="lt-badge" id="tag-sum-count"></span>
                     </div>
                     <div class="sheet-sub" id="tag-sum-compact-line" style="font-weight:700;color:var(--ev-text);margin-top:2px;">–</div>
@@ -319,7 +322,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                 </div>
                 <div class="opt-bars" id="st-opt-bars"></div>
                 <div class="sheet-row" style="margin-top:4px;font-size:10.5px;color:var(--ev-muted);justify-content:flex-end;gap:12px;">
-                  <span style="display:inline-flex;align-items:center;gap:4px;"><span class="td-road-dot" style="background:var(--ev-accent);"></span><span data-i18n="opt_drive_lbl" data-i18n="drive_time_lbl">Fahrzeit</span></span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;"><span class="td-road-dot" style="background:var(--ev-accent);"></span><span data-i18n="opt_drive_lbl">Fahrzeit</span></span>
                   <span style="display:inline-flex;align-items:center;gap:4px;"><span class="td-road-dot" style="background:#f59e0b;"></span><span data-i18n="opt_charge_lbl">Ladezeit</span></span>
                 </div>
               </div>
@@ -346,7 +349,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                 <div class="eff-breakdown-box hidden" id="st-eff-breakdown"></div>
                 <div class="hidden" id="st-season-weather-box" style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--ev-tile-bg);border:1px solid var(--ev-tile-border);">
                   <div class="sheet-row" style="margin-bottom:6px;gap:6px;">
-                    <span class="sheet-kicker" id="st-sw-title" style="font-size:10.5px;">Saison &amp; Wetter</span>
+                    <span class="sheet-kicker" id="st-sw-title" style="font-size:10.5px;" data-i18n="season_weather_title">Saison &amp; Wetter</span>
                     <span class="sheet-sub" id="st-sw-status" style="font-size:10px;"></span>
                   </div>
                   <div id="st-sw-seasons" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;"></div>
@@ -435,7 +438,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                 <div class="sheet-title-wrap">
                   <span class="sheet-badge"><ha-icon icon="mdi:tag-outline"></ha-icon></span>
                   <div>
-                    <div class="sheet-title" id="tag-sum-popup-title">Tag-Auswertung</div>
+                    <div class="sheet-title" id="tag-sum-popup-title" data-i18n="tag_summary_title">Tag-Auswertung</div>
                     <div class="sheet-sub" id="tag-sum-times">–</div>
                   </div>
                 </div>
@@ -527,7 +530,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                   </div>
                 </div>
                 <div class="abo-add-form">
-                  <input type="text" class="ev-text-input" id="st-abo-name-input" placeholder="z. B. IONITY Passport" />
+                  <input type="text" class="ev-text-input" id="st-abo-name-input" placeholder="z. B. IONITY Passport" data-i18n-ph="abo_name_ph" />
                   <div class="cost-input-wrap">
                     <input type="number" class="ev-num-input" id="st-abo-price-input" min="0" step="0.01" inputmode="decimal" placeholder="0,00" />
                     <span class="cost-unit" data-currency-sym>€</span>
@@ -550,7 +553,7 @@ export const DomHtml3Mixin = (Base) => class extends Base {
                 </div>
                 <div class="abo-date-field" style="margin-top:6px;">
                   <span class="abo-date-lbl" data-i18n="abo_tags_lbl">Tags für gezielte Zuordnung (optional)</span>
-                  <input type="text" class="ev-text-input" id="st-abo-tags-input" style="margin-top:3px;" placeholder="z. B. Schweden 26/27" />
+                  <input type="text" class="ev-text-input" id="st-abo-tags-input" style="margin-top:3px;" placeholder="z. B. Urlaub 26" data-i18n-ph="abo_tags_ph" />
                 </div>
                 <div class="abo-date-field hidden" id="st-abo-charge-wrap" style="margin-top:6px;">
                   <span class="abo-date-lbl" data-i18n="abo_charge_assign_lbl">Direkt einer bestimmten Ladung zuordnen (optional)</span>

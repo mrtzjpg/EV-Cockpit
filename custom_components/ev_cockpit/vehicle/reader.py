@@ -126,6 +126,10 @@ class VehicleReaderMixin:
             evcc_kw = self.get_evcc_power_kw()
             if evcc_kw is not None and evcc_kw > 0.05:
                 return evcc_kw
+        if self.is_home_wallbox_charging() or self.is_home_wallbox_connected():
+            wb_kw = self.get_home_wallbox_power_kw()
+            if wb_kw is not None and wb_kw > 0.05:
+                return wb_kw
         return 0.0
 
     def get_charging_type_hint(self) -> str:
@@ -151,6 +155,8 @@ class VehicleReaderMixin:
                     if raw is not None and str(raw).strip().lower() in CHARGING_STATES:
                         return True
         if self.is_evcc_active_for_vehicle() and self.is_evcc_charging():
+            return True
+        if self.is_home_wallbox_charging():
             return True
         return self.get_charge_power_kw() > 0.5
 
@@ -214,7 +220,7 @@ class VehicleReaderMixin:
                     raw = st.attributes.get(attr_name)
                     if raw is not None and str(raw).strip().lower() in PLUGGED_STATES:
                         return True
-        if self.is_evcc_active_for_vehicle():
+        if self.is_evcc_active_for_vehicle() or self.is_home_wallbox_connected():
             return True
         return False
 

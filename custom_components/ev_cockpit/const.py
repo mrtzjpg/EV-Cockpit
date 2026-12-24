@@ -4,14 +4,14 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.15.3"
+VERSION = "0.15.4"
 DATA_SCHEMA_VERSION = 5
 # Bump CALC_ENGINE_VERSION, TRIP_NAMING_VERSION, or CHARGE_NAMING_VERSION whenever
 # an update changes calculation or naming logic so existing history updates once automatically on startup.
 CALC_ENGINE_VERSION = 24
 TRIP_NAMING_VERSION = 3
 CHARGE_NAMING_VERSION = 8
-FRONTEND_CACHE_BUST = "0.15.3"
+FRONTEND_CACHE_BUST = "0.15.4"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
@@ -92,8 +92,13 @@ CONF_SCORE_CALIBRATION = "score_calibration_factor"
 # Optional Dynamic Home Tariff & Wallbox Meter keys (car-, wallbox- & provider-agnostic)
 CONF_HOME_TARIFF_ENTITY = "home_tariff_entity"
 CONF_HOME_TARIFF_SURCHARGE = "home_tariff_surcharge"
+CONF_HOME_WALLBOX_DEVICE_ID = "home_wallbox_device_id"
 CONF_HOME_WALLBOX_POWER_ENTITY = "home_wallbox_power_entity"
 CONF_HOME_WALLBOX_ENERGY_ENTITY = "home_wallbox_energy_entity"
+CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY = "home_wallbox_session_energy_entity"
+CONF_HOME_WALLBOX_STATUS_ENTITY = "home_wallbox_status_entity"
+CONF_HOME_WALLBOX_CONNECTED_ENTITY = "home_wallbox_connected_entity"
+CONF_HOME_SOLAR_SHARE_ENTITY = "home_solar_share_entity"
 CONF_HOME_ZONE_ENTITY = "home_zone_entity"
 CONF_HOME_SMART_CHARGE = "home_smart_charge_enabled"
 
@@ -193,8 +198,13 @@ OPEN_METEO_ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 
 DEFAULT_HOME_TARIFF_ENTITY = ""
 DEFAULT_HOME_TARIFF_SURCHARGE = 0.0
+DEFAULT_HOME_WALLBOX_DEVICE_ID = ""
 DEFAULT_HOME_WALLBOX_POWER_ENTITY = ""
 DEFAULT_HOME_WALLBOX_ENERGY_ENTITY = ""
+DEFAULT_HOME_WALLBOX_SESSION_ENERGY_ENTITY = ""
+DEFAULT_HOME_WALLBOX_STATUS_ENTITY = ""
+DEFAULT_HOME_WALLBOX_CONNECTED_ENTITY = ""
+DEFAULT_HOME_SOLAR_SHARE_ENTITY = ""
 DEFAULT_HOME_ZONE_ENTITY = "zone.home"
 DEFAULT_HOME_SMART_CHARGE = False
 

@@ -463,6 +463,9 @@ export const BatterySheetMixin = (Base) => class extends Base {
     );
 
     this._renderBatteryRealRangeCard();
+    this._renderSinceLastChargeCard?.();
+    this._renderTempRangeCurve?.();
+    this._renderBatteryHygiene?.();
     this._onSheetRenderedMotion("sheet-battery", `${this._batteryTab}|${this._socRange}`);
   }
 
@@ -537,7 +540,7 @@ export const BatterySheetMixin = (Base) => class extends Base {
       deltaHtml = `
         <div class="cstats-range-delta ${cls}">
           <div style="font-weight:700;font-size:12px;">
-            Langstrecke vs. Alltag: ${sign}${fmtR(Math.abs(diffFull))} (${sign}${Math.abs(diffPct)} %) bei 100 % · ${sign}${fmtR(Math.abs(diff80))} bei 80 %
+            ${this._escXml(this._t("cstats_range_delta_line", { df: `${sign}${fmtR(Math.abs(diffFull))}`, dp: `${sign}${Math.abs(diffPct)}`, d80: `${sign}${fmtR(Math.abs(diff80))}` }))}
           </div>
           <div class="sheet-sub" style="font-size:11px;margin-top:2px;">${explain}</div>
         </div>`;

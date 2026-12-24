@@ -325,6 +325,7 @@ export const ChargeHistorySheetMixin = (Base) => class extends Base {
         ${solarLine}
       `;
     }
+    this._renderChargeCyclesAnalysis?.();
   }
 
   _renderChargeCalendar() {
@@ -430,6 +431,7 @@ export const ChargeHistorySheetMixin = (Base) => class extends Base {
           c.solarPct != null && c.solarPct > 0 ? ` · <span class="pv-inline-pill">${this._ico("mdi:white-balance-sunny", "tone-warn")}${Math.round(c.solarPct)}% PV</span>` : ""
         }</div>
                 ${kwLine ? `<div class="hist-kw">${kwLine}</div>` : ""}
+                ${this._formatChargeAfterLine?.(cid) || ""}
                 ${
                   this._getChargeEffectiveTags(c).length
                     ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;">${this._getChargeEffectiveTags(c)

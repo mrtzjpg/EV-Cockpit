@@ -508,7 +508,7 @@ export const LiveChargeChartsMixin = (Base) => class extends Base {
     const targetLineSvg = showTargetLine
       ? `<line x1="${targetX.toFixed(1)}" y1="${topPad}" x2="${targetX.toFixed(1)}" y2="${(topPad + plotH).toFixed(1)}"
            stroke="var(--ev-accent)" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.6" />
-         <text x="${(targetX - 4).toFixed(1)}" y="${(topPad + 11).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-accent-fg)">Ziel ${live.target} %</text>`
+         <text x="${(targetX - 4).toFixed(1)}" y="${(topPad + 11).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="var(--ev-accent-fg)">${this._escXml(this._t("target_soc_short", { v: live.target }))}</text>`
       : "";
 
     const avgY = live.avgKw > 0 ? yPos(live.avgKw) : null;

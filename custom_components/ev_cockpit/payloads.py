@@ -10,12 +10,14 @@ from homeassistant.util import dt as dt_util
 from .const import (
     SENSOR_LOCK,
     SENSOR_POWER,
+    SENSOR_SOC,
     CALC_ENGINE_VERSION,
     CHARGE_NAMING_VERSION,
     TRIP_NAMING_VERSION,
     VERSION,
 )
 from .discovery import discover_vehicle_status_entities
+from .logic.charge_insights import build_charge_insights_payload
 from .logic.charging_math import (
     compute_measured_loss_pct,
 )
@@ -151,6 +153,7 @@ class PayloadMixin:
             "friends_sync": self._build_friends_sync_payload(),
             "vehicle_status": self._build_vehicle_status_payload(),
             "charge_limit_sync": self.get_charge_limit_sync_payload(),
+            "charge_insights": self._build_charge_insights_payload(),
             "estimates": {
                 "avg_consumption_estimated": bool(stats_snap.get("avg_consumption_estimated")),
                 "charge_kw_estimated": bool(stats_snap.get("charge_kw_estimated")),
@@ -165,6 +168,31 @@ class PayloadMixin:
                 "language": str(getattr(self.hass.config, "language", "en") or "en"),
             },
         }
+
+    def _build_charge_insights_payload(self) -> dict[str, Any]:
+        """Build charge cycles, temp-range curve, battery hygiene & recurring routes payload."""
+        try:
+            outdoor = self.get_outdoor_temp_c() if hasattr(self, "get_outdoor_temp_c") else None
+            wp = self._learned_weather_profile or (
+                self._compute_learned_weather_profile() if hasattr(self, "_compute_learned_weather_profile") else None
+            )
+            return build_charge_insights_payload(
+                charges=list(getattr(self.storage, "charges", []) or []),
+                trips=list(getattr(self.storage, "trips", []) or []),
+                climate_sessions=list(getattr(self.storage, "climate_sessions", []) or []),
+                current_soc=self.get_sensor_float(SENSOR_SOC) if hasattr(self, "get_sensor_float") else None,
+                battery_capacity_kwh=float(getattr(self, "battery_capacity_kwh", 77.0) or 77.0),
+                weather_profile=wp,
+                ref_urban=float(getattr(self, "ref_urban_kwh_100", 15.0) or 15.0),
+                ref_rural=float(getattr(self, "ref_rural_kwh_100", 17.0) or 17.0),
+                ref_motorway=float(getattr(self, "ref_motorway_kwh_100", 22.0) or 22.0),
+                outdoor_temp_c=outdoor,
+                winter_tire_penalty_pct=float(getattr(self, "winter_tire_penalty_pct", 6.0) or 6.0),
+                now_ts=dt_util.utcnow().timestamp(),
+            )
+        except Exception as err:
+            _LOGGER.debug("EV Cockpit (%s): charge_insights failed: %s", self.vehicle_name, err)
+            return {}
 
     def _build_vehicle_status_payload(self) -> dict[str, Any]:
         cached = getattr(self, "_vehicle_status_entities", None)
@@ -213,7 +241,13 @@ class PayloadMixin:
             and self._active_charge.get("paused_since_ts") is not None
             and self.is_evcc_active_for_vehicle()
         )
-        if not self._active_charge or (not self.is_charging() and not is_evcc_paused):
+        is_wb_paused = bool(
+            self._active_charge
+            and self._active_charge.get("via_wallbox")
+            and self._active_charge.get("paused_since_ts") is not None
+            and self.is_home_wallbox_connected()
+        )
+        if not self._active_charge or (not self.is_charging() and not is_evcc_paused and not is_wb_paused):
             return None
         sess = self._active_charge
         soc = self.get_live_charging_soc()
@@ -248,6 +282,10 @@ class PayloadMixin:
             evcc_skwh = self.get_evcc_session_energy_kwh() or _safe_float(sess.get("evcc_session_kwh"))
             if evcc_skwh is not None and evcc_skwh >= 0.1:
                 added_kwh = round(evcc_skwh, 2)
+        elif sess.get("via_wallbox"):
+            wb_skwh = self.get_home_wallbox_session_energy_kwh() or _safe_float(sess.get("wb_session_kwh"))
+            if wb_skwh is not None and wb_skwh >= 0.1:
+                added_kwh = round(wb_skwh, 2)
 
         est_end_dt = self.get_charging_estimated_end_dt()
         est_end_ts = int(est_end_dt.timestamp() * 1000) if est_end_dt is not None else None
@@ -297,8 +335,9 @@ class PayloadMixin:
             "estimatedEndTs": est_end_ts,
             "estimatedRemainingMin": est_rem_min,
             "viaEvcc": bool(sess.get("via_evcc")),
-            "evccPaused": is_evcc_paused,
-            "solarPct": self.get_evcc_solar_pct() if sess.get("via_evcc") else None,
+            "viaWallbox": bool(sess.get("via_wallbox")),
+            "evccPaused": is_evcc_paused or is_wb_paused,
+            "solarPct": self.get_evcc_solar_pct() if sess.get("via_evcc") else self.get_home_solar_share_pct(),
             "pauses": list(sess.get("pauses") or []),
         }
 

@@ -382,7 +382,7 @@ export const DomEvents3Mixin = (Base) => class extends Base {
       if (!Number.isFinite(amt) || amt <= 0) return;
       if (lblEl) lblEl.value = "";
       if (amtEl) amtEl.value = "";
-      this._addExtraCostToSelectedTrip(lbl || "Zusatzkosten", amt);
+      this._addExtraCostToSelectedTrip(lbl || this._t("extra_cost_default"), amt);
     });
   }
   root.getElementById("trip-cal-prev").addEventListener("click", () => {

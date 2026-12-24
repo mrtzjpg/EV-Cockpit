@@ -21,10 +21,17 @@ export function toHHMM(d) {
   return `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
 }
 
-export function toDDMM(d) {
+export function toDDMM(d, locale = CURRENT_LOCALE) {
   const dt = d instanceof Date ? d : new Date(d);
   if (Number.isNaN(dt.getTime())) return "–";
-  return `${String(dt.getDate()).padStart(2, "0")}.${String(dt.getMonth() + 1).padStart(2, "0")}`;
+  return dt.toLocaleDateString(locale || "en-US", { day: "2-digit", month: "2-digit" });
+}
+
+export function formatShortDate(iso, locale = CURRENT_LOCALE) {
+  if (!iso) return "–";
+  const dt = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
+  if (Number.isNaN(dt.getTime())) return String(iso);
+  return dt.toLocaleDateString(locale || "en-US", { day: "2-digit", month: "2-digit" });
 }
 
 export function formatDeDate(iso, locale = CURRENT_LOCALE) {
