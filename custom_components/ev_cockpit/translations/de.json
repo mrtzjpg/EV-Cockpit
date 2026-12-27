@@ -121,7 +121,8 @@
           "home_wallbox_session_energy_entity": "Wallbox-Sitzungsenergie (optional, Wh/kWh)",
           "home_wallbox_status_entity": "Wallbox-Status-Sensor (optional, z. B. car_value)",
           "home_wallbox_connected_entity": "Wallbox-Verbunden-Sensor (optional, z. B. car_0)",
-          "home_solar_share_entity": "Solar-/PV-Anteil in % (optional, ohne EVCC)"
+          "home_solar_share_entity": "Solar-/PV-Anteil in % (optional, ohne EVCC)",
+          "home_wallbox_trust_plug": "Wallbox-Steckerstatus vertrauen (GPS ignorieren)"
         },
         "data_description": {
           "home_tariff_entity": "Beliebiger HA-Strompreissensor (z. B. Tibber, EPEX Spot, Nordpool, Octopus oder Template-Sensor). Erkennt €/kWh und ct/kWh automatisch.",
@@ -133,7 +134,8 @@
           "home_wallbox_session_energy_entity": "Optional: Energie seit Anstecken (Wh oder kWh) für exakte Sitzungsdaten.",
           "home_wallbox_status_entity": "Optional: Startet & beendet Ladesitzungen automatisch bei Cloud-Fahrzeugen.",
           "home_wallbox_connected_entity": "Optional: Hält eine Ladesitzung bei Pausen offen, solange das Kabel steckt.",
-          "home_solar_share_entity": "Optional: PV-Anteil (0–100 %) für Heimladungen ohne EVCC."
+          "home_solar_share_entity": "Optional: PV-Anteil (0–100 %) für Heimladungen ohne EVCC.",
+          "home_wallbox_trust_plug": "Ignoriert veraltete Fahrzeug-GPS-Positionen für die Heim-Wallbox, solange die Zündung aus ist (nützlich bei langsamen Cloud-Trackern)."
         }
       },
       "ice_co2": {
@@ -363,7 +365,8 @@
           "home_wallbox_session_energy_entity": "Wallbox-Sitzungsenergie (optional, Wh/kWh)",
           "home_wallbox_status_entity": "Wallbox-Status-Sensor (optional, z. B. car_value)",
           "home_wallbox_connected_entity": "Wallbox-Verbunden-Sensor (optional, z. B. car_0)",
-          "home_solar_share_entity": "Solar-/PV-Anteil in % (optional, ohne EVCC)"
+          "home_solar_share_entity": "Solar-/PV-Anteil in % (optional, ohne EVCC)",
+          "home_wallbox_trust_plug": "Wallbox-Steckerstatus vertrauen (GPS ignorieren)"
         },
         "data_description": {
           "home_tariff_entity": "Beliebiger HA-Strompreissensor (z. B. Tibber, EPEX Spot, Nordpool, Octopus oder Template-Sensor). Erkennt €/kWh und ct/kWh automatisch.",
@@ -375,7 +378,8 @@
           "home_wallbox_session_energy_entity": "Optional: Energie seit Anstecken (Wh oder kWh) für exakte Sitzungsdaten.",
           "home_wallbox_status_entity": "Optional: Startet & beendet Ladesitzungen automatisch bei Cloud-Fahrzeugen.",
           "home_wallbox_connected_entity": "Optional: Hält eine Ladesitzung bei Pausen offen, solange das Kabel steckt.",
-          "home_solar_share_entity": "Optional: PV-Anteil (0–100 %) für Heimladungen ohne EVCC."
+          "home_solar_share_entity": "Optional: PV-Anteil (0–100 %) für Heimladungen ohne EVCC.",
+          "home_wallbox_trust_plug": "Ignoriert veraltete Fahrzeug-GPS-Positionen für die Heim-Wallbox, solange die Zündung aus ist (nützlich bei langsamen Cloud-Trackern)."
         }
       },
       "ice_co2": {

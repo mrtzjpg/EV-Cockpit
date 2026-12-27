@@ -207,3 +207,46 @@ def score_wallbox_entity(role: str, item: dict[str, Any]) -> int:
         return 0
 
     return 0
+
+
+def reconcile_early_lower_soc(
+    session: dict[str, Any],
+    soc_int: int,
+    now_ts: float,
+    *,
+    max_window_min: float = 35.0,
+) -> bool:
+    """Correct a stale cloud start_soc when a genuinely lower SoC arrives early in the charge."""
+    raw_start = session.get("start_soc")
+    if raw_start is None:
+        return False
+    try:
+        start_soc = int(round(float(raw_start)))
+    except (TypeError, ValueError):
+        return False
+    drop = start_soc - int(soc_int)
+    if drop < 1 or drop > 25:
+        return False
+    try:
+        elapsed_s = float(now_ts) - float(session.get("start_ts") or now_ts)
+    except (TypeError, ValueError):
+        elapsed_s = 0.0
+    curve = session.get("curve") if isinstance(session.get("curve"), list) else []
+    if elapsed_s > max_window_min * 60.0 and len(curve) > 3:
+        return False
+    if any(isinstance(pt, dict) and float(pt.get("soc") or 0) > start_soc + 2 for pt in curve):
+        return False
+
+    session["start_soc"] = int(soc_int)
+    if curve:
+        session["curve"] = [
+            pt for pt in curve if not (isinstance(pt, dict) and float(pt.get("soc") or 0) > soc_int)
+        ]
+    return True
+
+
+def resolve_charge_end_ts(start_ts: float, now_ts: float, paused_since_ts: float | None) -> float:
+    """Exclude trailing plugged-in idle time after charging finished from endTs & duration."""
+    if paused_since_ts is not None and start_ts + 30.0 <= paused_since_ts <= now_ts:
+        return paused_since_ts
+    return now_ts

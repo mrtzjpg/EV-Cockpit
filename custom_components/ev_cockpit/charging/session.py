@@ -24,6 +24,7 @@ from ..logic.charging_math import (
     extract_charge_pauses,
     merge_charge_curves,
 )
+from ..logic.wallbox import reconcile_early_lower_soc, resolve_charge_end_ts
 
 from ..util import _safe_float
 
@@ -164,6 +165,8 @@ class ChargeSessionMixin:
                 s_int = round(soc)
                 if self._active_charge.get("start_soc") is None:
                     self._active_charge["start_soc"] = s_int
+                else:
+                    reconcile_early_lower_soc(self._active_charge, s_int, now_ts)
                 if kw > 0.3:
                     curve: list[dict[str, Any]] = self._active_charge["curve"]
                     self._active_charge["kw_sum"] = round(float(self._active_charge.get("kw_sum") or 0.0) + kw, 3)
@@ -266,10 +269,25 @@ class ChargeSessionMixin:
 
     async def _finish_charge(self, session: dict[str, Any]) -> None:
         now_ts = dt_util.now().timestamp()
+        start_ts = float(session["start_ts"])
+        end_ts = resolve_charge_end_ts(start_ts, now_ts, _safe_float(session.get("paused_since_ts")))
         end_soc = self.get_live_charging_soc()
         start_soc = session.get("start_soc")
         end_soc_int = round(end_soc) if end_soc is not None else start_soc
-        dur_min = max(1, round((now_ts - float(session["start_ts"])) / 60.0))
+        # Guard against a stale lower SoC read at unplug after charging already reached a higher level
+        curve_socs = [
+            int(round(float(pt["soc"])))
+            for pt in (session.get("curve") or [])
+            if isinstance(pt, dict) and _safe_float(pt.get("soc")) is not None
+        ]
+        paused_soc = _safe_float(session.get("paused_soc"))
+        if paused_soc is not None:
+            curve_socs.append(int(round(paused_soc)))
+        if curve_socs:
+            max_seen_soc = max(curve_socs)
+            if end_soc_int is None or (max_seen_soc > end_soc_int and max_seen_soc - end_soc_int <= 15):
+                end_soc_int = max_seen_soc
+        dur_min = max(1, round((end_ts - start_ts) / 60.0))
 
         d_soc = (end_soc_int - start_soc) if (start_soc is not None and end_soc_int is not None) else 0
         kw_count = int(session.get("kw_count") or 0)
@@ -433,8 +451,8 @@ class ChargeSessionMixin:
             "id": str(int(session["start_ts"] * 1000)),
             "date": session["date"],
             "time": session["time"],
-            "ts": int(session["start_ts"] * 1000),
-            "endTs": int(now_ts * 1000),
+            "ts": int(start_ts * 1000),
+            "endTs": int(end_ts * 1000),
             "kwh": kwh,
             "netKwh": net_kwh,
             "kwhEstimatedLoss": kwh_estimated_loss,

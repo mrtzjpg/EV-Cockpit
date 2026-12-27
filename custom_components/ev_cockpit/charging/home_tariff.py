@@ -19,10 +19,12 @@ from ..const import (
     CONF_HOME_WALLBOX_POWER_ENTITY,
     CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY,
     CONF_HOME_WALLBOX_STATUS_ENTITY,
+    CONF_HOME_WALLBOX_TRUST_PLUG,
     CONF_HOME_ZONE_ENTITY,
     DEFAULT_HOME_SMART_CHARGE,
     DEFAULT_HOME_TARIFF_ENTITY,
     DEFAULT_HOME_TARIFF_SURCHARGE,
+    DEFAULT_HOME_WALLBOX_TRUST_PLUG,
     DEFAULT_HOME_ZONE_ENTITY,
     SENSOR_LOCATION,
 )
@@ -144,6 +146,7 @@ class HomeTariffMixin:
         self.home_wallbox_session_energy_entity: str = str(merged.get(CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY) or disc.get(CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY) or "").strip()
         self.home_wallbox_status_entity: str = str(merged.get(CONF_HOME_WALLBOX_STATUS_ENTITY) or disc.get(CONF_HOME_WALLBOX_STATUS_ENTITY) or "").strip()
         self.home_wallbox_connected_entity: str = str(merged.get(CONF_HOME_WALLBOX_CONNECTED_ENTITY) or disc.get(CONF_HOME_WALLBOX_CONNECTED_ENTITY) or "").strip()
+        self.home_wallbox_trust_plug: bool = bool(merged.get(CONF_HOME_WALLBOX_TRUST_PLUG, DEFAULT_HOME_WALLBOX_TRUST_PLUG))
         self.home_solar_share_entity: str = str(merged.get(CONF_HOME_SOLAR_SHARE_ENTITY) or disc.get(CONF_HOME_SOLAR_SHARE_ENTITY) or "").strip()
 
     def _watched_home_wallbox_entities(self) -> tuple[str, ...]:
@@ -158,9 +161,14 @@ class HomeTariffMixin:
         )
 
     def _is_vehicle_away_from_home(self) -> bool:
-        """Return True if ignition is on or vehicle GPS clearly shows > 150 m away from home."""
+        """Return True if ignition is on or fresh vehicle GPS clearly shows > 150 m away from home."""
         if self.is_ignition_on():
             return True
+        if self.home_wallbox_trust_plug:
+            return False
+        gps_lu = self.get_gps_last_updated_ts()
+        if gps_lu is not None and (dt_util.now().timestamp() - gps_lu) > 1800.0:
+            return False
         pt = self.get_gps_coords()
         if not pt:
             return False

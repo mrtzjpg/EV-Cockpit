@@ -38,6 +38,45 @@ for (const [k, vals] of Object.entries(UI_TUPLES)) {
 // Keep newest release first. Update this list (all 5 languages: DE, EN, FR, ES, PT) on every release!
 export const WHATS_NEW_RELEASES = [
   {
+    version: "0.15.5",
+    items: [
+      {
+        icon: "mdi:content-duplicate",
+        title: [
+          "Keine doppelten Phantom-Fahrten/-Ladungen (#11)",
+          "No Duplicate Phantom Trips or Charges (#11)",
+          "Fin des trajets et charges fantômes (#11)",
+          "Sin viajes ni cargas fantasma duplicados (#11)",
+          "Sem viagens nem cargas fantasma duplicadas (#11)",
+        ],
+        desc: [
+          "Bei aktiver EV-Cockpit-Integration ist der Backend-Speicher jetzt allein maßgeblich – verzögerte HA-Recorder-Einträge erscheinen nicht mehr doppelt.",
+          "When the EV Cockpit integration is active, backend storage is now authoritative so delayed HA Recorder entries are no longer duplicated or resurrected.",
+          "Lorsque l'intégration EV Cockpit est active, le stockage backend fait foi : les entrées HA Recorder retardées ne sont plus dupliquées.",
+          "Cuando la integración EV Cockpit está activa, el backend manda: las entradas retrasadas de HA Recorder ya no se duplican ni reaparecen.",
+          "Quando a integração EV Cockpit está ativa, o backend é a fonte única: entradas atrasadas do HA Recorder deixam de duplicar ou reaparecer.",
+        ],
+      },
+      {
+        icon: "mdi:ev-plug-type2",
+        title: [
+          "Wallbox-Genauigkeit: Start-SoC, Dauer & GPS (#9)",
+          "Wallbox Accuracy: Start SoC, Duration & GPS (#9)",
+          "Précision wallbox : SoC départ, durée & GPS (#9)",
+          "Precisión wallbox: SoC inicial, duración y GPS (#9)",
+          "Precisão wallbox: SoC inicial, duração e GPS (#9)",
+        ],
+        desc: [
+          "Korrigiert veraltete Cloud-Start-SoCs früh im Ladevorgang, schließt Nachlauf-Standzeiten nach Ladeende aus, ignoriert > 30 Min alte GPS-Daten und ergänzt die Option „Wallbox-Steckerstatus vertrauen“.",
+          "Corrects stale cloud start SoC arriving early in the charge, excludes trailing plugged-in idle time from duration & end time, ignores GPS older than 30 min, and adds a Trust wallbox plug status option.",
+          "Corrige le SoC de départ obsolète au début de la charge, exclut l'attente branchée finale de la durée, ignore un GPS > 30 min et ajoute l'option de confiance du connecteur.",
+          "Corrige el SoC inicial retrasado al inicio de la carga, excluye el tiempo inactivo conectado de la duración, ignora GPS > 30 min y añade la opción de confiar en la wallbox.",
+          "Corrige o SoC inicial desatualizado no início da carga, exclui o tempo parado ligado da duração, ignora GPS > 30 min e adiciona a opção de confiar na wallbox.",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.15.4",
     items: [
       {

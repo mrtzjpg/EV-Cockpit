@@ -400,12 +400,16 @@ export const NormalizeMixin = (Base) => class extends Base {
     const useDemo = this._config.show_demo_fallback !== false;
 
     // 1. Ladevorgänge: EV-Cockpit-Integration (Store) > JSON-Langzeitdaten > HA-Historie
-    const baseCharges = this._integrationCharges.length
+    const hasIntegration = Boolean(this._integrationEntry && this._integrationLoadedAt);
+    const baseCharges = hasIntegration
       ? this._integrationCharges
       : this._jsonCharges;
-    const baseChargesSource = this._integrationCharges.length ? "integration" : "json";
+    const baseChargesSource = hasIntegration ? "integration" : "json";
 
-    if (baseCharges.length) {
+    if (hasIntegration) {
+      this._charges = [...this._integrationCharges].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      this._chargesSource = "integration";
+    } else if (baseCharges.length) {
       const mergedCharges = [...baseCharges];
       for (const hc of this._haCharges) {
         const hTs = hc.ts || 0;
@@ -424,15 +428,6 @@ export const NormalizeMixin = (Base) => class extends Base {
       mergedCharges.sort((a, b) => (b.ts || 0) - (a.ts || 0));
       this._charges = mergedCharges;
       this._chargesSource = baseChargesSource;
-    } else if (false) {
-      const mergedCharges = [...this._jsonCharges];
-      for (const hc of this._haCharges) {
-        const isDup = mergedCharges.some((jc) => Math.abs((jc.ts || 0) - (hc.ts || 0)) <= 120 * 60000);
-        if (!isDup) mergedCharges.push(hc);
-      }
-      mergedCharges.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      this._charges = mergedCharges;
-      this._chargesSource = "json";
     } else if (this._haCharges.length) {
       this._charges = this._haCharges;
       this._chargesSource = "ha_history";
@@ -472,10 +467,10 @@ export const NormalizeMixin = (Base) => class extends Base {
     });
 
     // 2. Fahrten: EV-Cockpit-Integration (Store) > JSON-Langzeitdaten > HA-Historie
-    const baseTrips = this._integrationTrips.length ? this._integrationTrips : this._jsonTrips;
-    const baseTripsSource = this._integrationTrips.length ? "integration" : "json";
+    const baseTrips = hasIntegration ? this._integrationTrips : this._jsonTrips;
+    const baseTripsSource = hasIntegration ? "integration" : "json";
 
-    if (baseTrips.length) {
+    if (baseTrips.length || hasIntegration) {
       const hasHaSeries = this._haOdoPts.length >= 2 && this._haSocPts.length >= 2;
       const cap = Number(this._config.battery_capacity_kwh) || 77;
       const knownConsVals = [...baseTrips, ...this._haTrips]
@@ -600,31 +595,33 @@ export const NormalizeMixin = (Base) => class extends Base {
         return copy;
       });
 
-      // Alle noch nicht zugeordneten HA-Fahrten (inkl. vergangener Tage im 10-Tage-Fenster) sauber ergänzen
-      for (let hi = 0; hi < this._haTrips.length; hi++) {
-        if (usedHaTripIdx.has(hi)) continue;
-        const ht = this._haTrips[hi];
-        const hStart = ht.ts || 0;
-        const hEnd = hStart + Math.max(2, ht.duration || 0) * 60000;
-        const hS = Number(ht.startKm);
-        const hE = Number(ht.endKm);
-        const isDupOrOverlap = mergedTrips.some((jt) => {
-          const jS = Number(jt.startKm);
-          const jE = Number(jt.endKm);
-          if (Number.isFinite(hS) && Number.isFinite(hE) && hE > hS + 0.05 && Number.isFinite(jS) && Number.isFinite(jE) && jE > jS + 0.05) {
-            if (hE <= jS + 0.35 || jE <= hS + 0.35) return false;
-            const overlapKm = Math.min(hE, jE) - Math.max(hS, jS);
-            const minSpanKm = Math.max(0.1, Math.min(hE - hS, jE - jS));
-            return overlapKm >= Math.max(0.5, minSpanKm * 0.4);
-          }
-          const jStart = jt.ts || 0;
-          const jEnd = jStart + Math.max(2, jt.duration || 0) * 60000;
-          const startClose = Math.abs(hStart - jStart) <= 10 * 60000;
-          const kmClose = Math.abs((ht.km || 0) - (jt.km || 0)) <= Math.max(1.5, (jt.km || 0) * 0.25);
-          if (startClose && kmClose) return true;
-          return hStart <= jEnd + 2 * 60000 && hEnd >= jStart - 2 * 60000;
-        });
-        if (!isDupOrOverlap) mergedTrips.push(ht);
+      // When backend integration is active, it is authoritative (prevents delayed Recorder phantom trips).
+      if (baseTripsSource !== "integration") {
+        for (let hi = 0; hi < this._haTrips.length; hi++) {
+          if (usedHaTripIdx.has(hi)) continue;
+          const ht = this._haTrips[hi];
+          const hStart = ht.ts || 0;
+          const hEnd = hStart + Math.max(2, ht.duration || 0) * 60000;
+          const hS = Number(ht.startKm);
+          const hE = Number(ht.endKm);
+          const isDupOrOverlap = mergedTrips.some((jt) => {
+            const jS = Number(jt.startKm);
+            const jE = Number(jt.endKm);
+            if (Number.isFinite(hS) && Number.isFinite(hE) && hE > hS + 0.05 && Number.isFinite(jS) && Number.isFinite(jE) && jE > jS + 0.05) {
+              if (hE <= jS + 0.35 || jE <= hS + 0.35) return false;
+              const overlapKm = Math.min(hE, jE) - Math.max(hS, jS);
+              const minSpanKm = Math.max(0.1, Math.min(hE - hS, jE - jS));
+              return overlapKm >= Math.max(0.5, minSpanKm * 0.4);
+            }
+            const jStart = jt.ts || 0;
+            const jEnd = jStart + Math.max(2, jt.duration || 0) * 60000;
+            const startClose = Math.abs(hStart - jStart) <= 10 * 60000;
+            const kmClose = Math.abs((ht.km || 0) - (jt.km || 0)) <= Math.max(1.5, (jt.km || 0) * 0.25);
+            if (startClose && kmClose) return true;
+            return hStart <= jEnd + 2 * 60000 && hEnd >= jStart - 2 * 60000;
+          });
+          if (!isDupOrOverlap) mergedTrips.push(ht);
+        }
       }
       mergedTrips.sort((a, b) => (b.ts || 0) - (a.ts || 0));
       this._trips = mergedTrips;

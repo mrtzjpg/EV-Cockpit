@@ -4,14 +4,14 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "ev_cockpit"
-VERSION = "0.15.4"
+VERSION = "0.15.5"
 DATA_SCHEMA_VERSION = 5
 # Bump CALC_ENGINE_VERSION, TRIP_NAMING_VERSION, or CHARGE_NAMING_VERSION whenever
 # an update changes calculation or naming logic so existing history updates once automatically on startup.
 CALC_ENGINE_VERSION = 24
 TRIP_NAMING_VERSION = 3
 CHARGE_NAMING_VERSION = 8
-FRONTEND_CACHE_BUST = "0.15.4"
+FRONTEND_CACHE_BUST = "0.15.5"
 STORAGE_VERSION = 1
 
 FRONTEND_URL_BASE = "/ev_cockpit"
@@ -98,6 +98,7 @@ CONF_HOME_WALLBOX_ENERGY_ENTITY = "home_wallbox_energy_entity"
 CONF_HOME_WALLBOX_SESSION_ENERGY_ENTITY = "home_wallbox_session_energy_entity"
 CONF_HOME_WALLBOX_STATUS_ENTITY = "home_wallbox_status_entity"
 CONF_HOME_WALLBOX_CONNECTED_ENTITY = "home_wallbox_connected_entity"
+CONF_HOME_WALLBOX_TRUST_PLUG = "home_wallbox_trust_plug"
 CONF_HOME_SOLAR_SHARE_ENTITY = "home_solar_share_entity"
 CONF_HOME_ZONE_ENTITY = "home_zone_entity"
 CONF_HOME_SMART_CHARGE = "home_smart_charge_enabled"
@@ -204,6 +205,7 @@ DEFAULT_HOME_WALLBOX_ENERGY_ENTITY = ""
 DEFAULT_HOME_WALLBOX_SESSION_ENERGY_ENTITY = ""
 DEFAULT_HOME_WALLBOX_STATUS_ENTITY = ""
 DEFAULT_HOME_WALLBOX_CONNECTED_ENTITY = ""
+DEFAULT_HOME_WALLBOX_TRUST_PLUG = False
 DEFAULT_HOME_SOLAR_SHARE_ENTITY = ""
 DEFAULT_HOME_ZONE_ENTITY = "zone.home"
 DEFAULT_HOME_SMART_CHARGE = False

@@ -5,6 +5,8 @@ from ev_catalog import get_profile, suggest_profile_id
 from logic.wallbox import (
     parse_wallbox_charging_state,
     parse_wallbox_connected_state,
+    reconcile_early_lower_soc,
+    resolve_charge_end_ts,
     score_wallbox_entity,
 )
 
@@ -71,3 +73,55 @@ def test_cupra_raval_52_catalog_profile() -> None:
     assert 89.0 <= avg_10_80 <= 93.0
 
     assert suggest_profile_id("CUPRA Raval Endurance") == "cupra_raval_52"
+
+
+def test_reconcile_early_lower_soc() -> None:
+    t0 = 1_798_000_000.0
+    sess = {
+        "start_ts": t0,
+        "start_soc": 44,
+        "curve": [{"soc": 44, "kw": 11.0}],
+    }
+    # Stale 44% corrected to real 40% arriving 19 minutes later
+    assert reconcile_early_lower_soc(sess, 40, t0 + 19 * 60) is True
+    assert sess["start_soc"] == 40
+    assert sess["curve"] == []
+
+    # Higher SoC later does nothing
+    sess["curve"].append({"soc": 45, "kw": 11.0})
+    assert reconcile_early_lower_soc(sess, 45, t0 + 25 * 60) is False
+    assert sess["start_soc"] == 40
+
+    # Drop after sustained climb (> start_soc + 2) is ignored
+    sess_climbed = {
+        "start_ts": t0,
+        "start_soc": 44,
+        "curve": [{"soc": 44, "kw": 11.0}, {"soc": 47, "kw": 11.0}, {"soc": 48, "kw": 11.0}, {"soc": 49, "kw": 11.0}],
+    }
+    assert reconcile_early_lower_soc(sess_climbed, 40, t0 + 10 * 60) is False
+    assert sess_climbed["start_soc"] == 44
+
+    # Drop after > 35 min with > 3 curve points is ignored
+    sess_late = {
+        "start_ts": t0,
+        "start_soc": 44,
+        "curve": [{"soc": 44, "kw": 3.0}, {"soc": 45, "kw": 3.0}, {"soc": 45, "kw": 3.0}, {"soc": 46, "kw": 3.0}],
+    }
+    assert reconcile_early_lower_soc(sess_late, 42, t0 + 50 * 60) is False
+    assert sess_late["start_soc"] == 44
+
+    # Implausible > 25% drop is ignored
+    assert reconcile_early_lower_soc({"start_ts": t0, "start_soc": 50, "curve": []}, 20, t0 + 60) is False
+
+
+def test_resolve_charge_end_ts_excludes_trailing_idle() -> None:
+    t0 = 1_798_000_000.0
+    t_done = t0 + 200 * 60
+    t_unplug = t_done + 108 * 60
+    # 108 min idle between charge complete and unplugging is excluded
+    assert resolve_charge_end_ts(t0, t_unplug, t_done) == t_done
+    assert round((resolve_charge_end_ts(t0, t_unplug, t_done) - t0) / 60.0) == 200
+    # Active charging (no pause marker) keeps now_ts
+    assert resolve_charge_end_ts(t0, t_done, None) == t_done
+    # Pause timestamp right at start (< 30s) falls back to now_ts
+    assert resolve_charge_end_ts(t0, t_done, t0 + 10.0) == t_done

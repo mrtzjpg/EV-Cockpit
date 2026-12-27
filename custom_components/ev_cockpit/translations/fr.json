@@ -121,7 +121,8 @@
           "home_wallbox_session_energy_entity": "Énergie de session wallbox (optionnel, Wh/kWh)",
           "home_wallbox_status_entity": "Capteur de statut wallbox (optionnel, ex. car_value)",
           "home_wallbox_connected_entity": "Capteur véhicule connecté wallbox (optionnel, ex. car_0)",
-          "home_solar_share_entity": "Part solaire / PV en % (optionnel, sans EVCC)"
+          "home_solar_share_entity": "Part solaire / PV en % (optionnel, sans EVCC)",
+          "home_wallbox_trust_plug": "Faire confiance au statut wallbox (ignorer le GPS)"
         },
         "data_description": {
           "home_wallbox_device_id": "Optionnel : sélectionnez votre wallbox (ex. go-e via goecharger_api2). Détection auto en lecture seule de la puissance, statut, connexion et énergies.",
@@ -133,7 +134,8 @@
           "home_tariff_entity": "Tout capteur de prix HA (Tibber, EPEX, Nordpool, Octopus ou modèle). Gère devises et centimes.",
           "home_tariff_surcharge": "Uniquement pour les prix spot bruts — laisser à 0 pour les prix TTC finaux.",
           "home_wallbox_energy_entity": "Optionnel : compteur d’énergie wallbox (Wh ou kWh) pour les kWh facturés incl. pertes.",
-          "home_wallbox_power_entity": "Optionnel : puissance wallbox (W ou kW) pour coûts précis et garages sans GPS."
+          "home_wallbox_power_entity": "Optionnel : puissance wallbox (W ou kW) pour coûts précis et garages sans GPS.",
+          "home_wallbox_trust_plug": "Ignore la position GPS du véhicule pour la wallbox domestique contact coupé (utile si le tracker cloud est en retard)."
         }
       },
       "ice_co2": {
@@ -363,7 +365,8 @@
           "home_wallbox_session_energy_entity": "Énergie de session wallbox (optionnel, Wh/kWh)",
           "home_wallbox_status_entity": "Capteur de statut wallbox (optionnel, ex. car_value)",
           "home_wallbox_connected_entity": "Capteur véhicule connecté wallbox (optionnel, ex. car_0)",
-          "home_solar_share_entity": "Part solaire / PV en % (optionnel, sans EVCC)"
+          "home_solar_share_entity": "Part solaire / PV en % (optionnel, sans EVCC)",
+          "home_wallbox_trust_plug": "Faire confiance au statut wallbox (ignorer le GPS)"
         },
         "data_description": {
           "home_wallbox_device_id": "Optionnel : sélectionnez votre wallbox (ex. go-e via goecharger_api2). Détection auto en lecture seule de la puissance, statut, connexion et énergies.",
@@ -375,7 +378,8 @@
           "home_tariff_entity": "Tout capteur de prix HA (Tibber, EPEX, Nordpool, Octopus ou modèle). Gère devises et centimes.",
           "home_tariff_surcharge": "Uniquement pour les prix spot bruts — laisser à 0 pour les prix TTC finaux.",
           "home_wallbox_energy_entity": "Optionnel : compteur d’énergie wallbox (Wh ou kWh) pour les kWh facturés incl. pertes.",
-          "home_wallbox_power_entity": "Optionnel : puissance wallbox (W ou kW) pour coûts précis et garages sans GPS."
+          "home_wallbox_power_entity": "Optionnel : puissance wallbox (W ou kW) pour coûts précis et garages sans GPS.",
+          "home_wallbox_trust_plug": "Ignore la position GPS du véhicule pour la wallbox domestique contact coupé (utile si le tracker cloud est en retard)."
         }
       },
       "ice_co2": {
